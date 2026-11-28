@@ -5,6 +5,7 @@
 #include "input_test.c"
 #include "skills_test.c"
 #include "act_obj_test.c"
+#include "http_test.c"
 
 int main(int argc, char **argv) {
     plan(NO_PLAN);
@@ -14,6 +15,7 @@ int main(int argc, char **argv) {
     run_input_tests();
     run_skills_tests();
     run_act_obj_tests();
+    run_http_tests();
     
     done_testing();
 }
