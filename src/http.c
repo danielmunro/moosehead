@@ -16,6 +16,11 @@
 #include "log.h"
 #include "lookup.h"
 
+static pthread_mutex_t world_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+void lock_http_world(void) { pthread_mutex_lock(&world_mutex); }
+void unlock_http_world(void) { pthread_mutex_unlock(&world_mutex); }
+
 int server_fd;
 struct sockaddr_in server_addr;
 const int BUFFER_SIZE = 104857600;
@@ -28,6 +33,35 @@ char *build_endpoint(struct yuarel url);
 char *classes_endpoint(struct yuarel url);
 char *help_endpoint(struct yuarel url);
 
+/* Build responses that read mutable world state while the game loop is paused. */
+static char *locked_players_endpoint(struct yuarel url) {
+    lock_http_world();
+    char *result = players_endpoint(url);
+    unlock_http_world();
+    return result;
+}
+
+static char *locked_help_endpoint(struct yuarel url) {
+    lock_http_world();
+    char *result = help_endpoint(url);
+    unlock_http_world();
+    return result;
+}
+
+static char *locked_classes_endpoint(struct yuarel url) {
+    lock_http_world();
+    char *result = classes_endpoint(url);
+    unlock_http_world();
+    return result;
+}
+
+static char *locked_races_endpoint(struct yuarel url) {
+    lock_http_world();
+    char *result = races_endpoint(url);
+    unlock_http_world();
+    return result;
+}
+
 typedef struct {
     char *method;
     char *path;
@@ -36,11 +70,11 @@ typedef struct {
 
 Endpoint endpoints[] = {
         {"GET", "", index_endpoint},
-        {"GET", "players", players_endpoint},
-        {"GET", "races", races_endpoint},
+        {"GET", "players", locked_players_endpoint},
+        {"GET", "races", locked_races_endpoint},
         {"GET", "build", build_endpoint},
-        {"GET", "classes", classes_endpoint},
-        {"GET", "help", help_endpoint}
+        {"GET", "classes", locked_classes_endpoint},
+        {"GET", "help", locked_help_endpoint}
 };
 
 void init_http_socket(const int port) {
@@ -125,7 +159,8 @@ char *help_endpoint(struct yuarel url) {
     }
 
     for (HELP_TRACKER *pTrack = help_tracks[0]; pTrack != NULL; pTrack = pTrack->next) {
-        if (strcmp(params[0].val, pTrack->keyword) == 0 && pTrack->help->level <= LEVEL_HERO) {
+        if (strcmp(params[0].val, pTrack->keyword) == 0 && pTrack->help->level <= LEVEL_HERO
+            && !IS_SET(pTrack->help->status, HELP_STAT_DRAFT)) {
             json_auto_t *help_text = json_string(pTrack->help->text);
             json_object_set(response, "help", help_text);
             found = true;
@@ -154,7 +189,9 @@ char *classes_endpoint(struct yuarel url) {
         json_auto_t *weapon = json_string(weapon_name_lookup(class_table[i].weapon));
         json_object_set(class, "starting_weapon", weapon);
         for (HELP_TRACKER *pTrack = help_tracks[0]; pTrack != NULL; pTrack = pTrack->next) {
-            if (strcmp(class_table[i].name, pTrack->keyword) == 0) {
+            if (strcmp(class_table[i].name, pTrack->keyword) == 0
+                && pTrack->help->level <= LEVEL_HERO
+                && !IS_SET(pTrack->help->status, HELP_STAT_DRAFT)) {
                 json_auto_t *help_text = json_string(pTrack->help->text);
                 json_object_set(class, "description", help_text);
                 break;
@@ -247,7 +284,9 @@ char *races_endpoint(struct yuarel url) {
         json_object_set(stats, "cha", stat_cha);
         json_object_set(race, "stats", stats);
         for (HELP_TRACKER *pTrack = help_tracks[0]; pTrack != NULL; pTrack = pTrack->next) {
-            if (strcmp(pc_race_table[i].name, pTrack->keyword) == 0) {
+            if (strcmp(pc_race_table[i].name, pTrack->keyword) == 0
+                && pTrack->help->level <= LEVEL_HERO
+                && !IS_SET(pTrack->help->status, HELP_STAT_DRAFT)) {
                 json_auto_t *help_text = json_string(pTrack->help->text);
                 json_object_set(race, "description", help_text);
                 break;
