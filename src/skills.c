@@ -913,7 +913,7 @@ int skill_level( CHAR_DATA *ch, int sn )
     if ( skill_table[sn].skill_level[ch->class] > 51 )
 	return 53;
 
-    if ( skill_table[sn].skill_level[ch->class] > -1 )
+    if ( skill_table[sn].skill_level[ch->class] < 1 )
 	return ( skill_table[sn].skill_level[ch->class] );
 
      /* Leave as is for normal classes */
@@ -921,7 +921,8 @@ int skill_level( CHAR_DATA *ch, int sn )
 	return ( skill_table[sn].skill_level[ch->class] );
 
     /* if oldclass gets it, give it at that level */
-    if ( skill_table[sn].skill_level[ch->pcdata->old_class] <= 51 )
+    if ( skill_table[sn].skill_level[ch->pcdata->old_class] >= 1 &&
+         skill_table[sn].skill_level[ch->pcdata->old_class] <= 51 )
 	return ( skill_table[sn].skill_level[ch->pcdata->old_class] );
 
     /* otherwise use the Prowler Method */
@@ -930,7 +931,8 @@ int skill_level( CHAR_DATA *ch, int sn )
 		 ? class_table[ch->class].allowed[1] :
 		   class_table[ch->class].allowed[0];
 
-    if ( skill_table[sn].skill_level[iOld_class] <= 51 )
+    if ( iOld_class >= 0 && skill_table[sn].skill_level[iOld_class] >= 1 &&
+         skill_table[sn].skill_level[iOld_class] <= 51 )
 	return ( ( skill_table[sn].skill_level[iOld_class] +
 		   skill_table[sn].skill_level[ch->class] ) / 2 );
 
