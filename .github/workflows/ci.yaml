@@ -1,4 +1,4 @@
-name: CI - Run Tests
+name: CI
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
   run-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run the tests
         run: ./bin/test.sh
   publish-docker-image:
@@ -23,7 +23,7 @@ jobs:
     needs: run-tests
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Log in to the container registry
         env:
           REGISTRY_TOKEN: ${{ secrets.CR_PAT }}
