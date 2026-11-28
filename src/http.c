@@ -290,9 +290,9 @@ void handle_client(int client_fd) {
         if (received <= 0) break;
         used += (size_t)received;
         buffer[used] = '\0';
-        if (strstr(buffer, "\r\n")) break;
+        if (strstr(buffer, "\r\n\r\n")) break;
     }
-    if (used == 0 || !strstr(buffer, "\r\n")) {
+    if (used == 0 || !strstr(buffer, "\r\n\r\n")) {
         close(client_fd);
         return;
     }

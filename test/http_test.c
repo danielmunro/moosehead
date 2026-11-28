@@ -47,6 +47,32 @@ void test_http_build_response() {
     ok(strstr(response, "test-build") != NULL, "build endpoint returns the build version");
 }
 
+void test_http_waits_for_fragmented_headers() {
+    int pair[2];
+    pthread_t thread;
+    char response[2048] = {0};
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, pair) != 0) {
+        fail("create fragmented HTTP connection");
+        return;
+    }
+    pthread_create(&thread, NULL, serve_test_client, &pair[1]);
+    const char *first = "GET /build HTTP/1.1\r\n";
+    const char *second = "Host: localhost\r\n\r\n";
+    bool success = write(pair[0], first, strlen(first)) == (ssize_t)strlen(first);
+    struct pollfd pfd = {.fd = pair[0], .events = POLLIN};
+    success = success && poll(&pfd, 1, 150) == 0;
+    if (success) {
+        success = write(pair[0], second, strlen(second)) == (ssize_t)strlen(second);
+        if (success) {
+            ssize_t n = read(pair[0], response, sizeof(response) - 1);
+            success = n > 0 && strstr(response, "test-build") != NULL;
+        }
+    }
+    close(pair[0]);
+    pthread_join(thread, NULL);
+    ok(success, "HTTP waits for fragmented headers before responding");
+}
+
 void test_http_idle_connection_times_out() {
     int pair[2];
     pthread_t thread;
@@ -65,5 +91,6 @@ void test_http_idle_connection_times_out() {
 void run_http_tests() {
     test_http_help_missing_query_value();
     test_http_build_response();
+    test_http_waits_for_fragmented_headers();
     test_http_idle_connection_times_out();
 }
