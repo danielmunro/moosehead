@@ -33,35 +33,6 @@ char *build_endpoint(struct yuarel url);
 char *classes_endpoint(struct yuarel url);
 char *help_endpoint(struct yuarel url);
 
-/* Build responses that read mutable world state while the game loop is paused. */
-static char *locked_players_endpoint(struct yuarel url) {
-    lock_http_world();
-    char *result = players_endpoint(url);
-    unlock_http_world();
-    return result;
-}
-
-static char *locked_help_endpoint(struct yuarel url) {
-    lock_http_world();
-    char *result = help_endpoint(url);
-    unlock_http_world();
-    return result;
-}
-
-static char *locked_classes_endpoint(struct yuarel url) {
-    lock_http_world();
-    char *result = classes_endpoint(url);
-    unlock_http_world();
-    return result;
-}
-
-static char *locked_races_endpoint(struct yuarel url) {
-    lock_http_world();
-    char *result = races_endpoint(url);
-    unlock_http_world();
-    return result;
-}
-
 typedef struct {
     char *method;
     char *path;
@@ -70,11 +41,11 @@ typedef struct {
 
 Endpoint endpoints[] = {
         {"GET", "", index_endpoint},
-        {"GET", "players", locked_players_endpoint},
-        {"GET", "races", locked_races_endpoint},
+        {"GET", "players", players_endpoint},
+        {"GET", "races", races_endpoint},
         {"GET", "build", build_endpoint},
-        {"GET", "classes", locked_classes_endpoint},
-        {"GET", "help", locked_help_endpoint}
+        {"GET", "classes", classes_endpoint},
+        {"GET", "help", help_endpoint}
 };
 
 void init_http_socket(const int port) {
@@ -327,7 +298,9 @@ void handle_client(int client_fd) {
                 for (int i = 0; i < endpoint_count; i++) {
                     if (strcmp(method, endpoints[i].method) == 0
                         && strcmp(url.path, endpoints[i].path) == 0) {
+                        lock_http_world();
                         output = endpoints[i].response(url);
+                        unlock_http_world();
                         found = true;
                     } else if (strcmp(method, "HEAD") == 0
                                && strcmp(url.path, endpoints[i].path) == 0) {
