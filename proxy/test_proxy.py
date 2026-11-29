@@ -90,8 +90,10 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_pause_waits_for_connection_being_opened(self):
         accepted, release = asyncio.Event(), asyncio.Event()
+        game_connections = []
 
         async def slow_game(reader, writer):
+            game_connections.append(writer)
             accepted.set()
             await release.wait()
             writer.write(b"Welcome\n")
@@ -117,6 +119,14 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
         admin_writer.close()
         await writer.wait_closed()
         await admin_writer.wait_closed()
+        # Python 3.12+ waits for active connections in server.wait_closed().
+        # The paused proxy still owns its backend, so close both ends first.
+        for session in list(proxy.sessions):
+            session.writer.close()
+            if session.backend:
+                session.backend.close()
+        for connection in game_connections:
+            connection.close()
         for server in (listener, control, game):
             server.close()
-            await server.wait_closed()
+            await asyncio.wait_for(server.wait_closed(), 2)
