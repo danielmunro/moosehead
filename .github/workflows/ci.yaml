@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/**
       - .clang-format
+      - .clang-format-ignore
       - .clang-format-version
       - src/**
       - test/**

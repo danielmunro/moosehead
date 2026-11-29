@@ -33,7 +33,9 @@ it does not back up the Kubernetes volume.
 
 C source and headers use the version of `clang-format` in `.clang-format-version`.
 Run `./bin/check-format.sh` to check them; set `CLANG_FORMAT` to the executable
-path if needed. To hide the formatting-only commit in local blame output, run
+path if needed. Hand-formatted data files are listed in `.clang-format-ignore`;
+individual tables can use `// clang-format off` and `// clang-format on`.
+To hide the formatting-only commit in local blame output, run
 `git config blame.ignoreRevsFile .git-blame-ignore-revs`. The ignore file names
 that commit directly; if the formatting branch is squashed or rebased when
 merged, update the file to the resulting commit SHA.
