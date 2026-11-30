@@ -20,6 +20,7 @@
 #include <time.h>
 
 #include "merc.h"
+#include "object.h"
 #include "clan.h"
 #include "const.h"
 #include "db.h"
