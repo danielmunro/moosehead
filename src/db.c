@@ -28,6 +28,10 @@
 #include <gc.h>
 
 #include "merc.h"
+#include "room.h"
+#include "object.h"
+#include "skills.h"
+#include "dns.h"
 #include "act_obj.h"
 #include "act_wiz.h"
 #include "clan.h"

@@ -1,6 +1,33 @@
 #pragma once
 
 /*
+ * Data structure for notes.
+ */
+
+#define NOTE_NOTE 0
+#define NOTE_IDEA 1
+#define NOTE_PENALTY 2
+#define NOTE_NEWS 3
+#define NOTE_CHANGES 4
+#define NOTE_OOC 5
+#define NOTE_BUG 6
+#define NOTE_CLAN 7
+#define NOTE_IMMORTAL 8
+#define NOTE_QUEST 9
+
+struct note_data {
+    NOTE_DATA *next;
+    bool valid;
+    sh_int type;
+    char *sender;
+    char *date;
+    char *to_list;
+    char *subject;
+    char *text;
+    time_t date_stamp;
+};
+
+/*
  * Various note files
  */
 #define NOTE_FILE DATA_DIR "/area/notes.not"

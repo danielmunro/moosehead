@@ -7,6 +7,10 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "clan.h"
+#include "room.h"
+#include "live_edit.h"
+#include "skills.h"
 #include "act_comm.h"
 #include "act_info.h"
 #include "act_move.h"

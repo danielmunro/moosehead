@@ -24,6 +24,10 @@
 #include <ctype.h>
 
 #include "merc.h"
+#include "room.h"
+#include "object.h"
+#include "clan.h"
+#include "fight.h"
 #include "act_info.h"
 #include "comm.h"
 #include "const.h"

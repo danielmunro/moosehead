@@ -1,5 +1,89 @@
 #pragma once
 
+struct alliance_data {
+    CLAN_DATA *clan;
+    int duration;
+    ALLIANCE_DATA *next;
+    bool valid;
+    bool pending;
+    int cost;
+    int bribe;
+    int to_pay;
+    int offer_duration;
+    bool split_pay;
+};
+
+/* There needs to be a loner and outcast clan tracking so that personal rooms
+ * are never lost, unless they completely leave the clan system (Or delete) */
+struct clan_data {
+    char *name;
+    CLAN_DATA *next;
+    int tribute;      // Total unspent
+    int max_tribute;  // Total ever earned
+    int hall_tribute; // Amount built into the hall
+    int type;
+    bool valid;
+    int vnum_min;
+    int vnum_max;
+    int leaders;
+    SPELL_FUN *clan_skill_1;
+    SPELL_FUN *clan_skill_2;
+    SPELL_FUN *clan_skill_3;
+    CLAN_CHAR *members;
+    PLAN_DATA *hall;
+    int hall_index;
+    int version;
+    PLAN_DATA *planned;
+    char *charter;   /* The public charter of the clan */
+    char *rules;     /* The rules that only clan members may read */
+    bool hall_mod;   /* Modified is used for backing up the hall */
+    bool member_mod; /* Used for backing up the member list if it has changed */
+    int default_clan; /* loner/outcast are default clans */
+    MERIT_TRACKER *to_match;
+    int initiation;
+    time_t init_date;
+    time_t creation;
+    int enemy;
+    char color[3];
+    long
+        hall_type; /* Can have special types for certain features being added */
+    int awarded_tribute; /* Awards from imms, doesn't transfer if you merge clans */
+    int kills;
+    int assists;
+    bool inactive;
+    ALLIANCE_DATA *allies;
+};
+
+struct clan_char {
+    CLAN_CHAR *next;
+    char *name;
+    int rank;
+    time_t join_date;
+    time_t last_login;
+    time_t invited;
+    bool valid;
+    int merit;
+    int banked_merit;  /* Merit in a loner's bank */
+    int donated;       // Tribute added from this source
+    CHAR_DATA *player; // Set if the character is online
+    long flags; // Sanctions and permissions are here now -- can be set offline!
+    CLAN_DATA *clan;
+    ROOM_INDEX_DATA *personal;
+    PLAN_DATA *pers_plan;
+    CLAN_DATA *old_clan;
+    char *messages;
+    int old_donated;
+    int rebel_timer;
+    int primary_merit;
+    int secondary_merit;
+    int award_merit;
+    MERIT_TRACKER *delay_merit;
+    int lost_merit;
+};
+
+extern CLAN_DATA *clan_first;
+extern int cfunds[MAX_CLAN];
+
 void calculate_award_tribute(CLAN_DATA *clan);
 void notify_clan(char *string, CLAN_DATA *clan);
 bool notify_clan_leaders(char *string, CLAN_DATA *clan, bool offline);

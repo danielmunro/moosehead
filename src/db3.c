@@ -27,6 +27,9 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "skills.h"
+#include "room.h"
+#include "object.h"
 #include "comm.h"
 #include "const.h"
 #include "db.h"

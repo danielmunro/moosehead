@@ -1,4 +1,5 @@
 #include <gc.h>
+#include "../src/object.h"
 
 #include "../src/act_obj.h"
 #include "../src/handler.h"

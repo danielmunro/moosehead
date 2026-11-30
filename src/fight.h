@@ -1,5 +1,7 @@
 #pragma once
 
+extern int override;
+
 void set_fighting(CHAR_DATA *ch, CHAR_DATA *victim);
 void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt);
 void do_rescue(CHAR_DATA *ch, char *argument);

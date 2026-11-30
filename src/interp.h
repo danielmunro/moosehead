@@ -1,5 +1,7 @@
 #pragma once
 
+extern bool fLogAll;
+
 /* this is a listing of all the commands and command related data */
 
 /* for command types */

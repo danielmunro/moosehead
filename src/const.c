@@ -31,6 +31,11 @@
 #include <stdio.h>
 #include <time.h>
 #include "merc.h"
+#include "room.h"
+#include "object.h"
+#include "live_edit.h"
+#include "skills.h"
+#include "const.h"
 #include "magic.h"
 #include "interp.h"
 

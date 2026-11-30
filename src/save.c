@@ -23,6 +23,10 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "clan.h"
+#include "room.h"
+#include "object.h"
+#include "comm.h"
 #include "act_comm.h"
 #include "act_obj.h"
 #include "const.h"

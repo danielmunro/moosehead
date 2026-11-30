@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "merc.h"
+#include "comm.h"
 #include "handoff.h"
 #include "db.h"
 #include "recycle.h"

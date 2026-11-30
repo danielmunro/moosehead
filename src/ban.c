@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "ban.h"
 #include "comm.h"
 #include "db.h"
 #include "handler.h"

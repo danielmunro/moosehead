@@ -8,6 +8,8 @@
 #include <sys/time.h>
 
 #include "merc.h"
+#include "object.h"
+#include "interp.h"
 #include "const.h"
 #include "db.h"
 #include "handler.h"

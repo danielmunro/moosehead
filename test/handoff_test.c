@@ -1,4 +1,5 @@
 #include <sys/stat.h>
+#include "../src/comm.h"
 #include <sys/wait.h>
 #include <unistd.h>
 #include "../src/handoff.h"

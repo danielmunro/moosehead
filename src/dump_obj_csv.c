@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "merc.h"
+#include "object.h"
 #include "db.h"
 #include "handler.h"
 #include "log.h"

@@ -21,6 +21,7 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "room.h"
 #include "tables.h"
 
 /* for clans */

@@ -22,6 +22,9 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "room.h"
+#include "object.h"
+#include "skills.h"
 #include "act_info.h"
 #include "act_move.h"
 #include "comm.h"

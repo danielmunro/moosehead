@@ -22,6 +22,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "room.h"
+#include "object.h"
 #include "act_enter.h"
 #include "act_comm.h"
 #include "act_info.h"

@@ -1,5 +1,53 @@
 #pragma once
 
+/*
+ * Connected state for a channel.
+ */
+#define CON_PLAYING 0
+#define CON_GET_NAME 1
+#define CON_GET_OLD_PASSWORD 2
+#define CON_CONFIRM_NEW_NAME 3
+#define CON_GET_NEW_PASSWORD 4
+#define CON_CONFIRM_NEW_PASSWORD 5
+#define CON_GET_NEW_RACE 6
+#define CON_GET_NEW_SEX 7
+#define CON_GET_NEW_CLASS 8
+#define CON_GET_ALIGNMENT 9
+#define CON_DEFAULT_CHOICE 10
+#define CON_GEN_GROUPS 11
+#define CON_PICK_WEAPON 12
+#define CON_READ_IMOTD 13
+#define CON_READ_MOTD 14
+#define CON_BREAK_CONNECT 15
+#define CON_EDITOR 16
+#define CON_PICK_STATS 17
+#define CON_PICK_DEITY 18
+#define CON_GET_OLD_CLASS 19
+#define CON_PREFRESH_CHAR 20
+#define CON_TEMP_SMURF_PASSWORD 21
+#define CON_GET_SURNAME 22
+#define CON_PICK_STATS_DEFAULT 23
+
+#define TIMESTAMP_MASK 63
+#define TIMESTAMP_GLOBAL 64
+#define TIMESTAMP_TELLS 128
+#define TIMESTAMP_SHOW 256
+#define TIMESTAMP_UPPERMASK 64 | 128 | 256
+
+extern DESCRIPTOR_DATA *descriptor_list;
+extern time_t current_time;
+extern sh_int posse_kills;
+extern sh_int honor_kills;
+extern sh_int warlock_kills;
+extern sh_int demise_kills;
+extern sh_int avarice_kills;
+extern sh_int zealot_kills;
+extern sh_int honor_demise_kills;
+extern sh_int posse_killer_kills;
+extern sh_int posse_thief_kills;
+extern sh_int posse_ruffian_kills;
+extern sh_int posse_thug_kills;
+
 extern const char *build_version;
 
 int run(const int mud_port, const int http_port);

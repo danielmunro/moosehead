@@ -1,4 +1,5 @@
 #include <gc.h>
+#include "../src/object.h"
 #include <unistd.h>
 #include <sys/stat.h>
 #include <sys/wait.h>

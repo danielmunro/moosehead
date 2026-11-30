@@ -8,6 +8,9 @@
 #include <time.h>
 
 #include "merc.h"
+#include "object.h"
+#include "trade.h"
+#include "skills.h"
 #include "act_info.h"
 #include "comm.h"
 #include "db.h"

@@ -23,6 +23,13 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "clan.h"
+#include "object.h"
+#include "note.h"
+#include "ban.h"
+#include "dns.h"
+#include "trade.h"
+#include "comm.h"
 #include "db.h"
 #include "handler.h"
 #include "live_edit.h"

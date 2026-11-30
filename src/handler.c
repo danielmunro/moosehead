@@ -23,6 +23,9 @@
 #include <time.h>
 
 #include "merc.h"
+#include "room.h"
+#include "object.h"
+#include "trade.h"
 #include "act_comm.h"
 #include "act_info.h"
 #include "act_obj.h"

@@ -22,6 +22,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "object.h"
+#include "skills.h"
 #include "act_obj.h"
 #include "comm.h"
 #include "db.h"
