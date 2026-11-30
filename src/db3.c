@@ -26,7 +26,10 @@
 #include <sys/resource.h>
 #include <unistd.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
 #include "util.h"
 #include "description.h"
 #include "shop.h"

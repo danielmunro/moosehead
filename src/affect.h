@@ -117,3 +117,6 @@ struct affect_data {
 #define APPLY_AGT 30
 #define APPLY_END 31
 #define APPLY_SOC 32
+#define APPLY_PRIMARY 0
+#define APPLY_SECONDARY 1
+#define APPLY_BOTH 2

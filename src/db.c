@@ -27,7 +27,13 @@
 #include <sys/resource.h>
 #include <gc.h>
 
-#include "merc.h"
+#include "weather.h"
+#include "combat.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "game.h"
+#include "update.h"
 #include "util.h"
 #include "recipe.h"
 #include "description.h"

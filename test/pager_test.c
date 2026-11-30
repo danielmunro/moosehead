@@ -1,4 +1,5 @@
 #include <gc.h>
+#include "../src/types.h"
 #include "../src/util.h"
 #include "../src/character.h"
 #include <sys/socket.h>

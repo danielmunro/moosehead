@@ -23,7 +23,11 @@
 #include <time.h>
 #include <gc.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "game.h"
 #include "util.h"
 #include "description.h"
 #include "shop.h"

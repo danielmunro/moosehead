@@ -8,7 +8,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "merc.h"
+#include "types.h"
 #include "character.h"
 #include "comm.h"
 #include "handoff.h"

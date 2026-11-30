@@ -1,5 +1,6 @@
 #pragma once
 
+#include "paths.h"
 /*
  * Data structure for notes.
  */
@@ -47,3 +48,5 @@ void append_note(NOTE_DATA *pnote);
 bool start_long_edit(CHAR_DATA *ch, int limit, int type, char *base_str);
 void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type);
 void end_long_edit(CHAR_DATA *ch, char **result);
+
+#define MAX_NOTE_DESC 4096

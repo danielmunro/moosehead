@@ -22,7 +22,8 @@
 #include <gc.h>
 #include <stdlib.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
 #include "util.h"
 #include "olc.h"
 #include "description.h"

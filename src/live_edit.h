@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bits.h"
+
 /* Live edit defines */
 
 #define PLAN_ROOM 1
@@ -36,7 +38,6 @@
 #define PLAN_ITEM_PIT 32
 #define PLAN_MASK_OBJ 63
 #define PLAN_ITEM_HIDDEN 64
-
 #define PLAN_EXIT_CLOSABLE 1
 #define PLAN_EXIT_LOCKABLE 2
 #define PLAN_EXIT_NOPICK 4
@@ -148,3 +149,10 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation);
 void clear_string(char **str, char *new_str);
 void do_hedit(CHAR_DATA *ch, char *argument);
 void do_pedit(CHAR_DATA *ch, char *argument);
+
+#define EDITMODE_HALL (A)
+#define EDITMODE_PERSONAL (B)
+#define EDITMODE_DESC (C)
+#define EDITMODE_EDIT (D)
+#define EDITMODE_RULES (E)
+#define EDITMODE_CHARTER (F)

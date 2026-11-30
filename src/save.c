@@ -22,7 +22,12 @@
 #include <time.h>
 #include <stdlib.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "game.h"
+#include "gladiator.h"
 #include "util.h"
 #include "olc.h"
 #include "description.h"

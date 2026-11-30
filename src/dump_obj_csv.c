@@ -1,6 +1,8 @@
 #include <stdio.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
+#include "paths.h"
 #include "const.h"
 #include "character.h"
 #include "room.h"

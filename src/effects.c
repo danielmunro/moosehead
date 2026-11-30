@@ -21,7 +21,9 @@
 #include <string.h>
 #include <time.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
+#include "combat.h"
 #include "util.h"
 #include "const.h"
 #include "character.h"

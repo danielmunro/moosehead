@@ -22,7 +22,13 @@
 #include <time.h>
 #include <ctype.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "color.h"
+#include "game.h"
+#include "update.h"
 #include "util.h"
 #include "character.h"
 #include "area.h"

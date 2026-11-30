@@ -21,7 +21,10 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "types.h"
+#include "bits.h"
+#include "game.h"
 #include "util.h"
 #include "character.h"
 #include "area.h"

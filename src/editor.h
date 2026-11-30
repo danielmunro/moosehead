@@ -44,3 +44,12 @@ struct line_edit_data {
 };
 
 void do_line_editor(CHAR_DATA *ch, char *arg, DO_FUN *call_back);
+
+#define MAX_CUSTOM_DESC 1500
+#define LONG_EDIT_DESC 1 /* pedit or hedit long edit */
+#define LONG_EDIT_NOTE 2 /* Any kind of note */
+#define EDIT_TYPES 2     /* Update this as more are added, should be a count */
+#define LONG_EDIT_EDIT 1
+#define LONG_EDIT_NEWLINE 2
+#define LONG_EDIT_PARAGRAPH 4
+#define LONG_EDIT_DELETE 8

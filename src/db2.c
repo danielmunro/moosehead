@@ -7,7 +7,10 @@
 #include <sys/types.h>
 #include <sys/time.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
+#include "combat.h"
+#include "game.h"
 #include "util.h"
 #include "description.h"
 #include "character.h"

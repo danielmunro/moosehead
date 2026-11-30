@@ -7,7 +7,8 @@
 #include <ctype.h>
 #include <time.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
 #include "util.h"
 #include "character.h"
 #include "object.h"

@@ -19,7 +19,8 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
 #include "util.h"
 #include "db.h"
 #include "log.h"

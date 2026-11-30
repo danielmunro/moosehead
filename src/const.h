@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 /**
  ** HERBALIST KIT
  **
@@ -22,8 +24,6 @@ struct herb_type {
     int frequency;
     int addiction;
 };
-
-#include "types.h"
 
 struct improve_type {
     sh_int cost;
@@ -203,3 +203,19 @@ extern const struct race_type race_table[];
 extern const struct pc_race_type pc_race_table[];
 extern const struct material_type material_table[];
 extern const struct liq_type liq_table[];
+
+#define VNUM_HERB_SILK 0
+#define VNUM_HERB_COWSLIP 0
+#define VNUM_HERB_HENBANE 0
+#define VNUM_HERB_MOSS 0
+#define VNUM_HERB_MANTLE 0
+#define VNUM_HERB_NETTLE 0
+#define VNUM_HERB_CLARY 0
+#define VNUM_HERB_VALLEY 0
+#define VNUM_HERB_MANDRAKE 0
+#define VNUM_HERB_MOUNTAIN 0
+#define VNUM_HERB_LEEK 0
+#define VNUM_HERB_FLAX 0
+#define VNUM_HERB_NEEDLE 0
+#define VNUM_HERB_JOSHUA 0
+#define VNUM_HERB_NIGHTSHADE 0

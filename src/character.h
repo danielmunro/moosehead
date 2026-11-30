@@ -1,5 +1,8 @@
 #pragma once
 
+#include "types.h"
+
+#include "game.h"
 #include "util.h"
 
 /* for playing blackjack and other games */
@@ -15,8 +18,6 @@ struct card_data {
 #define SUIT_DIAMONDS 3
 
 #include "bits.h"
-
-#include "types.h"
 
 #include "editor.h"
 
@@ -489,7 +490,6 @@ struct gen_data {
 #define PLR_VAMP (I)
 #define PLR_WERE (J)
 #define PLR_MUMMY (O)
-
 #define PLR_NOOUTOFRANGE (K)
 #define PLR_WEAPONRY (L)
 
@@ -554,11 +554,9 @@ struct gen_data {
 #define IS_IMMORTAL(ch) (get_trust(ch) >= LEVEL_IMMORTAL)
 #define IS_TRUSTED(ch, level) (get_trust((ch)) >= (level))
 #define IS_AFFECTED(ch, sn) (IS_SET((ch)->affected_by, (sn)))
-
 #define IS_GOOD(ch) (ch->alignment >= 350)
 #define IS_EVIL(ch) (ch->alignment <= -350)
 #define IS_NEUTRAL(ch) (!IS_GOOD(ch) && !IS_EVIL(ch))
-
 #define IS_AWAKE(ch) (ch->position > POS_SLEEPING)
 #define GET_AC(ch, type)                                                       \
     ((ch)->armor[type] +                                                       \
@@ -571,7 +569,6 @@ struct gen_data {
     ((ch)->pcdata->second_hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
 #define GET_SECOND_DAMROLL(ch)                                                 \
     ((ch)->pcdata->second_damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
-
 #define WAIT_STATE wait_state
 #define DAZE_STATE(ch, npulse) ((ch)->daze = UMAX((ch)->daze, (npulse)))
 #define get_carry_weight(ch)                                                   \
@@ -583,3 +580,180 @@ struct gen_data {
 #define PERS(ch, looker, ooc)                                                  \
     (can_see(looker, ch, ooc) ? (IS_NPC(ch) ? ch->short_descr : ch->name)      \
                               : (IS_IMMORTAL(ch) ? "an Immortal" : "someone"))
+
+#define MAX_SAC_PNTS 300
+#define PC_LOWER_KILLS 0
+#define PC_EQUAL_KILLS 1
+#define PC_GREATER_KILLS 2
+#define PC_DEATHS 3
+#define PC_STOLEN_ITEMS 0
+#define PC_STOLEN_GOLD 1
+#define PC_SLICES 2
+#define ALL_KILLS 0
+#define REAL_KILLS 1
+#define CLASS_MAGE 0
+#define CLASS_CLERIC 1
+#define CLASS_THIEF 2
+#define CLASS_WARRIOR 3
+#define ICG_ADMIN 4
+#define ICG_JUDGE 3
+#define ICG_BUILD 2
+#define ICG_QUEST 1
+#define ICG_NONE 0
+#define PULSE_RECALL 1
+#define PULSE_STEALMERIT 2
+#define SAVE_FORTITUDE 0
+#define SAVE_REFLEX 1
+#define SAVE_WILLPOWER 2
+#define STAT_STR 0
+#define STAT_INT 1
+#define STAT_WIS 2
+#define STAT_DEX 3
+#define STAT_CON 4
+#define STAT_AGT 5
+#define STAT_END 6
+#define STAT_SOC 7
+#define MOB_VNUM_CLAN_GUARDIAN 14
+#define MOB_VNUM_INSANE_MIME 12
+#define MOB_VNUM_RAINBOW 13
+#define MOB_VNUM_POISON_EATER 3723
+#define MOB_VNUM_BOUNTY_ADMIN 8808
+#define MOB_VNUM_HASSAN 3011
+#define MOB_VNUM_FIDO 3090
+#define MOB_VNUM_CITYGUARD 3060
+#define MOB_VNUM_VAMPIRE 3404
+#define MOB_VNUM_PATROLMAN 2106
+#define GROUP_VNUM_TROLLS 2100
+#define GROUP_VNUM_OGRES 2101
+#define MOB_VNUM_CORPSE 2
+#define MOB_VNUM_SKEL_WAR 3
+#define MOB_VNUM_MIRROR_IMAGE 4
+#define MOB_VNUM_ELEM_FIRE 5
+#define MOB_VNUM_ELEM_AIR 6
+#define MOB_VNUM_ELEM_WATER 7
+#define MOB_VNUM_ELEM_EARTH 8
+#define MOB_VNUM_ELEM_SPIRIT 9
+#define MOB_VNUM_ELEM_ENERGY 10
+#define MOB_VNUM_WARHORSE 11
+#define MOB_VNUM_SPYMOUSE 12
+#define MOB_VNUM_KING_FIRE 22500
+#define MOB_VNUM_FIRE_1 22506
+#define MOB_VNUM_FIRE_2 22508
+#define MOB_VNUM_FIRE_3 22509
+#define MOB_VNUM_FIRE_SALAMANDER 22510
+#define MOB_VNUM_MAGMAN 22511
+#define MOB_VNUM_WATER_1 22553
+#define MOB_VNUM_WATER_2 22554
+#define MOB_VNUM_WATER_3 22555
+#define MOB_VNUM_ICE_DRAKE 22556
+#define MOB_VNUM_WATER_WIERD 22557
+#define VNUM_SINS_START 20000
+#define VNUM_SINS_END 20030
+#define ACT_IS_NPC (A)     /* Auto set for mobs    */
+#define ACT_SENTINEL (B)   /* Stays in one room    */
+#define ACT_SCAVENGER (C)  /* Picks up objects     */
+#define ACT_AGGRESSIVE (F) /* Attacks PC's         */
+#define ACT_STAY_AREA (G)  /* Won't leave area     */
+#define ACT_WIMPY (H)
+#define ACT_PET (I)      /* Auto set for pets    */
+#define ACT_TRAIN (J)    /* Can train PC's       */
+#define ACT_PRACTICE (K) /* Can practice PC's    */
+#define ACT_UNDEAD (O)
+#define ACT_IS_WEAPONSMITH (P)
+#define ACT_CLERIC (Q)
+#define ACT_MAGE (R)
+#define ACT_THIEF (S)
+#define ACT_WARRIOR (T)
+#define ACT_NOALIGN (U)
+#define ACT_NOPURGE (V)
+#define ACT_OUTDOORS (W)
+#define ACT_IS_ARMOURER (X)
+#define ACT_INDOORS (Y)
+#define ACT_MOUNT (Z)
+#define ACT_IS_HEALER (aa)
+#define ACT_GAIN (bb)
+#define ACT_UPDATE_ALWAYS (cc)
+#define ACT_IS_CHANGER (dd)
+#define ACT_NOTRANS (ee)
+#define OFF_AREA_ATTACK (A)
+#define OFF_BACKSTAB (B)
+#define OFF_BASH (C)
+#define OFF_BERSERK (D)
+#define OFF_DISARM (E)
+#define OFF_DODGE (F)
+#define OFF_FADE (G)
+#define OFF_FAST (H)
+#define OFF_KICK (I)
+#define OFF_KICK_DIRT (J)
+#define OFF_PARRY (K)
+#define OFF_RESCUE (L)
+#define OFF_TAIL (M)
+#define OFF_TRIP (N)
+#define OFF_CRUSH (O)
+#define ASSIST_ALL (P)
+#define ASSIST_ALIGN (Q)
+#define ASSIST_RACE (R)
+#define ASSIST_PLAYERS (S)
+#define ASSIST_GUARD (T)
+#define ASSIST_VNUM (U)
+#define OFF_CHARGE (V)
+#define ASSIST_ELEMENT (W)
+#define OFF_BANE_TOUCH (X)
+#define FORM_EDIBLE (A)
+#define FORM_POISON (B)
+#define FORM_MAGICAL (C)
+#define FORM_INSTANT_DECAY (D)
+#define FORM_OTHER (E) /* defined by material bit */
+#define FORM_ANIMAL (G)
+#define FORM_SENTIENT (H)
+#define FORM_UNDEAD (I)
+#define FORM_CONSTRUCT (J)
+#define FORM_MIST (K)
+#define FORM_INTANGIBLE (L)
+#define FORM_BIPED (M)
+#define FORM_CENTAUR (N)
+#define FORM_INSECT (O)
+#define FORM_SPIDER (P)
+#define FORM_CRUSTACEAN (Q)
+#define FORM_WORM (R)
+#define FORM_BLOB (S)
+#define FORM_MAMMAL (V)
+#define FORM_BIRD (W)
+#define FORM_REPTILE (X)
+#define FORM_SNAKE (Y)
+#define FORM_DRAGON (Z)
+#define FORM_AMPHIBIAN (aa)
+#define FORM_FISH (bb)
+#define FORM_COLD_BLOOD (cc)
+#define FORM_MINERAL (dd)
+#define PART_HEAD (A)
+#define PART_ARMS (B)
+#define PART_LEGS (C)
+#define PART_HEART (D)
+#define PART_BRAINS (E)
+#define PART_GUTS (F)
+#define PART_HANDS (G)
+#define PART_FEET (H)
+#define PART_FINGERS (I)
+#define PART_EAR (J)
+#define PART_EYE (K)
+#define PART_LONG_TONGUE (L)
+#define PART_EYESTALKS (M)
+#define PART_TENTACLES (N)
+#define PART_FINS (O)
+#define PART_WINGS (P)
+#define PART_TAIL (Q)
+#define PART_CLAWS (U)
+#define PART_FANGS (V)
+#define PART_HORNS (W)
+#define PART_SCALES (X)
+#define PART_TUSKS (Y)
+#define SEX_NEUTRAL 0
+#define SEX_MALE 1
+#define SEX_FEMALE 2
+#define SIZE_TINY 0
+#define SIZE_SMALL 1
+#define SIZE_MEDIUM 2
+#define SIZE_LARGE 3
+#define SIZE_HUGE 4
+#define SIZE_GIANT 5

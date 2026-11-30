@@ -22,7 +22,11 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "types.h"
+#include "bits.h"
+#include "color.h"
+#include "game.h"
 #include "util.h"
 #include "character.h"
 #include "affect.h"

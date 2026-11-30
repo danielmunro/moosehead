@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bits.h"
+
 #include "types.h"
 
 /*
@@ -66,7 +68,6 @@ struct descriptor_data {
 #define CON_TEMP_SMURF_PASSWORD 21
 #define CON_GET_SURNAME 22
 #define CON_PICK_STATS_DEFAULT 23
-
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128
@@ -103,3 +104,43 @@ void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2,
          int type, bool ooc);
 void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
              const void *arg2, int type, int min_pos, bool ooc);
+
+#define PAGELEN 22
+#define PNET_ON (A)
+#define PNET_PREFIX (B)
+#define PNET_DEATHS (C)
+#define PNET_BOUNTY (D)
+#define PNET_LEVELS (E)
+#define PNET_LOGINS (F)
+#define PNET_LINKS (G)
+#define PNET_NOTES (H)
+#define PNET_MATOOK (I)
+#define PNET_SHADEBOUNTY (J)
+#define WIZ_ON (A)
+#define WIZ_TICKS (B)
+#define WIZ_LOGINS (C)
+#define WIZ_SITES (D)
+#define WIZ_LINKS (E)
+#define WIZ_DEATHS (F)
+#define WIZ_RESETS (G)
+#define WIZ_MOBDEATHS (H)
+#define WIZ_FLAGS (I)
+#define WIZ_PENALTIES (J)
+#define WIZ_SACCING (K)
+#define WIZ_LEVELS (L)
+#define WIZ_SECURE (M)
+#define WIZ_SWITCHES (N)
+#define WIZ_SNOOPS (O)
+#define WIZ_RESTORE (P)
+#define WIZ_LOAD (Q)
+#define WIZ_NEWBIE (R)
+#define WIZ_PREFIX (S)
+#define WIZ_SPAM (T)
+#define WIZ_TRANSGRESSION (U)
+#define WIZ_OLC (V)
+#define PLR_RUFFIAN (W)
+#define WIZ_NOTES (X)
+#define WIZ_DEBUG (aa)
+#define WIZ_ALLNOTES (bb)
+#define WIZ_DEITYFAVOR (cc)
+#define WIZ_SHADEBOUNTY (dd) // 30

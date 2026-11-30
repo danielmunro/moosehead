@@ -23,7 +23,9 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-#include "merc.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
 #include "util.h"
 #include "character.h"
 #include "room.h"

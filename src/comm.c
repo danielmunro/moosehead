@@ -49,7 +49,10 @@
 #include <sys/resource.h>
 #include <fcntl.h>
 
-#include "merc.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "color.h"
 #include "util.h"
 #include "character.h"
 #include "area.h"

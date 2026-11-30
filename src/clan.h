@@ -138,3 +138,40 @@ CLAN_CHAR *find_char_clan(char *name);
 #define CLAN_CAN_EDIT (N)   /* Can edit or delete existing planned items */
 #define CLAN_CAN_PLACE (O)  /* Can place a planned item */
 #define CLAN_CAN_REMOVE (P) /* Can remove a placed item */
+#define MAX_RANK 5
+#define HALL_TYPE_NONE 0
+#define HALL_TYPE_BASIC 1
+#define HALL_TYPE_ADVANCED 2       /* These are flags */
+#define BASE_BONUS_TRIBUTE 2000000 /* 20000 tribute */
+#define CLAN_FILE_VERSION 2
+#define CLAN_ENEMY_SMALL 1
+#define CLAN_ENEMY_MEDIUM 2
+#define CLAN_ENEMY_LARGE 3
+#define CLAN_ENEMY_FIGHTER 4
+#define CLAN_ENEMY_CASTER 5
+#define CLAN_ENEMY_FLAGGED 6
+#define CLAN_ENEMY_UNFLAGGED 7
+#define CLAN_ENEMY_REMORTED 8
+#define CLAN_ENEMY_UNREMORTED 9
+#define CLAN_ENEMY_LAW 10
+#define CLAN_ENEMY_FAITH 11
+#define CLAN_ENEMY_GREED 12
+#define CLAN_ENEMY_MALICE 13
+#define CLAN_ENEMY_PEACE 14
+#define CLAN_ENEMY_CHAOS 15
+#define CLAN_ENEMY_GANG 16
+#define CLAN_TYPE_GANG 0
+#define CLAN_TYPE_LAW 1
+#define CLAN_TYPE_FAITH 2
+#define CLAN_TYPE_GREED 4
+#define CLAN_TYPE_MALICE 8
+#define CLAN_TYPE_PEACE 16
+#define CLAN_TYPE_CHAOS 32
+#define CLAN_LONER 1
+#define CLAN_OUTCAST 2
+#define GUARDIAN_ATTACK 1
+#define GUARDIAN_ASSIST 2
+#define GUARDIAN_FOLLOW 4
+#define GUARDIAN_SNEAK 8
+#define GUARDIAN_PEACE 16
+#define GUARDIAN_SENTINEL 32

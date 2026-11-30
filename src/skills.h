@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bits.h"
+
 #include "types.h"
 
 struct skill_type {
@@ -212,3 +214,22 @@ void gn_add(CHAR_DATA *ch, int gn);
 void gn_remove(CHAR_DATA *ch, int gn);
 void group_add(CHAR_DATA *ch, const char *name, bool deduct);
 void group_remove(CHAR_DATA *ch, const char *name);
+
+#define SS_SCRIBE (A)
+#define SS_OUT_OF_ROOM (B)
+#define SS_WAND (C)
+#define SS_STAFF (D)
+#define TRAP_SNARE 0
+#define TRAP_ALARM 1
+#define TRAP_CLAW 2
+#define TAR_IGNORE 0
+#define TAR_CHAR_OFFENSIVE 1
+#define TAR_CHAR_DEFENSIVE 2
+#define TAR_CHAR_SELF 3
+#define TAR_OBJ_INV 4
+#define TAR_OBJ_CHAR_DEF 5
+#define TAR_OBJ_CHAR_OFF 6
+#define TARGET_CHAR 0
+#define TARGET_OBJ 1
+#define TARGET_ROOM 2
+#define TARGET_NONE 3

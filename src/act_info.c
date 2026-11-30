@@ -25,7 +25,11 @@
 #include <ctype.h>
 #include <time.h>
 
-#include "merc.h"
+#include "combat.h"
+#include "types.h"
+#include "bits.h"
+#include "game.h"
+#include "live_edit.h"
 #include "util.h"
 #include "character.h"
 #include "area.h"

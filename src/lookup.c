@@ -19,7 +19,11 @@
 #include <stdio.h>
 #include <time.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
+#include "deity.h"
+#include "character.h"
+#include "game.h"
 #include "util.h"
 #include "object.h"
 #include "clan.h"

@@ -24,7 +24,12 @@
 #include <time.h>
 #include <gc.h>
 
-#include "merc.h"
+#include "paths.h"
+#include "types.h"
+#include "bits.h"
+#include "color.h"
+#include "game.h"
+#include "editor.h"
 #include "util.h"
 #include "character.h"
 #include "affect.h"

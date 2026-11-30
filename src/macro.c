@@ -28,7 +28,8 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "merc.h"
+#include "types.h"
+#include "bits.h"
 #include "character.h"
 #include "macro.h"
 #include "db.h"

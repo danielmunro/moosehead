@@ -1,5 +1,11 @@
 #pragma once
 
+#include "weather.h"
+#include "combat.h"
+#include "paths.h"
+#define MAX_KEY_HASH 1024
+#define MAX_SOCIALS 256
+
 #include "types.h"
 
 /*
