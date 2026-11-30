@@ -1,5 +1,6 @@
 #pragma once
 
+#include <time.h>
 #include "types.h"
 
 // New help code

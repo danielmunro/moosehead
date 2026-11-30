@@ -2,8 +2,6 @@
 
 #define MAX_STRING_LENGTH 4608
 
-#include <sys/time.h>
-#include <stdio.h>
 #include <stdbool.h>
 
 typedef short int sh_int;

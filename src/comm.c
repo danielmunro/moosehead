@@ -51,7 +51,6 @@
 
 #include "paths.h"
 #include "types.h"
-#include "bits.h"
 #include "color.h"
 #include "util.h"
 #include "character.h"

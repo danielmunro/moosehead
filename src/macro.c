@@ -29,7 +29,6 @@
 #include <time.h>
 
 #include "types.h"
-#include "bits.h"
 #include "character.h"
 #include "macro.h"
 #include "db.h"

@@ -1,7 +1,6 @@
 #include <stdio.h>
 
 #include "types.h"
-#include "bits.h"
 #include "paths.h"
 #include "const.h"
 #include "character.h"

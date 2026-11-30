@@ -22,7 +22,6 @@
 #include <time.h>
 
 #include "types.h"
-#include "bits.h"
 #include "combat.h"
 #include "util.h"
 #include "const.h"

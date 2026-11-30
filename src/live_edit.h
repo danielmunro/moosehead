@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdio.h>
 #include "types.h"
 
 #include "bits.h"

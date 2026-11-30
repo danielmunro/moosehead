@@ -22,11 +22,9 @@
 #include <stdlib.h>
 
 #include "types.h"
-#include "bits.h"
 #include "game.h"
 #include "util.h"
 #include "clan.h"
-#include "const.h"
 #include "character.h"
 #include "area.h"
 #include "affect.h"

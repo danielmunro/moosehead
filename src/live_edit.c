@@ -25,7 +25,6 @@
 
 #include "combat.h"
 #include "types.h"
-#include "bits.h"
 #include "editor.h"
 #include "util.h"
 #include "shop.h"

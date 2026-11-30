@@ -27,7 +27,6 @@
 
 #include "combat.h"
 #include "types.h"
-#include "bits.h"
 #include "game.h"
 #include "live_edit.h"
 #include "util.h"

@@ -29,7 +29,6 @@ This header file is not to be removed.
 #include <time.h>
 
 #include "types.h"
-#include "bits.h"
 #include "character.h"
 #include "comm.h"
 #include "handler.h"

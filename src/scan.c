@@ -22,7 +22,6 @@
 #include <time.h>
 
 #include "types.h"
-#include "bits.h"
 #include "character.h"
 #include "room.h"
 #include "comm.h"

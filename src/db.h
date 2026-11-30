@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdio.h>
 #include "weather.h"
 #include "combat.h"
 #include "paths.h"

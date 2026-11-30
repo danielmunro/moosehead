@@ -1,4 +1,5 @@
 #include <sys/types.h>
+#include <time.h>
 #include <sys/time.h>
 #include <stdio.h>
 #include <string.h>
@@ -7,7 +8,6 @@
 #include <unistd.h>
 
 #include "types.h"
-#include "bits.h"
 #include "util.h"
 #include "character.h"
 #include "affect.h"

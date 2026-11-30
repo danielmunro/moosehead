@@ -20,10 +20,8 @@
 #include <ctype.h>
 
 #include "types.h"
-#include "bits.h"
 #include "util.h"
 #include "db.h"
-#include "log.h"
 
 /*
  * Compare strings, case insensitive.

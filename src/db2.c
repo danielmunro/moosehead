@@ -8,7 +8,6 @@
 #include <sys/time.h>
 
 #include "types.h"
-#include "bits.h"
 #include "combat.h"
 #include "game.h"
 #include "util.h"
@@ -17,7 +16,6 @@
 #include "area.h"
 #include "affect.h"
 #include "object.h"
-#include "interp.h"
 #include "const.h"
 #include "db.h"
 #include "handler.h"

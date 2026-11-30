@@ -9,7 +9,6 @@
 #include <stdlib.h>
 
 #include "types.h"
-#include "bits.h"
 #include "update.h"
 #include "skills.h"
 #include "util.h"

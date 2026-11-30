@@ -21,7 +21,6 @@
 #include <stdlib.h>
 
 #include "types.h"
-#include "bits.h"
 #include "util.h"
 #include "character.h"
 #include "affect.h"

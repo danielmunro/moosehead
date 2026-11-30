@@ -22,7 +22,6 @@
 
 #include "combat.h"
 #include "types.h"
-#include "bits.h"
 #include "game.h"
 #include "util.h"
 #include "quest.h"

@@ -1,4 +1,5 @@
 #include <sys/stat.h>
+#include <stdio.h>
 #include "../src/character.h"
 #include "../src/comm.h"
 #include <sys/wait.h>

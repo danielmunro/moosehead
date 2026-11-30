@@ -24,7 +24,6 @@
 
 #include "paths.h"
 #include "types.h"
-#include "bits.h"
 #include "character.h"
 #include "dns.h"
 #include "comm.h"

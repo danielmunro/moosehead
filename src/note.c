@@ -24,9 +24,7 @@
 #include <time.h>
 #include <gc.h>
 
-#include "paths.h"
 #include "types.h"
-#include "bits.h"
 #include "color.h"
 #include "game.h"
 #include "editor.h"

@@ -26,7 +26,6 @@
 #include "combat.h"
 #include "paths.h"
 #include "types.h"
-#include "bits.h"
 #include "game.h"
 #include "gladiator.h"
 #include "util.h"

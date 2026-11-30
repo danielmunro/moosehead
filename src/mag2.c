@@ -25,7 +25,6 @@
 #include "combat.h"
 #include "paths.h"
 #include "types.h"
-#include "bits.h"
 #include "color.h"
 #include "game.h"
 #include "update.h"

@@ -1,4 +1,5 @@
 #include <gc.h>
+#include <stdio.h>
 #include "../src/const.h"
 #include "../src/character.h"
 #include "../src/room.h"
