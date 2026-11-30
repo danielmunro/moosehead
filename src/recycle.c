@@ -23,6 +23,9 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "util.h"
+#include "olc.h"
+#include "description.h"
 #include "character.h"
 #include "room.h"
 #include "area.h"

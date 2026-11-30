@@ -24,6 +24,8 @@
 #include <gc.h>
 
 #include "merc.h"
+#include "util.h"
+#include "description.h"
 #include "shop.h"
 #include "character.h"
 #include "area.h"

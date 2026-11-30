@@ -22,6 +22,9 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "util.h"
+#include "recipe.h"
+#include "quest.h"
 #include "shop.h"
 #include "character.h"
 #include "affect.h"

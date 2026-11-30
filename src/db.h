@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 /*
  * Structure for a social in the socials table.
  */

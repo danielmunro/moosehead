@@ -1,4 +1,5 @@
 #include <signal.h>
+#include "../src/util.h"
 #include "../src/const.h"
 #include "../src/character.h"
 #include "../src/area.h"

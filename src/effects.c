@@ -22,6 +22,7 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
 #include "const.h"
 #include "character.h"
 #include "room.h"

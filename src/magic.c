@@ -22,6 +22,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
+#include "bounty.h"
 #include "clan.h"
 #include "character.h"
 #include "area.h"

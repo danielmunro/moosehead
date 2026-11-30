@@ -24,6 +24,9 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "util.h"
+#include "recipe.h"
+#include "description.h"
 #include "character.h"
 #include "area.h"
 #include "affect.h"

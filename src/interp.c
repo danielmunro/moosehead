@@ -23,6 +23,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
+#include "quest.h"
 #include "character.h"
 #include "affect.h"
 #include "act_comm.h"

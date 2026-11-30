@@ -1,5 +1,28 @@
 #pragma once
 
+/**
+ ** HERBALIST KIT
+ **
+ ** Herbs have a frequency and source terrain type.
+ ** Frequencies are COMMON, UNCOMMON, and RARE.
+ ** Terrains where herbs can be gathered are
+ ** plains, mountains, hills, desert, and forest.
+ ** They also have an addiction rating, 0 being non
+ ** addictive, 100 being super-addictive.
+ **/
+
+#define FREQ_COMMON 0
+#define FREQ_UNCOMMON 1
+#define FREQ_RARE 2
+
+struct herb_type {
+    char *name;
+    int vnum;
+    int terrain;
+    int frequency;
+    int addiction;
+};
+
 #include "types.h"
 
 struct improve_type {

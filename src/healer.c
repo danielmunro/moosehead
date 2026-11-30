@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "util.h"
 #include "clan.h"
 #include "character.h"
 #include "room.h"

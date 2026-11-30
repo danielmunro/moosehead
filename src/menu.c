@@ -23,6 +23,7 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
 #include "character.h"
 #include "comm.h"
 #include "db.h"

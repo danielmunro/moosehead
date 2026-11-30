@@ -20,6 +20,7 @@
 #include <ctype.h>
 
 #include "merc.h"
+#include "util.h"
 #include "db.h"
 #include "log.h"
 

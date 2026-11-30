@@ -15,6 +15,7 @@
  *  around, comes around.                                                  *
  ***************************************************************************/
 
+#include "bits.h"
 #include "types.h"
 
 /*
@@ -95,7 +96,6 @@ Set Graphics Rendition:
 #define MAX_LOOT_ITEMS 4
 #define LEVEL_HERO (MAX_LEVEL - 9)
 #define LEVEL_IMMORTAL (MAX_LEVEL - 8)
-#define MAX_IN_RECIPE 20
 #define MAX_LIQUIDS 38
 
 #define PULSE_PER_SECOND 5
@@ -221,36 +221,6 @@ Set Graphics Rendition:
 #define CLAN_OUTCAST 2
 
 /*
- * Site ban structure.
- */
-
-struct vnum_range_data {
-    int min;
-    int max;
-    VNUM_RANGE_DATA *next;
-};
-
-struct buf_type {
-    BUFFER *next;
-    bool valid;
-    sh_int state; /* error state of the buffer */
-    sh_int size;  /* size in k */
-    char *string; /* buffer's string */
-};
-
-/* for playing blackjack and other games */
-struct card_data {
-    sh_int suit;
-    sh_int value;
-    int deck;
-};
-
-#define SUIT_CLUBS 0
-#define SUIT_HEARTS 1
-#define SUIT_SPADES 2
-#define SUIT_DIAMONDS 3
-
-/*
  * Time and weather stuff.
  */
 #define SUN_DARK 0
@@ -297,43 +267,6 @@ struct weather_data {
    MEM_DATA *next, *prev;
    char perm;
 }; */
-
-/*
- * Recipes to create items
- */
-
-struct recipe_data {
-    RECIPE_DATA *next;
-    int skill_sn;
-    int difficulty;
-    int recipe_num;
-    int vnum_container;
-    int vnum_complete;
-    int vnum_parts[MAX_IN_RECIPE];
-};
-
-/**
- ** HERBALIST KIT
- **
- ** Herbs have a frequency and source terrain type.
- ** Frequencies are COMMON, UNCOMMON, and RARE.
- ** Terrains where herbs can be gathered are
- ** plains, mountains, hills, desert, and forest.
- ** They also have an addiction rating, 0 being non
- ** addictive, 100 being super-addictive.
- **/
-
-#define FREQ_COMMON 0
-#define FREQ_UNCOMMON 1
-#define FREQ_RARE 2
-
-struct herb_type {
-    char *name;
-    int vnum;
-    int terrain;
-    int frequency;
-    int addiction;
-};
 
 /*
  * Per-class stuff.
@@ -434,43 +367,6 @@ struct kill_data {
 // Seven deadly sins, maybe eventually includes cardinal virtues
 #define VNUM_SINS_START 20000
 #define VNUM_SINS_END 20030
-
-/* RT ASCII conversions -- used so we can have letters in this file */
-
-#define A 1
-#define B 2
-#define C 4
-#define D 8
-#define E 16
-#define F 32
-#define G 64
-#define H 128
-
-#define I 256
-#define J 512
-#define K 1024
-#define L 2048
-#define M 4096
-#define N 8192
-#define O 16384
-#define P 32768
-
-#define Q 65536
-#define R 131072
-#define S 262144
-#define T 524288
-#define U 1048576
-#define V 2097152
-#define W 4194304
-#define X 8388608
-
-#define Y 16777216
-#define Z 33554432
-#define aa 67108864 /* doubled due to conflicts */
-#define bb 134217728
-#define cc 268435456
-#define dd 536870912
-#define ee 1073741824
 
 /*
  * SPELL SKILL BIT VECTORS
@@ -789,40 +685,6 @@ struct kill_data {
 #define GUARDIAN_PEACE 16
 #define GUARDIAN_SENTINEL 32
 
-/* Quest defines.  Not all quest functions use all defines. */
-#define QSTEP_MOVE 1
-#define QSTEP_WIN 2
-#define QSTEP_DRAW 3
-#define QSTEP_LOSE 4
-#define QSTEP_QUIT 5
-#define QSTEP_NPC_DEAD 6
-
-// Tasks are negative values but use the quest handler - DO NOT STORE IN quest_wins !!!
-#define TASK_POISON_EATER -1
-#define TASK_RAINBOW -2
-#define TASK_CLAN_GUARDIAN -3
-
-// Quests, increment QUEST_COUNT as more are added
-#define QUEST_MIME 0
-#define QUEST_BOUNTY_KILL 1
-#define QUEST_BOUNTY_CLAIM 2
-#define QUEST_UNKNOWN                                                          \
-    QUEST_COUNT // Yes, this changes - it just means we don't know which quest it is
-
-// These are referenced in this order (Including some logic/math) so if any
-// are added be sure to fix/update as needed
-#define BOUNTY_MOB_NAME 1
-#define BOUNTY_ROOM_NAME 2
-#define BOUNTY_ITEM_NAME 3
-#define BOUNTY_MOB_DESC 4
-#define BOUNTY_ROOM_DESC 5
-#define BOUNTY_ITEM_DESC 6
-
-#define BOUNTY_AWARD_STONE 1
-#define BOUNTY_AWARD_UPGRADED 2
-#define BOUNTY_AWARD_HARD 4
-#define BOUNTY_AWARD_DOWNGRADED 8
-
 /* DEBUG CODE - COMMENT OUT BEFORE LIVE */
 //#define DEITY_TRIAL_DEBUG_CODE
 
@@ -877,28 +739,10 @@ struct kill_data {
 #define WIZ_DEITYFAVOR (cc)
 #define WIZ_SHADEBOUNTY (dd) // 30
 
-// Difficulty descriptions for mob bounties
-#define BOUNTY_EASY 1
-#define BOUNTY_MEDIUM 2
-#define BOUNTY_HARD 3
-#define BOUNTY_VERYHARD 4
-#define BOUNTY_INSANE 5
-#define MAX_BOUNTY_LEVEL 5
-
 /*
  * Liquids.
  */
 #define LIQ_WATER 0
-
-/*
- * Extra description data for a room or object.
- */
-struct extra_descr_data {
-    EXTRA_DESCR_DATA *next; /* Next in list                     */
-    bool valid;
-    char *keyword;     /* Keyword in look/examine          */
-    char *description; /* What to see                      */
-};
 
 /*
  * Types of attacks.
@@ -939,22 +783,6 @@ struct extra_descr_data {
 #define TARGET_OBJ 1
 #define TARGET_ROOM 2
 #define TARGET_NONE 3
-
-/*
- * Utility macros.
- */
-#define IS_VALID(data) ((data) != NULL && (data)->valid)
-#define VALIDATE(data) ((data)->valid = true)
-#define INVALIDATE(data) ((data)->valid = false)
-#define UMIN(a, b) ((a) < (b) ? (a) : (b))
-#define UMAX(a, b) ((a) > (b) ? (a) : (b))
-#define URANGE(a, b, c) ((b) < (a) ? (a) : ((b) > (c) ? (c) : (b)))
-#define LOWER(c) ((c) >= 'A' && (c) <= 'Z' ? (c) + 'a' - 'A' : (c))
-#define UPPER(c) ((c) >= 'a' && (c) <= 'z' ? (c) + 'A' - 'a' : (c))
-#define IS_SET(flag, bit) ((flag) & (bit))
-#define SET_BIT(var, bit) ((var) |= (bit))
-#define REMOVE_BIT(var, bit) ((var) &= ~(bit))
-#define TOGGLE_BIT(var, bit) ((var) ^= (bit))
 
 /*
  * Data files used by the server.

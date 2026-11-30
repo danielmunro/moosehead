@@ -23,6 +23,7 @@
 #include <ctype.h>
 
 #include "merc.h"
+#include "util.h"
 #include "character.h"
 #include "area.h"
 #include "affect.h"

@@ -21,6 +21,7 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
 #include "character.h"
 #include "affect.h"
 #include "comm.h"

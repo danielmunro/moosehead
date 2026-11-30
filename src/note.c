@@ -25,6 +25,7 @@
 #include <gc.h>
 
 #include "merc.h"
+#include "util.h"
 #include "character.h"
 #include "affect.h"
 #include "act_info.h"

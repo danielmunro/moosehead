@@ -21,6 +21,9 @@
 #include <time.h>
 
 #include "merc.h"
+#include "util.h"
+#include "quest.h"
+#include "bounty.h"
 #include "character.h"
 #include "affect.h"
 #include "room.h"

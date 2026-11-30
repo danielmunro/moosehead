@@ -1,5 +1,21 @@
 #pragma once
 
+#include "util.h"
+
+/* for playing blackjack and other games */
+struct card_data {
+    sh_int suit;
+    sh_int value;
+    int deck;
+};
+
+#define SUIT_CLUBS 0
+#define SUIT_HEARTS 1
+#define SUIT_SPADES 2
+#define SUIT_DIAMONDS 3
+
+#include "bits.h"
+
 #include "types.h"
 
 #include "editor.h"
