@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 /*
  * Trade information for MudTrader 1.0
  */
