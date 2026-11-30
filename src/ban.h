@@ -1,5 +1,8 @@
 #pragma once
 
+#include "bits.h"
+#include "types.h"
+
 #define BAN_SUFFIX A
 #define BAN_PREFIX B
 #define BAN_NEWBIES C

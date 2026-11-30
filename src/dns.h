@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 struct dns_data {
     DNS_DATA *next;
     bool valid;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "character.h"
+
 #include "util.h"
 
 #include "bits.h"

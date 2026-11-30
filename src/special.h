@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 struct spec_type {
     char *name;            /* special function name */
     SPEC_FUN *function;    /* the function */

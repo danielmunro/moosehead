@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 #include "paths.h"
 /*
  * Data structure for notes.

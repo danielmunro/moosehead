@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 void do_deity_msg(char *msg, CHAR_DATA *ch);
 bool is_aligned(CHAR_DATA *ch);
 void log_deity_favor(CHAR_DATA *ch, CHAR_DATA *alt, int type);

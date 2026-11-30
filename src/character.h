@@ -1,5 +1,8 @@
 #pragma once
 
+#include "const.h"
+#include "handler.h"
+
 #include "types.h"
 
 #include "game.h"

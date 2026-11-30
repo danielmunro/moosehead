@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 #include "game.h"
 extern bool fLogAll;
 
