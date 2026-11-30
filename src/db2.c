@@ -8,6 +8,9 @@
 #include <sys/time.h>
 
 #include "merc.h"
+#include "character.h"
+#include "area.h"
+#include "affect.h"
 #include "object.h"
 #include "interp.h"
 #include "const.h"

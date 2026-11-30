@@ -21,6 +21,8 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "character.h"
+#include "const.h"
 #include "room.h"
 #include "tables.h"
 

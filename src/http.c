@@ -14,6 +14,8 @@
 #include <yuarel.h>
 
 #include "merc.h"
+#include "character.h"
+#include "help.h"
 #include "db.h"
 #include "comm.h"
 #include "const.h"

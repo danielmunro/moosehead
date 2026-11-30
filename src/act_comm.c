@@ -24,6 +24,8 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "room.h"
 #include "act_move.h"
 #include "act_comm.h"

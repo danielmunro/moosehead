@@ -21,6 +21,8 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "room.h"
 #include "act_comm.h"
 #include "comm.h"

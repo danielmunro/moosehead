@@ -31,6 +31,8 @@
 #include <stdio.h>
 #include <time.h>
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "room.h"
 #include "object.h"
 #include "live_edit.h"

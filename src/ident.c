@@ -29,6 +29,7 @@ This header file is not to be removed.
 #include <time.h>
 
 #include "merc.h"
+#include "character.h"
 #include "comm.h"
 #include "handler.h"
 #include "input.h"

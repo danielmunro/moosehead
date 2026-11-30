@@ -7,6 +7,8 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "clan.h"
 #include "room.h"
 #include "live_edit.h"

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 struct skill_type {
     char *name;                    /* Name of skill                */
     sh_int skill_level[MAX_CLASS]; /* Level needed by class        */

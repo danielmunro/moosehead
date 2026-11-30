@@ -1,5 +1,14 @@
 #pragma once
 
+#include "types.h"
+
+struct merit_tracker {
+    MERIT_TRACKER *next;
+    bool valid;
+    int amount;
+    int expire;
+};
+
 struct alliance_data {
     CLAN_DATA *clan;
     int duration;
@@ -81,6 +90,15 @@ struct clan_char {
     int lost_merit;
 };
 
+/*
+ * Clan Stat types.
+ */
+struct cstat_data {
+    CSTAT_DATA *next;
+    sh_int clan;
+    sh_int kills;
+};
+
 extern CLAN_DATA *clan_first;
 extern int cfunds[MAX_CLAN];
 
@@ -96,3 +114,25 @@ bool clan_kill_type(CHAR_DATA *killer, CHAR_DATA *victim);
 void remove_clan_member(CLAN_CHAR *cchar);
 void add_clan_member(CLAN_DATA *clan, CHAR_DATA *ch, int rank);
 CLAN_CHAR *find_char_clan(char *name);
+
+/*
+ * Clan flags for clan leader command "sanction"
+ */
+#define CLAN_NO_HALL (A)
+#define CLAN_NO_REGEN (B)
+#define CLAN_NO_HEALER (C)
+#define CLAN_NO_STORE (D)
+#define CLAN_NO_CHANNEL (E)
+#define CLAN_NO_SKILL_1 (F)
+#define CLAN_NO_SKILL_2 (G)
+#define CLAN_NO_PORTALS (H)
+#define CLAN_ALLOW_SANC (I)
+#define CLAN_PAB (J)
+#define CLAN_BEEN_ZEALOT (K)
+/* Fine grain control over clan hall building permissions */
+#define CLAN_CAN_BUILD                                                         \
+    (L) /* Set if any other permissions are set, or to just allow viewing */
+#define CLAN_CAN_CREATE (M) /* Can only edit a planned item they just created */
+#define CLAN_CAN_EDIT (N)   /* Can edit or delete existing planned items */
+#define CLAN_CAN_PLACE (O)  /* Can place a planned item */
+#define CLAN_CAN_REMOVE (P) /* Can remove a placed item */

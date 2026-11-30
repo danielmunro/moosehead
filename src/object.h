@@ -1,5 +1,7 @@
 #pragma once
 
+#include "types.h"
+
 /*
  * Values for containers (value[1]).
  * Used in #OBJECTS.

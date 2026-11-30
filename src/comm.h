@@ -1,5 +1,44 @@
 #pragma once
 
+#include "types.h"
+
+/*
+ * Descriptor (channel) structure.
+ */
+struct descriptor_data {
+    DESCRIPTOR_DATA *next;
+    DESCRIPTOR_DATA *snoop_by;
+    CHAR_DATA *character;
+    CHAR_DATA *original;
+    bool valid;
+    char *host;
+    sh_int descriptor;
+    sh_int connected;
+    bool fcommand;
+    char inbuf[4 * MAX_INPUT_LENGTH];
+    char incomm[MAX_INPUT_LENGTH];
+    char inlast[MAX_INPUT_LENGTH];
+    bool input_received;
+    int repeat;
+    int port;
+    int proxy_port;
+    char *outbuf;
+    char *name;
+    int outsize;
+    int outtop;
+    char *showstr_head;
+    char *showstr_point;
+};
+
+/*
+ * TO types for act.
+ */
+#define TO_ROOM 0
+#define TO_NOTVICT 1
+#define TO_VICT 2
+#define TO_CHAR 3
+#define TO_ALL 4
+
 /*
  * Connected state for a channel.
  */

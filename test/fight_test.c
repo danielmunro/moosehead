@@ -1,4 +1,7 @@
 #include <signal.h>
+#include "../src/const.h"
+#include "../src/character.h"
+#include "../src/area.h"
 #include "../src/room.h"
 #include "../src/object.h"
 #include "../src/db.h"

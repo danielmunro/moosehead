@@ -23,6 +23,13 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "character.h"
+#include "room.h"
+#include "area.h"
+#include "affect.h"
+#include "fight.h"
+#include "macro.h"
+#include "editor.h"
 #include "clan.h"
 #include "object.h"
 #include "note.h"

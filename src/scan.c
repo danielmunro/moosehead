@@ -22,6 +22,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "character.h"
+#include "room.h"
 #include "comm.h"
 #include "handler.h"
 #include "input.h"

@@ -1,5 +1,48 @@
 #pragma once
 
+#include "types.h"
+
+/*
+ * Exit data.
+ */
+struct exit_data {
+    EXIT_DATA *next;
+
+    union {
+        ROOM_INDEX_DATA *to_room;
+        sh_int vnum;
+    } u1;
+    long exit_info;
+    sh_int key;
+    char *keyword;
+};
+
+/*
+ * Room type.
+ */
+struct room_index_data {
+    ROOM_INDEX_DATA *next;
+    CHAR_DATA *people;
+    OBJ_DATA *contents;
+    EXTRA_DESCR_DATA *extra_descr;
+    AREA_DATA *area;
+    AFFECT_DATA *affected;
+    EXIT_DATA *exit[6];
+    sh_int obs_target;
+    char *name;
+    char *description;
+    char *owner;
+    sh_int vnum;
+    long room_flags;
+    sh_int light;
+    sh_int sector_type;
+    sh_int heal_rate;
+    sh_int mana_rate;
+    sh_int clan;
+    char *label;
+    long room_affects;
+};
+
 /*
  * Well known room virtual numbers.
  * Defined in #ROOMS.
@@ -126,3 +169,5 @@
 #define SECT_MAGELAB_INCREDIBLE 22
 #define SECT_ALTAR_INCREDIBLE 23
 #define SECT_MAX 24
+
+#define IS_OUTSIDE(ch) (!IS_SET((ch)->in_room->room_flags, ROOM_INDOORS))

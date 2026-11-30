@@ -24,6 +24,9 @@
 #include <ctype.h>
 
 #include "merc.h"
+#include "shop.h"
+#include "character.h"
+#include "area.h"
 #include "room.h"
 #include "object.h"
 #include "clan.h"

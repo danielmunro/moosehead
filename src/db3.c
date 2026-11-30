@@ -27,6 +27,10 @@
 #include <unistd.h>
 
 #include "merc.h"
+#include "shop.h"
+#include "character.h"
+#include "area.h"
+#include "affect.h"
 #include "skills.h"
 #include "room.h"
 #include "object.h"

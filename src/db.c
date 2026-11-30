@@ -28,6 +28,11 @@
 #include <gc.h>
 
 #include "merc.h"
+#include "shop.h"
+#include "character.h"
+#include "area.h"
+#include "affect.h"
+#include "help.h"
 #include "room.h"
 #include "object.h"
 #include "skills.h"

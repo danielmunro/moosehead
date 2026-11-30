@@ -22,6 +22,9 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "shop.h"
+#include "character.h"
+#include "affect.h"
 #include "room.h"
 #include "object.h"
 #include "act_info.h"

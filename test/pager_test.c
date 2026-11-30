@@ -1,4 +1,5 @@
 #include <gc.h>
+#include "../src/character.h"
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>

@@ -7,6 +7,8 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "character.h"
+#include "room.h"
 #include "act_info.h"
 #include "act_comm.h"
 #include "comm.h"

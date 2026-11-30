@@ -21,6 +21,8 @@
 #include <time.h>
 
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "comm.h"
 #include "db.h"
 #include "input.h"

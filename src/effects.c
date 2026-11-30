@@ -22,6 +22,10 @@
 #include <time.h>
 
 #include "merc.h"
+#include "const.h"
+#include "character.h"
+#include "room.h"
+#include "affect.h"
 #include "object.h"
 #include "skills.h"
 #include "act_obj.h"

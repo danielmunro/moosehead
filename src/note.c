@@ -25,6 +25,8 @@
 #include <gc.h>
 
 #include "merc.h"
+#include "character.h"
+#include "affect.h"
 #include "act_info.h"
 #include "act_wiz.h"
 #include "clan.h"

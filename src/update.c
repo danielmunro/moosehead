@@ -21,6 +21,9 @@
 #include <time.h>
 
 #include "merc.h"
+#include "character.h"
+#include "area.h"
+#include "affect.h"
 #include "room.h"
 #include "object.h"
 #include "clan.h"

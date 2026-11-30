@@ -22,6 +22,11 @@
 #include <stdlib.h>
 
 #include "merc.h"
+#include "clan.h"
+#include "const.h"
+#include "character.h"
+#include "area.h"
+#include "affect.h"
 #include "room.h"
 #include "object.h"
 #include "skills.h"
