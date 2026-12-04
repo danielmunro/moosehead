@@ -5,4 +5,3 @@ A targeted review identified several helpers that overlap with C or POSIX librar
 ## Similar helpers with different responsibilities
 
 - `is_number` in `src/input.c` overlaps with validation using `strtol`, but checks syntax rather than converting a value or checking its range. It currently accepts a bare `+` or `-`; investigate whether callers expect that behavior before changing it.
-- `str_to_lower` in `src/string_util.c` applies character conversion across a string. Standard C has no equivalent whole-string lowercase function, so a loop remains appropriate.
