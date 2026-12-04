@@ -1471,7 +1471,7 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             KEY("InvisLevel", ch->invis_level, fread_number(fp));
             KEY("Inco", ch->incog_level, fread_number(fp));
             KEY("Invi", ch->invis_level, fread_number(fp));
-            if (!str_prefix(word, "IMC") || !str_prefix(word, "ICEL")) {
+            if (str_prefix(word, "IMC") || str_prefix(word, "ICEL")) {
                 fread_flag(fp); /* advance the file pointer */
                 break;
             }

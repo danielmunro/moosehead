@@ -1065,10 +1065,10 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
             amount = 0;
         egg_deposit = amount; /* Deposit both */
         brick_deposit = amount;
-    } else if (!str_prefix(arg, "eggs")) {
+    } else if (str_prefix(arg, "eggs")) {
         egg_deposit = amount;
         brick_deposit = -1; /* No bricks */
-    } else if (!str_prefix(arg, "bricks")) {
+    } else if (str_prefix(arg, "bricks")) {
         egg_deposit = -1; /* No eggs */
         brick_deposit = amount;
     } else {
@@ -1215,10 +1215,10 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
             amount = 0;
         egg_withdraw = amount; /* Withdraw both */
         brick_withdraw = amount;
-    } else if (!str_prefix(arg, "eggs")) {
+    } else if (str_prefix(arg, "eggs")) {
         egg_withdraw = amount;
         brick_withdraw = -1; /* No bricks */
-    } else if (!str_prefix(arg, "bricks")) {
+    } else if (str_prefix(arg, "bricks")) {
         egg_withdraw = -1; /* No eggs */
         brick_withdraw = amount;
     } else {
@@ -1789,7 +1789,7 @@ void do_unlink(CHAR_DATA *ch, char *argument) {
         //    send_to_char("That item is not linked to you.\n\r", ch);
         return;
     }
-    if (argument[0] != '\0' && !str_prefix(argument, "override"))
+    if (argument[0] != '\0' && str_prefix(argument, "override"))
         override = true;
     switch (obj->rarity) {
     default:
@@ -2032,21 +2032,21 @@ void do_search(CHAR_DATA *ch, char *argument) {
     if (arg2[0] != '\0') {
         int basic_type, lore_type;
         /* Lore improves the accuracy of your filter */
-        if (!str_prefix(arg2, "all"))
+        if (str_prefix(arg2, "all"))
             basic_type = lore_type = RARITY_ALL;
-        else if (!str_prefix(arg2, "stock")) {
+        else if (str_prefix(arg2, "stock")) {
             lore_type = RARITY_STOCK;
             basic_type = RARITY_STOCK | RARITY_COMMON;
-        } else if (!str_prefix(arg2, "common")) {
+        } else if (str_prefix(arg2, "common")) {
             lore_type = RARITY_COMMON;
             basic_type = RARITY_STOCK | RARITY_COMMON;
-        } else if (!str_prefix(arg2, "uncommon")) {
+        } else if (str_prefix(arg2, "uncommon")) {
             lore_type = RARITY_UNCOMMON;
             basic_type = RARITY_UNCOMMON | RARITY_RARE | RARITY_IMPOSSIBLE;
-        } else if (!str_prefix(arg2, "rare")) {
+        } else if (str_prefix(arg2, "rare")) {
             lore_type = RARITY_RARE | RARITY_IMPOSSIBLE;
             basic_type = RARITY_UNCOMMON | RARITY_RARE | RARITY_IMPOSSIBLE;
-        } else if (!str_prefix(arg2, "gem"))
+        } else if (str_prefix(arg2, "gem"))
             lore_type = basic_type = RARITY_GEM;
         else {
             send_to_char("Unknown type. Optional types are all, stock, common, "
@@ -2502,7 +2502,7 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        if (!str_cmp(arg1, "all") && str_prefix("all.", arg1)) {
+        if (!str_cmp(arg1, "all") && !str_prefix("all.", arg1)) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {
@@ -2599,7 +2599,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
     }
 
     if (arg2[0] == '\0') {
-        if (!str_cmp(arg1, "all") && str_prefix("all.", arg1)) {
+        if (!str_cmp(arg1, "all") && !str_prefix("all.", arg1)) {
             /* 'get obj' */
             obj = get_obj_list(ch, arg1, ch->in_room->contents);
             if (obj == NULL) {
@@ -2702,7 +2702,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
         }
     } else {
         /* 'get ... container' */
-        if (str_cmp(arg2, "all") || !str_prefix("all.", arg2)) {
+        if (str_cmp(arg2, "all") || str_prefix("all.", arg2)) {
             send_to_char("You can't do that.\n\r", ch);
             return;
         }
@@ -2789,7 +2789,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        if (!str_cmp(arg1, "all") && str_prefix("all.", arg1)) {
+        if (!str_cmp(arg1, "all") && !str_prefix("all.", arg1)) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {
@@ -2857,7 +2857,7 @@ void do_put(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (str_cmp(arg2, "all") || !str_prefix("all.", arg2)) {
+    if (str_cmp(arg2, "all") || str_prefix("all.", arg2)) {
         send_to_char("You can't do that.\n\r", ch);
         return;
     }
@@ -2885,7 +2885,7 @@ void do_put(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!str_cmp(arg1, "all") && str_prefix("all.", arg1)) {
+    if (!str_cmp(arg1, "all") && !str_prefix("all.", arg1)) {
         /* 'put obj container' */
         if ((obj = get_obj_carry(ch, arg1)) == NULL) {
             send_to_char("You do not have that item.\n\r", ch);
@@ -3121,7 +3121,7 @@ void do_drop(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!str_cmp(arg, "all") && str_prefix("all.", arg)) {
+    if (!str_cmp(arg, "all") && !str_prefix("all.", arg)) {
         /* 'drop obj' */
         if ((obj = get_obj_carry(ch, arg)) == NULL) {
             send_to_char("You do not have that item.\n\r", ch);
@@ -7627,7 +7627,7 @@ void do_newloot(CHAR_DATA *ch, char *argument) {
         }
     }
 
-        if (!str_cmp(arg1, "all") && str_prefix("all.", arg1)) {
+        if (!str_cmp(arg1, "all") && !str_prefix("all.", arg1)) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {

@@ -3577,7 +3577,7 @@ bool check_parse_surname(char *name) {
     }
 
     if (!str_cmp(capitalize(name), "Rusty") &&
-        (!str_prefix("rusty", name) || !str_suffix("rusty", name)))
+        (str_prefix("rusty", name) || str_suffix("rusty", name)))
         return false;
 
     /*
@@ -3674,7 +3674,7 @@ bool check_parse_name(char *name) {
     }
 
     if (!str_cmp(capitalize(name), "Rusty") &&
-        (!str_prefix("rusty", name) || !str_suffix("rusty", name)))
+        (str_prefix("rusty", name) || str_suffix("rusty", name)))
         return false;
 
     /*

@@ -66,7 +66,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
 
     argument = one_argument(argument, arg1);
     if (arg1[0]) {
-        if (!str_prefix(arg1, "stat")) {
+        if (str_prefix(arg1, "stat")) {
             int t;
 
             argument = one_argument(argument, arg1);
@@ -95,7 +95,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             }
             return;
         }
-        if (!str_prefix(arg1, "add")) {
+        if (str_prefix(arg1, "add")) {
             int min_vnum, max_vnum;
             argument = one_argument(argument, arg1);
             victim = get_char_world(ch, arg1);
@@ -142,7 +142,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             send_to_char(buf, ch);
             return;
         }
-        if (!str_prefix(arg1, "remove")) {
+        if (str_prefix(arg1, "remove")) {
             int t, remove;
 
             argument = one_argument(argument, arg1);
@@ -1878,7 +1878,7 @@ void edit_room_create_dir(CHAR_DATA *ch, char *arg) {
     char buf[MAX_STRING_LENGTH];
 
     for (t = 0; t < 6; t++) {
-        if (!str_prefix(arg, dir_table[t])) {
+        if (str_prefix(arg, dir_table[t])) {
             ch->pcdata->edit.exit = t;
             sprintf(buf, "Selected:  %s\n\r", dir_table[t]);
             send_to_char(buf, ch);
@@ -1894,7 +1894,7 @@ void edit_room_create_dir(CHAR_DATA *ch, char *arg) {
         }
     }
 
-    if (!str_prefix(arg, "none")) {
+    if (str_prefix(arg, "none")) {
         ch->pcdata->interp_fun = do_menu;
         send_to_char("Selected:  None\n\r", ch);
         if (create_room(ch, NULL, 0)) {
@@ -2134,7 +2134,7 @@ void edit_room_door_select(CHAR_DATA *ch, char *arg) {
     char buf[MAX_STRING_LENGTH];
 
     for (t = 0; t < 6; t++) {
-        if (!str_prefix(arg, dir_table[t])) {
+        if (str_prefix(arg, dir_table[t])) {
             ch->pcdata->edit.exit = t;
             sprintf(buf, "Selected:  %s\n\r", dir_table[t]);
             send_to_char(buf, ch);
@@ -2463,7 +2463,7 @@ void edit_room_extend_add(CHAR_DATA *ch, char *arg) {
     prev_ed = NULL;
     first_ed = ed = ch->pcdata->edit.room->extra_descr;
     while (ed) {
-        if (!str_prefix(arg, ed->keyword)) {
+        if (str_prefix(arg, ed->keyword)) {
             if (prev_ed) {
                 prev_ed->next = ed->next;
                 ed->next = first_ed;
@@ -2499,7 +2499,7 @@ void edit_room_extend_rem(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
     ed = ch->pcdata->edit.room->extra_descr;
     while (ed) {
-        if (!str_prefix(arg, ed->keyword)) {
+        if (str_prefix(arg, ed->keyword)) {
             if (prev_ed) {
                 prev_ed->next = ed->next;
             } else {
@@ -3094,17 +3094,17 @@ void edit_mob_attack(CHAR_DATA *ch, int num) {
 
 void edit_mob_sex(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
-    if (!str_prefix(arg, "male")) {
+    if (str_prefix(arg, "male")) {
         send_to_char("Sex set to male.\n\r>  ", ch);
         ch->pcdata->edit.mob->sex = SEX_MALE;
         return;
     }
-    if (!str_prefix(arg, "female")) {
+    if (str_prefix(arg, "female")) {
         send_to_char("Sex set to female.\n\r>  ", ch);
         ch->pcdata->edit.mob->sex = SEX_FEMALE;
         return;
     }
-    if (!str_prefix(arg, "nosex")) {
+    if (str_prefix(arg, "nosex")) {
         send_to_char("Sex set to sexless.\n\r>  ", ch);
         ch->pcdata->edit.mob->sex = SEX_NEUTRAL;
         return;
@@ -4504,7 +4504,7 @@ void edit_obj_extend_add(CHAR_DATA *ch, char *arg) {
     prev_ed = NULL;
     first_ed = ed = ch->pcdata->edit.obj->extra_descr;
     while (ed) {
-        if (!str_prefix(arg, ed->keyword)) {
+        if (str_prefix(arg, ed->keyword)) {
             if (prev_ed) {
                 prev_ed->next = ed->next;
                 ed->next = first_ed;
@@ -4540,7 +4540,7 @@ void edit_obj_extend_rem(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
     ed = ch->pcdata->edit.obj->extra_descr;
     while (ed) {
-        if (!str_prefix(arg, ed->keyword)) {
+        if (str_prefix(arg, ed->keyword)) {
             if (prev_ed) {
                 prev_ed->next = ed->next;
             } else {

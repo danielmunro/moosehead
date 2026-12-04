@@ -1383,7 +1383,7 @@ void char_update(void) {
                 ch->zone != ch->in_room->area && ch->desc == NULL &&
                 ch->fighting == NULL && !IS_AFFECTED(ch, AFF_CHARM) &&
                 (number_percent() < 5 ||
-                 (!str_prefix("spec_guard", spec_name(ch->spec_fun)) &&
+                 (str_prefix("spec_guard", spec_name(ch->spec_fun)) &&
                   number_percent() < 33)) &&
                 !ch->in_room->area->freeze &&
                 ch->in_room != get_room_index(ROOM_VNUM_LIMBO) &&

@@ -196,7 +196,7 @@ SPEC_FUN *spec_lookup(const char *name) {
 
     for (i = 0; spec_table[i].name != NULL; i++) {
         if (LOWER(name[0]) == LOWER(spec_table[i].name[0]) &&
-            !str_prefix(name, spec_table[i].name))
+            str_prefix(name, spec_table[i].name))
             return spec_table[i].function;
     }
 
@@ -576,7 +576,7 @@ bool spec_rabbit(CHAR_DATA *ch) {
         for (cmd = 0; social_table[cmd].name[0] != '\0'; cmd++) {
             strcpy(social, "slap");
             if (social[0] == social_table[cmd].name[0] &&
-                !str_prefix(social, social_table[cmd].name))
+                str_prefix(social, social_table[cmd].name))
                 break;
         }
 
@@ -4061,7 +4061,7 @@ bool spec_insane_mime(CHAR_DATA *mime) {
                     if (target) { // We have a player target now
                         for (i = 0; i < social_count; i++) {
                             if ('b' == social_table[i].name[0] &&
-                                !str_prefix("bow", social_table[i].name))
+                                str_prefix("bow", social_table[i].name))
                                 break;
                         }
                         if (i == social_count) { // Failed to find a social

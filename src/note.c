@@ -920,7 +920,7 @@ void do_text(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!str_prefix(arg, "clear")) {
+    if (str_prefix(arg, "clear")) {
         ch->pcdata->edit_str[0] = '\0';
         ch->pcdata->edit_count = 0;
         ch->pcdata->edit_len = 0;
@@ -928,14 +928,14 @@ void do_text(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!str_prefix(arg, "show")) {
+    if (str_prefix(arg, "show")) {
         send_to_char("Current text:\n\r", ch);
         send_to_char(ch->pcdata->edit_str, ch);
         send_to_char("\n\r", ch);
         return;
     }
 
-    if (!str_prefix(arg, ">")) {
+    if (str_prefix(arg, ">")) {
         if (argument[0] == '\0') {
             send_to_char("You must provide text to append.\n\r", ch);
             return;
@@ -1027,7 +1027,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     argument = one_argument(argument, arg);
     smash_tilde(argument);
 
-    if (arg[0] == '\0' || !str_prefix(arg, "read")) {
+    if (arg[0] == '\0' || str_prefix(arg, "read")) {
         bool fAll;
 
         if (str_cmp(argument, "all")) {
@@ -1035,7 +1035,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
             anum = 0;
         }
 
-        else if (argument[0] == '\0' || !str_prefix(argument, "next"))
+        else if (argument[0] == '\0' || str_prefix(argument, "next"))
         /* read next unread note */
         {
             vnum = 0;
@@ -1091,7 +1091,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "list")) {
+    if (str_prefix(arg, "list")) {
         vnum = 0;
         buf2[0] = '\0';
         for (pnote = *list; pnote != NULL; pnote = pnote->next) {
@@ -1123,7 +1123,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "remove")) {
+    if (str_prefix(arg, "remove")) {
         if (!is_number(argument)) {
             send_to_char("Note remove which number?\n\r", ch);
             return;
@@ -1144,7 +1144,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "delete") && get_trust(ch) >= MAX_LEVEL - 1) {
+    if (str_prefix(arg, "delete") && get_trust(ch) >= MAX_LEVEL - 1) {
         if (!is_number(argument)) {
             send_to_char("Note delete which number?\n\r", ch);
             return;
@@ -1165,7 +1165,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "catchup")) {
+    if (str_prefix(arg, "catchup")) {
         switch (type) {
         case NOTE_NOTE:
             ch->pcdata->last_note = current_time;
@@ -1214,7 +1214,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, ">")) {
+    if (str_prefix(arg, ">")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
             send_to_char("You already have a different note in progress.\n\r",
@@ -1263,7 +1263,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "subject")) {
+    if (str_prefix(arg, "subject")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
             send_to_char("You already have a different note in progress.\n\r",
@@ -1277,7 +1277,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "to")) {
+    if (str_prefix(arg, "to")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
             send_to_char("You already have a different note in progress.\n\r",
@@ -1297,7 +1297,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "clear")) {
+    if (str_prefix(arg, "clear")) {
         if (ch->pnote != NULL) {
             free_note(ch->pnote);
             ch->pnote = NULL;
@@ -1307,7 +1307,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "show")) {
+    if (str_prefix(arg, "show")) {
         if (ch->pnote == NULL) {
             send_to_char("You have no note in progress.\n\r", ch);
             return;
@@ -1328,7 +1328,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         return;
     }
 
-    if (!str_prefix(arg, "post") || !str_prefix(arg, "send")) {
+    if (str_prefix(arg, "post") || str_prefix(arg, "send")) {
         char *strtime;
 
         /*

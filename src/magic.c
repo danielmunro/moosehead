@@ -193,7 +193,7 @@ int skill_lookup(const char *name) {
         if (skill_table[sn].name == NULL)
             break;
         if (LOWER(name[0]) == LOWER(skill_table[sn].name[0]) &&
-            !str_prefix(name, skill_table[sn].name))
+            str_prefix(name, skill_table[sn].name))
             return sn;
     }
 
@@ -211,7 +211,7 @@ int find_spell(CHAR_DATA *ch, const char *name) {
         if (skill_table[sn].name == NULL)
             break;
         if (LOWER(name[0]) == LOWER(skill_table[sn].name[0]) &&
-            !str_prefix(name, skill_table[sn].name)) {
+            str_prefix(name, skill_table[sn].name)) {
             if (found == -1)
                 found = sn;
             if (ch->level >= skill_level(ch, sn) && ch->pcdata->learned[sn] > 0)
@@ -301,7 +301,7 @@ void say_spell(CHAR_DATA *ch, int sn) {
     buf[0] = '\0';
     for (pName = skill_table[sn].name; *pName != '\0'; pName += length) {
         for (iSyl = 0; (length = strlen(syl_table[iSyl].old)) != 0; iSyl++) {
-            if (!str_prefix(syl_table[iSyl].old, pName)) {
+            if (str_prefix(syl_table[iSyl].old, pName)) {
                 strcat(buf, syl_table[iSyl].new);
                 break;
             }
@@ -7695,7 +7695,7 @@ void write_spell(CHAR_DATA *ch, int sn) {
     buf[0] = '\0';
     for (pName = skill_table[sn].name; *pName != '\0'; pName += length) {
         for (iSyl = 0; (length = strlen(syl_table[iSyl].old)) != 0; iSyl++) {
-            if (!str_prefix(syl_table[iSyl].old, pName)) {
+            if (str_prefix(syl_table[iSyl].old, pName)) {
                 strcat(buf, syl_table[iSyl].new);
                 break;
             }

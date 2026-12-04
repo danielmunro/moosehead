@@ -38,7 +38,7 @@ void substitute_alias(DESCRIPTOR_DATA *d, char *argument) {
     ch = d->original ? d->original : d->character;
 
     if (IS_NPC(ch) || ch->pcdata->alias[0] == NULL ||
-        !str_prefix(argument, "alias") || !str_prefix(argument, "una")) {
+        str_prefix(argument, "alias") || str_prefix(argument, "una")) {
         interpret(d->character, argument);
         return;
     }
@@ -50,7 +50,7 @@ void substitute_alias(DESCRIPTOR_DATA *d, char *argument) {
         if (ch->pcdata->alias[alias] == NULL)
             break;
 
-        if (!str_prefix(ch->pcdata->alias[alias], argument)) {
+        if (str_prefix(ch->pcdata->alias[alias], argument)) {
             point = one_argument(argument, name);
             if (!strcmp(ch->pcdata->alias[alias], name)) {
                 buf[0] = '\0';
@@ -115,7 +115,7 @@ void do_alias(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!str_prefix("una", arg) || str_cmp("alias", arg)) {
+    if (str_prefix("una", arg) || str_cmp("alias", arg)) {
         send_to_char("Sorry, that word is reserved.\n\r", ch);
         return;
     }

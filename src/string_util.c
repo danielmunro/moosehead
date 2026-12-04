@@ -47,70 +47,58 @@ bool str_cmp(const char *astr, const char *bstr) {
     return strcasecmp(astr, bstr) == 0;
 }
 
-/*
- * Compare strings, case insensitive, for prefix matching.
- * Return true if astr not a prefix of bstr
- *   (compatibility with historical functions).
- */
+/* Return true if astr is a case-insensitive prefix of bstr. */
 bool str_prefix(const char *astr, const char *bstr) {
     if (astr == NULL) {
         bug("Strn_cmp: null astr.", 0);
-        return true;
+        return false;
     }
 
     if (bstr == NULL) {
         bug("Strn_cmp: null bstr.", 0);
-        return true;
+        return false;
     }
 
     for (; *astr; astr++, bstr++) {
-        if (LOWER(*astr) != LOWER(*bstr))
-            return true;
-    }
-
-    return false;
-}
-
-/*
- * Compare strings, case insensitive, for match anywhere.
- * Returns true if astr not part of bstr.
- *   (compatibility with historical functions).
- */
-bool str_infix(const char *astr, const char *bstr) {
-    int sstr1;
-    int sstr2;
-    int ichar;
-    char c0;
-
-    if ((c0 = LOWER(astr[0])) == '\0')
-        return false;
-
-    sstr1 = strlen(astr);
-    sstr2 = strlen(bstr);
-
-    for (ichar = 0; ichar <= sstr2 - sstr1; ichar++) {
-        if (c0 == LOWER(bstr[ichar]) && !str_prefix(astr, bstr + ichar))
+        if (LOWER(*astr) != LOWER(*bstr)) {
             return false;
+        }
     }
 
     return true;
 }
 
-/*
- * Compare strings, case insensitive, for suffix matching.
- * Return true if astr not a suffix of bstr
- *   (compatibility with historical functions).
- */
-bool str_suffix(const char *astr, const char *bstr) {
-    int sstr1;
-    int sstr2;
+/* Return true if astr occurs in bstr, ignoring case. */
+bool str_infix(const char *astr, const char *bstr) {
+    size_t sstr1;
+    size_t sstr2;
+    char c0;
+
+    if ((c0 = LOWER(astr[0])) == '\0') {
+        return true;
+    }
 
     sstr1 = strlen(astr);
     sstr2 = strlen(bstr);
-    if (sstr1 <= sstr2 && str_cmp(astr, bstr + sstr2 - sstr1))
+
+    if (sstr1 > sstr2) {
         return false;
-    else
-        return true;
+    }
+    for (size_t i = 0; i <= sstr2 - sstr1; i++) {
+        if (c0 == LOWER(bstr[i]) && str_prefix(astr, bstr + i)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/* Return true if astr is a case-insensitive suffix of bstr. */
+bool str_suffix(const char *astr, const char *bstr) {
+    size_t sstr1 = strlen(astr);
+    size_t sstr2 = strlen(bstr);
+
+    return sstr1 <= sstr2 && str_cmp(astr, bstr + sstr2 - sstr1);
 }
 
 /*

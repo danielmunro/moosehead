@@ -433,7 +433,7 @@ int race_lookup(const char *name) {
 
     for (race = 0; race_table[race].name != NULL; race++) {
         if (LOWER(name[0]) == LOWER(race_table[race].name[0]) &&
-            !str_prefix(name, race_table[race].name))
+            str_prefix(name, race_table[race].name))
             return race;
     }
 
@@ -445,7 +445,7 @@ int liq_lookup(const char *name) {
 
     for (liq = 0; liq_table[liq].liq_name != NULL; liq++) {
         if (LOWER(name[0]) == LOWER(liq_table[liq].liq_name[0]) &&
-            !str_prefix(name, liq_table[liq].liq_name))
+            str_prefix(name, liq_table[liq].liq_name))
             return liq;
     }
 
@@ -457,7 +457,7 @@ int weapon_lookup(const char *name) {
 
     for (type = 0; weapon_table[type].name != NULL; type++) {
         if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) &&
-            !str_prefix(name, weapon_table[type].name))
+            str_prefix(name, weapon_table[type].name))
             return type;
     }
 
@@ -469,7 +469,7 @@ int weapon_type(const char *name) {
 
     for (type = 0; weapon_table[type].name != NULL; type++) {
         if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) &&
-            !str_prefix(name, weapon_table[type].name))
+            str_prefix(name, weapon_table[type].name))
             return weapon_table[type].type;
     }
 
@@ -489,7 +489,7 @@ int item_lookup(const char *name) {
 
     for (type = 0; item_table[type].name != NULL; type++) {
         if (LOWER(name[0]) == LOWER(item_table[type].name[0]) &&
-            !str_prefix(name, item_table[type].name))
+            str_prefix(name, item_table[type].name))
             return item_table[type].type;
     }
 
@@ -519,7 +519,7 @@ int attack_lookup(const char *name) {
 
     for (att = 0; attack_table[att].name != NULL; att++) {
         if (LOWER(name[0]) == LOWER(attack_table[att].name[0]) &&
-            !str_prefix(name, attack_table[att].name))
+            str_prefix(name, attack_table[att].name))
             return att;
     }
 
@@ -532,7 +532,7 @@ long wiznet_lookup(const char *name) {
 
     for (flag = 0; wiznet_table[flag].name != NULL; flag++) {
         if (LOWER(name[0]) == LOWER(wiznet_table[flag].name[0]) &&
-            !str_prefix(name, wiznet_table[flag].name))
+            str_prefix(name, wiznet_table[flag].name))
             return flag;
     }
 
@@ -545,7 +545,7 @@ long pnet_lookup(const char *name) {
 
     for (flag = 0; pnet_table[flag].name != NULL; flag++) {
         if (LOWER(name[0]) == LOWER(pnet_table[flag].name[0]) &&
-            !str_prefix(name, pnet_table[flag].name))
+            str_prefix(name, pnet_table[flag].name))
             return flag;
     }
 
@@ -557,7 +557,7 @@ int kit_lookup(const char *name) {
 
     for (kit = 0; kit_table[kit].name != NULL; kit++) {
         if (LOWER(name[0]) == LOWER(kit_table[kit].name[0]) &&
-            !str_prefix(name, kit_table[kit].name))
+            str_prefix(name, kit_table[kit].name))
             return kit;
     }
 
@@ -570,7 +570,7 @@ int class_lookup(const char *name) {
 
     for (class = 0; class < MAX_CLASS; class++) {
         if (LOWER(name[0]) == LOWER(class_table[class].name[0]) &&
-            !str_prefix(name, class_table[class].name))
+            str_prefix(name, class_table[class].name))
             return class;
     }
 
@@ -1510,10 +1510,10 @@ bool is_name(char *str, char *namelist) {
             if (name[0] == '\0') /* this name was not found */
                 return false;
 
-            if (!str_prefix(string, name))
+            if (str_prefix(string, name))
                 return true; /* full pattern match */
 
-            if (!str_prefix(part, name))
+            if (str_prefix(part, name))
                 break;
         }
     }

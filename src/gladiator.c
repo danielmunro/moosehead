@@ -88,8 +88,8 @@ void do_startgladiator(CHAR_DATA *ch, char *argument) {
 
     if (i1 < 1 || i1 > 3 || i2 <= 0 || i2 > 51 || i3 <= 0 || i3 > 60 ||
         i4 < 3 || arg5[0] == '\0' ||
-        (str_prefix(arg5, "blind") && str_prefix(arg5, "noblind") &&
-         str_prefix(arg5, "experimental") && str_prefix(arg5, "WNR"))) {
+        (!str_prefix(arg5, "blind") && !str_prefix(arg5, "noblind") &&
+         !str_prefix(arg5, "experimental") && !str_prefix(arg5, "WNR"))) {
         send_to_char("The type either has to be one of the following:\n\r", ch);
         send_to_char("1 - Singles Event\n\r", ch);
         send_to_char("2 - Teams Event\n\r", ch);
@@ -155,17 +155,17 @@ void do_startgladiator(CHAR_DATA *ch, char *argument) {
     gladiator_info.num_of_glads = 0;
 
     log_info(arg5);
-    if (!str_prefix(arg5, "blind")) {
+    if (str_prefix(arg5, "blind")) {
         gladiator_info.blind = true;
         gladiator_info.exper = false;
         gladiator_info.WNR = false;
         strcpy(arg5, "blind");
-    } else if (!str_prefix(arg5, "experimental")) {
+    } else if (str_prefix(arg5, "experimental")) {
         gladiator_info.exper = true;
         gladiator_info.blind = true;
         gladiator_info.WNR = false;
         strcpy(arg5, "{REXPERIMENTAL{x");
-    } else if (!str_prefix(arg5, "wnr")) {
+    } else if (str_prefix(arg5, "wnr")) {
         gladiator_info.exper = false;
         gladiator_info.blind = false;
         gladiator_info.WNR = true;

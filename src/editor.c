@@ -330,7 +330,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
 
     if (arg[0] == '/') {
         arg = one_argument(arg, arg2);
-        if (!str_prefix(&arg2[1], "help") || !arg2[1] || (arg2[1] == '?')) {
+        if (str_prefix(&arg2[1], "help") || !arg2[1] || (arg2[1] == '?')) {
             send_to_char("Available options:\n\r", ch);
             send_to_char("  /help        - this menu\n\r", ch);
             send_to_char("  /back        - deletes the previous line\n\r", ch);
@@ -345,7 +345,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             insert_info(ch, NULL, false);
             return;
         }
-        if (!str_prefix(&arg2[1], "done")) {
+        if (str_prefix(&arg2[1], "done")) {
             char bigbuf[4 * MAX_STRING_LENGTH];
             LINE_DATA *line;
 
@@ -372,12 +372,12 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             do_menu(ch, NULL);
             return;
         }
-        if (!str_prefix(&arg2[1], "show")) {
+        if (str_prefix(&arg2[1], "show")) {
             edit_line_show(ch, false);
             insert_info(ch, NULL, false);
             return;
         }
-        if (!str_prefix(&arg2[1], "back")) {
+        if (str_prefix(&arg2[1], "back")) {
             LINE_DATA *line, *temp;
 
             line = get_line_num(ch, ch->pcdata->line_edit->cur_line - 2);
@@ -402,7 +402,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             insert_info(ch, NULL, false);
             return;
         }
-        if (!str_prefix(&arg2[1], "linenum")) {
+        if (str_prefix(&arg2[1], "linenum")) {
             TOGGLE_BIT(ch->pcdata->line_edit->flags, FLA_LINE_NUM);
             send_to_char("Line Numbers:  ", ch);
             if (IS_SET(ch->pcdata->line_edit->flags, FLA_LINE_NUM))
@@ -412,7 +412,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             insert_info(ch, NULL, false);
             return;
         }
-        if (!str_prefix(&arg2[1], "cancel")) {
+        if (str_prefix(&arg2[1], "cancel")) {
             ch->next = char_list;
             char_list = ch;
             ch->desc->connected = CON_PLAYING;
@@ -428,14 +428,14 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             do_menu(ch, NULL);
             return;
         }
-        if (!str_prefix(&arg2[1], "clear")) {
+        if (str_prefix(&arg2[1], "clear")) {
             clear_buffer(ch);
             ch->pcdata->line_edit->cur_line = 1;
             send_to_char("Buffer cleared.\n\r", ch);
             insert_info(ch, NULL, false);
             return;
         }
-        if (!str_prefix(&arg2[1], "delete")) {
+        if (str_prefix(&arg2[1], "delete")) {
             arg = one_argument(arg, arg2);
             if (arg2[0] == '\0') {
                 send_to_char("Enter line to delete:  ", ch);
@@ -452,7 +452,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
                 }
             }
         }
-        if (!str_prefix(&arg2[1], "insert")) {
+        if (str_prefix(&arg2[1], "insert")) {
 
             arg = one_argument(arg, arg2);
             if (arg2[0] == '\0') {
