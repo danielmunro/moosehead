@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+* Version pending — Use `strncasecmp` for case-insensitive prefix checks.
+
 ## 2026-12-03
 
 * Version pending — Make string prefix, substring, and suffix checks return true for matches and update their callers.

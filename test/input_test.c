@@ -69,6 +69,24 @@ static void test_str_prefix_rejects_nonmatches(void) {
        "str_prefix returns false for nonmatching prefixes");
 }
 
+static void test_str_prefix_rejects_null_arguments(void) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        if (!freopen("/dev/null", "w", stderr)) {
+            _exit(2);
+        }
+        _exit(!str_prefix(NULL, "hello") && !str_prefix("hello", NULL) &&
+                      !str_prefix(NULL, NULL)
+                  ? 0
+                  : 1);
+    }
+    int status;
+    ok(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
+           WEXITSTATUS(status) == 0,
+       "str_prefix returns false for null arguments");
+}
+
 static void test_str_infix_matches(void) {
     ok(str_infix("EL", "hello") && str_infix("", "hello") &&
            str_infix("hello", "HELLO"),
@@ -315,6 +333,7 @@ void run_input_tests() {
     test_str_cmp_handles_two_null_arguments();
     test_str_prefix_matches();
     test_str_prefix_rejects_nonmatches();
+    test_str_prefix_rejects_null_arguments();
     test_str_infix_matches();
     test_str_infix_rejects_nonmatches();
     test_str_suffix_matches();

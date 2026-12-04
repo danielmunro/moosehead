@@ -59,13 +59,7 @@ bool str_prefix(const char *astr, const char *bstr) {
         return false;
     }
 
-    for (; *astr; astr++, bstr++) {
-        if (LOWER(*astr) != LOWER(*bstr)) {
-            return false;
-        }
-    }
-
-    return true;
+    return strncasecmp(astr, bstr, strlen(astr)) == 0;
 }
 
 /* Return true if astr occurs in bstr, ignoring case. */

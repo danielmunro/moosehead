@@ -6,7 +6,6 @@ A targeted review identified several helpers that overlap with C or POSIX librar
 
 The case-insensitive helpers in `src/string_util.c` are candidates for using library functions internally while retaining their existing interfaces:
 
-- `str_prefix` overlaps with `strncasecmp` and a length check.
 - `str_infix` overlaps with `strcasestr`, available in the Docker image with `_GNU_SOURCE` defined before including headers.
 - `str_suffix` can use a length check and `strcasecmp`.
 
