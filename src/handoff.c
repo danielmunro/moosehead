@@ -54,7 +54,7 @@ void handoff_client_address(DESCRIPTOR_DATA *d) {
         return;
     d->proxy_port = d->port;
     d->port = (int)port;
-    free_string(d->host);
+    str_free(d->host);
     d->host = str_dup(client);
 }
 

@@ -168,7 +168,7 @@ void do_changepassword(CHAR_DATA *ch, char *argument) {
             arg);
     log_info(buf);
 
-    free_string(victim->pcdata->pwd);
+    str_free(victim->pcdata->pwd);
     victim->pcdata->pwd = str_dup(pwdnew);
     save_char_obj(victim);
 
@@ -776,7 +776,7 @@ void do_name(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (ch->pcdata->who_name)
-        free_string(ch->pcdata->who_name);
+        str_free(ch->pcdata->who_name);
     ch->pcdata->who_name = str_dup(argument);
     send_to_char("Ok.\n\r", ch);
 }
@@ -1947,7 +1947,7 @@ void do_bamfin(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        free_string(ch->pcdata->bamfin);
+        str_free(ch->pcdata->bamfin);
         ch->pcdata->bamfin = str_dup(argument);
 
         sprintf(buf, "Your poofin is now %s\n\r", ch->pcdata->bamfin);
@@ -1973,7 +1973,7 @@ void do_bamfout(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        free_string(ch->pcdata->bamfout);
+        str_free(ch->pcdata->bamfout);
         ch->pcdata->bamfout = str_dup(argument);
 
         sprintf(buf, "Your poofout is now %s\n\r", ch->pcdata->bamfout);
@@ -3849,7 +3849,7 @@ void do_switch(CHAR_DATA *ch, char *argument) {
     ch->desc = NULL;
     /* change communications to match */
     if (ch->prompt != NULL) {
-        free_string(victim->prompt);
+        str_free(victim->prompt);
         victim->prompt = str_dup(ch->prompt);
     }
     victim->comm = ch->comm;
@@ -3873,7 +3873,7 @@ void do_return(CHAR_DATA *ch, char *argument) {
                  "missed tells.\n\r",
                  ch);
     if (ch->prompt != NULL) {
-        free_string(ch->prompt);
+        str_free(ch->prompt);
         ch->prompt = NULL;
     }
 
@@ -4984,13 +4984,13 @@ void do_mset(CHAR_DATA *ch, char *argument) {
 
         if (str_cmp(arg3, "clear")) {
             if (victim->pcdata->surname != NULL)
-                free_string(victim->pcdata->surname);
+                str_free(victim->pcdata->surname);
             victim->pcdata->surname = NULL;
             send_to_char("Surname cleared.\n\r", ch);
             return;
         } else {
             if (victim->pcdata->surname != NULL)
-                free_string(victim->pcdata->surname);
+                str_free(victim->pcdata->surname);
             victim->pcdata->surname = str_dup(arg3);
             send_to_char("Surname set.\n\r", ch);
             return;
@@ -5473,25 +5473,25 @@ void do_string(CHAR_DATA *ch, char *argument) {
                 send_to_char("Not on PC's.\n\r", ch);
                 return;
             }
-            free_string(victim->name);
+            str_free(victim->name);
             victim->name = str_dup(arg3);
             return;
         }
 
         if (str_prefix(arg2, "description")) {
-            free_string(victim->description);
+            str_free(victim->description);
             victim->description = str_dup(arg3);
             return;
         }
 
         if (str_prefix(arg2, "short")) {
-            free_string(victim->short_descr);
+            str_free(victim->short_descr);
             victim->short_descr = str_dup(arg3);
             return;
         }
 
         if (str_prefix(arg2, "long")) {
-            free_string(victim->long_descr);
+            str_free(victim->long_descr);
             strcat(arg3, "\n\r");
             victim->long_descr = str_dup(arg3);
             return;
@@ -5532,13 +5532,13 @@ void do_string(CHAR_DATA *ch, char *argument) {
 
             if (str_cmp(arg3, "clear")) {
                 if (victim->pcdata->surname != NULL)
-                    free_string(victim->pcdata->surname);
+                    str_free(victim->pcdata->surname);
                 victim->pcdata->surname = NULL;
                 send_to_char("Surname cleared.\n\r", ch);
                 return;
             } else {
                 if (victim->pcdata->surname != NULL)
-                    free_string(victim->pcdata->surname);
+                    str_free(victim->pcdata->surname);
                 victim->pcdata->surname = str_dup(arg3);
                 send_to_char("Surname set.\n\r", ch);
                 return;
@@ -5557,19 +5557,19 @@ void do_string(CHAR_DATA *ch, char *argument) {
         }
 
         if (str_prefix(arg2, "name")) {
-            free_string(obj->name);
+            str_free(obj->name);
             obj->name = str_dup(arg3);
             return;
         }
 
         if (str_prefix(arg2, "short")) {
-            free_string(obj->short_descr);
+            str_free(obj->short_descr);
             obj->short_descr = str_dup(arg3);
             return;
         }
 
         if (str_prefix(arg2, "long")) {
-            free_string(obj->description);
+            str_free(obj->description);
             obj->description = str_dup(arg3);
             return;
         }
@@ -6424,7 +6424,7 @@ void do_rename(CHAR_DATA *ch, char *argument) {
     /* Rename the character and save him to a new file */
     /* NOTE: Players who are level 1 do NOT get saved under a new name */
 
-    free_string(victim->name);
+    str_free(victim->name);
     new_name[0] = UPPER(new_name[0]);
     victim->name = str_dup(new_name);
 

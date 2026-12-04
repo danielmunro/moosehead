@@ -240,7 +240,7 @@ void damage_remove(CHAR_DATA *ch, DAMAGE_DATA *dam) {
         prev->next = dam->next;
     }
     if (dam->source != NULL) {
-        free_string(dam->source);
+        str_free(dam->source);
         dam->source = NULL;
     }
     free_damage(dam);
@@ -277,7 +277,7 @@ void damage_decrement(CHAR_DATA *ch) {
             else
                 prev->next = cur->next;
             if (cur->source != NULL) {
-                free_string(cur->source);
+                str_free(cur->source);
                 cur->source = NULL;
             }
             free_damage(cur);
@@ -3451,7 +3451,7 @@ OBJ_DATA *create_money(int gold, int silver) {
     } else if (silver == 0) {
         obj = create_object(get_obj_index(OBJ_VNUM_GOLD_SOME), 0, false);
         sprintf(buf, obj->short_descr, gold);
-        free_string(obj->short_descr);
+        str_free(obj->short_descr);
         obj->short_descr = str_dup(buf);
         obj->value[1] = gold;
         obj->cost = gold;
@@ -3459,7 +3459,7 @@ OBJ_DATA *create_money(int gold, int silver) {
     } else if (gold == 0) {
         obj = create_object(get_obj_index(OBJ_VNUM_SILVER_SOME), 0, false);
         sprintf(buf, obj->short_descr, silver);
-        free_string(obj->short_descr);
+        str_free(obj->short_descr);
         obj->short_descr = str_dup(buf);
         obj->value[0] = silver;
         obj->cost = silver;
@@ -3469,7 +3469,7 @@ OBJ_DATA *create_money(int gold, int silver) {
     else {
         obj = create_object(get_obj_index(OBJ_VNUM_COINS), 0, false);
         sprintf(buf, obj->short_descr, silver, gold);
-        free_string(obj->short_descr);
+        str_free(obj->short_descr);
         obj->short_descr = str_dup(buf);
         obj->value[0] = silver;
         obj->value[1] = gold;

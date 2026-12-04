@@ -1944,14 +1944,14 @@ void clear_string(char **str, char *new_str) {
     /*if(new_str != NULL)
 {
 if(*str != NULL)
-free_string(*str);
+str_free(*str);
   *str = str_dup(new_str);
 }
 else
   *str = str_dup("");
 return;*/
     if (*str != NULL) {
-        free_string(*str);
+        str_free(*str);
         *str = NULL;
     }
     if (new_str != NULL)

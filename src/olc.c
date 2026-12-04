@@ -1500,7 +1500,7 @@ void edit_area_new_file(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    string_to_lower(arg);
+    str_to_lower(arg);
 
     if (strlen(arg) > 8) {
         arg[8] = '\0';
@@ -1549,9 +1549,9 @@ void edit_area_rename(CHAR_DATA *ch, char *arg) {
         area = ch->pcdata->edit.area;
         strcpy(buf2, area->name);
         ch->pcdata->interp_fun = do_menu;
-        free_string(area->credits);
+        str_free(area->credits);
         area->credits = str_dup(arg);
-        free_string(area->name);
+        str_free(area->name);
         area->name = str_dup(&arg[16]);
         send_to_char("Area renamed.\n\r>  ", ch);
 
@@ -2065,7 +2065,7 @@ void edit_room_name(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(room->name);
+    str_free(room->name);
     room->name = str_dup(arg);
     sprintf(buf, "Room name set to '%s'\n\r>  ", room->name);
     send_to_char(buf, ch);
@@ -2269,7 +2269,7 @@ void edit_room_door_keyword(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(room->exit[ch->pcdata->edit.exit]->keyword);
+    str_free(room->exit[ch->pcdata->edit.exit]->keyword);
     room->exit[ch->pcdata->edit.exit]->keyword = str_dup(arg);
     sprintf(buf, "Exit %s keyword set to %s.\n\r>  ",
             dir_table[ch->pcdata->edit.exit], arg);
@@ -2791,7 +2791,7 @@ void edit_mob_name(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(mob->player_name);
+    str_free(mob->player_name);
     mob->player_name = str_dup(arg);
     sprintf(buf, "Name set to '%s'.\n\r>", mob->player_name);
     send_to_char(buf, ch);
@@ -2808,7 +2808,7 @@ void edit_mob_short(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(mob->short_descr);
+    str_free(mob->short_descr);
     mob->short_descr = str_dup(arg);
     sprintf(buf, "Short set to '%s'.\n\r> ", mob->short_descr);
     send_to_char(buf, ch);
@@ -2826,7 +2826,7 @@ void edit_mob_long(CHAR_DATA *ch, char *arg) {
     }
 
     strcat(arg, "\n\r");
-    free_string(mob->long_descr);
+    str_free(mob->long_descr);
     mob->long_descr = str_dup(arg);
     sprintf(buf, "Long:  %s> ", mob->long_descr);
     send_to_char(buf, ch);
@@ -2851,7 +2851,7 @@ void edit_mob_spec_words(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(mob->spec_words[v]);
+    str_free(mob->spec_words[v]);
     mob->spec_words[v] = str_dup(arg);
     sprintf(buf, "Spec Words[%d]:  %s> ", v, mob->spec_words[v]);
     send_to_char(buf, ch);
@@ -2902,7 +2902,7 @@ void edit_mob_align(CHAR_DATA *ch, char *arg) {
 }
 
 void edit_mob_desc(CHAR_DATA *ch, char *buf) {
-    /* free_string (ch->pcdata->edit.mob->description); */
+    /* str_free (ch->pcdata->edit.mob->description); */
     ch->pcdata->edit.mob->description = str_dup(buf);
     send_to_char(">  ", ch);
 }
@@ -3400,13 +3400,13 @@ void edit_mob_copy(CHAR_DATA *ch, char *arg) {
 
     mob->count = 0;
     mob->killed = 0;
-    free_string(mob->player_name);
+    str_free(mob->player_name);
     mob->player_name = str_dup(victim->player_name);
-    free_string(mob->short_descr);
+    str_free(mob->short_descr);
     mob->short_descr = str_dup(victim->short_descr);
-    free_string(mob->long_descr);
+    str_free(mob->long_descr);
     mob->long_descr = str_dup(victim->long_descr);
-    free_string(mob->description);
+    str_free(mob->description);
     mob->description = str_dup(victim->description);
     mob->act = victim->act;
     mob->affected_by = victim->affected_by;
@@ -4256,7 +4256,7 @@ void edit_obj_name(CHAR_DATA *ch, char *arg) {
         return;
     }
 
-    free_string(obj->name);
+    str_free(obj->name);
     obj->name = str_dup(arg);
     sprintf(buf, "Name set to '%s'.\n\r>", obj->name);
     send_to_char(buf, ch);

@@ -2,7 +2,7 @@
 
 ## 2026-12-04
 
-* Version pending — Make prefix, substring, and suffix checks return true for matches, update their callers, use standard library functions for their comparisons, and move the string allocation helpers into the string utilities.
+* Version pending — Make prefix, substring, and suffix checks return true for matches, update their callers, use standard library functions for their comparisons, move the string allocation helpers into the string utilities, and standardize string helper names.
 
 ## 2026-12-03
 

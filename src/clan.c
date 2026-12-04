@@ -180,7 +180,7 @@ bool notify_clan_char(char *string, CLAN_CHAR *target, bool offline) {
             if (overflow)
                 strcat(target->messages,
                        "You have reached the limit on offline messages.\n\r");
-            free_string(old_string);
+            str_free(old_string);
         }
     }
     return false;

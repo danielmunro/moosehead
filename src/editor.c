@@ -208,7 +208,7 @@ void clear_buffer(CHAR_DATA *ch) {
     line = ch->pcdata->line_edit->line;
     next = NULL;
     while (line) {
-        free_string(line->text);
+        str_free(line->text);
         next = line->next;
         free_line_data(line);
         line = next;
@@ -283,7 +283,7 @@ void get_delete_line_2(CHAR_DATA *ch, char *arg, char *arg2) {
             temp = line->next;
             if (temp) {
                 line->next = temp->next;
-                free_string(temp->text);
+                str_free(temp->text);
                 free_line_data(temp);
             } else {
                 line->next = NULL;
@@ -295,7 +295,7 @@ void get_delete_line_2(CHAR_DATA *ch, char *arg, char *arg2) {
                 line = ch->pcdata->line_edit->line;
                 if (line) {
                     temp = line->next;
-                    free_string(line->text);
+                    str_free(line->text);
                     free_line_data(line);
                     ch->pcdata->line_edit->line = temp;
                     ch->pcdata->line_edit->cur_line--;
@@ -384,14 +384,14 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             if (line) {
                 temp = line->next;
                 line->next = line->next->next;
-                free_string(temp->text);
+                str_free(temp->text);
                 free_line_data(temp);
                 ch->pcdata->line_edit->cur_line--;
             } else {
                 if (ch->pcdata->line_edit->cur_line == 2) {
                     line = ch->pcdata->line_edit->line;
                     temp = line->next;
-                    free_string(line->text);
+                    str_free(line->text);
                     free_line_data(line);
                     ch->pcdata->line_edit->line = temp;
                     ch->pcdata->line_edit->cur_line--;
@@ -481,7 +481,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
         } else {
             if (count_lines(ch) > 0) {
                 send_to_char("Error getting line number.\n\r", ch);
-                free_string(new_line->text);
+                str_free(new_line->text);
                 free_line_data(new_line);
                 return;
             } else {

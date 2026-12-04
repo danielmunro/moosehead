@@ -129,10 +129,10 @@ static void test_capitalize_truncates_long_input(void) {
        "capitalize safely truncates input to fit its buffer");
 }
 
-void test_string_to_lower_preserves_non_ascii_bytes() {
+void test_str_to_lower_preserves_non_ascii_bytes() {
     char text[] = "A\xC3\x89 Z";
 
-    string_to_lower(text);
+    str_to_lower(text);
 
     ok(strcmp(text, "a\xC3\x89 z") == 0);
 }
@@ -342,7 +342,7 @@ void run_input_tests() {
     test_str_suffix_rejects_nonmatches();
     test_capitalize_normalizes_case();
     test_capitalize_truncates_long_input();
-    test_string_to_lower_preserves_non_ascii_bytes();
+    test_str_to_lower_preserves_non_ascii_bytes();
 
     test_is_number_positive();
     test_is_number_negative();

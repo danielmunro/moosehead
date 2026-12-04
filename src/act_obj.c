@@ -426,13 +426,13 @@ void do_brew(CHAR_DATA *ch, char *argument) {
     case OBJ_VNUM_POTION_MOLOTOV:
         num = number_range(0, 10);
         sprintf(buf, potion->short_descr, colour[num]);
-        free_string(potion->short_descr);
+        str_free(potion->short_descr);
         potion->short_descr = str_dup(buf);
         sprintf(buf, potion->description, colour[num]);
-        free_string(potion->description);
+        str_free(potion->description);
         potion->description = str_dup(buf);
         sprintf(buf, potion->name, colour[num]);
-        free_string(potion->name);
+        str_free(potion->name);
         potion->name = str_dup(buf);
         /* v4 is used to determine the damage type in do_greande() */
         potion->value[4] = attack[num];
@@ -558,11 +558,11 @@ void do_endow(CHAR_DATA *ch, char *argument) {
         check_improve(ch, gsn_endow, true, 2);
         sprintf(staffName, "a staff of ");
         strcat(staffName, skill_table[sn].name);
-        free_string(staff->name);
+        str_free(staff->name);
         staff->name = str_dup(staffName);
-        free_string(staff->short_descr);
+        str_free(staff->short_descr);
         staff->short_descr = str_dup(staffName);
-        free_string(staff->description);
+        str_free(staff->description);
         sprintf(staffName, "A staff of ");
         strcat(staffName, skill_table[sn].name);
         strcat(staffName, " lies here.\n\r");
@@ -701,11 +701,11 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
 
             sprintf(wand_name, "a wand of ");
             strcat(wand_name, "rasefseers");
-            free_string(wand->name);
+            str_free(wand->name);
             wand->name = str_dup(wand_name);
-            free_string(wand->short_descr);
+            str_free(wand->short_descr);
             wand->short_descr = str_dup(wand_name);
-            free_string(wand->description);
+            str_free(wand->description);
             sprintf(wand_name, "A wand of ");
             strcat(wand_name, "rasefseers");
             strcat(wand_name, " lies here.\n\r");
@@ -732,11 +732,11 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
             check_improve(ch, gsn_infuse, true, 2);
             sprintf(wand_name, "a wand of ");
             strcat(wand_name, skill_table[sn].name);
-            free_string(wand->name);
+            str_free(wand->name);
             wand->name = str_dup(wand_name);
-            free_string(wand->short_descr);
+            str_free(wand->short_descr);
             wand->short_descr = str_dup(wand_name);
-            free_string(wand->description);
+            str_free(wand->description);
             sprintf(wand_name, "A wand of ");
             strcat(wand_name, skill_table[sn].name);
             strcat(wand_name, " lies here.\n\r");
@@ -921,11 +921,11 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
         check_improve(ch, gsn_scribe, true, 2);
         sprintf(scroll_name, "a scroll of ");
         strcat(scroll_name, skill_table[sn].name);
-        free_string(scroll->name);
+        str_free(scroll->name);
         scroll->name = str_dup(scroll_name);
-        free_string(scroll->short_descr);
+        str_free(scroll->short_descr);
         scroll->short_descr = str_dup(scroll_name);
-        free_string(scroll->description);
+        str_free(scroll->description);
         sprintf(scroll_name, "A scroll of ");
         strcat(scroll_name, skill_table[sn].name);
         strcat(scroll_name, " lies here.\n\r");
@@ -2207,7 +2207,7 @@ void do_search(CHAR_DATA *ch, char *argument) {
           */
                 for (iShow = 0; iShow < nShow; iShow++) {
                     if (prgpstrShow[iShow][0] == '\0') {
-                        free_string(prgpstrShow[iShow]);
+                        str_free(prgpstrShow[iShow]);
                         continue;
                     }
 
@@ -2221,7 +2221,7 @@ void do_search(CHAR_DATA *ch, char *argument) {
                     }
                     add_buf(output, prgpstrShow[iShow]);
                     add_buf(output, "\n\r");
-                    free_string(prgpstrShow[iShow]);
+                    str_free(prgpstrShow[iShow]);
                 }
 
                 if (nShow == 0) {
@@ -6641,14 +6641,14 @@ void do_buy(CHAR_DATA *ch, char *argument) {
   if ( arg[0] != '\0' )
   {
       sprintf( buf, "%s %s", pet->name, arg );
-      free_string( pet->name );
+      str_free( pet->name );
       pet->name = str_dup( buf );
   }
  */
 
         sprintf(buf, "%sA neck tag says 'I belong to %s'.\n\r",
                 pet->description, ch->name);
-        free_string(pet->description);
+        str_free(pet->description);
         pet->description = str_dup(buf);
 
         char_to_room(pet, ch->in_room);

@@ -247,7 +247,7 @@ void show_list_to_char(OBJ_DATA *list, CHAR_DATA *ch, bool fShort,
       */
     for (iShow = 0; iShow < nShow; iShow++) {
         if (prgpstrShow[iShow][0] == '\0') {
-            free_string(prgpstrShow[iShow]);
+            str_free(prgpstrShow[iShow]);
             continue;
         }
 
@@ -261,7 +261,7 @@ void show_list_to_char(OBJ_DATA *list, CHAR_DATA *ch, bool fShort,
         }
         add_buf(output, prgpstrShow[iShow]);
         add_buf(output, "\n\r");
-        free_string(prgpstrShow[iShow]);
+        str_free(prgpstrShow[iShow]);
     }
 
     if (fShowNothing && nShow == 0) {
@@ -1539,7 +1539,7 @@ void do_prompt(CHAR_DATA *ch, char *argument) {
             strcat(buf, " ");
     }
 
-    free_string(ch->prompt);
+    str_free(ch->prompt);
     ch->prompt = str_dup(buf);
     sprintf(buf, "Prompt set to %s\n\r", ch->prompt);
     send_to_char(buf, ch);
@@ -4162,7 +4162,7 @@ void set_title(CHAR_DATA *ch, char *title) {
         strcpy(buf, title);
     }
 
-    free_string(ch->pcdata->title);
+    str_free(ch->pcdata->title);
     ch->pcdata->title = str_dup(buf);
     return;
 }
@@ -4255,7 +4255,7 @@ void do_description(CHAR_DATA *ch, char *argument) {
                     } else /* found the second one */
                     {
                         buf[len + 1] = '\0';
-                        free_string(ch->description);
+                        str_free(ch->description);
                         ch->description = str_dup(buf);
                         send_to_char("Your description is:\n\r", ch);
                         send_to_char(ch->description ? ch->description
@@ -4266,7 +4266,7 @@ void do_description(CHAR_DATA *ch, char *argument) {
                 }
             }
             buf[0] = '\0';
-            free_string(ch->description);
+            str_free(ch->description);
             ch->description = str_dup(buf);
             send_to_char("Description cleared.\n\r", ch);
             return;
@@ -4286,7 +4286,7 @@ void do_description(CHAR_DATA *ch, char *argument) {
 
         strcat(buf, argument);
         strcat(buf, "\n\r");
-        free_string(ch->description);
+        str_free(ch->description);
         ch->description = str_dup(buf);
     }
 
@@ -4699,7 +4699,7 @@ void do_password(CHAR_DATA *ch, char *argument) {
         }
     }
 
-    free_string(ch->pcdata->pwd);
+    str_free(ch->pcdata->pwd);
     ch->pcdata->pwd = str_dup(pwdnew);
     save_char_obj(ch);
     send_to_char("Ok.\n\r", ch);

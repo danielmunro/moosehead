@@ -2297,7 +2297,7 @@ void do_shapemorph(CHAR_DATA *ch, char *argument) {
    }
    */
 
-    free_string(ch->long_descr);
+    str_free(ch->long_descr);
     ch->long_descr = str_dup(argument);
     SET_BIT(ch->mhs, MHS_SHAPEMORPHED);
 
@@ -3840,18 +3840,18 @@ void spell_make_bag(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         int len = strlen(headers[i]);
         if (memcmp(obj->short_descr, headers[i], len) == 0) {
             sprintf(buf, "bag beta %s", obj->short_descr + len);
-            /*   	  free_string( obj->name );
+            /*   	  str_free( obj->name );
 */
             obj->name = str_dup(buf);
 
             sprintf(buf, "A bag of fine %s hide catches your eye.  ",
                     obj->short_descr + len);
-            /*	  free_string( obj->description );
+            /*	  str_free( obj->description );
 */
             obj->description = str_dup(buf);
 
             sprintf(buf, "a bag made from %s's hide", obj->short_descr + len);
-            /*          free_string( obj->short_descr );
+            /*          str_free( obj->short_descr );
 */
             obj->short_descr = str_dup(buf);
 

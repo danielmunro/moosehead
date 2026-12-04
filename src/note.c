@@ -737,7 +737,7 @@ void note_remove(CHAR_DATA *ch, NOTE_DATA *pnote, bool delete) {
         }
         /* Just a simple recipient removal? */
         if (!str_cmp(ch->name, pnote->sender) && to_new[0] != '\0') {
-            free_string(pnote->to_list);
+            str_free(pnote->to_list);
             pnote->to_list = str_dup(to_new + 1);
             return;
         }
@@ -1271,7 +1271,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
             return;
         }
 
-        free_string(ch->pnote->subject);
+        str_free(ch->pnote->subject);
         ch->pnote->subject = str_dup(argument);
         send_to_char("Ok.\n\r", ch);
         return;
@@ -1291,7 +1291,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                 ch);
             return;
         }
-        free_string(ch->pnote->to_list);
+        str_free(ch->pnote->to_list);
         ch->pnote->to_list = str_dup(argument);
         send_to_char("Ok.\n\r", ch);
         return;
@@ -1354,7 +1354,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         }
 
         if (ch->pnote->type == NOTE_BUG) {
-            free_string(ch->pnote->to_list);
+            str_free(ch->pnote->to_list);
             sprintf(tempTo, "%s immortal", ch->name);
             ch->pnote->to_list = str_dup(tempTo);
         }
@@ -1747,7 +1747,7 @@ void end_long_edit(
         ch->pcdata->edit_str[ch->pcdata->edit_len] = '\0';
         ch->pcdata->edit_len = strlen(ch->pcdata->edit_str);
         if (*result != NULL) /* Allows cancel to function */
-            free_string(*result);
+            str_free(*result);
         *result = str_dup(ch->pcdata->edit_str);
     }
     /* Release string and clear edit data */

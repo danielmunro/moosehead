@@ -33,7 +33,7 @@ static void test_str_dup_allocates_independent_string(void) {
     source[0] = 'j';
     ok(strcmp(copy, "hello") == 0,
        "str_dup copies strings outside the shared arena");
-    free_string(copy);
+    str_free(copy);
 }
 
 static void test_str_dup_preserves_shared_string(void) {
@@ -44,22 +44,22 @@ static void test_str_dup_preserves_shared_string(void) {
     top_string = arena + sizeof(arena);
     char *result = str_dup(arena);
     ok(result == arena, "str_dup reuses strings in the shared arena");
-    free_string(result);
+    str_free(result);
     string_space = old_space;
     top_string = old_top;
 }
 
-static void test_free_string_leaves_shared_strings_intact(void) {
+static void test_str_free_leaves_shared_strings_intact(void) {
     static char arena[] = "shared string";
     char *old_space = string_space;
     char *old_top = top_string;
     string_space = arena;
     top_string = arena + sizeof(arena);
-    free_string(arena);
-    free_string(str_empty);
-    free_string(NULL);
+    str_free(arena);
+    str_free(str_empty);
+    str_free(NULL);
     ok(strcmp(arena, "shared string") == 0,
-       "free_string leaves shared and empty strings intact");
+       "str_free leaves shared and empty strings intact");
     string_space = old_space;
     top_string = old_top;
 }
@@ -198,7 +198,7 @@ void run_db_tests() {
     test_str_dup_null_and_empty_share_empty_string();
     test_str_dup_allocates_independent_string();
     test_str_dup_preserves_shared_string();
-    test_free_string_leaves_shared_strings_intact();
+    test_str_free_leaves_shared_strings_intact();
     test_rename_area_restores_absolute_backup();
     test_fread_to_eol_handles_unterminated_line();
     test_fread_string_empty_eof();
