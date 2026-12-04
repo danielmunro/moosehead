@@ -17,13 +17,42 @@
 
 #define _GNU_SOURCE
 
+#include <gc.h>
+#include <stdint.h>
 #include <strings.h>
 #include <string.h>
 
 #include "types.h"
 #include "util.h"
 #include "db.h"
+#include "recycle.h"
 #include "string_util.h"
+
+/* The database owns the shared, read-only string arena. */
+extern char *string_space;
+extern char *top_string;
+
+static bool shared_string(const char *str) {
+    return string_space != NULL && (uintptr_t)str >= (uintptr_t)string_space &&
+           (uintptr_t)str < (uintptr_t)top_string;
+}
+
+char *str_dup(const char *str) {
+    if (str == NULL || str[0] == '\0') {
+        return str_empty;
+    }
+    if (shared_string(str)) {
+        return (char *)str;
+    }
+    return GC_STRDUP(str);
+}
+
+void free_string(char *str) {
+    if (str == NULL || str == str_empty || shared_string(str)) {
+        return;
+    }
+    GC_FREE(str);
+}
 
 void string_to_lower(char *str) {
     for (int i = 0; str[i]; i++) {

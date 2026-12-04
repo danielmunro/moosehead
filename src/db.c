@@ -3557,43 +3557,6 @@ void fread_to_eol(FILE *fp) {
         ungetc(c, fp);
 }
 
-/*
- * Duplicate a string into dynamic memory.
- * Fread_strings are read-only and shared.
- */
-char *str_dup(const char *str) {
-    char *str_new;
-
-    if (str == NULL)
-        return &str_empty[0];
-
-    if (str[0] == '\0')
-        return &str_empty[0];
-
-    if (str >= string_space && str < top_string)
-        return (char *)str;
-
-    str_new = GC_MALLOC(strlen(str) + 1);
-    strcpy(str_new, str);
-
-    return str_new;
-}
-
-/*
- * Free a string.
- * Null is legal here to simplify callers.
- * Read-only shared strings are not touched.
- */
-
-void free_string(char *pstr) {
-    if (pstr == NULL || pstr == &str_empty[0] ||
-        (pstr >= string_space && pstr < top_string))
-        return;
-
-    GC_FREE(pstr);
-    return;
-}
-
 int get_area_min_vnum(AREA_DATA *area) {
     int min;
 

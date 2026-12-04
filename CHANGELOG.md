@@ -2,15 +2,9 @@
 
 ## 2026-12-04
 
-* Version pending — Use `strcasestr` for case-insensitive substring checks.
-
-* Version pending — Use `strcasecmp` for case-insensitive suffix checks.
-
-* Version pending — Use `strncasecmp` for case-insensitive prefix checks.
+* Version pending — Make prefix, substring, and suffix checks return true for matches, update their callers, use standard library functions for their comparisons, and move the string allocation helpers into the string utilities.
 
 ## 2026-12-03
-
-* Version pending — Make string prefix, substring, and suffix checks return true for matches and update their callers.
 
 * `74d500b` — Prevent `capitalize` from writing beyond its buffer on long input.
 
