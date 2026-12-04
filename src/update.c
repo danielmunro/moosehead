@@ -42,6 +42,7 @@
 #include "comm.h"
 #include "const.h"
 #include "db.h"
+#include "string_util.h"
 #include "deity.h"
 #include "fight.h"
 #include "gladiator.h"

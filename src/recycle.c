@@ -38,6 +38,7 @@
 #include "trade.h"
 #include "comm.h"
 #include "db.h"
+#include "string_util.h"
 #include "handler.h"
 #include "live_edit.h"
 #include "recycle.h"

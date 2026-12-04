@@ -23,7 +23,6 @@
 #include "character.h"
 #include "affect.h"
 #include "comm.h"
-#include "db.h"
 #include "input.h"
 #include "interp.h"
 #include "string_util.h"

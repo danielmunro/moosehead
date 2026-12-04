@@ -13,6 +13,7 @@
 #include "comm.h"
 #include "handoff.h"
 #include "db.h"
+#include "string_util.h"
 #include "recycle.h"
 #include "save.h"
 

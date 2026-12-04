@@ -25,6 +25,7 @@
 #include "editor.h"
 #include "comm.h"
 #include "db.h"
+#include "string_util.h"
 #include "handler.h"
 #include "input.h"
 #include "menu.h"

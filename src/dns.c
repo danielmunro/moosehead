@@ -27,7 +27,6 @@
 #include "character.h"
 #include "dns.h"
 #include "comm.h"
-#include "db.h"
 #include "input.h"
 #include "note.h"
 #include "recycle.h"
