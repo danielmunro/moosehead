@@ -60,12 +60,13 @@ static void test_str_cmp_handles_two_null_arguments(void) {
 
 static void test_str_prefix_matches(void) {
     ok(str_prefix("HeL", "hello") && str_prefix("", "hello") &&
-           str_prefix("hello", "HELLO"),
+           str_prefix("hello", "HELLO") && str_prefix("", ""),
        "str_prefix returns true for matching prefixes");
 }
 
 static void test_str_prefix_rejects_nonmatches(void) {
-    ok(!str_prefix("hellos", "hello") && !str_prefix("help", "hello"),
+    ok(!str_prefix("hellos", "hello") && !str_prefix("help", "hello") &&
+           !str_prefix("llo", "hello"),
        "str_prefix returns false for nonmatching prefixes");
 }
 
@@ -100,12 +101,13 @@ static void test_str_infix_rejects_nonmatches(void) {
 
 static void test_str_suffix_matches(void) {
     ok(str_suffix("LO", "hello") && str_suffix("", "hello") &&
-           str_suffix("hello", "HELLO"),
+           str_suffix("hello", "HELLO") && str_suffix("", ""),
        "str_suffix returns true for matching suffixes");
 }
 
 static void test_str_suffix_rejects_nonmatches(void) {
-    ok(!str_suffix("hello!", "hello") && !str_suffix("help", "hello"),
+    ok(!str_suffix("hello!", "hello") && !str_suffix("help", "hello") &&
+           !str_suffix("hel", "hello"),
        "str_suffix returns false for nonmatching suffixes");
 }
 

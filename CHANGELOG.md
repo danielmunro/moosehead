@@ -2,6 +2,8 @@
 
 ## 2026-12-04
 
+* Version pending — Use `strcasecmp` for case-insensitive suffix checks.
+
 * Version pending — Use `strncasecmp` for case-insensitive prefix checks.
 
 ## 2026-12-03

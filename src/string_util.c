@@ -89,10 +89,11 @@ bool str_infix(const char *astr, const char *bstr) {
 
 /* Return true if astr is a case-insensitive suffix of bstr. */
 bool str_suffix(const char *astr, const char *bstr) {
-    size_t sstr1 = strlen(astr);
-    size_t sstr2 = strlen(bstr);
+    size_t astr_len = strlen(astr);
+    size_t bstr_len = strlen(bstr);
 
-    return sstr1 <= sstr2 && str_cmp(astr, bstr + sstr2 - sstr1);
+    return astr_len <= bstr_len &&
+           strcasecmp(astr, bstr + bstr_len - astr_len) == 0;
 }
 
 /*
