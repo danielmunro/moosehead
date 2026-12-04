@@ -15,6 +15,8 @@
  *  around, comes around.                                                  *
  ***************************************************************************/
 
+#define _GNU_SOURCE
+
 #include <strings.h>
 #include <string.h>
 
@@ -64,27 +66,7 @@ bool str_prefix(const char *astr, const char *bstr) {
 
 /* Return true if astr occurs in bstr, ignoring case. */
 bool str_infix(const char *astr, const char *bstr) {
-    size_t sstr1;
-    size_t sstr2;
-    char c0;
-
-    if ((c0 = LOWER(astr[0])) == '\0') {
-        return true;
-    }
-
-    sstr1 = strlen(astr);
-    sstr2 = strlen(bstr);
-
-    if (sstr1 > sstr2) {
-        return false;
-    }
-    for (size_t i = 0; i <= sstr2 - sstr1; i++) {
-        if (c0 == LOWER(bstr[i]) && str_prefix(astr, bstr + i)) {
-            return true;
-        }
-    }
-
-    return false;
+    return strcasestr(bstr, astr) != NULL;
 }
 
 /* Return true if astr is a case-insensitive suffix of bstr. */
