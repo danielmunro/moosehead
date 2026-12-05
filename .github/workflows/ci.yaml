@@ -19,8 +19,8 @@ on:
       - bin/check-headers.sh
       - bin/build-image.sh
       - bin/deploy.sh
-      - bin/deployment-changes.py
       - bin/release_manifest.py
+      - bin/release-changes.py
 
 jobs:
   format:

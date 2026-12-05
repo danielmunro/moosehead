@@ -94,41 +94,31 @@ rollouts or `kubectl set image` for the game: they bypass the save and handoff.
 
 ## Deployment change notes
 
-After a successful coordinated rollout, `bin/deploy.sh` prepares a note for
-players to read with `changes` if the deployment includes player-facing
-changelog entries. It collects entries from every version after the previously
-deployed version, including versions built but never deployed. The game imports
-the note itself, keeping the running note list and saved notes in sync. If no
-player entries are present, no note is created, but the deployed-version
-baseline still advances.
+For `v`-tagged images, `bin/deploy.sh` uses the GitHub CLI (`gh`) to compare
+commits from the last note-delivery baseline through the target tag. It collects
+`# Change note` sections from associated PRs merged into `main`, including PRs
+from intermediate releases, in commit order. The GitHub CLI needs access to the
+repository and the GitHub API. PR descriptions are read at deployment time, so
+later edits can change the text; immutable release snapshots remain planned.
 
-Keep the local repository's Git history and changelog up to date before
-deploying. Add player-facing text as an indented `Player:` item beneath the
-corresponding versioned developer entry, for example:
+Preview a note with `python3 bin/release-changes.py PREVIOUS_REF RELEASE_TAG`.
+The first output line identifies the target release for the game. An empty
+result means there are no player changes; missing GitHub data, unrelated
+history, malformed sections, and oversized notes are errors, not empty results.
+A failed lookup retains the note baseline for a later deployment.
 
-```markdown
-* `f11d4f6` — Fix pager buffer handling.
-  * Player: Long output no longer cuts off or closes your connection.
-```
+The note baseline is stored in
+`/data/handoff/deployed-version`; a successful tagged rollout also records the
+deployed tag separately in `deployed-release`. If no baseline is stored, the
+running game's `BUILD_VERSION` is used when it is a SHA or release tag; if
+neither is available, the deployment establishes a baseline without a historical
+note. Rollbacks do not move the note-delivery baseline backward, so a subsequent
+roll-forward does not repeat previously delivered notes.
 
-A version can have multiple `Player:` items. Omit them for internal changes;
-developer descriptions and missing versions do not appear in player notes.
-The current note generator recognizes only seven-character commit SHA image tags;
-release-tagged images do not yet generate deployment notes. The generator can be previewed with
-`python3 bin/deployment-changes.py PREVIOUS_SHA TARGET_SHA`; if there are
-player changes, the first line is delivery metadata followed by the note text.
-Very long notes must be shortened to fit the game's note size limit.
-
-The previous successful version is tracked in the shared handoff directory.
-On the first deployment, the script uses the running game's `BUILD_VERSION`
-as the baseline if it is a Git SHA. If no usable baseline exists, it warns and
-starts tracking the new version without creating a historical note. Rollbacks do not automatically produce a player note. Other
-image tags and older images without note-import support still deploy, but do
-not receive automatic notes. A release tag beginning with `v` is recorded separately after a successful rollout,
-and the previous SHA note baseline is retained while release-based notes are
-under development. Other non-SHA image tags clear that baseline. If Git history is unavailable or the versions
-are unrelated, deployment continues with a warning and retains the previous
-baseline for a later attempt.
+Tagged release notes require a game image that advertises release-note import
+support. Older images still deploy, but a note is not staged and the baseline
+is retained. Arbitrary non-release image tags clear the legacy baseline. A
+pending note blocks the next deployment until the game imports it.
 
 A note is staged only after the new game is ready. The game writes it to the
 change-note file atomically and imports it into its in-memory list; retries of

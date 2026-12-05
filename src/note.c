@@ -440,8 +440,8 @@ void append_note(NOTE_DATA *pnote) {
 /* Import a deployment note only after the matching version is running. */
 bool import_deployment_note(const char *pending_path, const char *notes_path,
                             const char *version) {
-    char line[64], target[8], event[21], text[MAX_STRING_LENGTH], subject[64],
-        temp[1024];
+    char line[160], target[129], event[21], text[MAX_STRING_LENGTH],
+        subject[160], temp[1024];
     char date[64], display[MAX_STRING_LENGTH];
     FILE *pending = fopen(pending_path, "r");
     if (!pending) {
@@ -453,8 +453,9 @@ bool import_deployment_note(const char *pending_path, const char *notes_path,
     }
     line[strcspn(line, "\r\n")] = '\0';
     char extra;
-    if (sscanf(line, "%7[0-9a-f] %20[0-9]%c", target, event, &extra) != 2 ||
-        strlen(target) != 7 || strcmp(target, version) != 0) {
+    if (sscanf(line, "%128[0-9A-Za-z_.-] %20[0-9]%c", target, event, &extra) !=
+            2 ||
+        strcmp(target, version) != 0) {
         fclose(pending);
         return false;
     }
@@ -594,8 +595,8 @@ void announce_deployment_notes(void) {
         return;
     }
     char path[1024], temp[1024];
-    if (snprintf(path, sizeof(path), "%s/deployment-notes-supported", dir) >=
-            (int)sizeof(path) ||
+    if (snprintf(path, sizeof(path), "%s/deployment-release-notes-supported",
+                 dir) >= (int)sizeof(path) ||
         snprintf(temp, sizeof(temp), "%s.XXXXXX", path) >= (int)sizeof(temp)) {
         return;
     }

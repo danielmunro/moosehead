@@ -71,6 +71,20 @@ static void test_deployment_note_persisted(void) {
     deployment_fixture_cleanup(&fixture);
 }
 
+static void test_deployment_note_accepts_release_tag(void) {
+    DeploymentFixture fixture;
+    if (!deployment_fixture_init(&fixture)) {
+        fail("create deployment note fixture");
+        return;
+    }
+    bool made = write_deployment_fixture(fixture.pending, "v0.3", "1700000000",
+                                         "- Change\n");
+    bool imported =
+        made && import_deployment_note(fixture.pending, fixture.notes, "v0.3");
+    ok(imported, "deployment notes accept a release tag");
+    deployment_fixture_cleanup(&fixture);
+}
+
 static void test_deployment_note_preserves_existing_file(void) {
     DeploymentFixture fixture;
     if (!deployment_fixture_init(&fixture)) {
@@ -201,19 +215,19 @@ static void test_deployment_note_preserved_if_write_fails(void) {
     deployment_fixture_cleanup(&fixture);
 }
 
-static void test_deployment_note_capability_marker(void) {
+static void test_release_note_capability_marker(void) {
     char dir[] = "/tmp/mhs-release-XXXXXX", path[256], value[64] = {0};
     if (!mkdtemp(dir)) {
-        fail("create deployment note fixture");
+        fail("create release note fixture");
         return;
     }
     const char *old_version = build_version;
     const char *old_dir = getenv("MHS_HANDOFF_DIR");
     char *saved_dir = old_dir ? strdup(old_dir) : NULL;
-    build_version = "123abcd";
+    build_version = "v0.3";
     setenv("MHS_HANDOFF_DIR", dir, 1);
     announce_deployment_notes();
-    snprintf(path, sizeof(path), "%s/deployment-notes-supported", dir);
+    snprintf(path, sizeof(path), "%s/deployment-release-notes-supported", dir);
     FILE *fp = fopen(path, "r");
     if (fp) {
         if (!fgets(value, sizeof(value), fp)) {
@@ -221,8 +235,8 @@ static void test_deployment_note_capability_marker(void) {
         }
         fclose(fp);
     }
-    ok(strcmp(value, "123abcd\n") == 0,
-       "the running version advertises deployment-note support");
+    ok(strcmp(value, "v0.3\n") == 0,
+       "the running version advertises release-note support");
     build_version = old_version;
     if (saved_dir) {
         setenv("MHS_HANDOFF_DIR", saved_dir, 1);
@@ -235,8 +249,9 @@ static void test_deployment_note_capability_marker(void) {
 }
 
 static void run_deployment_note_tests(void) {
-    test_deployment_note_capability_marker();
+    test_release_note_capability_marker();
     test_deployment_note_persisted();
+    test_deployment_note_accepts_release_tag();
     test_deployment_note_preserves_existing_file();
     test_deployment_note_visible_in_memory();
     test_deployment_note_clears_pending();
