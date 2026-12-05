@@ -25,10 +25,10 @@ future growth. Local-path provisioning may not enforce that requested size.
    scaled down. A failed copy can leave a partially populated claim; inspect
    it before deciding how to recover.
 4. Run `bin/bootstrap-proxy.sh IMAGE_TAG` to install the proxy, set the image, and start the game. The first installation restarts the game and disconnects existing clients; ask players to save and log out first. Once installed, use `bin/deploy.sh IMAGE_TAG` for coordinated updates. The
-   CI builds and publishes an image when a Git tag is pushed, using the Git tag as the image tag. Use a Docker-compatible tag such as `v0.1.0` (letters, digits, underscores, periods, and hyphens; no slash).
+   Before tagging a release, verify that CI passed for the commit being tagged. CD builds and publishes an image when a Git tag is pushed, using the Git tag as the image tag; it does not wait for CI. Never move a published release tag or overwrite its image; use a new version for fixes. Use a Docker-compatible tag such as `v0.1.0` (letters, digits, underscores, periods, and hyphens; no slash).
    Full SHA tags are also shown in-game as their first seven characters, and
    non-SHA tags are shown unchanged. The default image tag in the manifest is
-   the commit available when these files were prepared. The CI image registry may require an image pull secret if
+   the commit available when these files were prepared. The image registry may require an image pull secret if
    the package is private.
 5. Check the pod logs and use `kubectl -n moosehead port-forward svc/moosehead
    4000:4000` for an isolated playtest. The HTTP API is available internally on
@@ -99,7 +99,7 @@ commits from the last note-delivery baseline through the target tag. It collects
 `# Change note` sections from associated PRs merged into `main`, including PRs
 from intermediate releases, in commit order. The GitHub CLI needs access to the
 repository and the GitHub API. PR descriptions are read at deployment time, so
-later edits can change the text; immutable release snapshots remain planned.
+later edits can change the text included in a future deployment.
 
 Preview a note with `python3 bin/release-changes.py PREVIOUS_REF RELEASE_TAG`.
 The first output line identifies the target release for the game. An empty
@@ -118,14 +118,15 @@ roll-forward does not repeat previously delivered notes.
 Tagged release notes require a game image that advertises release-note import
 support. Older images still deploy, but a note is not staged and the baseline
 is retained. Arbitrary non-release image tags clear the legacy baseline. A
-pending note blocks the next deployment until the game imports it.
+pending note does not block a deployment; the script leaves it and the note
+baseline untouched and warns that a new note was not staged.
 
 A note is staged only after the new game is ready. The game writes it to the
 change-note file atomically and imports it into its in-memory list; retries of
-the same staged note do not duplicate it. If a note remains pending, the next
-deployment stops before pausing players so it cannot overwrite the
-note. Check the game logs and the files in `/data/handoff` before resolving a
-stuck note. The handoff directory is shared with the proxy and should remain
+the same staged note do not duplicate it. A pending note is imported only by its
+matching game version, so a rollback may leave it pending until that version is
+running again. Check the game logs and the files in `/data/handoff` before
+resolving a stuck note. The handoff directory is shared with the proxy and should remain
 private to these services.
 
 ## S3 backups

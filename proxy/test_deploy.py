@@ -10,7 +10,7 @@ import unittest
 class DeployScriptTest(unittest.TestCase):
     def run_deploy(self, fail_save=False, timeout=None, bootstrap=False, locked=False,
                    version="v1", previous=None, pending=False, fail_rollout=False, supported=None,
-                   fail_generation=False, fail_stage=False, empty_generation=False, rollback=False):
+                   fail_generation=False, fail_stage=False, empty_generation=False, rollback=False, sequence=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             stub = root / "kubectl"
@@ -58,6 +58,11 @@ import os, sys
 if len(sys.argv) > 1 and sys.argv[1].endswith("release-changes.py"):
     if os.environ.get("FAIL_GENERATION"):
         sys.exit(1)
+    if os.environ.get("SEQUENCE"):
+        if sys.argv[2:4] == ["v0.4", "v0.3"]:
+            sys.exit(3)
+        if sys.argv[2] == sys.argv[3]:
+            sys.exit(0)
     if os.environ.get("ROLLBACK"):
         sys.exit(3)
     if not os.environ.get("EMPTY_GENERATION"):
@@ -91,6 +96,8 @@ else:
                 env["EMPTY_GENERATION"] = "1"
             if rollback:
                 env["ROLLBACK"] = "1"
+            if sequence:
+                env["SEQUENCE"] = "1"
             script = Path(__file__).resolve().parent.parent / "bin" / ("bootstrap-proxy.sh" if bootstrap else "deploy.sh")
             result = subprocess.run([str(script), version], env=env, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -184,6 +191,20 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(any(call[0] == "RECORDED_VERSION" for call in calls))
 
+    def test_rollback_and_roll_forward_do_not_repeat_change_note(self):
+        baseline = "v0.3"
+        staged_notes = []
+        for target in ("v0.4", "v0.3", "v0.4"):
+            result, calls = self.run_deploy(version=target, previous=baseline,
+                                            supported=target, sequence=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for call in calls:
+                if call[0] == "STAGED_CONTENT":
+                    staged_notes.append(call[1])
+                elif call[0] == "RECORDED_VERSION":
+                    baseline = call[1].strip()
+        self.assertEqual(staged_notes, ["v0.4\n- Documented change\n"])
+
     def test_old_image_cannot_consume_release_note(self):
         result, calls = self.run_deploy(version="v1.2.3", previous="1234567", supported="old")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -209,15 +230,30 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(any(call[-1] == "rm -f /data/handoff/deployed-version" for call in calls))
 
-    def test_pending_note_also_blocks_non_sha_deployments(self):
-        result, calls = self.run_deploy(version="local", pending=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(value.endswith("proxy.py pause") for value in map(" ".join, calls)))
-
-    def test_pending_note_prevents_replacement(self):
+    def test_pending_note_allows_release_deployment(self):
         result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(value.endswith("proxy.py pause") for value in map(" ".join, calls)))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(" patch deployment moosehead " in " ".join(call) for call in calls))
+
+    def test_pending_note_is_not_replaced(self):
+        result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[0] == "STAGED_CONTENT" for call in calls))
+
+    def test_pending_note_preserves_release_baseline(self):
+        result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[0] == "RECORDED_VERSION" for call in calls))
+
+    def test_pending_note_allows_non_release_deployment(self):
+        result, calls = self.run_deploy(version="local", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(" patch deployment moosehead " in " ".join(call) for call in calls))
+
+    def test_pending_note_preserves_non_release_baseline(self):
+        result, calls = self.run_deploy(version="local", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[-1] == "rm -f /data/handoff/deployed-version" for call in calls))
 
     def test_failed_save_cancels_without_updating_image(self):
         result, calls = self.run_deploy(fail_save=True)
