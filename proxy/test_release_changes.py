@@ -25,6 +25,11 @@ class ReleaseChangesTest(unittest.TestCase):
         self.assertEqual(changes.generate("abc1234", "v0.3", self.pages),
                          "v0.3\n- First\n- Second - update\n")
 
+    def test_same_release_does_not_emit_notes(self):
+        def pages(endpoint):
+            return [{"status": "identical"}]
+        self.assertEqual(changes.generate("v0.4", "v0.4", pages), "")
+
     def test_rollback_does_not_emit_notes(self):
         def pages(endpoint):
             return [{"status": "behind"}]
