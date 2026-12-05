@@ -25,10 +25,10 @@ future growth. Local-path provisioning may not enforce that requested size.
    scaled down. A failed copy can leave a partially populated claim; inspect
    it before deciding how to recover.
 4. Run `bin/bootstrap-proxy.sh IMAGE_TAG` to install the proxy, set the image, and start the game. The first installation restarts the game and disconnects existing clients; ask players to save and log out first. Once installed, use `bin/deploy.sh IMAGE_TAG` for coordinated updates. The
-   CI builds and publishes an image when a Git tag is pushed, using the Git tag as the image tag. Never move a published release tag or overwrite its image; use a new version for fixes. Use a Docker-compatible tag such as `v0.1.0` (letters, digits, underscores, periods, and hyphens; no slash).
+   Before tagging a release, verify that CI passed for the commit being tagged. CD builds and publishes an image when a Git tag is pushed, using the Git tag as the image tag; it does not wait for CI. Never move a published release tag or overwrite its image; use a new version for fixes. Use a Docker-compatible tag such as `v0.1.0` (letters, digits, underscores, periods, and hyphens; no slash).
    Full SHA tags are also shown in-game as their first seven characters, and
    non-SHA tags are shown unchanged. The default image tag in the manifest is
-   the commit available when these files were prepared. The CI image registry may require an image pull secret if
+   the commit available when these files were prepared. The image registry may require an image pull secret if
    the package is private.
 5. Check the pod logs and use `kubectl -n moosehead port-forward svc/moosehead
    4000:4000` for an isolated playtest. The HTTP API is available internally on
