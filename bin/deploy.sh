@@ -53,25 +53,23 @@ if proxy_shell 'test -f /data/handoff/deployment-note' >/dev/null 2>&1; then
   printf 'A deployment note is still pending; wait for the game to import it before deploying again.\n' >&2
   exit 1
 fi
-if [[ "$version" =~ ^[[:xdigit:]]{7}$ ]]; then
+if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
   previous=$(proxy_shell 'cat /data/handoff/deployed-version' 2>/dev/null || true)
   if [ -z "$previous" ]; then
     previous=$(kubectl -n "$namespace" exec deployment/moosehead -c mud -- printenv BUILD_VERSION 2>/dev/null || true)
-    if [[ "$previous" =~ ^[[:xdigit:]]{7}$ || "$previous" =~ ^[[:xdigit:]]{40}$ ]]; then
-      if ! printf '%s\n' "$previous" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-        'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
-        printf 'Warning: could not initialize the change-note baseline; deployment will continue without a note.\n' >&2
-        previous=
-        rm -f "$note_file"
-        note_file=
-      fi
-    fi
   fi
   if [ -z "$note_file" ]; then
-    : # Keep the previous baseline until a later deployment can prepare a note.
-  elif [[ "$previous" =~ ^[[:xdigit:]]{7}$ || "$previous" =~ ^[[:xdigit:]]{40}$ ]]; then
-    if ! python3 "$repo_dir/bin/deployment-changes.py" "$previous" "$version" > "$note_file"; then
-      printf 'Warning: change note could not be prepared; the previous version will remain recorded.\n' >&2
+    : # Retain the previous baseline for a later attempt.
+  elif [[ "$previous" =~ ^[[:xdigit:]]{7}$ || "$previous" =~ ^[[:xdigit:]]{40}$ || "$previous" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
+    if python3 "$repo_dir/bin/release-changes.py" "$previous" "$version" > "$note_file"; then
+      :
+    else
+      result=$?
+      if [ "$result" -eq 3 ]; then
+        printf 'Rollback detected; the note-delivery baseline will remain unchanged.\n' >&2
+      else
+        printf 'Warning: release change notes could not be prepared; the previous note baseline will remain recorded.\n' >&2
+      fi
       rm -f "$note_file"
       note_file=
     fi
@@ -120,36 +118,30 @@ print(json.dumps({"spec": {"template": {"metadata": {"annotations": {"moosehead.
 kubectl -n "$namespace" patch deployment moosehead --type strategic --patch "$patch"
 kubectl -n "$namespace" scale deployment moosehead --replicas=1
 kubectl -n "$namespace" rollout status deployment/moosehead --timeout=300s
-if [[ "$version" =~ ^[[:xdigit:]]{7}$ ]]; then
-  if [ -n "$note_file" ] && [ -s "$note_file" ]; then
-    supported=$(proxy_shell 'cat /data/handoff/deployment-notes-supported' 2>/dev/null || true)
-    if [ "$supported" != "$version" ]; then
-      printf 'Warning: this image does not advertise deployment-note support; no change note was staged.\n' >&2
-      : > "$note_file"
-    fi
-  fi
-  if [ -z "$note_file" ]; then
-    : # Keep the previous baseline so a later deployment can include these changes.
-  elif [ -s "$note_file" ]; then
-    if ! kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-      'umask 077; IFS= read -r version || exit 1; stamp=$(date +%s) || exit 1; case "$stamp" in *[!0-9]*|"") exit 1;; esac; { printf "%s %s\n" "$version" "$stamp" && cat; } > /data/handoff/deployment-note.tmp && mv /data/handoff/deployment-note.tmp /data/handoff/deployment-note' < "$note_file"; then
-      printf 'Warning: could not stage the deployment change note; the previous version remains recorded.\n' >&2
-    elif ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-      'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
-      printf 'Warning: could not record the deployed version; later notes may repeat changes.\n' >&2
-    fi
-  elif ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-    'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
-    printf 'Warning: could not record the deployed version.\n' >&2
-  fi
-elif [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
-  # Track the deployed release separately until release-based notes are wired up.
-  # Keep the old SHA note baseline so the transition does not discard history.
+if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
   if ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
     'umask 077; cat > /data/handoff/deployed-release.tmp && mv /data/handoff/deployed-release.tmp /data/handoff/deployed-release'; then
     printf 'Warning: could not record the deployed release.\n' >&2
   fi
-  printf 'Release change notes are not available yet; the previous note baseline is retained.\n' >&2
+  if [ -n "$note_file" ] && [ -s "$note_file" ]; then
+    supported=$(proxy_shell 'cat /data/handoff/deployment-release-notes-supported' 2>/dev/null || true)
+    if [ "$supported" != "$version" ]; then
+      printf 'Warning: the running image cannot import release change notes; the previous note baseline is retained.\n' >&2
+      rm -f "$note_file"
+      note_file=
+    elif ! kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
+      'umask 077; IFS= read -r version || exit 1; stamp=$(date +%s) || exit 1; case "$stamp" in *[!0-9]*|"") exit 1;; esac; { printf "%s %s\n" "$version" "$stamp" && cat; } > /data/handoff/deployment-note.tmp && mv /data/handoff/deployment-note.tmp /data/handoff/deployment-note' < "$note_file"; then
+      printf 'Warning: could not stage the release change note; the previous note baseline is retained.\n' >&2
+      rm -f "$note_file"
+      note_file=
+    fi
+  fi
+  if [ -n "$note_file" ]; then
+    if ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
+      'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
+      printf 'Warning: could not record the note baseline; later notes may repeat changes.\n' >&2
+    fi
+  fi
 else
   # An arbitrary image has no reliable Git ancestry for the next deployment.
   printf 'Non-release image: no deployment change note will be generated.\n' >&2
