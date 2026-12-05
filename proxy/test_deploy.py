@@ -209,15 +209,30 @@ else:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(any(call[-1] == "rm -f /data/handoff/deployed-version" for call in calls))
 
-    def test_pending_note_also_blocks_non_sha_deployments(self):
-        result, calls = self.run_deploy(version="local", pending=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(value.endswith("proxy.py pause") for value in map(" ".join, calls)))
-
-    def test_pending_note_prevents_replacement(self):
+    def test_pending_note_allows_release_deployment(self):
         result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any(value.endswith("proxy.py pause") for value in map(" ".join, calls)))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(" patch deployment moosehead " in " ".join(call) for call in calls))
+
+    def test_pending_note_is_not_replaced(self):
+        result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[0] == "STAGED_CONTENT" for call in calls))
+
+    def test_pending_note_preserves_release_baseline(self):
+        result, calls = self.run_deploy(version="v1.2.3", previous="1234567", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[0] == "RECORDED_VERSION" for call in calls))
+
+    def test_pending_note_allows_non_release_deployment(self):
+        result, calls = self.run_deploy(version="local", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(any(" patch deployment moosehead " in " ".join(call) for call in calls))
+
+    def test_pending_note_preserves_non_release_baseline(self):
+        result, calls = self.run_deploy(version="local", pending=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(call[-1] == "rm -f /data/handoff/deployed-version" for call in calls))
 
     def test_failed_save_cancels_without_updating_image(self):
         result, calls = self.run_deploy(fail_save=True)

@@ -49,9 +49,14 @@ fi
 
 # Record the last successful version on the shared volume. This remains stable
 # across a failed rollout, when the deployment spec may already name a new image.
+pending_note=false
 if proxy_shell 'test -f /data/handoff/deployment-note' >/dev/null 2>&1; then
-  printf 'A deployment note is still pending; wait for the game to import it before deploying again.\n' >&2
-  exit 1
+  printf 'Warning: a deployment note is still pending; deployment will continue without staging another note.\n' >&2
+  pending_note=true
+  if [ -n "$note_file" ]; then
+    rm -f "$note_file"
+    note_file=
+  fi
 fi
 if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
   previous=$(proxy_shell 'cat /data/handoff/deployed-version' 2>/dev/null || true)
@@ -145,8 +150,10 @@ if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
 else
   # An arbitrary image has no reliable Git ancestry for the next deployment.
   printf 'Non-release image: no deployment change note will be generated.\n' >&2
-  if ! proxy_shell 'rm -f /data/handoff/deployed-version'; then
-    printf 'Warning: could not clear the previous change-note baseline.\n' >&2
+  if [ "$pending_note" = false ]; then
+    if ! proxy_shell 'rm -f /data/handoff/deployed-version'; then
+      printf 'Warning: could not clear the previous change-note baseline.\n' >&2
+    fi
   fi
 fi
 proxy resume

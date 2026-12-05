@@ -99,7 +99,7 @@ commits from the last note-delivery baseline through the target tag. It collects
 `# Change note` sections from associated PRs merged into `main`, including PRs
 from intermediate releases, in commit order. The GitHub CLI needs access to the
 repository and the GitHub API. PR descriptions are read at deployment time, so
-later edits can change the text; immutable release snapshots remain planned.
+later edits can change the text included in a future deployment.
 
 Preview a note with `python3 bin/release-changes.py PREVIOUS_REF RELEASE_TAG`.
 The first output line identifies the target release for the game. An empty
@@ -118,14 +118,15 @@ roll-forward does not repeat previously delivered notes.
 Tagged release notes require a game image that advertises release-note import
 support. Older images still deploy, but a note is not staged and the baseline
 is retained. Arbitrary non-release image tags clear the legacy baseline. A
-pending note blocks the next deployment until the game imports it.
+pending note does not block a deployment; the script leaves it and the note
+baseline untouched and warns that a new note was not staged.
 
 A note is staged only after the new game is ready. The game writes it to the
 change-note file atomically and imports it into its in-memory list; retries of
-the same staged note do not duplicate it. If a note remains pending, the next
-deployment stops before pausing players so it cannot overwrite the
-note. Check the game logs and the files in `/data/handoff` before resolving a
-stuck note. The handoff directory is shared with the proxy and should remain
+the same staged note do not duplicate it. A pending note is imported only by its
+matching game version, so a rollback may leave it pending until that version is
+running again. Check the game logs and the files in `/data/handoff` before
+resolving a stuck note. The handoff directory is shared with the proxy and should remain
 private to these services.
 
 ## S3 backups
