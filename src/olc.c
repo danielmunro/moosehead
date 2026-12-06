@@ -89,7 +89,11 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             send_to_char("OLC ranges:\n\r-----------------------\n\r", ch);
             t = 0;
             while (range) {
-                sprintf(buf, " %2d:  %d-%d\n\r", ++t, range->min, range->max);
+                sprintf(buf,
+                        " %2d:  %d-%d\n\r",
+                        ++t,
+                        range->min,
+                        range->max);
                 send_to_char(buf, ch);
                 range = range->next;
             }
@@ -101,9 +105,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             victim = get_char_world(ch, arg1);
 
             if (!victim) {
-                send_to_char(
-                    "Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r",
-                    ch);
+                send_to_char("Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r", ch);
                 return;
             }
             if (!victim->pcdata) {
@@ -112,17 +114,13 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             }
             argument = one_argument(argument, arg1);
             if (!is_number(arg1)) {
-                send_to_char(
-                    "Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r",
-                    ch);
+                send_to_char("Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r", ch);
                 return;
             }
             min_vnum = atoi(arg1);
             argument = one_argument(argument, arg1);
             if (!is_number(arg1)) {
-                send_to_char(
-                    "Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r",
-                    ch);
+                send_to_char("Syntax: bflag add <char_name> <min_vnum> <max_vnum>\n\r", ch);
                 return;
             }
             max_vnum = atoi(arg1);
@@ -137,7 +135,10 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             range->max = max_vnum;
             range->next = victim->pcdata->edit.range;
             victim->pcdata->edit.range = range;
-            sprintf(buf, "Range %d-%d added to '%s'.\n\r", min_vnum, max_vnum,
+            sprintf(buf,
+                    "Range %d-%d added to '%s'.\n\r",
+                    min_vnum,
+                    max_vnum,
                     victim->name);
             send_to_char(buf, ch);
             return;
@@ -149,8 +150,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             victim = get_char_world(ch, arg1);
 
             if (!victim) {
-                send_to_char(
-                    "Syntax: bflag remove <char_name> <stat_number>\n\r", ch);
+                send_to_char("Syntax: bflag remove <char_name> <stat_number>\n\r", ch);
                 return;
             }
 
@@ -165,8 +165,7 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             }
             argument = one_argument(argument, arg1);
             if (!is_number(arg1)) {
-                send_to_char(
-                    "Syntax: bflag remove <char_name> <stat_number>\n\r", ch);
+                send_to_char("Syntax: bflag remove <char_name> <stat_number>\n\r", ch);
                 return;
             }
             remove = atoi(arg1);
@@ -179,8 +178,11 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
                     } else {
                         victim->pcdata->edit.range = range->next;
                     }
-                    sprintf(buf, "Range %d-%d removed from %s.\n\r", range->min,
-                            range->max, victim->name);
+                    sprintf(buf,
+                            "Range %d-%d removed from %s.\n\r",
+                            range->min,
+                            range->max,
+                            victim->name);
                     send_to_char(buf, ch);
                     free_range(range);
                     return;
@@ -803,28 +805,78 @@ struct val_type val_table[] = {
 };
 // clang-format on
 
-static char *sector_table[] = {
-    "inside",      "city",       "field",        "forest",      "hills",
-    "mountain",    "water_swim", "water_noswim", "unused",      "air",
-    "desert",      "simple",     "intermediate", "advanced",    "superior",
-    "basic",       "blessed",    "annointed",    "holy_ground", "fire plane",
-    "water plane", "observation"};
+static char *sector_table[] = {"inside",
+                               "city",
+                               "field",
+                               "forest",
+                               "hills",
+                               "mountain",
+                               "water_swim",
+                               "water_noswim",
+                               "unused",
+                               "air",
+                               "desert",
+                               "simple",
+                               "intermediate",
+                               "advanced",
+                               "superior",
+                               "basic",
+                               "blessed",
+                               "annointed",
+                               "holy_ground",
+                               "fire plane",
+                               "water plane",
+                               "observation"};
 
-static char *dir_table[] = {"north", "east", "south", "west", "up", "down"};
+static char *dir_table[] = {"north",
+                            "east",
+                            "south",
+                            "west",
+                            "up",
+                            "down"};
 
-static char *room_exit_flags[] = {
-    "door",      "closed", "locked",    "NA",    "NA",
-    "pickproof", "nopass", "easy",      "hard",  "infuriating",
-    "noclose",   "nolock", "concealed", "secret"};
+static char *room_exit_flags[] = {"door",
+                                  "closed",
+                                  "locked",
+                                  "NA",
+                                  "NA",
+                                  "pickproof",
+                                  "nopass",
+                                  "easy",
+                                  "hard",
+                                  "infuriating",
+                                  "noclose",
+                                  "nolock",
+                                  "concealed",
+                                  "secret"};
 
-static char *mod_room_flags[] = {
-    "dark",      "NA",          "no_mob",       "indoors",     "NA",
-    "NA",        "NA",          "NA",           "NA",          "private",
-    "safe",      "solitary",    "pet_shop",     "no_recall",   "IMP_only",
-    "gods_only", "heroes_only", "newbies_only", "lawful",      "no_where",
-    "no_die",    "no_clan",     "no_combat",    "holy_ground", "clan_only",
-    "isolated", // New isolated code
-    "no_hall"};
+static char *mod_room_flags[] = {"dark",
+                                 "NA",
+                                 "no_mob",
+                                 "indoors",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "private",
+                                 "safe",
+                                 "solitary",
+                                 "pet_shop",
+                                 "no_recall",
+                                 "IMP_only",
+                                 "gods_only",
+                                 "heroes_only",
+                                 "newbies_only",
+                                 "lawful",
+                                 "no_where",
+                                 "no_die",
+                                 "no_clan",
+                                 "no_combat",
+                                 "holy_ground",
+                                 "clan_only",
+                                 "isolated", // New isolated code
+                                 "no_hall"};
 
 static char *act_table[] = {"npc",
                             "sentinel",
@@ -916,26 +968,80 @@ static char *act_table[] = {"npc",
   NULL
 }; */
 
-static char *off_table[] = {
-    "area_attack",  "backstab",    "bash",           "berserk",
-    "disarm",       "dodge",       "fade",           "fast",
-    "kick",         "kick_dirt",   "parry",          "rescue",
-    "tail",         "trip",        "crush",          "assist_all",
-    "assist_align", "assist_race", "assist_players", "assist_guard",
-    "assist_vnum",  "off_charge",  "assist_element", "bane_touch"};
+static char *off_table[] = {"area_attack",
+                            "backstab",
+                            "bash",
+                            "berserk",
+                            "disarm",
+                            "dodge",
+                            "fade",
+                            "fast",
+                            "kick",
+                            "kick_dirt",
+                            "parry",
+                            "rescue",
+                            "tail",
+                            "trip",
+                            "crush",
+                            "assist_all",
+                            "assist_align",
+                            "assist_race",
+                            "assist_players",
+                            "assist_guard",
+                            "assist_vnum",
+                            "off_charge",
+                            "assist_element",
+                            "bane_touch"};
 
-static char *irv_table[] = {
-    "summon", "charm",  "magic",     "weapon",   "bash",   "pierce",   "slash",
-    "fire",   "cold",   "lightning", "acid",     "poison", "negative", "holy",
-    "energy", "mental", "disease",   "drowning", "light"};
+static char *irv_table[] = {"summon",
+                            "charm",
+                            "magic",
+                            "weapon",
+                            "bash",
+                            "pierce",
+                            "slash",
+                            "fire",
+                            "cold",
+                            "lightning",
+                            "acid",
+                            "poison",
+                            "negative",
+                            "holy",
+                            "energy",
+                            "mental",
+                            "disease",
+                            "drowning",
+                            "light"};
 
-static char *form_table[] = {
-    "edible", "poison",     "magical",  "instant decay", "other",
-    "NA",     "animal",     "sentient", "undead",        "construct",
-    "mist",   "intangible", "biped",    "centaur",       "insect",
-    "spider", "crustacean", "worm",     "blob",          "NA",
-    "NA",     "mammal",     "bird",     "reptile",       "snake",
-    "dragon", "amphibian",  "fish",     "cold blood"};
+static char *form_table[] = {"edible",
+                             "poison",
+                             "magical",
+                             "instant decay",
+                             "other",
+                             "NA",
+                             "animal",
+                             "sentient",
+                             "undead",
+                             "construct",
+                             "mist",
+                             "intangible",
+                             "biped",
+                             "centaur",
+                             "insect",
+                             "spider",
+                             "crustacean",
+                             "worm",
+                             "blob",
+                             "NA",
+                             "NA",
+                             "mammal",
+                             "bird",
+                             "reptile",
+                             "snake",
+                             "dragon",
+                             "amphibian",
+                             "fish",
+                             "cold blood"};
 
 static char *part_table[] = {"head",
                              "arms",
@@ -963,30 +1069,86 @@ static char *part_table[] = {"head",
                              "scales",
                              "tusks"};
 
-static char *aff_table[] = {"blind",          "invisible",    "detect_align",
-                            "detect_invis",   "detect_magic", "detect_hidden",
-                            "faerie_fog",     "sanctuary",    "faerie_fire",
-                            "infrared",       "curse",        "flaming",
-                            "poison",         "protect",      "paralysis",
-                            "sneak",          "hide",         "sleep",
-                            "charm",          "flying",       "pass_door",
-                            "haste",          "calm",         "plague",
-                            "weaken",         "dark_vision",  "berserk",
-                            "swim",           "regeneration", "NA",
+static char *aff_table[] = {"blind",
+                            "invisible",
+                            "detect_align",
+                            "detect_invis",
+                            "detect_magic",
+                            "detect_hidden",
+                            "faerie_fog",
+                            "sanctuary",
+                            "faerie_fire",
+                            "infrared",
+                            "curse",
+                            "flaming",
+                            "poison",
+                            "protect",
+                            "paralysis",
+                            "sneak",
+                            "hide",
+                            "sleep",
+                            "charm",
+                            "flying",
+                            "pass_door",
+                            "haste",
+                            "calm",
+                            "plague",
+                            "weaken",
+                            "dark_vision",
+                            "berserk",
+                            "swim",
+                            "regeneration",
+                            "NA",
                             "withstand_death"};
 
-static char *obj_extra_flags[] = {
-    "glow",      "hum",          "immload",      "lock",       "evil",
-    "invis",     "magic",        "nodrop",       "bless",      "anti_good",
-    "anti_evil", "anti_neutral", "noremove",     "inventory",  "nopurge",
-    "rot_death", "vis_death",    "nosac",        "nonmetal",   "nolocate",
-    "melt_drop", "had_timer",    "sell_extract", "wear_timer", "burn_proof",
-    "nouncurse", "clan_corpse",  "warped",       "teleport",   "noidentify"};
+static char *obj_extra_flags[] = {"glow",
+                                  "hum",
+                                  "immload",
+                                  "lock",
+                                  "evil",
+                                  "invis",
+                                  "magic",
+                                  "nodrop",
+                                  "bless",
+                                  "anti_good",
+                                  "anti_evil",
+                                  "anti_neutral",
+                                  "noremove",
+                                  "inventory",
+                                  "nopurge",
+                                  "rot_death",
+                                  "vis_death",
+                                  "nosac",
+                                  "nonmetal",
+                                  "nolocate",
+                                  "melt_drop",
+                                  "had_timer",
+                                  "sell_extract",
+                                  "wear_timer",
+                                  "burn_proof",
+                                  "nouncurse",
+                                  "clan_corpse",
+                                  "warped",
+                                  "teleport",
+                                  "noidentify"};
 
-static char *obj_wear_flags[] = {"take",   "finger", "neck",  "torso", "head",
-                                 "legs",   "feet",   "hands", "arms",  "shield",
-                                 "body",   "waist",  "wrist", "wield", "hold",
-                                 "no_sac", "float"};
+static char *obj_wear_flags[] = {"take",
+                                 "finger",
+                                 "neck",
+                                 "torso",
+                                 "head",
+                                 "legs",
+                                 "feet",
+                                 "hands",
+                                 "arms",
+                                 "shield",
+                                 "body",
+                                 "waist",
+                                 "wrist",
+                                 "wield",
+                                 "hold",
+                                 "no_sac",
+                                 "float"};
 
 char *avg_table[] = {"hopelessly lost",
                      "pathetic",
@@ -1017,7 +1179,12 @@ int count_array_pointer(char **array) {
 void olc_log_info(CHAR_DATA *ch, char *str) {
     sprintf(log_buf, "OLC %s - %s", ch->name, str);
     log_info(log_buf);
-    wiznet(log_buf, ch, NULL, WIZ_OLC, 0, get_trust(ch));
+    wiznet(log_buf,
+           ch,
+           NULL,
+           WIZ_OLC,
+           0,
+           get_trust(ch));
 
     return;
 }
@@ -1120,8 +1287,7 @@ void build_spec_menu(CHAR_DATA *ch) {
 
     for (int t = 0; t < count; t++) {
         items[t + 1].text = GC_MALLOC(MAX_INPUT_LENGTH);
-        sprintf(items[t + 1].text, "%sSet [%s]", t < 9 ? " " : "",
-                spec_table[t].name);
+        sprintf(items[t + 1].text, "%sSet [%s]", t < 9 ? " " : "", spec_table[t].name);
         items[t + 1].context = spec_table[t].name;
         items[t + 1].id = t;
         items[t + 1].menu_fun = edit_mob_spec;
@@ -1162,8 +1328,7 @@ void build_race_menu(CHAR_DATA *ch) {
 
     for (int t = 0; t < count; t++) {
         items[t + 1].text = GC_MALLOC(MAX_INPUT_LENGTH);
-        sprintf(items[t + 1].text, "%sSet race to [%s]", t < 9 ? " " : "",
-                race_table[t].name);
+        sprintf(items[t + 1].text, "%sSet race to [%s]", t < 9 ? " " : "", race_table[t].name);
         items[t + 1].context = race_table[t].name;
         items[t + 1].id = t;
         items[t + 1].menu_fun = edit_mob_race;
@@ -1232,8 +1397,7 @@ void build_attack_menu(CHAR_DATA *ch, MENU_FUN call_back) {
 
     for (int t = 1; t <= count; t++) {
         items[t].text = GC_MALLOC(MAX_INPUT_LENGTH);
-        sprintf(items[t].text, "%s%s", (t < 10) ? " " : "",
-                capitalize(attack_table[t].name));
+        sprintf(items[t].text, "%s%s", (t < 10) ? " " : "", capitalize(attack_table[t].name));
         items[t].context = attack_table[t].name;
         items[t].id = t;
         items[t].menu_fun = call_back;
@@ -1299,8 +1463,7 @@ void edit_flags(CHAR_DATA *ch, int num) {
             break;
         }
     }
-    sprintf(buf, "Flag [%s]:  %s\n\r>  ", flag,
-            IS_SET(*ch->pcdata->edit.mod_flags, num) ? "Set" : "Unset");
+    sprintf(buf, "Flag [%s]:  %s\n\r>  ", flag, IS_SET(*ch->pcdata->edit.mod_flags, num) ? "Set" : "Unset");
     send_to_char(buf, ch);
 }
 
@@ -1335,44 +1498,36 @@ void edit_settings(CHAR_DATA *ch, int num) {
     case ID_SETTINGS_DEF_ROOM:
         TOGGLE_BIT(ch->pcdata->edit.per_flags, EDIT_DEFAULT_ROOM);
         sprintf(buf, "Default to current room:  %s\n\r",
-                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_ROOM) ? "Yes"
-                                                                      : "No");
+                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_ROOM) ? "Yes" : "No");
         send_to_char(buf, ch);
         break;
     case ID_SETTINGS_DEF_OBJ:
         TOGGLE_BIT(ch->pcdata->edit.per_flags, EDIT_DEFAULT_OBJ);
         sprintf(buf, "Default to first object in inventory:  %s\n\r",
-                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_OBJ) ? "Yes"
-                                                                     : "No");
+                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_OBJ) ? "Yes" : "No");
         send_to_char(buf, ch);
         break;
     case ID_SETTINGS_DEF_MOB:
         TOGGLE_BIT(ch->pcdata->edit.per_flags, EDIT_DEFAULT_MOB);
         sprintf(buf, "Default to first mob in room:  %s\n\r",
-                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_MOB) ? "Yes"
-                                                                     : "No");
+                IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_MOB) ? "Yes" : "No");
         send_to_char(buf, ch);
         break;
     case ID_SETTINGS_AUTO:
         TOGGLE_BIT(ch->pcdata->edit.per_flags, EDIT_AUTO_CREATE);
         sprintf(buf, "Auto-create rooms when walking:  %s\n\r",
-                IS_SET(ch->pcdata->edit.per_flags, EDIT_AUTO_CREATE) ? "Yes"
-                                                                     : "No");
+                IS_SET(ch->pcdata->edit.per_flags, EDIT_AUTO_CREATE) ? "Yes" : "No");
         send_to_char(buf, ch);
         break;
     case ID_SETTINGS_DOOR:
         TOGGLE_BIT(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR);
-        send_to_char(IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR)
-                         ? "Mode:  Double Sided Door\n\r"
-                         : "Mode:  Single Sided Door\n\r",
+        send_to_char(IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) ? "Mode:  Double Sided Door\n\r"
+                                                                          : "Mode:  Single Sided Door\n\r",
                      ch);
         break;
     case ID_SETTINGS_BRIEF:
         TOGGLE_BIT(ch->comm, COMM_BRIEF_MENUS);
-        send_to_char(IS_SET(ch->comm, COMM_BRIEF_MENUS)
-                         ? "Brief menus on.\n\r"
-                         : "Brief menus off.\n\r",
-                     ch);
+        send_to_char(IS_SET(ch->comm, COMM_BRIEF_MENUS) ? "Brief menus on.\n\r" : "Brief menus off.\n\r", ch);
         break;
     case ID_SETTINGS_HELP:
         break;
@@ -1384,8 +1539,7 @@ void edit_area_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
     if (ch->pcdata->edit.area)
-        sprintf(buf, " - Selected Area:  %s\n\r\n\r",
-                ch->pcdata->edit.area->name);
+        sprintf(buf, " - Selected Area:  %s\n\r\n\r", ch->pcdata->edit.area->name);
     else
         sprintf(buf, " - Selected Area:  None\n\r\n\r");
     send_to_char(buf, ch);
@@ -1403,17 +1557,25 @@ void edit_area_info(CHAR_DATA *ch) {
 
     sprintf(buf, "Name:  %s\n\rFilename:  %s\n\r", area->name, area->file_name);
     send_to_char(buf, ch);
-    sprintf(buf, "Under construction:  %s\n\r",
-            area->under_develop ? "YES" : "NO");
+    sprintf(buf, "Under construction:  %s\n\r", area->under_develop ? "YES" : "NO");
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Rooms",
-            area->min_vnum_room, area->max_vnum_room);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Rooms",
+            area->min_vnum_room,
+            area->max_vnum_room);
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Mobs",
-            area->min_vnum_mob, area->max_vnum_mob);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Mobs",
+            area->min_vnum_mob,
+            area->max_vnum_mob);
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Objects",
-            area->min_vnum_obj, area->max_vnum_obj);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Objects",
+            area->min_vnum_obj,
+            area->max_vnum_obj);
     send_to_char(buf, ch);
     return;
 }
@@ -1431,8 +1593,7 @@ void edit_area_purge(CHAR_DATA *ch) {
         return;
     }
 
-    for (vnum = ch->pcdata->edit.area->min_vnum_room;
-         vnum <= ch->pcdata->edit.area->max_vnum_room; vnum++) {
+    for (vnum = ch->pcdata->edit.area->min_vnum_room; vnum <= ch->pcdata->edit.area->max_vnum_room; vnum++) {
 
         pRoom = get_room_index(vnum);
         if (pRoom) {
@@ -1465,8 +1626,8 @@ void edit_area_new_vnum(CHAR_DATA *ch, char *arg) {
         ch->pcdata->interp_fun = do_menu;
     }
     pArea = ch->pcdata->edit.area;
-    pArea->min_vnum_room = pArea->max_vnum_room = pArea->min_vnum_obj =
-        pArea->max_vnum_obj = pArea->min_vnum_mob = pArea->max_vnum_mob = vnum;
+    pArea->min_vnum_room = pArea->max_vnum_room = pArea->min_vnum_obj = pArea->max_vnum_obj = pArea->min_vnum_mob =
+        pArea->max_vnum_mob = vnum;
     pArea->age = 15;
     pArea->nplayer = 0;
     pArea->empty = false;
@@ -1521,8 +1682,7 @@ void edit_area_new_file(CHAR_DATA *ch, char *arg) {
     ch->pcdata->edit.area->file_name = str_dup(buf);
 
     ch->pcdata->interp_fun = &edit_area_new_vnum;
-    sprintf(buf, "Filename is '%s'\n\rEnter starting vnum:  ",
-            ch->pcdata->edit.area->file_name);
+    sprintf(buf, "Filename is '%s'\n\rEnter starting vnum:  ", ch->pcdata->edit.area->file_name);
     send_to_char(buf, ch);
 }
 
@@ -1604,8 +1764,7 @@ void edit_area(CHAR_DATA *ch, int num) {
         break;
     case ID_EDIT_AREA_NEW:
         if (get_trust(ch) < CREATOR) {
-            send_to_char(
-                "You do not have permision to create new areas.\n\r>  ", ch);
+            send_to_char("You do not have permision to create new areas.\n\r>  ", ch);
             return;
         }
         send_to_char("Enter name of area:  ", ch);
@@ -1630,8 +1789,7 @@ void edit_area(CHAR_DATA *ch, int num) {
         break;
     case ID_EDIT_AREA_RENAME:
         if (check_range(ch, RANGE_AREA, -1)) {
-            send_to_char("             {-----} ------- -------------------\n\r",
-                         ch);
+            send_to_char("             {-----} ------- -------------------\n\r", ch);
             send_to_char("Enter name:  ", ch);
             ch->pcdata->interp_fun = edit_area_rename;
             return;
@@ -1675,8 +1833,7 @@ void edit_area(CHAR_DATA *ch, int num) {
                     olc_log_info(ch, buf);
                 } else {
                     send_to_char("Area unfrozen.\n\r", ch);
-                    sprintf(buf, "Unfroze area %s.",
-                            ch->pcdata->edit.area->name);
+                    sprintf(buf, "Unfroze area %s.", ch->pcdata->edit.area->name);
                     olc_log_info(ch, buf);
                 }
             } else {
@@ -1692,13 +1849,11 @@ void edit_area(CHAR_DATA *ch, int num) {
                 ch->pcdata->edit.area->freeze = !ch->pcdata->edit.area->freeze;
                 if (ch->pcdata->edit.area->freeze) {
                     send_to_char("Area marked under contruction.\n\r", ch);
-                    sprintf(buf, "Construction on for area %s.",
-                            ch->pcdata->edit.area->name);
+                    sprintf(buf, "Construction on for area %s.", ch->pcdata->edit.area->name);
                     olc_log_info(ch, buf);
                 } else {
                     send_to_char("Under construction removed.\n\r", ch);
-                    sprintf(buf, "Construction off for area %s.",
-                            ch->pcdata->edit.area->name);
+                    sprintf(buf, "Construction off for area %s.", ch->pcdata->edit.area->name);
                     olc_log_info(ch, buf);
                 }
             } else {
@@ -1714,8 +1869,7 @@ void edit_room_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
     if (ch->pcdata->edit.room)
-        sprintf(buf, " - Selected Room:  %s [%d]\n\r\n\r",
-                ch->pcdata->edit.room->name, ch->pcdata->edit.room->vnum);
+        sprintf(buf, " - Selected Room:  %s [%d]\n\r\n\r", ch->pcdata->edit.room->name, ch->pcdata->edit.room->vnum);
     else
         sprintf(buf, " - Selected Room:  None\n\r\n\r");
     send_to_char(buf, ch);
@@ -1754,12 +1908,12 @@ void edit_room_info(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     send_to_char("Description:\n\r", ch);
     send_to_char(room->description, ch);
-    sprintf(buf, "\n\rLight: %s  Sector: %s  Heal Rate: %d  Mana Rate: %d\n\r",
+    sprintf(buf,
+            "\n\rLight: %s  Sector: %s  Heal Rate: %d  Mana Rate: %d\n\r",
             room->light ? "Yes" : "No",
-            room->sector_type < SECT_MAX
-                ? capitalize(sector_table[room->sector_type])
-                : "Unknown",
-            room->heal_rate, room->mana_rate);
+            room->sector_type < SECT_MAX ? capitalize(sector_table[room->sector_type]) : "Unknown",
+            room->heal_rate,
+            room->mana_rate);
     send_to_char(buf, ch);
     send_to_char("Room flags:  ", ch);
     show_flags(room->room_flags, mod_room_flags, ch);
@@ -1773,8 +1927,11 @@ void edit_room_info(CHAR_DATA *ch) {
         pexit = room->exit[t];
         if (pexit != NULL) {
             if (pexit->u1.to_room != NULL) {
-                sprintf(buf, "%-5s - %s [%d]\n\r", capitalize(dir_table[t]),
-                        pexit->u1.to_room->name, pexit->u1.to_room->vnum);
+                sprintf(buf,
+                        "%-5s - %s [%d]\n\r",
+                        capitalize(dir_table[t]),
+                        pexit->u1.to_room->name,
+                        pexit->u1.to_room->vnum);
                 send_to_char(buf, ch);
             }
         }
@@ -1805,8 +1962,7 @@ bool create_room(CHAR_DATA *ch, ROOM_INDEX_DATA *room, int dir) {
     char buf[MAX_STRING_LENGTH];
 
     vnum = 0;
-    for (t = ch->pcdata->edit.area->min_vnum_room;
-         t <= (ch->pcdata->edit.area->max_vnum_room + 1); t++) {
+    for (t = ch->pcdata->edit.area->min_vnum_room; t <= (ch->pcdata->edit.area->max_vnum_room + 1); t++) {
         if (!get_room_index(t)) {
             vnum = t;
             break;
@@ -1861,8 +2017,12 @@ bool create_room(CHAR_DATA *ch, ROOM_INDEX_DATA *room, int dir) {
         pRoomIndex->exit[rev_dir[dir]]->u1.to_room = room;
         sprintf(buf,
                 "[%d] %s connected to [%d]\n\r[%d] %s connected to [%d]\n\r>  ",
-                room->vnum, dir_table[dir], pRoomIndex->vnum, pRoomIndex->vnum,
-                dir_table[rev_dir[dir]], room->vnum);
+                room->vnum,
+                dir_table[dir],
+                pRoomIndex->vnum,
+                pRoomIndex->vnum,
+                dir_table[rev_dir[dir]],
+                room->vnum);
         send_to_char(buf, ch);
     }
 
@@ -1884,8 +2044,7 @@ void edit_room_create_dir(CHAR_DATA *ch, char *arg) {
             send_to_char(buf, ch);
             ch->pcdata->interp_fun = do_menu;
             if (create_room(ch, ch->pcdata->edit.room, t)) {
-                sprintf(buf, "Room [%d] created.\n\r>  ",
-                        ch->pcdata->edit.room->vnum);
+                sprintf(buf, "Room [%d] created.\n\r>  ", ch->pcdata->edit.room->vnum);
                 send_to_char(buf, ch);
             } else {
                 send_to_char("\n\r>  ", ch);
@@ -1898,8 +2057,7 @@ void edit_room_create_dir(CHAR_DATA *ch, char *arg) {
         ch->pcdata->interp_fun = do_menu;
         send_to_char("Selected:  None\n\r", ch);
         if (create_room(ch, NULL, 0)) {
-            sprintf(buf, "Room [%d] created.\n\r>  ",
-                    ch->pcdata->edit.room->vnum);
+            sprintf(buf, "Room [%d] created.\n\r>  ", ch->pcdata->edit.room->vnum);
             send_to_char(buf, ch);
         } else {
             send_to_char("\n\r>  ", ch);
@@ -1918,13 +2076,11 @@ void edit_room_create(CHAR_DATA *ch) {
 
     if (ch->pcdata->edit.room) {
         ch->pcdata->interp_fun = edit_room_create_dir;
-        send_to_char("Which direction [north,east,south,west,up,down,none]:  ",
-                     ch);
+        send_to_char("Which direction [north,east,south,west,up,down,none]:  ", ch);
         return;
     } else {
         if (create_room(ch, NULL, 0)) {
-            sprintf(buf, "Room [%d] created.\n\r>  ",
-                    ch->pcdata->edit.room->vnum);
+            sprintf(buf, "Room [%d] created.\n\r>  ", ch->pcdata->edit.room->vnum);
             send_to_char(buf, ch);
         } else {
             send_to_char("\n\r>  ", ch);
@@ -1984,8 +2140,7 @@ void edit_room_list(CHAR_DATA *ch) {
     char bigbuf[4 * MAX_STRING_LENGTH] = "";
     int col = false;
 
-    for (idx = ch->pcdata->edit.area->min_vnum_room;
-         idx <= ch->pcdata->edit.area->max_vnum_room; idx++) {
+    for (idx = ch->pcdata->edit.area->min_vnum_room; idx <= ch->pcdata->edit.area->max_vnum_room; idx++) {
         if (strlen(bigbuf) > (4 * MAX_STRING_LENGTH - 200)) {
             strcat(bigbuf, "\n\rWarning: Buffer Full\n\r");
             break;
@@ -2081,7 +2236,10 @@ void edit_sector_init(CHAR_DATA *ch, int num) {
         return;
     }
 
-    sprintf(buf, "Room: %s [%d] - Sector: %s\n\r", room->name, room->vnum,
+    sprintf(buf,
+            "Room: %s [%d] - Sector: %s\n\r",
+            room->name,
+            room->vnum,
             sector_table[room->sector_type]);
     send_to_char(buf, ch);
 }
@@ -2096,8 +2254,7 @@ void edit_sector(CHAR_DATA *ch, int num) {
     }
 
     ch->pcdata->edit.room->sector_type = num;
-    sprintf(buf, "Sector set to '%s'.\n\r",
-            sector_table[ch->pcdata->edit.room->sector_type]);
+    sprintf(buf, "Sector set to '%s'.\n\r", sector_table[ch->pcdata->edit.room->sector_type]);
     send_to_char(buf, ch);
     do_menu(ch, NULL);
 }
@@ -2121,11 +2278,8 @@ void edit_room_flags(CHAR_DATA *ch) {
 void edit_exit_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
-    sprintf(buf, " - Selected Exit:  %s - Mode:  %s\n\r\n\r",
-            capitalize(dir_table[ch->pcdata->edit.exit]),
-            IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR)
-                ? "Double sided door"
-                : "Single sided door");
+    sprintf(buf, " - Selected Exit:  %s - Mode:  %s\n\r\n\r", capitalize(dir_table[ch->pcdata->edit.exit]),
+            IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) ? "Double sided door" : "Single sided door");
     send_to_char(buf, ch);
 }
 
@@ -2144,8 +2298,7 @@ void edit_room_door_select(CHAR_DATA *ch, char *arg) {
         }
     }
 
-    send_to_char(
-        "Invalid choice.\n\rWhich exit [north,east,south,west,up,down]:  ", ch);
+    send_to_char("Invalid choice.\n\rWhich exit [north,east,south,west,up,down]:  ", ch);
 }
 
 void edit_room_door_info(CHAR_DATA *ch) {
@@ -2162,9 +2315,7 @@ void edit_room_door_info(CHAR_DATA *ch) {
 
     pexit = room->exit[ch->pcdata->edit.exit];
     if (!pexit) {
-        send_to_char(
-            "Exit does not exist.\n\rUse destination to create one.\n\r>  ",
-            ch);
+        send_to_char("Exit does not exist.\n\rUse destination to create one.\n\r>  ", ch);
         return;
     }
 
@@ -2172,8 +2323,7 @@ void edit_room_door_info(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     sprintf(buf, "Name:  %s\n\r", pexit->keyword);
     send_to_char(buf, ch);
-    sprintf(buf, "To room:  %s [%d]\n\r", pexit->u1.to_room->name,
-            pexit->u1.to_room->vnum);
+    sprintf(buf, "To room:  %s [%d]\n\r", pexit->u1.to_room->name, pexit->u1.to_room->vnum);
     send_to_char(buf, ch);
     send_to_char("Exit flags:  ", ch);
     show_flags(pexit->exit_info, room_exit_flags, ch);
@@ -2205,34 +2355,38 @@ void edit_room_door_connect(CHAR_DATA *ch, char *arg) {
             if (room->exit[ch->pcdata->edit.exit] != NULL)
                 free_exit(room->exit[ch->pcdata->edit.exit]);
             room->exit[ch->pcdata->edit.exit] = create_exit();
-            if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) &&
-                !check_range(ch, RANGE_ROOM, room2->vnum)) {
+            if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) && !check_range(ch, RANGE_ROOM, room2->vnum)) {
                 room->exit[ch->pcdata->edit.exit]->u1.to_room = room2;
-                sprintf(buf, "[%d] %s connected to [%d]\n\r", room->vnum,
-                        dir_table[ch->pcdata->edit.exit], room2->vnum);
-                strcat(
-                    buf,
-                    "Could not connect other side - permission denied.\n\r>  ");
+                sprintf(buf,
+                        "[%d] %s connected to [%d]\n\r",
+                        room->vnum,
+                        dir_table[ch->pcdata->edit.exit],
+                        room2->vnum);
+                strcat(buf, "Could not connect other side - permission denied.\n\r>  ");
             } else {
                 if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR)) {
                     room->exit[ch->pcdata->edit.exit]->u1.to_room = room2;
                     if (room2->exit[rev_dir[ch->pcdata->edit.exit]] != NULL)
                         free_exit(room2->exit[rev_dir[ch->pcdata->edit.exit]]);
                     room2->exit[rev_dir[ch->pcdata->edit.exit]] = create_exit();
-                    room2->exit[rev_dir[ch->pcdata->edit.exit]]->u1.to_room =
-                        room;
+                    room2->exit[rev_dir[ch->pcdata->edit.exit]]->u1.to_room = room;
                     sprintf(buf,
                             "[%d] %s connected to [%d]\n\r[%d] %s connected to "
                             "[%d]\n\r>  ",
-                            room->vnum, dir_table[ch->pcdata->edit.exit],
-                            room2->vnum, room2->vnum,
+                            room->vnum,
+                            dir_table[ch->pcdata->edit.exit],
+                            room2->vnum,
+                            room2->vnum,
                             dir_table[rev_dir[ch->pcdata->edit.exit]],
                             room->vnum);
 
                 } else {
                     room->exit[ch->pcdata->edit.exit]->u1.to_room = room2;
-                    sprintf(buf, "[%d] %s connected to [%d]\n\r>  ", room->vnum,
-                            dir_table[ch->pcdata->edit.exit], room2->vnum);
+                    sprintf(buf,
+                            "[%d] %s connected to [%d]\n\r>  ",
+                            room->vnum,
+                            dir_table[ch->pcdata->edit.exit],
+                            room2->vnum);
                 }
             }
         } else {
@@ -2263,16 +2417,13 @@ void edit_room_door_keyword(CHAR_DATA *ch, char *arg) {
     }
 
     if (room->exit[ch->pcdata->edit.exit] == NULL) {
-        send_to_char(
-            "Exit does not exist.\n\rUse destination to create one.\n\r>  ",
-            ch);
+        send_to_char("Exit does not exist.\n\rUse destination to create one.\n\r>  ", ch);
         return;
     }
 
     str_free(room->exit[ch->pcdata->edit.exit]->keyword);
     room->exit[ch->pcdata->edit.exit]->keyword = str_dup(arg);
-    sprintf(buf, "Exit %s keyword set to %s.\n\r>  ",
-            dir_table[ch->pcdata->edit.exit], arg);
+    sprintf(buf, "Exit %s keyword set to %s.\n\r>  ", dir_table[ch->pcdata->edit.exit], arg);
     send_to_char(buf, ch);
 }
 
@@ -2290,16 +2441,13 @@ void edit_room_door_key(CHAR_DATA *ch, char *arg) {
     }
 
     if (room->exit[ch->pcdata->edit.exit] == NULL) {
-        send_to_char(
-            "Exit does not exist.\n\rUse destination to create one.\n\r>  ",
-            ch);
+        send_to_char("Exit does not exist.\n\rUse destination to create one.\n\r>  ", ch);
         return;
     }
 
     vnum = atoi(arg);
     room->exit[ch->pcdata->edit.exit]->key = vnum;
-    sprintf(buf, "Exit %s key vnum set to %d.\n\r>  ",
-            dir_table[ch->pcdata->edit.exit], vnum);
+    sprintf(buf, "Exit %s key vnum set to %d.\n\r>  ", dir_table[ch->pcdata->edit.exit], vnum);
     send_to_char(buf, ch);
 }
 
@@ -2315,9 +2463,7 @@ void edit_door_flags(CHAR_DATA *ch) {
     }
 
     if (room->exit[ch->pcdata->edit.exit] == NULL) {
-        send_to_char(
-            "Exit does not exist.\n\rUse destination to create one.\n\r>  ",
-            ch);
+        send_to_char("Exit does not exist.\n\rUse destination to create one.\n\r>  ", ch);
         return;
     }
 
@@ -2350,8 +2496,7 @@ void copy_other_side(CHAR_DATA *ch) {
                     other->keyword = str_dup(exit->keyword);
                     send_to_char("Ok.\n\r>  ", ch);
                 } else {
-                    send_to_char(
-                        "Other side does not point to this room.\n\r>  ", ch);
+                    send_to_char("Other side does not point to this room.\n\r>  ", ch);
                 }
             } else {
                 send_to_char("No door on the other side.\n\r>  ", ch);
@@ -2399,9 +2544,8 @@ void edit_room_exits(CHAR_DATA *ch, int num) {
         edit_room_door_info(ch);
         break;
     case ID_DOOR_VNUM:
-        send_to_char(IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR)
-                         ? "Mode:  Double Sided Door\n\r"
-                         : "Mode:  Single Sided Door\n\r",
+        send_to_char(IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) ? "Mode:  Double Sided Door\n\r"
+                                                                          : "Mode:  Single Sided Door\n\r",
                      ch);
         send_to_char("Connect exit to which room (vnum):  ", ch);
         ch->pcdata->interp_fun = edit_room_door_connect;
@@ -2486,8 +2630,7 @@ void edit_room_extend_add(CHAR_DATA *ch, char *arg) {
         send_to_char("Creating new extended.\n\r", ch);
     }
 
-    do_line_editor(ch, ch->pcdata->edit.room->extra_descr->description,
-                   &edit_room_extend_desc);
+    do_line_editor(ch, ch->pcdata->edit.room->extra_descr->description, &edit_room_extend_desc);
 }
 
 void edit_room_extend_rem(CHAR_DATA *ch, char *arg) {
@@ -2505,8 +2648,7 @@ void edit_room_extend_rem(CHAR_DATA *ch, char *arg) {
             } else {
                 ch->pcdata->edit.room->extra_descr = ed->next;
             }
-            sprintf(buf, "Extended description '%s' removed.\n\r>  ",
-                    ed->keyword);
+            sprintf(buf, "Extended description '%s' removed.\n\r>  ", ed->keyword);
             send_to_char(buf, ch);
             found = true;
             free_extra_descr(ed);
@@ -2580,8 +2722,7 @@ void edit_room_modify(CHAR_DATA *ch, int num) {
 
     switch (num) {
     case ID_ROOM_NAME:
-        sprintf(buf, "Current Name:  %s\n\rNew name (Nothing to cancel):  ",
-                ch->pcdata->edit.room->name);
+        sprintf(buf, "Current Name:  %s\n\rNew name (Nothing to cancel):  ", ch->pcdata->edit.room->name);
         send_to_char(buf, ch);
         ch->pcdata->interp_fun = edit_room_name;
         break;
@@ -2589,8 +2730,7 @@ void edit_room_modify(CHAR_DATA *ch, int num) {
         if (!ch->pcdata->edit.room)
             send_to_char("Select a room first.\n\r>  ", ch);
         else
-            do_line_editor(ch, ch->pcdata->edit.room->description,
-                           &edit_room_desc);
+            do_line_editor(ch, ch->pcdata->edit.room->description, &edit_room_desc);
         break;
     case ID_ROOM_OWNER:
         send_to_char("Enter owners of room or [clear]:  ", ch);
@@ -2643,8 +2783,8 @@ void edit_mob_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
     if (ch->pcdata->edit.mob)
-        sprintf(buf, " - Selected Mob:  %s [%d]\n\r\n\r",
-                ch->pcdata->edit.mob->short_descr, ch->pcdata->edit.mob->vnum);
+        sprintf(buf, " - Selected Mob:  %s [%d]\n\r\n\r", ch->pcdata->edit.mob->short_descr,
+                ch->pcdata->edit.mob->vnum);
     else
         sprintf(buf, " - Selected Mob:  None\n\r\n\r");
     send_to_char(buf, ch);
@@ -2673,8 +2813,7 @@ void edit_mob_list(CHAR_DATA *ch) {
     char buf[MAX_STRING_LENGTH] = "", bigbuf[4 * MAX_STRING_LENGTH] = "";
     int col = false;
 
-    for (idx = ch->pcdata->edit.area->min_vnum_mob;
-         idx <= ch->pcdata->edit.area->max_vnum_mob; idx++) {
+    for (idx = ch->pcdata->edit.area->min_vnum_mob; idx <= ch->pcdata->edit.area->max_vnum_mob; idx++) {
         if (strlen(bigbuf) > (4 * MAX_STRING_LENGTH - 200)) {
             strcat(bigbuf, "\n\rWarning: Buffer Full\n\r");
             break;
@@ -2709,8 +2848,7 @@ void edit_mob_create(CHAR_DATA *ch) {
     char buf[MAX_STRING_LENGTH];
 
     vnum = 0;
-    for (t = ch->pcdata->edit.area->min_vnum_mob;
-         t <= (ch->pcdata->edit.area->max_vnum_mob + 1); t++) {
+    for (t = ch->pcdata->edit.area->min_vnum_mob; t <= (ch->pcdata->edit.area->max_vnum_mob + 1); t++) {
         if (!get_mob_index(t)) {
             vnum = t;
             break;
@@ -2766,8 +2904,7 @@ void edit_mob_create(CHAR_DATA *ch) {
     mob->sex = 0;
     mob->gold = 1;
     mob->form = FORM_EDIBLE | FORM_SENTIENT | FORM_BIPED | FORM_MAMMAL;
-    mob->parts = PART_HEAD | PART_ARMS | PART_LEGS | PART_HEART | PART_BRAINS |
-                 PART_GUTS;
+    mob->parts = PART_HEAD | PART_ARMS | PART_LEGS | PART_HEART | PART_BRAINS | PART_GUTS;
     mob->size = SIZE_MEDIUM;
     mob->material = str_dup("0");
 
@@ -2979,7 +3116,11 @@ void edit_mob_hp(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -2987,8 +3128,11 @@ void edit_mob_hp(CHAR_DATA *ch, char *arg) {
     mob->hit[DICE_TYPE] = hit1;
     mob->hit[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Hit Dice set too %dd%d+%d.\n\r>  ", mob->hit[DICE_NUMBER],
-            mob->hit[DICE_TYPE], mob->hit[DICE_BONUS]);
+    sprintf(buf,
+            "Hit Dice set too %dd%d+%d.\n\r>  ",
+            mob->hit[DICE_NUMBER],
+            mob->hit[DICE_TYPE],
+            mob->hit[DICE_BONUS]);
     send_to_char(buf, ch);
 }
 
@@ -3000,7 +3144,11 @@ void edit_mob_mana(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -3008,8 +3156,11 @@ void edit_mob_mana(CHAR_DATA *ch, char *arg) {
     mob->mana[DICE_TYPE] = hit1;
     mob->mana[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Mana Dice set too %dd%d+%d.\n\r>  ", mob->mana[DICE_NUMBER],
-            mob->mana[DICE_TYPE], mob->mana[DICE_BONUS]);
+    sprintf(buf,
+            "Mana Dice set too %dd%d+%d.\n\r>  ",
+            mob->mana[DICE_NUMBER],
+            mob->mana[DICE_TYPE],
+            mob->mana[DICE_BONUS]);
     send_to_char(buf, ch);
 }
 
@@ -3021,7 +3172,11 @@ void edit_mob_dam(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -3029,8 +3184,10 @@ void edit_mob_dam(CHAR_DATA *ch, char *arg) {
     mob->damage[DICE_TYPE] = hit1;
     mob->damage[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Damage Dice set too %dd%d+%d.\n\r>  ",
-            mob->damage[DICE_NUMBER], mob->damage[DICE_TYPE],
+    sprintf(buf,
+            "Damage Dice set too %dd%d+%d.\n\r>  ",
+            mob->damage[DICE_NUMBER],
+            mob->damage[DICE_TYPE],
             mob->damage[DICE_BONUS]);
     send_to_char(buf, ch);
 }
@@ -3072,16 +3229,18 @@ void edit_mob_attack(CHAR_DATA *ch, int num) {
 
     mob = ch->pcdata->edit.mob;
     if (num == 0) {
-        sprintf(buf, " - Selected: [%d] %s - Attack Type: %s\n\r", mob->vnum,
-                mob->short_descr, attack_table[mob->dam_type].name);
+        sprintf(buf,
+                " - Selected: [%d] %s - Attack Type: %s\n\r",
+                mob->vnum,
+                mob->short_descr,
+                attack_table[mob->dam_type].name);
         send_to_char(buf, ch);
         return;
     }
 
     if ((num > 0) && (num <= count)) {
         mob->dam_type = num;
-        sprintf(buf, "Attack type now %s.\n\r>  ",
-                capitalize(attack_table[mob->dam_type].name));
+        sprintf(buf, "Attack type now %s.\n\r>  ", capitalize(attack_table[mob->dam_type].name));
         send_to_char(buf, ch);
         set_from_previous_menu(ch);
         return;
@@ -3126,7 +3285,12 @@ void edit_mob_wealth(CHAR_DATA *ch, char *arg) {
 
 void edit_mob_size_init(CHAR_DATA *ch, int num) {
     sh_int size;
-    char *size_table[6] = {"Tiny", "Small", "Medium", "Large", "Huge", "Giant"};
+    char *size_table[6] = {"Tiny",
+                           "Small",
+                           "Medium",
+                           "Large",
+                           "Huge",
+                           "Giant"};
     char buf[MAX_STRING_LENGTH];
 
     size = ch->pcdata->edit.mob->size;
@@ -3150,8 +3314,7 @@ void edit_mob_size(CHAR_DATA *ch, int num) {
 void edit_mob_race_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
-    sprintf(buf, " - Current Race '%s'\n\r",
-            race_table[ch->pcdata->edit.mob->race].name);
+    sprintf(buf, " - Current Race '%s'\n\r", race_table[ch->pcdata->edit.mob->race].name);
     send_to_char(buf, ch);
 }
 
@@ -3166,8 +3329,7 @@ void edit_mob_race(CHAR_DATA *ch, int num) {
     }
 
     ch->pcdata->edit.mob->race = num;
-    sprintf(buf, "Race set to '%s'\n\r",
-            race_table[ch->pcdata->edit.mob->race].name);
+    sprintf(buf, "Race set to '%s'\n\r", race_table[ch->pcdata->edit.mob->race].name);
     send_to_char(buf, ch);
     set_from_previous_menu(ch);
     do_menu(ch, NULL);
@@ -3211,8 +3373,7 @@ void edit_mob_spec(CHAR_DATA *ch, int num) {
 void edit_mob_pos_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
-    sprintf(buf, " - Current starting position:  %s.\n\r",
-            position_table[ch->pcdata->edit.mob->start_pos].name);
+    sprintf(buf, " - Current starting position:  %s.\n\r", position_table[ch->pcdata->edit.mob->start_pos].name);
     send_to_char(buf, ch);
 }
 
@@ -3226,8 +3387,7 @@ void edit_mob_position(CHAR_DATA *ch, int num) {
         return;
         break;
     default:
-        ch->pcdata->edit.mob->start_pos = ch->pcdata->edit.mob->default_pos =
-            num;
+        ch->pcdata->edit.mob->start_pos = ch->pcdata->edit.mob->default_pos = num;
         break;
     }
     sprintf(buf, "Position set to '%s'.\n\r>  ", position_table[num].name);
@@ -3439,8 +3599,11 @@ void edit_mob_copy(CHAR_DATA *ch, char *arg) {
     for (t = 0; t < 4; t++)
         mob->ac[t] = victim->ac[t];
 
-    sprintf(buf, "Copied Mob %s [%d] to [%d]\n\r>  ", victim->short_descr,
-            victim->vnum, mob->vnum);
+    sprintf(buf,
+            "Copied Mob %s [%d] to [%d]\n\r>  ",
+            victim->short_descr,
+            victim->vnum,
+            mob->vnum);
     send_to_char(buf, ch);
 }
 
@@ -3457,7 +3620,9 @@ void edit_mob_info(CHAR_DATA *ch) {
     sprintf(buf, "Name: %s.\n\r", mob->player_name);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Vnum: %d  Race: %s  Sex: %s\n\r", mob->vnum,
+    sprintf(buf,
+            "Vnum: %d  Race: %s  Sex: %s\n\r",
+            mob->vnum,
             race_table[mob->race].name,
             mob->sex == SEX_MALE     ? "male"
             : mob->sex == SEX_FEMALE ? "female"
@@ -3467,17 +3632,33 @@ void edit_mob_info(CHAR_DATA *ch) {
     sprintf(buf, "Count: %d - Killed: %d\n\r", mob->count, mob->killed);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Lv: %d  Align: %d  Wealth: %ld  ", mob->level, mob->alignment,
+    sprintf(buf,
+            "Lv: %d  Align: %d  Wealth: %ld  ",
+            mob->level,
+            mob->alignment,
             mob->wealth);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Hp: %dd%d+%d  Mana: %dd%d+%d\n\r", mob->hit[0], mob->hit[1],
-            mob->hit[2], mob->mana[0], mob->mana[1], mob->mana[2]);
+    sprintf(buf,
+            "Hp: %dd%d+%d  Mana: %dd%d+%d\n\r",
+            mob->hit[0],
+            mob->hit[1],
+            mob->hit[2],
+            mob->mana[0],
+            mob->mana[1],
+            mob->mana[2]);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Armor: %d %d %d %d   Damage:  %dd%d+%d   Dam_Message: %s\n\r",
-            mob->ac[0], mob->ac[1], mob->ac[2], mob->ac[3], mob->damage[0],
-            mob->damage[1], mob->damage[2], attack_table[mob->dam_type].name);
+    sprintf(buf,
+            "Armor: %d %d %d %d   Damage:  %dd%d+%d   Dam_Message: %s\n\r",
+            mob->ac[0],
+            mob->ac[1],
+            mob->ac[2],
+            mob->ac[3],
+            mob->damage[0],
+            mob->damage[1],
+            mob->damage[2],
+            attack_table[mob->dam_type].name);
     send_to_char(buf, ch);
 
     send_to_char("Act:  ", ch);
@@ -3505,15 +3686,17 @@ void edit_mob_info(CHAR_DATA *ch) {
     show_flags(mob->affected_by, aff_table, ch);
     send_to_char("\n\r", ch);
 
-    sprintf(buf, "Short description: %s\n\rLong  description: %s",
-            mob->short_descr,
+    sprintf(buf, "Short description: %s\n\rLong  description: %s", mob->short_descr,
             mob->long_descr[0] != '\0' ? mob->long_descr : "(none)\n\r");
     send_to_char(buf, ch);
 
     if (mob->spec_fun != 0) {
         send_to_char("Mobile has special procedure.\n\r", ch);
-        sprintf(buf, "Words[0]: %s\n\rWords[1]: %s\n\rWords[2]: %s\n\r",
-                mob->spec_words[0], mob->spec_words[1], mob->spec_words[2]);
+        sprintf(buf,
+                "Words[0]: %s\n\rWords[1]: %s\n\rWords[2]: %s\n\r",
+                mob->spec_words[0],
+                mob->spec_words[1],
+                mob->spec_words[2]);
     }
 }
 
@@ -3668,11 +3851,9 @@ void edit_shop_info(CHAR_DATA *ch) {
         sprintf(buf, "[%s] ", item_type_name_num(shop->buy_type[iTrade]));
         send_to_char(buf, ch);
     }
-    sprintf(buf, "\n\rProfit Buying: %d - Profit Selling: %d\n\r",
-            shop->profit_buy, shop->profit_sell);
+    sprintf(buf, "\n\rProfit Buying: %d - Profit Selling: %d\n\r", shop->profit_buy, shop->profit_sell);
     send_to_char(buf, ch);
-    sprintf(buf, "Opens at %d - Closes at %d\n\r>  ", shop->open_hour,
-            shop->close_hour);
+    sprintf(buf, "Opens at %d - Closes at %d\n\r>  ", shop->open_hour, shop->close_hour);
     send_to_char(buf, ch);
 }
 
@@ -3776,12 +3957,10 @@ void edit_mob(CHAR_DATA *ch, int num) {
             return;
         }
         if (check_range(ch, RANGE_MOB, -1)) {
-            sprintf(buf, "Modify shop on mob [%d].",
-                    ch->pcdata->edit.mob->vnum);
+            sprintf(buf, "Modify shop on mob [%d].", ch->pcdata->edit.mob->vnum);
             olc_log_info(ch, buf);
             if (!ch->pcdata->edit.mob->pShop) {
-                send_to_char("Mob is not a shopkeeper, make it one (Y/N)?  ",
-                             ch);
+                send_to_char("Mob is not a shopkeeper, make it one (Y/N)?  ", ch);
                 ch->pcdata->interp_fun = edit_mob_conf_shop;
             } else {
                 ch->pcdata->menu = &_mob_shop_menu;
@@ -3806,8 +3985,8 @@ void edit_obj_init(CHAR_DATA *ch, int num) {
     char buf[MAX_STRING_LENGTH];
 
     if (ch->pcdata->edit.obj)
-        sprintf(buf, " - Selected Object:  %s [%d]\n\r\n\r",
-                ch->pcdata->edit.obj->short_descr, ch->pcdata->edit.obj->vnum);
+        sprintf(buf, " - Selected Object:  %s [%d]\n\r\n\r", ch->pcdata->edit.obj->short_descr,
+                ch->pcdata->edit.obj->vnum);
     else
         sprintf(buf, " - Selected Object:  None\n\r\n\r");
     send_to_char(buf, ch);
@@ -3824,8 +4003,7 @@ void edit_obj_vnum(CHAR_DATA *ch, char *arg) {
         sprintf(buf, "Invalid object vnum %d.\n\r>  ", vnum);
     } else {
         ch->pcdata->edit.obj = obj;
-        sprintf(buf, "Selected Object:  %s [%d]\n\r>  ", obj->short_descr,
-                vnum);
+        sprintf(buf, "Selected Object:  %s [%d]\n\r>  ", obj->short_descr, vnum);
     }
     send_to_char(buf, ch);
     ch->pcdata->interp_fun = do_menu;
@@ -3845,20 +4023,21 @@ void edit_obj_info(CHAR_DATA *ch) {
     sprintf(buf, "Name: %s.\n\r", obj->name);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Vnum: %d  Format: %s  Type: %s  Resets: %d\n\r", obj->vnum,
-            obj->new_format ? "new" : "old", item_type_name_num(obj->item_type),
+    sprintf(buf,
+            "Vnum: %d  Format: %s  Type: %s  Resets: %d\n\r",
+            obj->vnum,
+            obj->new_format ? "new" : "old",
+            item_type_name_num(obj->item_type),
             obj->reset_num);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Short descrip: %s\n\rLong descrip: %s\n\r", obj->short_descr,
-            obj->description);
+    sprintf(buf, "Short descrip: %s\n\rLong descrip: %s\n\r", obj->short_descr, obj->description);
     send_to_char(buf, ch);
 
     sprintf(buf, "Material: %s\n\r", obj->material);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Wear bits: %s  Extra bits: %s\n\r",
-            wear_bit_name(obj->wear_flags), extra_bit_name(obj->extra_flags));
+    sprintf(buf, "Wear bits: %s  Extra bits: %s\n\r", wear_bit_name(obj->wear_flags), extra_bit_name(obj->extra_flags));
     send_to_char(buf, ch);
 
     /*    sprintf( buf, "Number: %d/%d  Weight: %d/%d/%d (10th pounds)\n\r",
@@ -3866,12 +4045,21 @@ void edit_obj_info(CHAR_DATA *ch) {
   obj->weight, get_obj_weight( obj ),get_true_weight(obj) );
     send_to_char( buf, ch ); */
 
-    sprintf(buf, "Level: %d  Cost: %d  Condition: %d  Wear Timer: %d\n\r",
-            obj->level, obj->cost, obj->condition, obj->wear_timer);
+    sprintf(buf,
+            "Level: %d  Cost: %d  Condition: %d  Wear Timer: %d\n\r",
+            obj->level,
+            obj->cost,
+            obj->condition,
+            obj->wear_timer);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Values: %d %d %d %d %d\n\r", obj->value[0], obj->value[1],
-            obj->value[2], obj->value[3], obj->value[4]);
+    sprintf(buf,
+            "Values: %d %d %d %d %d\n\r",
+            obj->value[0],
+            obj->value[1],
+            obj->value[2],
+            obj->value[3],
+            obj->value[4]);
     send_to_char(buf, ch);
 
     /* now give out vital statistics as per identify */
@@ -3906,8 +4094,11 @@ void edit_obj_info(CHAR_DATA *ch) {
 
     case ITEM_WAND:
     case ITEM_STAFF:
-        sprintf(buf, "Has %d(%d) charges of level %d", obj->value[1],
-                obj->value[2], obj->value[0]);
+        sprintf(buf,
+                "Has %d(%d) charges of level %d",
+                obj->value[1],
+                obj->value[2],
+                obj->value[0]);
         send_to_char(buf, ch);
 
         if (obj->value[3] >= 0 && obj->value[3] < MAX_SKILL) {
@@ -3920,8 +4111,7 @@ void edit_obj_info(CHAR_DATA *ch) {
         break;
 
     case ITEM_DRINK_CON:
-        sprintf(buf, "It holds %s-colored %s.\n\r",
-                liq_table[obj->value[2]].liq_color,
+        sprintf(buf, "It holds %s-colored %s.\n\r", liq_table[obj->value[2]].liq_color,
                 liq_table[obj->value[2]].liq_name);
         send_to_char(buf, ch);
         break;
@@ -3964,21 +4154,23 @@ void edit_obj_info(CHAR_DATA *ch) {
             break;
         }
         if (obj->new_format)
-            sprintf(buf, "Damage is %dd%d (average %d)\n\r", obj->value[1],
+            sprintf(buf,
+                    "Damage is %dd%d (average %d)\n\r",
+                    obj->value[1],
                     obj->value[2], (1 + obj->value[2]) * obj->value[1] / 2);
         else
-            sprintf(buf, "Damage is %d to %d (average %d)\n\r", obj->value[1],
+            sprintf(buf,
+                    "Damage is %d to %d (average %d)\n\r",
+                    obj->value[1],
                     obj->value[2], (obj->value[1] + obj->value[2]) / 2);
         send_to_char(buf, ch);
 
-        sprintf(buf, "Damage noun is %s.\n\r",
-                attack_table[obj->value[3]].noun);
+        sprintf(buf, "Damage noun is %s.\n\r", attack_table[obj->value[3]].noun);
         send_to_char(buf, ch);
 
         if (obj->value[4]) /* weapon flags */
         {
-            sprintf(buf, "Weapons flags: %s\n\r",
-                    weapon_bit_name(obj->value[4]));
+            sprintf(buf, "Weapons flags: %s\n\r", weapon_bit_name(obj->value[4]));
             send_to_char(buf, ch);
         }
         break;
@@ -3987,14 +4179,21 @@ void edit_obj_info(CHAR_DATA *ch) {
         sprintf(buf,
                 "Armor class is %d pierce, %d bash, %d slash, and %d vs. "
                 "magic\n\rSize is (%d) %s\n\r",
-                obj->value[0], obj->value[1], obj->value[2], obj->value[3],
-                obj->value[4], obj_size_table[obj->value[4]].name);
+                obj->value[0],
+                obj->value[1],
+                obj->value[2],
+                obj->value[3],
+                obj->value[4],
+                obj_size_table[obj->value[4]].name);
         send_to_char(buf, ch);
         break;
 
     case ITEM_CONTAINER:
-        sprintf(buf, "Capacity: %d#  Maximum weight: %d#  flags: %s\n\r",
-                obj->value[0], obj->value[3], cont_bit_name(obj->value[1]));
+        sprintf(buf,
+                "Capacity: %d#  Maximum weight: %d#  flags: %s\n\r",
+                obj->value[0],
+                obj->value[3],
+                cont_bit_name(obj->value[1]));
         send_to_char(buf, ch);
         if (obj->value[4] != 100) {
             sprintf(buf, "Weight multiplier: %d%%\n\r", obj->value[4]);
@@ -4018,8 +4217,11 @@ void edit_obj_info(CHAR_DATA *ch) {
     }
 
     for (paf = obj->affected; paf != NULL; paf = paf->next) {
-        sprintf(buf, "Affects %s by %d, level %d",
-                affect_loc_name(paf->location), paf->modifier, paf->level);
+        sprintf(buf,
+                "Affects %s by %d, level %d",
+                affect_loc_name(paf->location),
+                paf->modifier,
+                paf->level);
         send_to_char(buf, ch);
         if (paf->duration > -1)
             sprintf(buf, ", %d hours.\n\r", paf->duration);
@@ -4029,32 +4231,25 @@ void edit_obj_info(CHAR_DATA *ch) {
         if (paf->bitvector) {
             switch (paf->where) {
             case TO_AFFECTS:
-                sprintf(buf, "Adds %s affect.\n",
-                        affect_bit_name(paf->bitvector));
+                sprintf(buf, "Adds %s affect.\n", affect_bit_name(paf->bitvector));
                 break;
             case TO_WEAPON:
-                sprintf(buf, "Adds %s weapon flags.\n",
-                        weapon_bit_name(paf->bitvector));
+                sprintf(buf, "Adds %s weapon flags.\n", weapon_bit_name(paf->bitvector));
                 break;
             case TO_OBJECT:
-                sprintf(buf, "Adds %s object flag.\n",
-                        extra_bit_name(paf->bitvector));
+                sprintf(buf, "Adds %s object flag.\n", extra_bit_name(paf->bitvector));
                 break;
             case TO_IMMUNE:
-                sprintf(buf, "Adds immunity to %s.\n",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "Adds immunity to %s.\n", imm_bit_name(paf->bitvector));
                 break;
             case TO_RESIST:
-                sprintf(buf, "Adds resistance to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "Adds resistance to %s.\n\r", imm_bit_name(paf->bitvector));
                 break;
             case TO_VULN:
-                sprintf(buf, "Adds vulnerability to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "Adds vulnerability to %s.\n\r", imm_bit_name(paf->bitvector));
                 break;
             default:
-                sprintf(buf, "Unknown bit %d: %ld\n\r", paf->where,
-                        paf->bitvector);
+                sprintf(buf, "Unknown bit %d: %ld\n\r", paf->where, paf->bitvector);
                 break;
             }
             send_to_char(buf, ch);
@@ -4070,8 +4265,7 @@ void edit_obj_list(CHAR_DATA *ch) {
     char buf[MAX_STRING_LENGTH] = "", bigbuf[4 * MAX_STRING_LENGTH] = "";
     int col = false;
 
-    for (idx = ch->pcdata->edit.area->min_vnum_obj;
-         idx <= ch->pcdata->edit.area->max_vnum_obj; idx++) {
+    for (idx = ch->pcdata->edit.area->min_vnum_obj; idx <= ch->pcdata->edit.area->max_vnum_obj; idx++) {
         if (strlen(bigbuf) > (4 * MAX_STRING_LENGTH - 200)) {
             strcat(bigbuf, "\n\rWarning: Buffer Full\n\r");
             break;
@@ -4105,8 +4299,7 @@ void edit_obj_create(CHAR_DATA *ch) {
     char buf[MAX_STRING_LENGTH];
 
     vnum = 0;
-    for (t = ch->pcdata->edit.area->min_vnum_obj;
-         t <= (ch->pcdata->edit.area->max_vnum_obj + 1); t++) {
+    for (t = ch->pcdata->edit.area->min_vnum_obj; t <= (ch->pcdata->edit.area->max_vnum_obj + 1); t++) {
         if (!get_obj_index(t)) {
             vnum = t;
             break;
@@ -4240,8 +4433,11 @@ void edit_obj_copy(CHAR_DATA *ch, char *arg) {
     for (t = 0; t < 5; t++)
         obj->value[t] = victim->value[t];
 
-    sprintf(buf, "Copied Object %s [%d] to [%d]\n\r>  ", victim->short_descr,
-            victim->vnum, obj->vnum);
+    sprintf(buf,
+            "Copied Object %s [%d] to [%d]\n\r>  ",
+            victim->short_descr,
+            victim->vnum,
+            obj->vnum);
     send_to_char(buf, ch);
 }
 
@@ -4450,8 +4646,7 @@ void edit_obj_cond(CHAR_DATA *ch, char *arg) {
         ch->pcdata->edit.obj->condition = num;
         send_to_char("Ok.\n\r>  ", ch);
     } else {
-        sprintf(buf, "%d is not a valid condition.  Must be 1 to 100.\n\r>  ",
-                num);
+        sprintf(buf, "%d is not a valid condition.  Must be 1 to 100.\n\r>  ", num);
         send_to_char(buf, ch);
     }
     ch->pcdata->interp_fun = do_menu;
@@ -4527,8 +4722,7 @@ void edit_obj_extend_add(CHAR_DATA *ch, char *arg) {
         send_to_char("Creating new extended.\n\r", ch);
     }
 
-    do_line_editor(ch, ch->pcdata->edit.obj->extra_descr->description,
-                   &edit_obj_extend_desc);
+    do_line_editor(ch, ch->pcdata->edit.obj->extra_descr->description, &edit_obj_extend_desc);
 }
 
 void edit_obj_extend_rem(CHAR_DATA *ch, char *arg) {
@@ -4546,8 +4740,7 @@ void edit_obj_extend_rem(CHAR_DATA *ch, char *arg) {
             } else {
                 ch->pcdata->edit.obj->extra_descr = ed->next;
             }
-            sprintf(buf, "Extended description '%s' removed.\n\r>  ",
-                    ed->keyword);
+            sprintf(buf, "Extended description '%s' removed.\n\r>  ", ed->keyword);
             send_to_char(buf, ch);
             found = true;
             free_extra_descr(ed);
@@ -4629,8 +4822,12 @@ bool edit_obj_disp_aff(CHAR_DATA *ch, OBJ_INDEX_DATA *obj) {
 
     for (paf = obj->affected; paf != NULL; paf = paf->next) {
         idx++;
-        sprintf(buf, "%d: Affects %s by %d, level %d", idx,
-                affect_loc_name(paf->location), paf->modifier, paf->level);
+        sprintf(buf,
+                "%d: Affects %s by %d, level %d",
+                idx,
+                affect_loc_name(paf->location),
+                paf->modifier,
+                paf->level);
         send_to_char(buf, ch);
         if (paf->duration > -1)
             sprintf(buf, ", %d hours.\n\r", paf->duration);
@@ -4640,32 +4837,25 @@ bool edit_obj_disp_aff(CHAR_DATA *ch, OBJ_INDEX_DATA *obj) {
         if (paf->bitvector) {
             switch (paf->where) {
             case TO_AFFECTS:
-                sprintf(buf, "  Adds %s affect.\n",
-                        affect_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds %s affect.\n", affect_bit_name(paf->bitvector));
                 break;
             case TO_WEAPON:
-                sprintf(buf, "  Adds %s weapon flags.\n",
-                        weapon_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds %s weapon flags.\n", weapon_bit_name(paf->bitvector));
                 break;
             case TO_OBJECT:
-                sprintf(buf, "  Adds %s object flag.\n",
-                        extra_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds %s object flag.\n", extra_bit_name(paf->bitvector));
                 break;
             case TO_IMMUNE:
-                sprintf(buf, "  Adds immunity to %s.\n",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds immunity to %s.\n", imm_bit_name(paf->bitvector));
                 break;
             case TO_RESIST:
-                sprintf(buf, "  Adds resistance to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds resistance to %s.\n\r", imm_bit_name(paf->bitvector));
                 break;
             case TO_VULN:
-                sprintf(buf, "  Adds vulnerability to %s.\n\r",
-                        imm_bit_name(paf->bitvector));
+                sprintf(buf, "  Adds vulnerability to %s.\n\r", imm_bit_name(paf->bitvector));
                 break;
             default:
-                sprintf(buf, "  Unknown bit %d: %ld\n\r", paf->where,
-                        paf->bitvector);
+                sprintf(buf, "  Unknown bit %d: %ld\n\r", paf->where, paf->bitvector);
                 break;
             }
             send_to_char(buf, ch);
@@ -4765,8 +4955,7 @@ void edit_obj_modify(CHAR_DATA *ch, int num) {
         break;
     case ID_OBJ_VALUE:
         str = get_val_string(ch->pcdata->edit.obj, 0);
-        sprintf(buf, "Value 0 (%s) [%d]:  ", str,
-                ch->pcdata->edit.obj->value[0]);
+        sprintf(buf, "Value 0 (%s) [%d]:  ", str, ch->pcdata->edit.obj->value[0]);
         send_to_char(buf, ch);
         ch->pcdata->interp_fun = obj_value_0;
         break;
@@ -4829,8 +5018,7 @@ void edit_object(CHAR_DATA *ch, int num) {
             if (check_range(ch, RANGE_OBJ, -1)) {
                 send_to_char("Enter vnum to copy from:  ", ch);
                 ch->pcdata->interp_fun = edit_obj_copy;
-                sprintf(buf, "Copied to object [%d].",
-                        ch->pcdata->edit.obj->vnum);
+                sprintf(buf, "Copied to object [%d].", ch->pcdata->edit.obj->vnum);
                 olc_log_info(ch, buf);
             }
         }
@@ -4896,8 +5084,7 @@ void remove_resets(AREA_DATA *area, char c) {
     }
 }
 
-void add_reset(AREA_DATA *area, char command, sh_int arg1, sh_int arg2,
-               sh_int arg3, sh_int arg4) {
+void add_reset(AREA_DATA *area, char command, sh_int arg1, sh_int arg2, sh_int arg3, sh_int arg4) {
     RESET_DATA *reset;
 
     reset = new_reset();
@@ -4924,8 +5111,12 @@ void add_reset_obj_recurse(AREA_DATA *area, OBJ_DATA *rec_obj) {
     obj = rec_obj->contains;
     while (obj) {
         count = count_obj_list(obj->pIndexData, rec_obj->contains);
-        add_reset(area, 'P', obj->pIndexData->vnum, -1,
-                  rec_obj->pIndexData->vnum, count);
+        add_reset(area,
+                  'P',
+                  obj->pIndexData->vnum,
+                  -1,
+                  rec_obj->pIndexData->vnum,
+                  count);
         add_reset_obj_recurse(area, obj);
         obj = obj->next_content;
     }
@@ -4947,16 +5138,29 @@ int add_mob_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
                 mob = mob->next_in_room;
             }
             reset_count++;
-            add_reset(area, 'M', victim->pIndexData->vnum,
-                      victim->pIndexData->count, pRoom->vnum, count);
+            add_reset(area,
+                      'M',
+                      victim->pIndexData->vnum,
+                      victim->pIndexData->count,
+                      pRoom->vnum,
+                      count);
             obj = victim->carrying;
             while (obj) {
                 if (obj->wear_loc == -1) {
-                    add_reset(area, 'G', obj->pIndexData->vnum, -1, -1, -1);
+                    add_reset(area,
+                              'G',
+                              obj->pIndexData->vnum,
+                              -1,
+                              -1,
+                              -1);
                     add_reset_obj_recurse(area, obj);
                 } else {
-                    add_reset(area, 'E', obj->pIndexData->vnum, -1,
-                              obj->wear_loc, -1);
+                    add_reset(area,
+                              'E',
+                              obj->pIndexData->vnum,
+                              -1,
+                              obj->wear_loc,
+                              -1);
                     add_reset_obj_recurse(area, obj);
                 }
                 obj = obj->next_content;
@@ -4987,7 +5191,12 @@ int add_object_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
     obj = pRoom->contents;
     while (obj) {
         reset_count++;
-        add_reset(area, 'O', obj->pIndexData->vnum, 100, pRoom->vnum, 100);
+        add_reset(area,
+                  'O',
+                  obj->pIndexData->vnum,
+                  100,
+                  pRoom->vnum,
+                  100);
         add_reset_obj_recurse(area, obj);
         obj = obj->next_content;
     }
@@ -5017,8 +5226,16 @@ int add_door_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
         if (exit && exit->u1.to_room) {
             if (exit->exit_info != 0) {
                 ++reset_count;
-                add_reset(area, 'D', pRoom->vnum, dir, exit->exit_info, -1);
-                sprintf(log_buf, "door reset: %d %d %ld", pRoom->vnum, dir,
+                add_reset(area,
+                          'D',
+                          pRoom->vnum,
+                          dir,
+                          exit->exit_info,
+                          -1);
+                sprintf(log_buf,
+                        "door reset: %d %d %ld",
+                        pRoom->vnum,
+                        dir,
                         exit->exit_info);
                 log_info(log_buf);
             }
@@ -5247,18 +5464,14 @@ void do_edit(CHAR_DATA *ch, char *argument) {
     ch->pcdata->menu = &_edit_menu;
     ch->pcdata->interp_fun = do_menu;
     if (ch->pcdata->edit.area == NULL) {
-        ch->pcdata->edit.per_flags =
-            EDIT_DEFAULT_ROOM | EDIT_DEFAULT_OBJ | EDIT_DEFAULT_MOB |
-            EDIT_CREATE_MINIMAL |
-            EDIT_DOUBLE_DOOR; /* kris - take out after saving to char file */
+        ch->pcdata->edit.per_flags = EDIT_DEFAULT_ROOM | EDIT_DEFAULT_OBJ | EDIT_DEFAULT_MOB | EDIT_CREATE_MINIMAL |
+                                     EDIT_DOUBLE_DOOR; /* kris - take out after saving to char file */
     }
     ch->pcdata->edit.area = ch->in_room->area;
 
-    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_ROOM) ||
-        (ch->pcdata->edit.room == NULL))
+    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_ROOM) || (ch->pcdata->edit.room == NULL))
         ch->pcdata->edit.room = ch->in_room;
-    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_OBJ) ||
-        (ch->pcdata->edit.obj == NULL)) {
+    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_OBJ) || (ch->pcdata->edit.obj == NULL)) {
         OBJ_DATA *obj, *prev_obj;
 
         obj = ch->carrying;
@@ -5274,8 +5487,7 @@ void do_edit(CHAR_DATA *ch, char *argument) {
         } else
             ch->pcdata->edit.obj = NULL;
     }
-    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_MOB) ||
-        (ch->pcdata->edit.mob == NULL)) {
+    if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DEFAULT_MOB) || (ch->pcdata->edit.mob == NULL)) {
         MOB_INDEX_DATA *pData;
 
         pData = get_first_mob(ch->in_room);

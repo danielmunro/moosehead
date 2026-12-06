@@ -27,13 +27,9 @@
 #include "interp.h"
 #include "menu.h"
 
-void set_from_previous_menu(CHAR_DATA *ch) {
-    ch->pcdata->menu = ch->pcdata->edit.prev_menu;
-}
+void set_from_previous_menu(CHAR_DATA *ch) { ch->pcdata->menu = ch->pcdata->edit.prev_menu; }
 
-void set_previous_menu(CHAR_DATA *ch) {
-    ch->pcdata->edit.prev_menu = ch->pcdata->menu;
-}
+void set_previous_menu(CHAR_DATA *ch) { ch->pcdata->edit.prev_menu = ch->pcdata->menu; }
 
 void do_menu(CHAR_DATA *ch, char *arg) {
     MENU_DATA *menu = ch->pcdata->menu;
@@ -85,12 +81,13 @@ void do_menu(CHAR_DATA *ch, char *arg) {
                     send_to_char(">  ", ch);
                     return;
                 } else {
-                    sprintf(buf, format, choice, items[choice].text,
-                            (choice < 10) ? " " : "");
+                    sprintf(buf,
+                            format,
+                            choice,
+                            items[choice].text, (choice < 10) ? " " : "");
                     send_to_char(buf, ch);
                     if (items[choice + t / 2].text != NULL) {
-                        sprintf(buf, "%d.  %s\n\r", choice + t / 2,
-                                items[choice + t / 2].text);
+                        sprintf(buf, "%d.  %s\n\r", choice + t / 2, items[choice + t / 2].text);
                         send_to_char(buf, ch);
                     } else {
                         send_to_char("\n\r>  ", ch);

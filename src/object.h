@@ -326,8 +326,7 @@
 #define CAN_WEAR(obj, part) (IS_SET((obj)->wear_flags, (part)))
 #define IS_OBJ_STAT(obj, stat) (IS_SET((obj)->extra_flags, (stat)))
 #define IS_WEAPON_STAT(obj, stat) (IS_SET((obj)->value[4], (stat)))
-#define WEIGHT_MULT(obj)                                                       \
-    ((obj)->item_type == ITEM_CONTAINER ? (obj)->value[4] : 100)
+#define WEIGHT_MULT(obj) ((obj)->item_type == ITEM_CONTAINER ? (obj)->value[4] : 100)
 
 /*
  * Prototype for an object.

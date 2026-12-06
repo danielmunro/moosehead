@@ -10,8 +10,7 @@ int skill_lookup(const char *name);
 int slot_lookup(int slot);
 bool saves_spell(int level, CHAR_DATA *victim, int dam_type);
 int compute_casting_level(CHAR_DATA *ch, int sn);
-void obj_cast_spell(int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim,
-                    OBJ_DATA *obj);
+void obj_cast_spell(int sn, int level, CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *obj);
 bool check_dispel(int dis_level, CHAR_DATA *victim, int sn);
 void dot(CHAR_DATA *ch, AFFECT_DATA *paf);
 bool reup_affect(CHAR_DATA *ch, int sn, int duration, int level);

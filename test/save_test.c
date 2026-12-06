@@ -46,8 +46,7 @@ static bool loaded_pet_has_expected_race(bool check_owner) {
         fputs("Vnum 123\nRace elf~\nEnd\n", fp);
         rewind(fp);
         fread_pet(&owner, fp);
-        result = owner.pet &&
-                 (check_owner ? owner.race == human : owner.pet->race == elf);
+        result = owner.pet && (check_owner ? owner.race == human : owner.pet->race == elf);
         fclose(fp);
     }
     char_list = old_char_list;
@@ -62,13 +61,11 @@ static bool loaded_pet_has_expected_race(bool check_owner) {
 }
 
 void test_pet_load_preserves_owner_race(void) {
-    ok(loaded_pet_has_expected_race(true),
-       "loading a pet preserves its owner's race");
+    ok(loaded_pet_has_expected_race(true), "loading a pet preserves its owner's race");
 }
 
 void test_pet_load_restores_pet_race(void) {
-    ok(loaded_pet_has_expected_race(false),
-       "loading a pet restores the pet's saved race");
+    ok(loaded_pet_has_expected_race(false), "loading a pet restores the pet's saved race");
 }
 
 /* Use a private directory so failure injection cannot touch real player files. */
@@ -93,16 +90,15 @@ static int save_commit_child(int mode) {
     /* A missing parent forces rename failure without changing the old save. */
     char missing[128];
     snprintf(missing, sizeof(missing), "%s/missing/player", dir);
-    bool committed =
-        commit_player_save(fp, temporary, mode == 2 ? missing : destination);
+    bool committed = commit_player_save(fp, temporary, mode == 2 ? missing : destination);
     FILE *saved = fopen(destination, "r");
     if (saved) {
         if (!fgets(content, sizeof(content), saved))
             content[0] = '\0';
         fclose(saved);
     }
-    bool expected = mode == 0 ? committed && !strcmp(content, "new save")
-                              : !committed && !strcmp(content, "previous save");
+    bool expected =
+        mode == 0 ? committed && !strcmp(content, "new save") : !committed && !strcmp(content, "previous save");
     unlink(temporary);
     unlink(destination);
     rmdir(dir);
@@ -127,18 +123,15 @@ static int save_commit_case(int mode) {
 }
 
 void test_player_save_replaces_old_file(void) {
-    ok(save_commit_case(0) == 0,
-       "a successful save replaces the previous player file");
+    ok(save_commit_case(0) == 0, "a successful save replaces the previous player file");
 }
 
 void test_player_save_preserves_old_file_on_write_error(void) {
-    ok(save_commit_case(1) == 0,
-       "a write error preserves the previous player file");
+    ok(save_commit_case(1) == 0, "a write error preserves the previous player file");
 }
 
 void test_player_save_preserves_old_file_on_rename_error(void) {
-    ok(save_commit_case(2) == 0,
-       "a rename error preserves the previous player file");
+    ok(save_commit_case(2) == 0, "a rename error preserves the previous player file");
 }
 
 static bool handoff_storage_case(bool clan) {
@@ -175,14 +168,11 @@ static bool handoff_storage_case(bool clan) {
     }
     unlink(path);
     rmdir(dir);
-    return saved && (clan ? strstr(contents, "Pit -123 ") != NULL &&
-                                strstr(contents, "Vnum 777") != NULL
+    return saved && (clan ? strstr(contents, "Pit -123 ") != NULL && strstr(contents, "Vnum 777") != NULL
                           : strstr(contents, "Pit 3010 ") == NULL);
 }
 
-void test_handoff_clears_public_pits(void) {
-    ok(handoff_storage_case(false), "handoff clears ordinary pit contents");
-}
+void test_handoff_clears_public_pits(void) { ok(handoff_storage_case(false), "handoff clears ordinary pit contents"); }
 
 void test_handoff_preserves_clan_storage(void) {
     ok(handoff_storage_case(true), "handoff preserves persistent clan storage");

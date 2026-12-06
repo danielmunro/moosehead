@@ -11,5 +11,4 @@ bool save_pits_for_handoff(const char *player_directory);
 void load_pits(void);
 
 /* Commit a completely written temporary player file. */
-bool commit_player_save(FILE *fp, const char *temporary,
-                        const char *destination);
+bool commit_player_save(FILE *fp, const char *temporary, const char *destination);

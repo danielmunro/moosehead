@@ -46,10 +46,10 @@ struct clan_data {
     int hall_index;
     int version;
     PLAN_DATA *planned;
-    char *charter;   /* The public charter of the clan */
-    char *rules;     /* The rules that only clan members may read */
-    bool hall_mod;   /* Modified is used for backing up the hall */
-    bool member_mod; /* Used for backing up the member list if it has changed */
+    char *charter;    /* The public charter of the clan */
+    char *rules;      /* The rules that only clan members may read */
+    bool hall_mod;    /* Modified is used for backing up the hall */
+    bool member_mod;  /* Used for backing up the member list if it has changed */
     int default_clan; /* loner/outcast are default clans */
     MERIT_TRACKER *to_match;
     int initiation;
@@ -57,8 +57,7 @@ struct clan_data {
     time_t creation;
     int enemy;
     char color[3];
-    long
-        hall_type; /* Can have special types for certain features being added */
+    long hall_type;      /* Can have special types for certain features being added */
     int awarded_tribute; /* Awards from imms, doesn't transfer if you merge clans */
     int kills;
     int assists;
@@ -78,7 +77,7 @@ struct clan_char {
     int banked_merit;  /* Merit in a loner's bank */
     int donated;       // Tribute added from this source
     CHAR_DATA *player; // Set if the character is online
-    long flags; // Sanctions and permissions are here now -- can be set offline!
+    long flags;        // Sanctions and permissions are here now -- can be set offline!
     CLAN_DATA *clan;
     ROOM_INDEX_DATA *personal;
     PLAN_DATA *pers_plan;
@@ -133,8 +132,7 @@ CLAN_CHAR *find_char_clan(char *name);
 #define CLAN_PAB (J)
 #define CLAN_BEEN_ZEALOT (K)
 /* Fine grain control over clan hall building permissions */
-#define CLAN_CAN_BUILD                                                         \
-    (L) /* Set if any other permissions are set, or to just allow viewing */
+#define CLAN_CAN_BUILD (L)  /* Set if any other permissions are set, or to just allow viewing */
 #define CLAN_CAN_CREATE (M) /* Can only edit a planned item they just created */
 #define CLAN_CAN_EDIT (N)   /* Can edit or delete existing planned items */
 #define CLAN_CAN_PLACE (O)  /* Can place a planned item */

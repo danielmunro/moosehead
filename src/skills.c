@@ -34,8 +34,7 @@ void do_gain(CHAR_DATA *ch, char *argument) {
         return;
 
     /* find a trainer */
-    for (trainer = ch->in_room->people; trainer != NULL;
-         trainer = trainer->next_in_room)
+    for (trainer = ch->in_room->people; trainer != NULL; trainer = trainer->next_in_room)
         if (IS_NPC(trainer) && IS_SET(trainer->act, ACT_GAIN))
             break;
 
@@ -58,18 +57,22 @@ void do_gain(CHAR_DATA *ch, char *argument) {
 
         col = 0;
 
-        sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s\n\r", "group", "cost",
-                "group", "cost", "group", "cost");
+        sprintf(buf,
+                "%-18s %-5s %-18s %-5s %-18s %-5s\n\r",
+                "group",
+                "cost",
+                "group",
+                "cost",
+                "group",
+                "cost");
         send_to_char(buf, ch);
 
         for (gn = 0; gn < MAX_GROUP; gn++) {
             if (group_table[gn].name == NULL)
                 break;
 
-            if (!ch->pcdata->group_known[gn] &&
-                group_table[gn].rating[ch->class] > 0) {
-                sprintf(buf, "%-18s %-5d ", group_table[gn].name,
-                        (group_table[gn].rating[ch->class]) * 10);
+            if (!ch->pcdata->group_known[gn] && group_table[gn].rating[ch->class] > 0) {
+                sprintf(buf, "%-18s %-5d ", group_table[gn].name, (group_table[gn].rating[ch->class]) * 10);
                 send_to_char(buf, ch);
                 if (++col % 3 == 0)
                     send_to_char("\n\r", ch);
@@ -82,19 +85,23 @@ void do_gain(CHAR_DATA *ch, char *argument) {
 
         col = 0;
 
-        sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s\n\r", "skill", "cost",
-                "skill", "cost", "skill", "cost");
+        sprintf(buf,
+                "%-18s %-5s %-18s %-5s %-18s %-5s\n\r",
+                "skill",
+                "cost",
+                "skill",
+                "cost",
+                "skill",
+                "cost");
         send_to_char(buf, ch);
 
         for (sn = 0; sn < MAX_SKILL; sn++) {
             if (skill_table[sn].name == NULL)
                 break;
 
-            if (!ch->pcdata->learned[sn] &&
-                skill_table[sn].rating[ch->class] > 0 &&
+            if (!ch->pcdata->learned[sn] && skill_table[sn].rating[ch->class] > 0 &&
                 skill_table[sn].spell_fun == spell_null) {
-                sprintf(buf, "%-18s %-5d ", skill_table[sn].name,
-                        (skill_table[sn].rating[ch->class]) * 10);
+                sprintf(buf, "%-18s %-5d ", skill_table[sn].name, (skill_table[sn].rating[ch->class]) * 10);
                 send_to_char(buf, ch);
                 if (++col % 3 == 0)
                     send_to_char("\n\r", ch);
@@ -104,8 +111,7 @@ void do_gain(CHAR_DATA *ch, char *argument) {
             send_to_char("\n\r", ch);
 
         if (ch->pcdata->retrain > 0 ||
-            ch->pcdata->half_retrain >
-                0) { // They have at least 1 train of some type to regain
+            ch->pcdata->half_retrain > 0) { // They have at least 1 train of some type to regain
             send_to_char("\n\r", ch);
             sprintf(buf, "%-18s %-5s\n\r", "extra", "cost");
             send_to_char(buf, ch);
@@ -114,35 +120,34 @@ void do_gain(CHAR_DATA *ch, char *argument) {
             send_to_char("\n\r", ch);
         }
 
-        sprintf(buf, "\n\rYou have %d practice sessions left.\n\r",
-                ch->practice);
+        sprintf(buf, "\n\rYou have %d practice sessions left.\n\r", ch->practice);
         send_to_char(buf, ch);
         return;
     }
 
     if (str_prefix(arg, "apply")) {
         if (ch->skill_points < 10) {
-            act("$N tells you 'You are not yet ready.'", ch, NULL, trainer,
-                TO_CHAR, false);
+            act("$N tells you 'You are not yet ready.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
         if (!strcmp(arg1, "all")) {
-            send_to_char("You apply all of your skill towards practicing.\n\r",
-                         ch);
+            send_to_char("You apply all of your skill towards practicing.\n\r", ch);
             ch->practice += ch->skill_points / 10;
             ch->skill_points -= (ch->skill_points / 10) * 10;
         } else {
-            send_to_char("You apply some of your skill towards practicing.\n\r",
-                         ch);
+            send_to_char("You apply some of your skill towards practicing.\n\r", ch);
             ch->skill_points -= 10;
             ch->practice += 1;
         }
         return;
     }
 
-    if (str_prefix(
-            arg,
-            "retrain")) { /* Convert pracs to trains if they have any stored. Check half_trains first */
+    if (str_prefix(arg, "retrain")) { /* Convert pracs to trains if they have any stored. Check half_trains first */
         if (ch->pcdata->half_retrain <= 0 && ch->pcdata->retrain <= 0) {
             send_to_char("You don't have any retrains available.\n\r", ch);
             return;
@@ -151,19 +156,26 @@ void do_gain(CHAR_DATA *ch, char *argument) {
             send_to_char("You need 20 practices to retrain.\n\r", ch);
             return;
         }
-        if (ch->pcdata->half_retrain >
-            0) { // half trains were gained pre-remort, so half retrains come back first
+        if (ch->pcdata->half_retrain > 0) { // half trains were gained pre-remort, so half retrains come back first
             ch->pcdata->half_retrain--;
             ch->pcdata->half_train++;
             ch->practice -= 20;
-            act("$N helps you retrain.  You gain one half train.", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N helps you retrain.  You gain one half train.",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
         } else { // Trains, the earlier check will have blocked it if neither is > 0
             ch->pcdata->retrain--;
             ch->train++;
             ch->practice -= 20;
-            act("$N helps you retrain.  You gain one train.", ch, NULL, trainer,
-                TO_CHAR, false);
+            act("$N helps you retrain.  You gain one train.",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
         }
         return;
     }
@@ -173,27 +185,43 @@ void do_gain(CHAR_DATA *ch, char *argument) {
     gn = group_lookup(argument);
     if (gn > 0) {
         if (ch->pcdata->group_known[gn]) {
-            act("$N tells you 'You already know that group!'", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N tells you 'You already know that group!'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (group_table[gn].rating[ch->class] <= 0) {
-            act("$N tells you 'That group is beyond your powers.'", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N tells you 'That group is beyond your powers.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (ch->practice < (group_table[gn].rating[ch->class] * 10)) {
-            act("$N tells you 'You are not yet ready for that group.'", ch,
-                NULL, trainer, TO_CHAR, false);
+            act("$N tells you 'You are not yet ready for that group.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         /* add the group */
         gn_add(ch, gn);
-        act("$N trains you in the art of $t", ch, group_table[gn].name, trainer,
-            TO_CHAR, false);
+        act("$N trains you in the art of $t",
+            ch,
+            group_table[gn].name,
+            trainer,
+            TO_CHAR,
+            false);
         ch->practice -= (group_table[gn].rating[ch->class] * 10);
         return;
     }
@@ -201,38 +229,62 @@ void do_gain(CHAR_DATA *ch, char *argument) {
     sn = skill_lookup(argument);
     if (sn > -1) {
         if (skill_table[sn].spell_fun != spell_null) {
-            act("$N tells you 'You must learn the full group.'", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N tells you 'You must learn the full group.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (ch->pcdata->learned[sn]) {
-            act("$N tells you 'You already know that skill!'", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N tells you 'You already know that skill!'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (skill_table[sn].rating[ch->class] <= 0) {
-            act("$N tells you 'That skill is beyond your powers.'", ch, NULL,
-                trainer, TO_CHAR, false);
+            act("$N tells you 'That skill is beyond your powers.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (ch->practice < (skill_table[sn].rating[ch->class] * 10)) {
-            act("$N tells you 'You are not yet ready for that skill.'", ch,
-                NULL, trainer, TO_CHAR, false);
+            act("$N tells you 'You are not yet ready for that skill.'",
+                ch,
+                NULL,
+                trainer,
+                TO_CHAR,
+                false);
             return;
         }
 
         /* add the skill */
         ch->pcdata->learned[sn] = 1;
-        act("$N trains you in the art of $t", ch, skill_table[sn].name, trainer,
-            TO_CHAR, false);
+        act("$N trains you in the art of $t",
+            ch,
+            skill_table[sn].name,
+            trainer,
+            TO_CHAR,
+            false);
         ch->practice -= (skill_table[sn].rating[ch->class] * 10);
         return;
     }
 
-    act("$N tells you 'I do not understand...'", ch, NULL, trainer, TO_CHAR,
+    act("$N tells you 'I do not understand...'",
+        ch,
+        NULL,
+        trainer,
+        TO_CHAR,
         false);
 }
 
@@ -282,16 +334,14 @@ void do_spells(CHAR_DATA *ch, char *argument) {
         if (skill_table[sn].name == NULL)
             break;
 
-        if (skill_level(ch, sn) < LEVEL_HERO &&
-            skill_table[sn].spell_fun != spell_null &&
+        if (skill_level(ch, sn) < LEVEL_HERO && skill_table[sn].spell_fun != spell_null &&
             ch->pcdata->learned[sn] > 0) {
             found = true;
             lev = skill_level(ch, sn);
             if (ch->level < lev)
                 sprintf(buf, "%-18s  n/a      ", skill_table[sn].name);
             else {
-                mana = mana_cost(ch, skill_table[sn].min_mana,
-                                 skill_level(ch, sn), sn);
+                mana = mana_cost(ch, skill_table[sn].min_mana, skill_level(ch, sn), sn);
 
                 sprintf(buf, "%-18s  %3d mana  ", skill_table[sn].name, mana);
             }
@@ -356,19 +406,18 @@ void do_skills(CHAR_DATA *ch, char *argument) {
         if (skill_table[sn].name == NULL)
             break;
 
-        if (skill_level(ch, sn) < LEVEL_HERO &&
-            skill_table[sn].spell_fun == spell_null &&
+        if (skill_level(ch, sn) < LEVEL_HERO && skill_table[sn].spell_fun == spell_null &&
             ch->pcdata->learned[sn] > 0) {
             found = true;
             lev = skill_level(ch, sn);
             if (ch->level < lev)
                 sprintf(buf, "%-18s n/a      ", skill_table[sn].name);
             else
-                sprintf(buf, "{%c%-18s{x %3d%%      ",
-                        ch->pcdata->learned[sn] != ch->pcdata->last_learned[sn]
-                            ? 'R'
-                            : 'x',
-                        skill_table[sn].name, ch->pcdata->learned[sn]);
+                sprintf(buf,
+                        "{%c%-18s{x %3d%%      ",
+                        ch->pcdata->learned[sn] != ch->pcdata->last_learned[sn] ? 'R' : 'x',
+                        skill_table[sn].name,
+                        ch->pcdata->learned[sn]);
 
             ch->pcdata->last_learned[sn] = ch->pcdata->learned[sn];
 
@@ -395,8 +444,7 @@ void do_skills(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->pcdata->specialize) {
-        sprintf(buf, "\n\rSpecialization: %s\n\r",
-                skill_table[ch->pcdata->specialize].name);
+        sprintf(buf, "\n\rSpecialization: %s\n\r", skill_table[ch->pcdata->specialize].name);
         strcat(buf2, buf);
     }
 
@@ -413,18 +461,22 @@ void list_group_costs(CHAR_DATA *ch) {
 
     col = 0;
 
-    sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s\n\r", "group", "cp", "group",
-            "cp", "group", "cp");
+    sprintf(buf,
+            "%-18s %-5s %-18s %-5s %-18s %-5s\n\r",
+            "group",
+            "cp",
+            "group",
+            "cp",
+            "group",
+            "cp");
     send_to_char(buf, ch);
 
     for (gn = 0; gn < MAX_GROUP; gn++) {
         if (group_table[gn].name == NULL)
             break;
 
-        if (!ch->gen_data->group_chosen[gn] && !ch->pcdata->group_known[gn] &&
-            group_table[gn].rating[ch->class] > 0) {
-            sprintf(buf, "%-18s %-5d ", group_table[gn].name,
-                    group_table[gn].rating[ch->class]);
+        if (!ch->gen_data->group_chosen[gn] && !ch->pcdata->group_known[gn] && group_table[gn].rating[ch->class] > 0) {
+            sprintf(buf, "%-18s %-5d ", group_table[gn].name, group_table[gn].rating[ch->class]);
             send_to_char(buf, ch);
             if (++col % 3 == 0)
                 send_to_char("\n\r", ch);
@@ -436,8 +488,14 @@ void list_group_costs(CHAR_DATA *ch) {
 
     col = 0;
 
-    sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s\n\r", "skill", "cp", "skill",
-            "cp", "skill", "cp");
+    sprintf(buf,
+            "%-18s %-5s %-18s %-5s %-18s %-5s\n\r",
+            "skill",
+            "cp",
+            "skill",
+            "cp",
+            "skill",
+            "cp");
     send_to_char(buf, ch);
 
     for (sn = 0; sn < MAX_SKILL; sn++) {
@@ -445,10 +503,8 @@ void list_group_costs(CHAR_DATA *ch) {
             break;
 
         if (!ch->gen_data->skill_chosen[sn] && ch->pcdata->learned[sn] == 0 &&
-            skill_table[sn].spell_fun == spell_null &&
-            skill_table[sn].rating[ch->class] > 0) {
-            sprintf(buf, "%-18s %-5d ", skill_table[sn].name,
-                    skill_table[sn].rating[ch->class]);
+            skill_table[sn].spell_fun == spell_null && skill_table[sn].rating[ch->class] > 0) {
+            sprintf(buf, "%-18s %-5d ", skill_table[sn].name, skill_table[sn].rating[ch->class]);
             send_to_char(buf, ch);
             if (++col % 3 == 0)
                 send_to_char("\n\r", ch);
@@ -460,16 +516,14 @@ void list_group_costs(CHAR_DATA *ch) {
 
     sprintf(buf, "Creation points: %d\n\r", ch->pcdata->points);
     send_to_char(buf, ch);
-    sprintf(buf, "Experience per level: %d\n\r",
-            exp_per_level(ch, ch->gen_data->points_chosen));
+    sprintf(buf, "Experience per level: %d\n\r", exp_per_level(ch, ch->gen_data->points_chosen));
     send_to_char(buf, ch);
     if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
         newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
         newLevel -= 1;
         if ((ch->level < 11) && (newLevel > ch->level))
             newLevel = ch->level;
-        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) ||
-            IS_SET(ch->act, PLR_MUMMY)) {
+        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
             if (newLevel > 76)
                 newLevel = 76;
         } else {
@@ -491,18 +545,22 @@ void list_group_chosen(CHAR_DATA *ch) {
 
     col = 0;
 
-    sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s", "group", "cp", "group",
-            "cp", "group", "cp\n\r");
+    sprintf(buf,
+            "%-18s %-5s %-18s %-5s %-18s %-5s",
+            "group",
+            "cp",
+            "group",
+            "cp",
+            "group",
+            "cp\n\r");
     send_to_char(buf, ch);
 
     for (gn = 0; gn < MAX_GROUP; gn++) {
         if (group_table[gn].name == NULL)
             break;
 
-        if (ch->gen_data->group_chosen[gn] &&
-            group_table[gn].rating[ch->class] > 0) {
-            sprintf(buf, "%-18s %-5d ", group_table[gn].name,
-                    group_table[gn].rating[ch->class]);
+        if (ch->gen_data->group_chosen[gn] && group_table[gn].rating[ch->class] > 0) {
+            sprintf(buf, "%-18s %-5d ", group_table[gn].name, group_table[gn].rating[ch->class]);
             send_to_char(buf, ch);
             if (++col % 3 == 0)
                 send_to_char("\n\r", ch);
@@ -514,18 +572,22 @@ void list_group_chosen(CHAR_DATA *ch) {
 
     col = 0;
 
-    sprintf(buf, "%-18s %-5s %-18s %-5s %-18s %-5s", "skill", "cp", "skill",
-            "cp", "skill", "cp\n\r");
+    sprintf(buf,
+            "%-18s %-5s %-18s %-5s %-18s %-5s",
+            "skill",
+            "cp",
+            "skill",
+            "cp",
+            "skill",
+            "cp\n\r");
     send_to_char(buf, ch);
 
     for (sn = 0; sn < MAX_SKILL; sn++) {
         if (skill_table[sn].name == NULL)
             break;
 
-        if (ch->gen_data->skill_chosen[sn] &&
-            skill_table[sn].rating[ch->class] > 0) {
-            sprintf(buf, "%-18s %-5d ", skill_table[sn].name,
-                    skill_table[sn].rating[ch->class]);
+        if (ch->gen_data->skill_chosen[sn] && skill_table[sn].rating[ch->class] > 0) {
+            sprintf(buf, "%-18s %-5d ", skill_table[sn].name, skill_table[sn].rating[ch->class]);
             send_to_char(buf, ch);
             if (++col % 3 == 0)
                 send_to_char("\n\r", ch);
@@ -537,8 +599,7 @@ void list_group_chosen(CHAR_DATA *ch) {
 
     sprintf(buf, "Creation points: %d\n\r", ch->gen_data->points_chosen);
     send_to_char(buf, ch);
-    sprintf(buf, "Experience per level: %d\n\r",
-            exp_per_level(ch, ch->gen_data->points_chosen));
+    sprintf(buf, "Experience per level: %d\n\r", exp_per_level(ch, ch->gen_data->points_chosen));
     send_to_char(buf, ch);
     return;
 }
@@ -613,8 +674,7 @@ bool parse_gen_groups(CHAR_DATA *ch, char *argument) {
             //101 was the old cap
             //	  if(ch->gen_data->points_chosen + group_table[gn].rating[ch->class] < 151)
             {
-                if (ch->gen_data->group_chosen[gn] ||
-                    ch->pcdata->group_known[gn]) {
+                if (ch->gen_data->group_chosen[gn] || ch->pcdata->group_known[gn]) {
                     send_to_char("You already know that group!\n\r", ch);
                     return true;
                 }
@@ -627,8 +687,7 @@ bool parse_gen_groups(CHAR_DATA *ch, char *argument) {
                 sprintf(buf, "%s group added\n\r", group_table[gn].name);
                 send_to_char(buf, ch);
                 ch->gen_data->group_chosen[gn] = true;
-                ch->gen_data->points_chosen +=
-                    group_table[gn].rating[ch->class];
+                ch->gen_data->points_chosen += group_table[gn].rating[ch->class];
                 gn_add(ch, gn);
                 ch->pcdata->points += group_table[gn].rating[ch->class];
                 return true;
@@ -643,25 +702,20 @@ bool parse_gen_groups(CHAR_DATA *ch, char *argument) {
 
         sn = skill_lookup(argument);
         if (sn != -1) {
-            if (ch->gen_data->points_chosen +
-                    skill_table[sn].rating[ch->class] <
-                151) {
-                if (ch->gen_data->skill_chosen[sn] ||
-                    ch->pcdata->learned[sn] > 0) {
+            if (ch->gen_data->points_chosen + skill_table[sn].rating[ch->class] < 151) {
+                if (ch->gen_data->skill_chosen[sn] || ch->pcdata->learned[sn] > 0) {
                     send_to_char("You already know that skill!\n\r", ch);
                     return true;
                 }
 
-                if (skill_table[sn].rating[ch->class] < 1 ||
-                    skill_table[sn].spell_fun != spell_null) {
+                if (skill_table[sn].rating[ch->class] < 1 || skill_table[sn].spell_fun != spell_null) {
                     send_to_char("That skill is not available.\n\r", ch);
                     return true;
                 }
                 sprintf(buf, "%s skill added\n\r", skill_table[sn].name);
                 send_to_char(buf, ch);
                 ch->gen_data->skill_chosen[sn] = true;
-                ch->gen_data->points_chosen +=
-                    skill_table[sn].rating[ch->class];
+                ch->gen_data->points_chosen += skill_table[sn].rating[ch->class];
                 ch->pcdata->learned[sn] = 1;
                 ch->pcdata->points += skill_table[sn].rating[ch->class];
                 return true;
@@ -669,8 +723,7 @@ bool parse_gen_groups(CHAR_DATA *ch, char *argument) {
                 sprintf(buf,
                         "That skill costs %d and you only have %dCP's left "
                         "under the CP cap.\n\r",
-                        skill_table[sn].rating[ch->class],
-                        (150 - ch->gen_data->points_chosen));
+                        skill_table[sn].rating[ch->class], (150 - ch->gen_data->points_chosen));
                 send_to_char(buf, ch);
                 return true;
             }
@@ -785,8 +838,7 @@ void do_groups(CHAR_DATA *ch, char *argument) {
     gn = group_lookup(argument);
     if (gn == -1) {
         send_to_char("No group of that name exist.\n\r", ch);
-        send_to_char("Type 'groups all' or 'info all' for a full listing.\n\r",
-                     ch);
+        send_to_char("Type 'groups all' or 'info all' for a full listing.\n\r", ch);
         return;
     }
 
@@ -807,8 +859,7 @@ int skill_level(CHAR_DATA *ch, int sn) {
     int iOld_class = 0;
 
     /* Exceptions first - gargoyles */
-    if (sn == gsn_stone_skin && ch->race == race_lookup("gargoyle") &&
-        !IS_NPC(ch)) {
+    if (sn == gsn_stone_skin && ch->race == race_lookup("gargoyle") && !IS_NPC(ch)) {
         /* the break is superfluous but it's good coding style */
         switch (class_table[ch->pcdata->old_class].fMana) {
         case 0:
@@ -841,14 +892,11 @@ int skill_level(CHAR_DATA *ch, int sn) {
 
     /* otherwise use the Prowler Method */
     /* get other old class */
-    iOld_class = (class_table[ch->class].allowed[0] == ch->pcdata->old_class)
-                     ? class_table[ch->class].allowed[1]
-                     : class_table[ch->class].allowed[0];
+    iOld_class = (class_table[ch->class].allowed[0] == ch->pcdata->old_class) ? class_table[ch->class].allowed[1]
+                                                                              : class_table[ch->class].allowed[0];
 
     if (skill_table[sn].skill_level[iOld_class] <= 51)
-        return ((skill_table[sn].skill_level[iOld_class] +
-                 skill_table[sn].skill_level[ch->class]) /
-                2);
+        return ((skill_table[sn].skill_level[iOld_class] + skill_table[sn].skill_level[ch->class]) / 2);
 
     /* if it's still here it's a reclass specific skill */
     /* so, just return the level */
@@ -876,8 +924,7 @@ void check_improve(CHAR_DATA *ch, int sn, bool success, int multiplier) {
     blah = abs(skill_table[sn].rating[ch->class]);
 
     /* Only gain skill points if your skill % is at 100 */
-    if (ch->pcdata->learned[sn] >= 80 && ch->position == POS_FIGHTING &&
-        ch->pcdata->skill_point_tracker < 5) {
+    if (ch->pcdata->learned[sn] >= 80 && ch->position == POS_FIGHTING && ch->pcdata->skill_point_tracker < 5) {
         blahy = number_percent();
         /*
        if ( number_percent() * number_percent() < UMAX(2,10 - blah) )
@@ -891,9 +938,7 @@ void check_improve(CHAR_DATA *ch, int sn, bool success, int multiplier) {
             else
                 skillpoints = 1;
 
-            sprintf(buf,
-                    "Your use of {G%s{x has gained you some {Wskill{x!\n\r",
-                    skill_table[sn].name);
+            sprintf(buf, "Your use of {G%s{x has gained you some {Wskill{x!\n\r", skill_table[sn].name);
             send_to_char(buf, ch);
             ch->skill_points += skillpoints;
             ch->pcdata->skill_point_tracker += skillpoints;
@@ -904,9 +949,8 @@ void check_improve(CHAR_DATA *ch, int sn, bool success, int multiplier) {
         }
     }
 
-    if (ch->level < skill_level(ch, sn) ||
-        skill_table[sn].rating[ch->class] == 0 ||
-        ch->pcdata->learned[sn] <= 1 || ch->pcdata->learned[sn] == 100)
+    if (ch->level < skill_level(ch, sn) || skill_table[sn].rating[ch->class] == 0 || ch->pcdata->learned[sn] <= 1 ||
+        ch->pcdata->learned[sn] == 100)
         return; /* skill is not known or at 1% */
 
     /* Removed from here, its a skill point bug Poquah
@@ -930,8 +974,7 @@ void check_improve(CHAR_DATA *ch, int sn, bool success, int multiplier) {
         if (number_percent() < chance) {
             ch->pcdata->learned[sn] += number_range(2, 3);
             ch->pcdata->learned[sn] = UMIN(ch->pcdata->learned[sn], 100);
-            sprintf(buf, "You have become better at %s! ({G%d{x)\n\r",
-                    skill_table[sn].name, ch->pcdata->learned[sn]);
+            sprintf(buf, "You have become better at %s! ({G%d{x)\n\r", skill_table[sn].name, ch->pcdata->learned[sn]);
             send_to_char(buf, ch);
             gain_exp(ch, 2 * blah);
         }
@@ -963,8 +1006,7 @@ int group_lookup(const char *name) {
     for (gn = 0; gn < MAX_GROUP; gn++) {
         if (group_table[gn].name == NULL)
             break;
-        if (LOWER(name[0]) == LOWER(group_table[gn].name[0]) &&
-            str_prefix(name, group_table[gn].name))
+        if (LOWER(name[0]) == LOWER(group_table[gn].name[0]) && str_prefix(name, group_table[gn].name))
             return gn;
     }
 

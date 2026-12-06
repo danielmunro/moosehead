@@ -109,62 +109,60 @@ void do_unread(CHAR_DATA *ch, char *argument) {
 
     if ((count = count_spool(ch, news_list)) > 0) {
         found = true;
-        sprintf(buf, "There %s %d new news article%s waiting.\n\r",
-                count > 1 ? "are" : "is", count, count > 1 ? "s" : "");
+        sprintf(buf,
+                "There %s %d new news article%s waiting.\n\r",
+                count > 1 ? "are" : "is",
+                count,
+                count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, changes_list)) > 0) {
         found = true;
-        sprintf(buf, "There %s %d change%s waiting to be read.\n\r",
-                count > 1 ? "are" : "is", count, count > 1 ? "s" : "");
+        sprintf(buf,
+                "There %s %d change%s waiting to be read.\n\r",
+                count > 1 ? "are" : "is",
+                count,
+                count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, note_list)) > 0) {
         found = true;
-        sprintf(buf, "You have %d new IC note%s waiting.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "You have %d new IC note%s waiting.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, ooc_list)) > 0) {
         found = true;
-        sprintf(buf, "You have %d new OOC note%s waiting.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "You have %d new OOC note%s waiting.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, bug_list)) > 0) {
         found = true;
-        sprintf(buf, "There have been %d bug%s reported.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "There have been %d bug%s reported.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, clan_list)) > 0) {
         found = true;
-        sprintf(buf, "You have %d clan note%s to read.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "You have %d clan note%s to read.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, idea_list)) > 0) {
         found = true;
-        sprintf(buf, "You have %d unread idea%s to peruse.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "You have %d unread idea%s to peruse.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, quest_list)) > 0) {
         found = true;
-        sprintf(buf, "You have %d quest note%s to read.\n\r", count,
-                count > 1 ? "s" : "");
+        sprintf(buf, "You have %d quest note%s to read.\n\r", count, count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if (IS_TRUSTED(ch, ANGEL) && (count = count_spool(ch, penalty_list)) > 0) {
         found = true;
-        sprintf(buf, "%d %s been added.\n\r", count,
-                count > 1 ? "penalties have" : "penalty has");
+        sprintf(buf, "%d %s been added.\n\r", count, count > 1 ? "penalties have" : "penalty has");
         send_to_char(buf, ch);
     }
     if (IS_TRUSTED(ch, ANGEL) && (count = count_spool(ch, immortal_list)) > 0) {
         found = true;
-        sprintf(buf, "%d %s been added.\n\r", count,
-                count > 1 ? "gnotes have" : "gnote has");
+        sprintf(buf, "%d %s been added.\n\r", count, count > 1 ? "gnotes have" : "gnote has");
         send_to_char(buf, ch);
     }
 
@@ -172,45 +170,25 @@ void do_unread(CHAR_DATA *ch, char *argument) {
         send_to_char("You have no unread notes.\n\r", ch);
 }
 
-void do_qnotes(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_QUEST);
-}
+void do_qnotes(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_QUEST); }
 
-void do_cnotes(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_CLAN);
-}
+void do_cnotes(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_CLAN); }
 
-void do_immnote(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_IMMORTAL);
-}
+void do_immnote(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_IMMORTAL); }
 
-void do_note(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_NOTE);
-}
+void do_note(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_NOTE); }
 
-void do_idea(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_IDEA);
-}
+void do_idea(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_IDEA); }
 
-void do_onote(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_OOC);
-}
+void do_onote(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_OOC); }
 
-void do_bug(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_BUG);
-}
+void do_bug(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_BUG); }
 
-void do_penalty(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_PENALTY);
-}
+void do_penalty(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_PENALTY); }
 
-void do_news(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_NEWS);
-}
+void do_news(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_NEWS); }
 
-void do_changes(CHAR_DATA *ch, char *argument) {
-    parse_note(ch, argument, NOTE_CHANGES);
-}
+void do_changes(CHAR_DATA *ch, char *argument) { parse_note(ch, argument, NOTE_CHANGES); }
 
 void save_notes(int type) {
     FILE *fp;
@@ -289,8 +267,7 @@ void load_notes(void) {
     load_thread(NEWS_FILE, &news_list, NOTE_NEWS, 120 * 24 * 60 * 60);
     load_thread(CHANGES_FILE, &changes_list, NOTE_CHANGES, 120 * 24 * 60 * 60);
     load_thread(CLAN_FILE, &clan_list, NOTE_CLAN, 28 * 24 * 60 * 60);
-    load_thread(IMMORTAL_FILE, &immortal_list, NOTE_IMMORTAL,
-                90 * 24 * 60 * 60);
+    load_thread(IMMORTAL_FILE, &immortal_list, NOTE_IMMORTAL, 90 * 24 * 60 * 60);
     load_thread(QUEST_FILE, &quest_list, NOTE_QUEST, 60 * 24 * 60 * 60);
 }
 
@@ -438,10 +415,8 @@ void append_note(NOTE_DATA *pnote) {
 }
 
 /* Import a deployment note only after the matching version is running. */
-bool import_deployment_note(const char *pending_path, const char *notes_path,
-                            const char *version) {
-    char line[160], target[129], event[21], text[MAX_STRING_LENGTH],
-        subject[160], temp[1024];
+bool import_deployment_note(const char *pending_path, const char *notes_path, const char *version) {
+    char line[160], target[129], event[21], text[MAX_STRING_LENGTH], subject[160], temp[1024];
     char date[64], display[MAX_STRING_LENGTH];
     FILE *pending = fopen(pending_path, "r");
     if (!pending) {
@@ -453,8 +428,11 @@ bool import_deployment_note(const char *pending_path, const char *notes_path,
     }
     line[strcspn(line, "\r\n")] = '\0';
     char extra;
-    if (sscanf(line, "%128[0-9A-Za-z_.-] %20[0-9]%c", target, event, &extra) !=
-            2 ||
+    if (sscanf(line,
+               "%128[0-9A-Za-z_.-] %20[0-9]%c",
+               target,
+               event,
+               &extra) != 2 ||
         strcmp(target, version) != 0) {
         fclose(pending);
         return false;
@@ -484,19 +462,16 @@ bool import_deployment_note(const char *pending_path, const char *notes_path,
         }
     }
     display[display_len] = '\0';
-    if (snprintf(subject, sizeof(subject), "Deployment %s", version) >=
-        (int)sizeof(subject)) {
+    if (snprintf(subject, sizeof(subject), "Deployment %s", version) >= (int)sizeof(subject)) {
         return false;
     }
     for (NOTE_DATA *note = changes_list; note; note = note->next) {
-        if (note->subject && strcmp(note->subject, subject) == 0 &&
-            note->sender && strcmp(note->sender, "Moosehead") == 0 &&
-            note->date_stamp == stamp) {
+        if (note->subject && strcmp(note->subject, subject) == 0 && note->sender &&
+            strcmp(note->sender, "Moosehead") == 0 && note->date_stamp == stamp) {
             return unlink(pending_path) == 0;
         }
     }
-    if (snprintf(temp, sizeof(temp), "%s.XXXXXX", notes_path) >=
-        (int)sizeof(temp)) {
+    if (snprintf(temp, sizeof(temp), "%s.XXXXXX", notes_path) >= (int)sizeof(temp)) {
         return false;
     }
     FILE *existing = fopen(notes_path, "r");
@@ -512,8 +487,7 @@ bool import_deployment_note(const char *pending_path, const char *notes_path,
     }
     if (existing) {
         struct stat info;
-        if (fstat(fileno(existing), &info) != 0 ||
-            fchmod(fd, info.st_mode & 07777) != 0) {
+        if (fstat(fileno(existing), &info) != 0 || fchmod(fd, info.st_mode & 07777) != 0) {
             fclose(existing);
             close(fd);
             unlink(temp);
@@ -547,15 +521,15 @@ bool import_deployment_note(const char *pending_path, const char *notes_path,
         }
     }
     struct tm time_info;
-    if (!localtime_r(&stamp, &time_info) ||
-        !strftime(date, sizeof(date), "%a %b %d %H:%M:%S %Y", &time_info)) {
+    if (!localtime_r(&stamp, &time_info) || !strftime(date, sizeof(date), "%a %b %d %H:%M:%S %Y", &time_info)) {
         written = false;
     }
-    if (written &&
-        fprintf(output,
-                "\nSender  Moosehead~\nDate    %s~\nStamp   %ld\nTo      all~\n"
-                "Subject %s~\nText\n%s~\n",
-                date, (long)stamp, subject, text) < 0) {
+    if (written && fprintf(output,
+                           "\nSender  Moosehead~\nDate    %s~\nStamp   %ld\nTo      all~\n"
+                           "Subject %s~\nText\n%s~\n",
+                           date, (long)stamp,
+                           subject,
+                           text) < 0) {
         written = false;
     }
     if (fflush(output) != 0 || fsync(fd) != 0) {
@@ -595,8 +569,7 @@ void announce_deployment_notes(void) {
         return;
     }
     char path[1024], temp[1024];
-    if (snprintf(path, sizeof(path), "%s/deployment-release-notes-supported",
-                 dir) >= (int)sizeof(path) ||
+    if (snprintf(path, sizeof(path), "%s/deployment-release-notes-supported", dir) >= (int)sizeof(path) ||
         snprintf(temp, sizeof(temp), "%s.XXXXXX", path) >= (int)sizeof(temp)) {
         return;
     }
@@ -630,8 +603,7 @@ void poll_deployment_note(void) {
         return;
     }
     char path[1024];
-    if (snprintf(path, sizeof(path), "%s/deployment-note", dir) >=
-        (int)sizeof(path)) {
+    if (snprintf(path, sizeof(path), "%s/deployment-note", dir) >= (int)sizeof(path)) {
         return;
     }
     if (access(path, F_OK) != 0) {
@@ -658,26 +630,20 @@ bool is_note_to(CHAR_DATA *ch, NOTE_DATA *pnote) {
     if (IS_IMMORTAL(ch) && is_name("immortal", pnote->to_list))
         return true;
 
-    if (IS_SET(ch->pcdata->clan_flags, CLAN_PAB) &&
-        is_exact_name("pab", pnote->to_list))
+    if (IS_SET(ch->pcdata->clan_flags, CLAN_PAB) && is_exact_name("pab", pnote->to_list))
         return true;
 
-    if (IS_IMMORTAL(ch) && (is_exact_name("honor", pnote->to_list) ||
-                            is_exact_name("posse", pnote->to_list) ||
-                            is_exact_name("demise", pnote->to_list) ||
-                            is_exact_name("warlock", pnote->to_list) ||
-                            is_exact_name("avarice", pnote->to_list) ||
-                            is_exact_name("zealot", pnote->to_list)))
+    if (IS_IMMORTAL(ch) && (is_exact_name("honor", pnote->to_list) || is_exact_name("posse", pnote->to_list) ||
+                            is_exact_name("demise", pnote->to_list) || is_exact_name("warlock", pnote->to_list) ||
+                            is_exact_name("avarice", pnote->to_list) || is_exact_name("zealot", pnote->to_list)))
         return true;
 
-    if (((is_clan(ch) || IS_IMMORTAL(ch)) &&
-         is_exact_name("clans", pnote->to_list)))
+    if (((is_clan(ch) || IS_IMMORTAL(ch)) && is_exact_name("clans", pnote->to_list)))
         return true;
 
     if ((ch->clan && is_exact_name(clan_table[ch->clan].name, pnote->to_list)))
         return true;
-    if (ch->pcdata->clan_info &&
-        is_exact_name(ch->pcdata->clan_info->clan->name, pnote->to_list))
+    if (ch->pcdata->clan_info && is_exact_name(ch->pcdata->clan_info->clan->name, pnote->to_list))
         return true;
 
     if (is_exact_name(ch->name, pnote->to_list))
@@ -696,8 +662,7 @@ void note_attach(CHAR_DATA *ch, int type) {
         if (ch->pnote != NULL)
             bug("Note in progress without edit.", 0);
         if (!start_long_edit(ch, MAX_NOTE_DESC, LONG_EDIT_NOTE, NULL)) {
-            send_to_char("Please end your edit before starting a new one.\n\r",
-                         ch);
+            send_to_char("Please end your edit before starting a new one.\n\r", ch);
             return;
         }
     }
@@ -906,9 +871,7 @@ void do_text(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
         return;
     if (ch->pcdata->edit_str == NULL) {
-        send_to_char(
-            "You must have a note or text edit in progress to use text.\n\r",
-            ch);
+        send_to_char("You must have a note or text edit in progress to use text.\n\r", ch);
         return;
     }
 
@@ -959,8 +922,7 @@ void do_text(CHAR_DATA *ch, char *argument) {
         do_long_edit(ch, argument, ch->pcdata->edit_type, LONG_EDIT_DELETE);
         return;
     }
-    send_to_char(
-        "Invalid command.  Please see 'help text edit' for commands.\n\r", ch);
+    send_to_char("Invalid command.  Please see 'help text edit' for commands.\n\r", ch);
 }
 
 void parse_note(CHAR_DATA *ch, char *argument, int type) {
@@ -1047,8 +1009,12 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                     strcpy(Asender, pnote->sender);
 
                 if (!hide_note(ch, pnote)) {
-                    sprintf(buf, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r", vnum,
-                            Asender, pnote->subject, pnote->date,
+                    sprintf(buf,
+                            "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r",
+                            vnum,
+                            Asender,
+                            pnote->subject,
+                            pnote->date,
                             pnote->to_list);
                     send_to_char(buf, ch);
                     page_to_char(pnote->text, ch);
@@ -1078,8 +1044,13 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                 strcpy(Asender, pnote->sender);
 
             if (is_note_to(ch, pnote) && (vnum++ == anum || fAll)) {
-                sprintf(buf, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r", vnum - 1,
-                        Asender, pnote->subject, pnote->date, pnote->to_list);
+                sprintf(buf,
+                        "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r",
+                        vnum - 1,
+                        Asender,
+                        pnote->subject,
+                        pnote->date,
+                        pnote->to_list);
                 send_to_char(buf, ch);
                 page_to_char(pnote->text, ch);
                 update_read(ch, pnote);
@@ -1104,15 +1075,24 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
             if (is_note_to(ch, pnote)) {
                 if ((is_exact_name(ch->name, pnote->to_list) ||
                      ((is_clan(ch) || (ch->clan == nonclan_lookup("matook"))) &&
-                      is_exact_name(clan_table[ch->clan].name,
-                                    pnote->to_list))) &&
+                      is_exact_name(clan_table[ch->clan].name, pnote->to_list))) &&
                     IS_SET(ch->display, DISP_COLOR)) {
-                    sprintf(buf, "%s[%3d%s]%s %s: %s\n\r", MAGENTA, vnum,
-                            hide_note(ch, pnote) ? " " : "N", NORMAL, Asender,
+                    sprintf(buf,
+                            "%s[%3d%s]%s %s: %s\n\r",
+                            MAGENTA,
+                            vnum,
+                            hide_note(ch, pnote) ? " " : "N",
+                            NORMAL,
+                            Asender,
                             pnote->subject);
                 } else {
-                    sprintf(buf, "%s[%3d%s]%s %s: %s\n\r", "", vnum,
-                            hide_note(ch, pnote) ? " " : "N", "", Asender,
+                    sprintf(buf,
+                            "%s[%3d%s]%s %s: %s\n\r",
+                            "",
+                            vnum,
+                            hide_note(ch, pnote) ? " " : "N",
+                            "",
+                            Asender,
                             pnote->subject);
                 }
 
@@ -1208,8 +1188,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     }
 
     /* below this point only certain people can edit notes */
-    if ((type == NOTE_NEWS && !IS_TRUSTED(ch, ANGEL)) ||
-        (type == NOTE_QUEST && !IS_TRUSTED(ch, ANGEL)) ||
+    if ((type == NOTE_NEWS && !IS_TRUSTED(ch, ANGEL)) || (type == NOTE_QUEST && !IS_TRUSTED(ch, ANGEL)) ||
         (type == NOTE_CHANGES && !IS_TRUSTED(ch, CREATOR))) {
         sprintf(buf, "You aren't high enough level to write %s.", list_name);
         return;
@@ -1218,8 +1197,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     if (str_prefix(arg, ">")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
         if (argument[0] == '\0') {
@@ -1233,8 +1211,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     if (str_cmp(arg, "+")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
         do_long_edit(ch, argument, LONG_EDIT_NOTE, LONG_EDIT_NEWLINE);
@@ -1244,8 +1221,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     if (str_cmp(arg, "++")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
         do_long_edit(ch, argument, LONG_EDIT_NOTE, LONG_EDIT_PARAGRAPH);
@@ -1256,8 +1232,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
 
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
         do_long_edit(ch, argument, LONG_EDIT_NOTE, LONG_EDIT_DELETE);
@@ -1267,8 +1242,7 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     if (str_prefix(arg, "subject")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
 
@@ -1281,15 +1255,12 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
     if (str_prefix(arg, "to")) {
         note_attach(ch, type);
         if (ch->pnote->type != type) {
-            send_to_char("You already have a different note in progress.\n\r",
-                         ch);
+            send_to_char("You already have a different note in progress.\n\r", ch);
             return;
         }
 
         if (ch->pnote->type == NOTE_BUG) {
-            send_to_char(
-                "You do not need to fill in the TO field on bug notes.\n\r",
-                ch);
+            send_to_char("You do not need to fill in the TO field on bug notes.\n\r", ch);
             return;
         }
         str_free(ch->pnote->to_list);
@@ -1319,8 +1290,11 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
             return;
         }
 
-        sprintf(buf, "%s: %s\n\rTo: %s\n\r\n\r", ch->pnote->sender,
-                ch->pnote->subject, ch->pnote->to_list);
+        sprintf(buf,
+                "%s: %s\n\rTo: %s\n\r\n\r",
+                ch->pnote->sender,
+                ch->pnote->subject,
+                ch->pnote->to_list);
         send_to_char(buf, ch);
         //  send_to_char( ch->pnote->text, ch );
         if (ch->pcdata && ch->pcdata->edit_str)
@@ -1407,11 +1381,21 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         append_note(ch->pnote);
 
         if (is_exact_name("all", ch->pnote->to_list)) {
-            pnet("New post by $N.", ch, NULL, PNET_NOTES, 0, get_trust(ch));
+            pnet("New post by $N.",
+                 ch,
+                 NULL,
+                 PNET_NOTES,
+                 0,
+                 get_trust(ch));
         }
         ch->pnote = NULL;
 
-        wiznet("New post by $N.", ch, NULL, WIZ_NOTES, 0, get_trust(ch));
+        wiznet("New post by $N.",
+               ch,
+               NULL,
+               WIZ_NOTES,
+               0,
+               get_trust(ch));
         send_to_char("Thank you for contributing.\n\r", ch);
         return;
     }
@@ -1426,15 +1410,11 @@ bool start_long_edit(CHAR_DATA *ch, int limit, int type, char *base_str) {
         return false;
     if (type < 0 || type > EDIT_TYPES) {
         bug("Bad long edit type.", 0);
-        send_to_char(
-            "Sorry, the type of field you want to edit could not be found.\n\r",
-            ch);
+        send_to_char("Sorry, the type of field you want to edit could not be found.\n\r", ch);
         return false;
     }
     if (ch->pcdata->edit_str != NULL) { /* Already editing */
-        send_to_char(
-            "Please finish your current edit before starting a new one.\n\r",
-            ch);
+        send_to_char("Please finish your current edit before starting a new one.\n\r", ch);
         switch (ch->pcdata->edit_type) {
         case LONG_EDIT_DESC:
             send_to_char("You are currently editing a description.\n\r", ch);
@@ -1457,8 +1437,7 @@ bool start_long_edit(CHAR_DATA *ch, int limit, int type, char *base_str) {
     ch->pcdata->edit_limit = limit;
     ch->pcdata->edit_count = 0;
     ch->pcdata->edit_str = GC_MALLOC(limit + 2);
-    if (base_str != NULL &&
-        (ch->pcdata->edit_len = strlen(base_str)) <= limit) {
+    if (base_str != NULL && (ch->pcdata->edit_len = strlen(base_str)) <= limit) {
         int i;
         strcpy(ch->pcdata->edit_str, base_str);
         if (ch->pcdata->edit_str[ch->pcdata->edit_len - 1] != '\n' &&
@@ -1469,8 +1448,7 @@ bool start_long_edit(CHAR_DATA *ch, int limit, int type, char *base_str) {
             }
             for (; i < ch->pcdata->edit_len; i++) {
                 if (base_str[i] == '{') {
-                    if (ch->pcdata->edit_str[i + 1] ==
-                        '\0') { /* Cover a bad { ending */
+                    if (ch->pcdata->edit_str[i + 1] == '\0') { /* Cover a bad { ending */
                         ch->pcdata->edit_str[i + 1] = 'x';
                         ch->pcdata->edit_str[i + 2] = '\0';
                         ch->pcdata->edit_len++;
@@ -1522,10 +1500,8 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                 return;
         } else {
             for (i = ch->pcdata->edit_len; i > 0; i--) {
-                if (ch->pcdata->edit_str[i] == '\n' ||
-                    ch->pcdata->edit_str[i] == '\r') {
-                    if (ch->pcdata->edit_str[i] == '\r' &&
-                        ch->pcdata->edit_str[i - 1] == '\n')
+                if (ch->pcdata->edit_str[i] == '\n' || ch->pcdata->edit_str[i] == '\r') {
+                    if (ch->pcdata->edit_str[i] == '\r' && ch->pcdata->edit_str[i - 1] == '\n')
                         i--;
                     break;
                 }
@@ -1539,8 +1515,7 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                 /* Copy the shortened form in */
                 ch->pcdata->edit_len = i;
                 for (; i > 0; i--) {
-                    if (ch->pcdata->edit_str[i] == '\n' ||
-                        ch->pcdata->edit_str[i] == '\r') {
+                    if (ch->pcdata->edit_str[i] == '\n' || ch->pcdata->edit_str[i] == '\r') {
                         break;
                     }
                 }
@@ -1549,14 +1524,12 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                 ch->pcdata->edit_count = 0;
                 for (; i < ch->pcdata->edit_len; i++) {
                     if (ch->pcdata->edit_str[i] == '{') {
-                        if (ch->pcdata->edit_str[i + 1] ==
-                            '\0') { /* Cover a bad { ending */
+                        if (ch->pcdata->edit_str[i + 1] == '\0') { /* Cover a bad { ending */
                             ch->pcdata->edit_str[i + 1] = 'x';
                             ch->pcdata->edit_str[i + 2] = '\0';
                             ch->pcdata->edit_len++;
                         }
-                        if (ch->pcdata->edit_str[i + 1] ==
-                            '{') /* Escape character */
+                        if (ch->pcdata->edit_str[i + 1] == '{') /* Escape character */
                         {
                             ch->pcdata->edit_count++;
                             i++;
@@ -1587,8 +1560,7 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
             ch->pcdata->edit_count = 0;
             //send_to_char("Line break added.\n\r", ch);
         } else if (arg[0] == '\0') {
-            send_to_char(
-                "You can't add empty lines without text above them.\n\r", ch);
+            send_to_char("You can't add empty lines without text above them.\n\r", ch);
             return;
         }
         if (arg[0] == '\0') {
@@ -1596,7 +1568,7 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
             return;
         }
     } else if (edit_type == LONG_EDIT_PARAGRAPH) { /* New paragraph */
-        if (ch->pcdata->edit_len > 0) { /* Can't use if there is no text */
+        if (ch->pcdata->edit_len > 0) {            /* Can't use if there is no text */
             if (ch->pcdata->edit_len + 4 >= ch->pcdata->edit_limit) {
                 send_to_char("Text too long.\n\r", ch);
                 return;
@@ -1608,8 +1580,7 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
             ch->pcdata->edit_str[ch->pcdata->edit_len] = '\0';
             ch->pcdata->edit_count = 0;
         } else if (arg[0] == '\0') {
-            send_to_char(
-                "You can't add empty lines without text above them.\n\r", ch);
+            send_to_char("You can't add empty lines without text above them.\n\r", ch);
             return;
         }
         if (arg[0] == '\0') {
@@ -1622,13 +1593,11 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
         int wrapped = 0;
         int count = ch->pcdata->edit_count;
         int word = 0;
-        if (ch->pcdata->edit_len + 1 >=
-            ch->pcdata->edit_limit) { /* No room for anything */
+        if (ch->pcdata->edit_len + 1 >= ch->pcdata->edit_limit) { /* No room for anything */
             send_to_char("Text too long.\n\r", ch);
             return;
         } else if (ch->pcdata->edit_count > 0) {
-            if (count <
-                79) { /* If it's 79, even though it wouldn't normally wrap, the space pushes it over */
+            if (count < 79) { /* If it's 79, even though it wouldn't normally wrap, the space pushes it over */
                 ch->pcdata->edit_str[ch->pcdata->edit_len++] = gap;
                 count++;
                 ch->pcdata->edit_count++;
@@ -1652,10 +1621,8 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                     i++;
                 } else {
                     int j = i;
-                    while (
-                        arg[j + 2] == '{' && arg[j + 3] != '\0' &&
-                        arg[j + 3] !=
-                            '{') { /* Multiple color codes, keep only the last */
+                    while (arg[j + 2] == '{' && arg[j + 3] != '\0' &&
+                           arg[j + 3] != '{') { /* Multiple color codes, keep only the last */
                         arg[i] = arg[j];
                         arg[i + 1] = arg[j + 1];
                         j += 2;
@@ -1664,10 +1631,8 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                 }
             } else
                 count++;
-            if (arg[i] == gap ||
-                arg[i] == '\0') { /* Copy from the last word up to this one */
-                if (ch->pcdata->edit_len + i - word >=
-                    ch->pcdata->edit_limit) { /* No room */
+            if (arg[i] == gap || arg[i] == '\0') { /* Copy from the last word up to this one */
+                if (ch->pcdata->edit_len + i - word >= ch->pcdata->edit_limit) { /* No room */
                     send_to_char("Text too long.\n\r", ch);
                     return;
                 }
@@ -1680,10 +1645,8 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                     break;
                 }
             }
-            if (count >
-                79) { /* Check the word value for backing up to it, then insert \n\r */
-                if (ch->pcdata->edit_len + 2 >=
-                    ch->pcdata->edit_limit) { /* No room */
+            if (count > 79) { /* Check the word value for backing up to it, then insert \n\r */
+                if (ch->pcdata->edit_len + 2 >= ch->pcdata->edit_limit) { /* No room */
                     send_to_char("Text too long.\n\r", ch);
                     return;
                 }
@@ -1691,22 +1654,18 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
                     ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\n';
                     ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\r';
                     ch->pcdata->edit_str[ch->pcdata->edit_len] = '\0';
-                    count -=
-                        ch->pcdata
-                            ->edit_count; /* The current word going on to the new line */
+                    count -= ch->pcdata->edit_count; /* The current word going on to the new line */
                     ch->pcdata->edit_count = 0;
                     if (arg[word] == ' ') {
                         word++; /* Don't transfer its space to the next line */
                     }
                 } else { /* We have to make our own word break */
                     while (word < i)
-                        ch->pcdata->edit_str[ch->pcdata->edit_len++] =
-                            arg[word++];
+                        ch->pcdata->edit_str[ch->pcdata->edit_len++] = arg[word++];
                     ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\n';
                     ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\r';
                     ch->pcdata->edit_str[ch->pcdata->edit_len] = '\0';
-                    count =
-                        1; /* This letter is wrapping to the next line from this */
+                    count = 1; /* This letter is wrapping to the next line from this */
                     ch->pcdata->edit_count = 0;
                 }
                 wrapped = ch->pcdata->edit_len;
@@ -1716,8 +1675,7 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
             send_to_char("Ok.\n\r", ch);
         else {
             char buf[256];
-            sprintf(buf, "Ok. Line wrapped to:\n\r%s\n\r",
-                    ch->pcdata->edit_str + wrapped);
+            sprintf(buf, "Ok. Line wrapped to:\n\r%s\n\r", ch->pcdata->edit_str + wrapped);
             send_to_char(buf, ch);
         }
     }
@@ -1725,20 +1683,17 @@ void do_long_edit(CHAR_DATA *ch, char *arg, int type, int edit_type) {
 }
 
 /* Clean up the edit data - result of NULL acts as a cancel edit */
-void end_long_edit(
-    CHAR_DATA *ch,
-    char **result) { // It is assumed buf is big enough to handle the set limit
+void end_long_edit(CHAR_DATA *ch,
+                   char **result) { // It is assumed buf is big enough to handle the set limit
     if (IS_NPC(ch))
         return;
     if (ch->pcdata->edit_str == NULL)
-        return; /* Not editing, nothing to end - may be called for unloading*/
-    if (result != NULL &&
-        ch->pcdata->edit_len > 0) { /* Allocate and copy in to result */
+        return;                                       /* Not editing, nothing to end - may be called for unloading*/
+    if (result != NULL && ch->pcdata->edit_len > 0) { /* Allocate and copy in to result */
         /* Ensure no memory leaks since result is freed elsewhere based on strlen */
         if (ch->pcdata->edit_len > 0) { /* Can't use if there is no text */
             if (ch->pcdata->edit_len + 2 <
-                ch->pcdata
-                    ->edit_limit) { /* Insert a break at the end so normal editing works properly. */
+                ch->pcdata->edit_limit) { /* Insert a break at the end so normal editing works properly. */
                 ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\n';
                 ch->pcdata->edit_str[ch->pcdata->edit_len++] = '\r';
                 ch->pcdata->edit_str[ch->pcdata->edit_len] = '\0';

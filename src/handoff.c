@@ -28,7 +28,11 @@ static bool handoff_path(char *path, size_t size, const char *name) {
     const char *dir = getenv("MHS_HANDOFF_DIR");
     if (!dir || !*dir)
         return false;
-    int len = snprintf(path, size, "%s/%s", dir, name);
+    int len = snprintf(path,
+                       size,
+                       "%s/%s",
+                       dir,
+                       name);
     return len >= 0 && (size_t)len < size;
 }
 
@@ -38,17 +42,18 @@ void handoff_client_address(DESCRIPTOR_DATA *d) {
     unsigned char address[sizeof(struct in6_addr)];
     unsigned int port;
     if (!d->host ||
-        snprintf(filename, sizeof(filename), "peers/%s_%d", d->host, d->port) >=
-            (int)sizeof(filename) ||
+        snprintf(filename,
+                 sizeof(filename),
+                 "peers/%s_%d",
+                 d->host,
+                 d->port) >= (int)sizeof(filename) ||
         !handoff_path(path, sizeof(path), filename))
         return;
     FILE *fp = fopen(path, "r");
     if (!fp)
         return;
-    bool valid = fscanf(fp, "%45s %u", client, &port) == 2 && port > 0 &&
-                 port <= 65535 &&
-                 (inet_pton(AF_INET, client, address) == 1 ||
-                  inet_pton(AF_INET6, client, address) == 1);
+    bool valid = fscanf(fp, "%45s %u", client, &port) == 2 && port > 0 && port <= 65535 &&
+                 (inet_pton(AF_INET, client, address) == 1 || inet_pton(AF_INET6, client, address) == 1);
     fclose(fp);
     unlink(path);
     if (!valid)
@@ -80,8 +85,7 @@ static bool random_token(char token[HANDOFF_TOKEN_LENGTH + 1]) {
 
 static void mark_failed(const char *directory) {
     char path[1024];
-    if (snprintf(path, sizeof(path), "%s/failed", directory) >=
-        (int)sizeof(path))
+    if (snprintf(path, sizeof(path), "%s/failed", directory) >= (int)sizeof(path))
         return;
     FILE *fp = fopen(path, "w");
     if (fp)
@@ -92,8 +96,7 @@ bool handoff_poll(const char *player_directory) {
     char request[1024], temporary[1024], manifest[1024];
     if (frozen)
         return true;
-    if (!handoff_path(request, sizeof(request), "request") ||
-        access(request, F_OK) != 0)
+    if (!handoff_path(request, sizeof(request), "request") || access(request, F_OK) != 0)
         return false;
     const char *directory = getenv("MHS_HANDOFF_DIR");
     unlink(request);
@@ -124,23 +127,23 @@ bool handoff_poll(const char *player_directory) {
     }
     for (DESCRIPTOR_DATA *d = descriptor_list; ok && d; d = d->next) {
         CHAR_DATA *ch = d->original ? d->original : d->character;
-        if ((d->connected == CON_PLAYING || d->connected == CON_EDITOR) && ch &&
-            !IS_NPC(ch)) {
+        if ((d->connected == CON_PLAYING || d->connected == CON_EDITOR) && ch && !IS_NPC(ch)) {
             if (!save_char_obj(ch)) {
                 ok = false;
                 break;
             }
             if (d->proxy_port) {
                 char token[HANDOFF_TOKEN_LENGTH + 1];
-                if (!random_token(token) ||
-                    fprintf(fp, "%d %s %s\n", d->proxy_port, token, ch->name) <
-                        0) {
+                if (!random_token(token) || fprintf(fp,
+                                                    "%d %s %s\n",
+                                                    d->proxy_port,
+                                                    token,
+                                                    ch->name) < 0) {
                     ok = false;
                     break;
                 }
             }
-        } else if (d->proxy_port &&
-                   fprintf(fp, "%d - -\n", d->proxy_port) < 0) {
+        } else if (d->proxy_port && fprintf(fp, "%d - -\n", d->proxy_port) < 0) {
             ok = false;
             break;
         }
@@ -163,12 +166,10 @@ bool handoff_poll(const char *player_directory) {
 }
 
 bool handoff_restore(DESCRIPTOR_DATA *d, const char *token) {
-    char path[1024], name[MAX_INPUT_LENGTH],
-        saved_token[HANDOFF_TOKEN_LENGTH + 1];
+    char path[1024], name[MAX_INPUT_LENGTH], saved_token[HANDOFF_TOKEN_LENGTH + 1];
     struct stat info;
     int port;
-    if (strlen(token) != HANDOFF_TOKEN_LENGTH || used_count >= 1024 ||
-        !handoff_path(path, sizeof(path), "sessions") ||
+    if (strlen(token) != HANDOFF_TOKEN_LENGTH || used_count >= 1024 || !handoff_path(path, sizeof(path), "sessions") ||
         stat(path, &info) != 0 || time(NULL) - info.st_mtime > HANDOFF_MAX_AGE)
         return false;
     for (size_t i = 0; i < used_count; i++)
@@ -178,7 +179,11 @@ bool handoff_restore(DESCRIPTOR_DATA *d, const char *token) {
     if (!fp)
         return false;
     bool found = false;
-    while (fscanf(fp, "%d %32s %255s", &port, saved_token, name) == 3) {
+    while (fscanf(fp,
+                  "%d %32s %255s",
+                  &port,
+                  saved_token,
+                  name) == 3) {
         if (!strcmp(token, saved_token)) {
             found = true;
             break;

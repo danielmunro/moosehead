@@ -192,8 +192,11 @@ int run(const int mud_port, const int http_port) {
 
     sprintf(greeting_message, help_greeting, build_version);
 
-    sprintf(log_buf, "MHS is ready :: mud port %d, http port %d, build %-6.6s",
-            mud_port, http_port, build_version);
+    sprintf(log_buf,
+            "MHS is ready :: mud port %d, http port %d, build %-6.6s",
+            mud_port,
+            http_port,
+            build_version);
     log_info(log_buf);
 
     game_loop_unix(control);
@@ -220,7 +223,10 @@ int init_socket(int port) {
         exit(1);
     }
 
-    if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char *)&x, sizeof(x)) < 0) {
+    if (setsockopt(fd,
+                   SOL_SOCKET,
+                   SO_REUSEADDR, (char *)&x,
+                   sizeof(x)) < 0) {
         perror("Init_socket: SO_REUSEADDR");
         shutdown(fd, 2);
         close(fd);
@@ -232,7 +238,10 @@ int init_socket(int port) {
     ld.l_onoff = 1;
     ld.l_linger = 0;
 
-    if (setsockopt(fd, SOL_SOCKET, SO_LINGER, (char *)&ld, sizeof(ld)) < 0) {
+    if (setsockopt(fd,
+                   SOL_SOCKET,
+                   SO_LINGER, (char *)&ld,
+                   sizeof(ld)) < 0) {
         perror("Init_socket: SO_LINGER");
         shutdown(fd, 2);
         close(fd);
@@ -319,7 +328,11 @@ void game_loop_unix(int control) {
             FD_SET(d->descriptor, &exc_set);
         }
 
-        if (select(maxdesc + 1, &in_set, &out_set, &exc_set, &null_time) < 0) {
+        if (select(maxdesc + 1,
+                   &in_set,
+                   &out_set,
+                   &exc_set,
+                   &null_time) < 0) {
             perror("Game_loop: select: poll");
             exit(1);
         }
@@ -376,8 +389,12 @@ void game_loop_unix(int control) {
                         if (--d->character->pcdata->wraith_timer <= 0)
                             action_wraithform(d->character, "");
                         else if (d->character->pcdata->wraith_timer % 12 == 0)
-                            act("Your form shimmers and fades...", d->character,
-                                NULL, NULL, TO_CHAR, false);
+                            act("Your form shimmers and fades...",
+                                d->character,
+                                NULL,
+                                NULL,
+                                TO_CHAR,
+                                false);
                     }
                 }
                 tick_pulse_command(d->character);
@@ -402,8 +419,7 @@ void game_loop_unix(int control) {
                     }
                 } else if (d->connected == CON_PLAYING) {
                     if (!check_macro(d->character, d->incomm)) {
-                        if (d->character->pcdata &&
-                            d->character->pcdata->macro_count > 0) {
+                        if (d->character->pcdata && d->character->pcdata->macro_count > 0) {
                             /* inside a macro, so show command */
                             send_to_char(d->incomm, d->character);
                             send_to_char("\n\r", d->character);
@@ -439,8 +455,7 @@ void game_loop_unix(int control) {
         for (d = descriptor_list; d != NULL; d = d_next) {
             d_next = d->next;
 
-            if (((d->fcommand) || (d->outtop > 0)) &&
-                (FD_ISSET(d->descriptor, &out_set))) {
+            if (((d->fcommand) || (d->outtop > 0)) && (FD_ISSET(d->descriptor, &out_set))) {
                 if (!process_output(d, true)) {
                     if (d->character != NULL && d->character->level > 1)
                         save_char_obj(d->character);
@@ -463,8 +478,7 @@ void game_loop_unix(int control) {
             long usecDelta;
 
             gettimeofday(&now_time, NULL);
-            usecDelta = ((int)last_time.tv_usec) - ((int)now_time.tv_usec) +
-                        1000000 / PULSE_PER_SECOND;
+            usecDelta = ((int)last_time.tv_usec) - ((int)now_time.tv_usec) + 1000000 / PULSE_PER_SECOND;
             secDelta = ((int)last_time.tv_sec) - ((int)now_time.tv_sec);
             while (usecDelta < 0) {
                 usecDelta += 1000000;
@@ -481,7 +495,11 @@ void game_loop_unix(int control) {
 
                 stall_time.tv_usec = usecDelta;
                 stall_time.tv_sec = secDelta;
-                if (select(0, NULL, NULL, NULL, &stall_time) < 0) {
+                if (select(0,
+                           NULL,
+                           NULL,
+                           NULL,
+                           &stall_time) < 0) {
                     perror("Game_loop: select: stall");
                     exit(1);
                 }
@@ -561,8 +579,8 @@ void init_descriptor(int control) {
         int addr;
 
         addr = ntohl(sock.sin_addr.s_addr);
-        sprintf(buf, "%d.%d.%d.%d", (addr >> 24) & 0xFF, (addr >> 16) & 0xFF,
-                (addr >> 8) & 0xFF, (addr) & 0xFF);
+        sprintf(buf,
+                "%d.%d.%d.%d", (addr >> 24) & 0xFF, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, (addr) & 0xFF);
         dnew->port = ntohs(sock.sin_port);
         dnew->host = str_dup(from ? from->h_name : buf);
     }
@@ -582,8 +600,7 @@ void init_descriptor(int control) {
     if (check_ban(dnew->host, BAN_ALL)) {
         sprintf(log_buf, "Ban denied %s.", dnew->host);
         log_info(log_buf);
-        write_to_descriptor(
-            desc, "Your site has been banned from this Sled.\n\r", 0, dnew);
+        write_to_descriptor(desc, "Your site has been banned from this Sled.\n\r", 0, dnew);
         write_to_descriptor(desc,
                             "Bans are not given lightly.  You probobly earned "
                             "it.  Go away.\n\r",
@@ -621,8 +638,7 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
         process_output(dclose, false);
 
     if (dclose->snoop_by != NULL) {
-        write_to_buffer(dclose->snoop_by, "Your victim has left the game.\n\r",
-                        0);
+        write_to_buffer(dclose->snoop_by, "Your victim has left the game.\n\r", 0);
     }
 
     {
@@ -638,8 +654,18 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
         sprintf(log_buf, "Closing link to %s.", ch->name);
         log_info(log_buf);
         if (dclose->connected == CON_PLAYING && !merc_down) {
-            act("$n has lost $s link.", ch, NULL, NULL, TO_ROOM, false);
-            wiznet("Net death has claimed $N.", ch, NULL, WIZ_LINKS, 0, 0);
+            act("$n has lost $s link.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            wiznet("Net death has claimed $N.",
+                   ch,
+                   NULL,
+                   WIZ_LINKS,
+                   0,
+                   0);
             ch->desc = NULL;
         } else {
             free_char(dclose->original ? dclose->original : dclose->character);
@@ -676,16 +702,14 @@ bool read_from_descriptor(DESCRIPTOR_DATA *d) {
     if (iStart >= sizeof(d->inbuf) - 10) {
         sprintf(log_buf, "%s input overflow!", d->host);
         log_info(log_buf);
-        write_to_descriptor(d->descriptor, "\n\r*** PUT A LID ON IT!!! ***\n\r",
-                            0, d);
+        write_to_descriptor(d->descriptor, "\n\r*** PUT A LID ON IT!!! ***\n\r", 0, d);
         return false;
     }
 
     for (;;) {
         int nRead;
 
-        nRead = read(d->descriptor, d->inbuf + iStart,
-                     sizeof(d->inbuf) - 10 - iStart);
+        nRead = read(d->descriptor, d->inbuf + iStart, sizeof(d->inbuf) - 10 - iStart);
         if (nRead > 0) {
             iStart += nRead;
             if (d->inbuf[iStart - 1] == '\n' || d->inbuf[iStart - 1] == '\r')
@@ -696,9 +720,13 @@ bool read_from_descriptor(DESCRIPTOR_DATA *d) {
         } else if (errno == EWOULDBLOCK)
             break;
         else {
-            sprintf(log_buf, "RFD: connection timed out on %s::%d", d->host,
-                    errno);
-            wiznet(log_buf, NULL, NULL, WIZ_DEBUG, 0, 0);
+            sprintf(log_buf, "RFD: connection timed out on %s::%d", d->host, errno);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_DEBUG,
+                   0,
+                   0);
             perror("Read_from_descriptor");
             return false;
         }
@@ -714,8 +742,8 @@ bool check_word_match(char *base, char *word, char *word2, int needed) {
     while (base[i] != '\0' && (base[i] == word[i] || base[i] == word2[i])) {
         i++;
     }
-    if (i >= needed && (base[i] == word[i] || base[i] == word2[i] ||
-                        base[i] == ' ' || base[i] == '\n' || base[i] == '\r')) {
+    if (i >= needed &&
+        (base[i] == word[i] || base[i] == word2[i] || base[i] == ' ' || base[i] == '\n' || base[i] == '\r')) {
         return true;
     }
     // base == '\0' is a failure, they haven't hit enter yet
@@ -728,10 +756,8 @@ bool move_line_from_buffer(char *base, char *transfer) {
     /* Eat the first word */
     while (base[i] == ' ')
         i++; // Go past any spaces
-    if (base[i] != ':' && base[i] != ';' && base[i] != ']' && base[i] != '.' &&
-        base[i] != '?') {
-        while (base[i] != ' ' && base[i] != '\n' && base[i] != '\r' &&
-               base[i] != '\0')
+    if (base[i] != ':' && base[i] != ';' && base[i] != ']' && base[i] != '.' && base[i] != '?') {
+        while (base[i] != ' ' && base[i] != '\n' && base[i] != '\r' && base[i] != '\0')
             i++; // Eat the word itself
     } else
         i++;
@@ -779,8 +805,7 @@ bool read_ooc_from_buffer(DESCRIPTOR_DATA *d) {
                     j++;
                 }
                 d->inbuf[j] = '\0';
-                d->incomm[0] =
-                    '\n'; // Clear the input command as well - To restore input command, yank this
+                d->incomm[0] = '\n'; // Clear the input command as well - To restore input command, yank this
                 d->incomm[1] = '\0';
                 /* Still kill the macro */
                 if (d->character && d->character->pcdata) {
@@ -818,8 +843,7 @@ bool read_ooc_from_buffer(DESCRIPTOR_DATA *d) {
         while (d->inbuf[j] == ' ')
             j++;
         k = j;
-        while (d->inbuf[k] != '\n' && d->inbuf[k] != '\r' &&
-               d->inbuf[k] != '\0')
+        while (d->inbuf[k] != '\n' && d->inbuf[k] != '\r' && d->inbuf[k] != '\0')
             k++;
         if (d->inbuf[k] == '\0')
             return false; // Nothing to do here
@@ -984,8 +1008,7 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
 
         if (d->inbuf[i] == '\0') {
             if (d->character && d->character->pcdata) {
-                if (d->character->pcdata->macro_count >
-                    0) { /* fixes weird situations */
+                if (d->character->pcdata->macro_count > 0) { /* fixes weird situations */
                     d->character->pcdata->macro_count = 0;
                     clear_macro_marks(d->character);
                 }
@@ -1032,21 +1055,30 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
         if (d->incomm[0] != '!' && strcmp(d->incomm, d->inlast)) {
             d->repeat = 0;
         } else {
-            if (++d->repeat >= 25 && d->character &&
-                d->connected == CON_PLAYING) {
-                sprintf(log_buf, "%s@%s input spamming!", d->character->name,
-                        d->host);
+            if (++d->repeat >= 25 && d->character && d->connected == CON_PLAYING) {
+                sprintf(log_buf, "%s@%s input spamming!", d->character->name, d->host);
                 log_info(log_buf);
                 wiznet("Spam spam spam $N spam spam spam spam spam!",
-                       d->character, NULL, WIZ_SPAM, 0,
+                       d->character,
+                       NULL,
+                       WIZ_SPAM,
+                       0,
                        get_trust(d->character));
                 if (d->incomm[0] == '!') {
-                    wiznet(d->inlast, d->character, NULL, WIZ_SPAM, 0,
+                    wiznet(d->inlast,
+                           d->character,
+                           NULL,
+                           WIZ_SPAM,
+                           0,
                            get_trust(d->character));
                     sprintf(log_buf, "%s", d->inlast);
                     log_info(log_buf);
                 } else {
-                    wiznet(d->incomm, d->character, NULL, WIZ_SPAM, 0,
+                    wiznet(d->incomm,
+                           d->character,
+                           NULL,
+                           WIZ_SPAM,
+                           0,
                            get_trust(d->character));
                     sprintf(log_buf, "%s", d->incomm);
                     log_info(log_buf);
@@ -1087,8 +1119,7 @@ bool process_output(DESCRIPTOR_DATA *d, bool fPrompt) {
     if (fPrompt && !merc_down && d->showstr_point)
         write_to_buffer(d, "[Hit Return to continue]\n\r", 0);
     else if ((fPrompt && !merc_down && d->connected == CON_PLAYING) &&
-             ((d->character->pcdata && !d->character->pcdata->interp_fun) ||
-              IS_NPC(d->character))) {
+             ((d->character->pcdata && !d->character->pcdata->interp_fun) || IS_NPC(d->character))) {
         CHAR_DATA *ch;
         CHAR_DATA *victim;
 
@@ -1123,14 +1154,9 @@ bool process_output(DESCRIPTOR_DATA *d, bool fPrompt) {
                 sprintf(wound, "is bleeding to death.");
 
             if (IS_SET(victim->mhs, MHS_GLADIATOR) && gladiator_info.blind) {
-                sprintf(buf, "%s %s \n\r",
-                        IS_NPC(victim) ? victim->short_descr
-                                       : victim->long_descr,
-                        wound);
+                sprintf(buf, "%s %s \n\r", IS_NPC(victim) ? victim->short_descr : victim->long_descr, wound);
             } else {
-                sprintf(buf, "%s %s \n\r",
-                        IS_NPC(victim) ? victim->short_descr : victim->name,
-                        wound);
+                sprintf(buf, "%s %s \n\r", IS_NPC(victim) ? victim->short_descr : victim->name, wound);
             }
             buf[0] = UPPER(buf[0]);
             write_to_buffer(d, buf, 0);
@@ -1186,7 +1212,12 @@ void bust_a_prompt(CHAR_DATA *ch) {
     char doors[MAX_INPUT_LENGTH];
     EXIT_DATA *pexit;
     bool found;
-    const char *dir_name[] = {"N", "E", "S", "W", "U", "D"};
+    const char *dir_name[] = {"N",
+                              "E",
+                              "S",
+                              "W",
+                              "U",
+                              "D"};
     register int door;
 
     point = buf;
@@ -1194,25 +1225,20 @@ void bust_a_prompt(CHAR_DATA *ch) {
         if (ch->pcdata->pulse_timer > 0)
             prompt_pulse_command(ch);
 
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_HALL | EDITMODE_PERSONAL))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_HALL | EDITMODE_PERSONAL))) {
             if (ch->pcdata->edit_obj) {
                 switch (ch->pcdata->edit_obj->type & PLAN_MASK_TYPE) {
                 case PLAN_ROOM:
-                    sprintf(buf, "<Editing room {W%s{x>\n\r",
-                            ch->pcdata->edit_obj->label);
+                    sprintf(buf, "<Editing room {W%s{x>\n\r", ch->pcdata->edit_obj->label);
                     break;
                 case PLAN_ITEM:
-                    sprintf(buf, "<Editing item {Y%s{x>\n\r",
-                            ch->pcdata->edit_obj->label);
+                    sprintf(buf, "<Editing item {Y%s{x>\n\r", ch->pcdata->edit_obj->label);
                     break;
                 case PLAN_MOB:
-                    sprintf(buf, "<Editing mob {B%s{x>\n\r",
-                            ch->pcdata->edit_obj->label);
+                    sprintf(buf, "<Editing mob {B%s{x>\n\r", ch->pcdata->edit_obj->label);
                     break;
                 case PLAN_EXIT:
-                    sprintf(buf, "<Editing exit {G%s{x>\n\r",
-                            ch->pcdata->edit_obj->label);
+                    sprintf(buf, "<Editing exit {G%s{x>\n\r", ch->pcdata->edit_obj->label);
                     break;
                 }
                 send_to_char(buf, ch);
@@ -1241,8 +1267,7 @@ void bust_a_prompt(CHAR_DATA *ch) {
     }
 
     if (!IS_NPC(ch) && !IS_SET(ch->pcdata->new_opt_flags, OPT_NOGPROMPT) &&
-        (ch->leader ||
-         ch->follower)) { /* They've got a group.  List up to 8 other members of it */
+        (ch->leader || ch->follower)) { /* They've got a group.  List up to 8 other members of it */
         CHAR_DATA *group;
         if (ch->leader)
             group = ch->leader;
@@ -1261,8 +1286,7 @@ void bust_a_prompt(CHAR_DATA *ch) {
                 if (count > 9)
                     break;         // Only a row across, for now at least.
                 if (group != ch) { // Everyone except this player
-                    hit_perc = group->hit * 100 /
-                               (group->max_hit == 0 ? 1 : group->max_hit);
+                    hit_perc = group->hit * 100 / (group->max_hit == 0 ? 1 : group->max_hit);
                     if (hit_perc > 75)
                         hit_color = 'W';
                     else if (hit_perc > 50)
@@ -1277,20 +1301,21 @@ void bust_a_prompt(CHAR_DATA *ch) {
                         if (group->short_descr[0] == 'a') {
                             if (group->short_descr[1] == ' ')
                                 offset = 2;
-                            else if (group->short_descr[1] == 'n' &&
-                                     group->short_descr[2] == ' ')
+                            else if (group->short_descr[1] == 'n' && group->short_descr[2] == ' ')
                                 offset = 3;
-                        } else if (group->short_descr[0] == 't' &&
-                                   group->short_descr[1] == 'h' &&
-                                   group->short_descr[2] == 'e' &&
-                                   group->short_descr[3] == ' ')
+                        } else if (group->short_descr[0] == 't' && group->short_descr[1] == 'h' &&
+                                   group->short_descr[2] == 'e' && group->short_descr[3] == ' ')
                             offset = 4;
-                        sprintf(transfer, "%.4s:{%c%3d%%{x ",
-                                PERS(group, ch, true) + offset, hit_color,
+                        sprintf(transfer,
+                                "%.4s:{%c%3d%%{x ",
+                                PERS(group, ch, true) + offset,
+                                hit_color,
                                 hit_perc);
                     } else // Only apply capitalization to player names
-                        sprintf(transfer, "%.4s:{%c%3d%%{x ",
-                                capitalize(PERS(group, ch, true)), hit_color,
+                        sprintf(transfer,
+                                "%.4s:{%c%3d%%{x ",
+                                capitalize(PERS(group, ch, true)),
+                                hit_color,
                                 hit_perc);
                     strcat(buf, transfer);
                 }
@@ -1308,7 +1333,11 @@ void bust_a_prompt(CHAR_DATA *ch) {
 
     str = ch->prompt;
     if (str == NULL || str[0] == '\0') {
-        sprintf(buf, "{x<%dhp %dm %dmv> ", ch->hit, ch->mana, ch->move);
+        sprintf(buf,
+                "{x<%dhp %dm %dmv> ",
+                ch->hit,
+                ch->mana,
+                ch->move);
         send_to_char(buf, ch);
         return;
     }
@@ -1330,11 +1359,9 @@ void bust_a_prompt(CHAR_DATA *ch) {
                 strcat(doors, "(blinded)");
             else
                 for (door = 0; door < 6; door++) {
-                    if ((pexit = ch->in_room->exit[door]) != NULL &&
-                        pexit->u1.to_room != NULL &&
+                    if ((pexit = ch->in_room->exit[door]) != NULL && pexit->u1.to_room != NULL &&
                         (can_see_room(ch, pexit->u1.to_room) ||
-                         (IS_AFFECTED(ch, AFF_INFRARED) &&
-                          !IS_AFFECTED(ch, AFF_BLIND))) &&
+                         (IS_AFFECTED(ch, AFF_INFRARED) && !IS_AFFECTED(ch, AFF_BLIND))) &&
                         !IS_SET(pexit->exit_info, EX_CLOSED)) {
                         found = true;
                         strcat(doors, dir_name[door]);
@@ -1500,8 +1527,7 @@ void bust_a_prompt(CHAR_DATA *ch) {
             i = buf2;
             break;
         case 'n':
-            sprintf(buf2, "%d.%d", ch->carry_number / 10,
-                    ch->carry_number % 10);
+            sprintf(buf2, "%d.%d", ch->carry_number / 10, ch->carry_number % 10);
             i = buf2;
             break;
         case 'N':
@@ -1521,8 +1547,7 @@ void bust_a_prompt(CHAR_DATA *ch) {
                         second_merit += mtrack->amount;
                         mtrack = mtrack->next;
                     }
-                    sprintf(buf2, "%d(%d)", ch->pcdata->clan_info->merit,
-                            second_merit);
+                    sprintf(buf2, "%d(%d)", ch->pcdata->clan_info->merit, second_merit);
                 } else
                     sprintf(buf2, "%d", ch->pcdata->clan_info->merit);
             } else
@@ -1534,11 +1559,7 @@ void bust_a_prompt(CHAR_DATA *ch) {
             i = buf2;
             break;
         case 'X':
-            sprintf(buf2, "%d",
-                    IS_NPC(ch) ? 0
-                               : (ch->level + 1) *
-                                         exp_per_level(ch, ch->pcdata->points) -
-                                     ch->exp);
+            sprintf(buf2, "%d", IS_NPC(ch) ? 0 : (ch->level + 1) * exp_per_level(ch, ch->pcdata->points) - ch->exp);
             i = buf2;
             break;
         case 'g':
@@ -1550,18 +1571,14 @@ void bust_a_prompt(CHAR_DATA *ch) {
             i = buf2;
             break;
         case 'a':
-            sprintf(buf2, "%s",
-                    IS_GOOD(ch)   ? "good"
-                    : IS_EVIL(ch) ? "evil"
-                                  : "neutral");
+            sprintf(buf2, "%s", IS_GOOD(ch) ? "good" : IS_EVIL(ch) ? "evil" : "neutral");
             i = buf2;
             break;
         case 'r':
             if (ch->in_room != NULL)
                 sprintf(buf2, "%s",
                         ((!IS_NPC(ch) && IS_SET(ch->act, PLR_HOLYLIGHT)) ||
-                         (!IS_AFFECTED(ch, AFF_BLIND) &&
-                          !room_is_dark(ch->in_room)))
+                         (!IS_AFFECTED(ch, AFF_BLIND) && !room_is_dark(ch->in_room)))
                             ? ch->in_room->name
                             : "darkness");
             else
@@ -1699,9 +1716,7 @@ bool write_to_descriptor(int desc, char *str, int length, DESCRIPTOR_DATA *d) {
         for (point = str; *point; point++) {
             if (*point == '{') {
                 ++point;
-                if ((d->character != NULL &&
-                     IS_SET(d->character->display, DISP_COLOR)) ||
-                    *point == '!') {
+                if ((d->character != NULL && IS_SET(d->character->display, DISP_COLOR)) || *point == '!') {
                     switch (*point) {
                     default: /* fixed to accout for terminals */
                         sprintf(buf2, C_WHITE CLEAR);
@@ -1854,9 +1869,8 @@ bool is_creation(DESCRIPTOR_DATA *d) {
     return false;
 }
 
-int creation_step(
-    DESCRIPTOR_DATA *d, bool forward,
-    bool accept) { // accept is optional - only relevant for certain steps
+int creation_step(DESCRIPTOR_DATA *d, bool forward,
+                  bool accept) { // accept is optional - only relevant for certain steps
     CHAR_DATA *ch = d->character;
     if (forward) {
         switch (d->connected) {
@@ -1871,16 +1885,14 @@ int creation_step(
         case CON_GET_NEW_CLASS:
             return CON_DEFAULT_CHOICE;
         case CON_DEFAULT_CHOICE:
-            if (accept) { // Accept means you want to customize
-                int count =
-                    0; // This is just for information - The oldclass must be set elsewhere
+            if (accept) {      // Accept means you want to customize
+                int count = 0; // This is just for information - The oldclass must be set elsewhere
                 int i = 0;
                 for (i = 0; i < MAX_CLASS; i++) {
                     if (class_table[i].reclass)
                         continue;
 
-                    if (class_table[ch->class].allowed[0] == i ||
-                        class_table[ch->class].allowed[1] == i)
+                    if (class_table[ch->class].allowed[0] == i || class_table[ch->class].allowed[1] == i)
                         count++;
                 }
 
@@ -1929,17 +1941,14 @@ int creation_step(
             else
                 return CON_GET_NEW_CLASS;
         case CON_GET_ALIGNMENT:
-            if (class_table[ch->class].reclass &&
-                !IS_SET(ch->act, PLR_RECLASS)) {
-                int count =
-                    0; // This is just for information - The oldclass must be set elsewhere
+            if (class_table[ch->class].reclass && !IS_SET(ch->act, PLR_RECLASS)) {
+                int count = 0; // This is just for information - The oldclass must be set elsewhere
                 int i = 0;
                 for (i = 0; i < MAX_CLASS; i++) {
                     if (class_table[i].reclass)
                         continue;
 
-                    if (class_table[ch->class].allowed[0] == i ||
-                        class_table[ch->class].allowed[1] == i)
+                    if (class_table[ch->class].allowed[0] == i || class_table[ch->class].allowed[1] == i)
                         count++;
                 }
 
@@ -1960,30 +1969,25 @@ int creation_step(
         case CON_PICK_STATS_DEFAULT:
             return CON_DEFAULT_CHOICE;
         default:
-            return d
-                ->connected; // Don't go anywhere back if it's not a handled step - can't back all the way out
+            return d->connected; // Don't go anywhere back if it's not a handled step - can't back all the way out
         }
     }
 }
 
-void creation_message(
-    DESCRIPTOR_DATA *d,
-    bool
-        forward) { // Forward will sometimes show more details than backwards, reduces spam
+void creation_message(DESCRIPTOR_DATA *d,
+                      bool forward) { // Forward will sometimes show more details than backwards, reduces spam
     char buf[256];
     CHAR_DATA *ch = d->character;
     int i = 0;
     switch (d->connected) {
     case CON_GET_SURNAME:
         if (forward)
-            sprintf(
-                buf,
-                "\n\rNew character. Enter back to redo a previous step during "
-                "creation.\n\rChoose a surname for %s (Leave blank for none): ",
-                ch->name);
-        else
-            sprintf(buf, "\n\rChoose a surname for %s (Leave blank for none): ",
+            sprintf(buf,
+                    "\n\rNew character. Enter back to redo a previous step during "
+                    "creation.\n\rChoose a surname for %s (Leave blank for none): ",
                     ch->name);
+        else
+            sprintf(buf, "\n\rChoose a surname for %s (Leave blank for none): ", ch->name);
         write_to_buffer(d, buf, 0);
         break;
     case CON_GET_NEW_RACE:
@@ -1997,15 +2001,13 @@ void creation_message(
         }
 
         write_to_buffer(d, "\n\r", 0);
-        write_to_buffer(d, "What is your race (help for more information)? ",
-                        0);
+        write_to_buffer(d, "What is your race (help for more information)? ", 0);
         break;
     case CON_GET_NEW_SEX:
         write_to_buffer(d, "\n\rWhat is your sex (M/F)? ", 0);
         break;
     case CON_GET_NEW_CLASS:
-        strcpy(buf,
-               "\n\rSelect a class (Help <class> for more information)\n\r [");
+        strcpy(buf, "\n\rSelect a class (Help <class> for more information)\n\r [");
         for (i = 0; i < MAX_CLASS; i++) {
             if (i > 0)
                 strcat(buf, " ");
@@ -2015,8 +2017,7 @@ void creation_message(
         write_to_buffer(d, buf, 0);
         break;
     case CON_DEFAULT_CHOICE:
-        write_to_buffer(d, "\n\rDo you wish to customize this character?\n\r",
-                        0);
+        write_to_buffer(d, "\n\rDo you wish to customize this character?\n\r", 0);
         write_to_buffer(d,
                         "Customization takes time, but allows a wider range of "
                         "skills and abilities.\n\r",
@@ -2036,8 +2037,7 @@ void creation_message(
             if (class_table[i].reclass)
                 continue;
 
-            if (class_table[ch->class].allowed[0] == i ||
-                class_table[ch->class].allowed[1] == i)
+            if (class_table[ch->class].allowed[0] == i || class_table[ch->class].allowed[1] == i)
                 strcat(buf, class_table[i].name);
         }
         strcat(buf, "]: ");
@@ -2057,8 +2057,7 @@ void creation_message(
         do_help(ch, "menu choice");
         break;
     case CON_PICK_WEAPON:
-        write_to_buffer(
-            d, "\n\rPlease pick a weapon from the following choices:\n\r", 0);
+        write_to_buffer(d, "\n\rPlease pick a weapon from the following choices:\n\r", 0);
         buf[0] = '\0';
         for (i = 0; weapon_table[i].name != NULL; i++)
             if (ch->pcdata->learned[*weapon_table[i].gsn] > 0) {
@@ -2070,26 +2069,18 @@ void creation_message(
         break;
     case CON_PICK_DEITY:
         write_to_buffer(d, "\n\r", 0);
-        write_to_buffer(
-            d, "Please pick a Deity (help deity for more information)\n\r", 0);
+        write_to_buffer(d, "Please pick a Deity (help deity for more information)\n\r", 0);
         write_to_buffer(d, "Your choice? ", 0);
         break;
     case CON_PICK_STATS:
     case CON_PICK_STATS_DEFAULT:
-        write_to_buffer(
-            d,
-            "\n\rHow do you identify yourself? (help for more information)\n\r",
-            0);
+        write_to_buffer(d, "\n\rHow do you identify yourself? (help for more information)\n\r", 0);
         write_to_buffer(d, "Strength (Str) - I am strong in combat.\n\r", 0);
-        write_to_buffer(
-            d, "Dexterity (Dex) - I am good with precise actions.\n\r", 0);
+        write_to_buffer(d, "Dexterity (Dex) - I am good with precise actions.\n\r", 0);
         write_to_buffer(d, "Intelligence (Int) - I am a quick learner.\n\r", 0);
-        write_to_buffer(
-            d, "Wisdom (Wis) - I have many insights into the world.\n\r", 0);
+        write_to_buffer(d, "Wisdom (Wis) - I have many insights into the world.\n\r", 0);
         write_to_buffer(d, "Constitution (Con) - I am tough and fit.\n\r", 0);
-        write_to_buffer(
-            d, "Charisma (Cha) - I can convince people to do what I want.\n\r",
-            0);
+        write_to_buffer(d, "Charisma (Cha) - I can convince people to do what I want.\n\r", 0);
         break;
     default:
         write_to_buffer(d, "Please answer (Y/N)? ", 0);
@@ -2146,8 +2137,18 @@ void creation_finalize(DESCRIPTOR_DATA *d,
     if (!IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_SET(ch->act, PLR_RECLASS)) {
         sprintf(log_buf, "%s@%s new player.", ch->name, d->host);
         log_info(log_buf);
-        wiznet("Newbie alert!  $N sighted.", ch, NULL, WIZ_NEWBIE, 0, 0);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet("Newbie alert!  $N sighted.",
+               ch,
+               NULL,
+               WIZ_NEWBIE,
+               0,
+               0);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
 
         SET_BIT(ch->comm, COMM_NOBITCH);
         SET_BIT(ch->comm, COMM_NOAUCTION);
@@ -2163,8 +2164,18 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         int newLevel;
         sprintf(log_buf, "%s@%s pfresh player.", ch->name, d->host);
         log_info(log_buf);
-        wiznet("Pfresh alert!  $N sighted.", ch, NULL, WIZ_NEWBIE, 0, 0);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet("Pfresh alert!  $N sighted.",
+               ch,
+               NULL,
+               WIZ_NEWBIE,
+               0,
+               0);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
         /* calculate number of debit levels to give refresh chars */
         newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
         /* remove the free level "1" */
@@ -2172,8 +2183,7 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         if ((ch->level < 11) && (newLevel > ch->level)) {
             newLevel = ch->level;
         }
-        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) ||
-            IS_SET(ch->act, PLR_MUMMY)) {
+        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
             if (newLevel > 76) {
                 newLevel = 76;
             }
@@ -2207,49 +2217,42 @@ void creation_finalize(DESCRIPTOR_DATA *d,
                     if (class_table[i].reclass)
                         continue;
 
-                    if (class_table[ch->class].allowed[0] == i ||
-                        class_table[ch->class].allowed[1] == i) {
+                    if (class_table[ch->class].allowed[0] == i || class_table[ch->class].allowed[1] == i) {
                         oldClass = i;
                         count++;
                     }
                 }
                 if (count == 1)
                     ch->pcdata->old_class = oldClass;
-                else { // Needs setting based on attribute
+                else {                                // Needs setting based on attribute
                     int stat = ch->pcdata->pref_stat; // Saving code space
                     if (ch->class == class_lookup("monk")) {
-                        if (stat == STAT_STR || stat == STAT_DEX ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_DEX || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("thief");
                         else // int, wis, cha -> cleric
                             ch->pcdata->old_class = class_lookup("cleric");
                     } else if (ch->class == class_lookup("paladin")) {
-                        if (stat == STAT_STR || stat == STAT_DEX ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_DEX || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("warrior");
                         else // int, wis, cha -> cleric
                             ch->pcdata->old_class = class_lookup("cleric");
                     } else if (ch->class == class_lookup("berzerker")) {
-                        if (stat == STAT_STR || stat == STAT_WIS ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_WIS || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("warrior");
                         else // dex, int, cha -> thief
                             ch->pcdata->old_class = class_lookup("thief");
                     } else if (ch->class == class_lookup("druid")) {
-                        if (stat == STAT_STR || stat == STAT_WIS ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_WIS || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("cleric");
                         else // dex, int, cha -> mage
                             ch->pcdata->old_class = class_lookup("mage");
                     } else if (ch->class == class_lookup("assassin")) {
-                        if (stat == STAT_STR || stat == STAT_DEX ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_DEX || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("thief");
                         else // int, wis, cha -> mage
                             ch->pcdata->old_class = class_lookup("mage");
                     } else if (ch->class == class_lookup("samurai")) {
-                        if (stat == STAT_STR || stat == STAT_DEX ||
-                            stat == STAT_CON)
+                        if (stat == STAT_STR || stat == STAT_DEX || stat == STAT_CON)
                             ch->pcdata->old_class = class_lookup("warrior");
                         else // int, wis, cha -> mage
                             ch->pcdata->old_class = class_lookup("mage");
@@ -2267,8 +2270,7 @@ void creation_finalize(DESCRIPTOR_DATA *d,
 
         for (i = 0; weapon_table[i].name != NULL; i++)
             if (ch->pcdata->learned[*weapon_table[i].gsn] > 0) {
-                ch->pcdata->learned[*weapon_table[i].gsn] =
-                    1; // Reset this in case it got set up somehow
+                ch->pcdata->learned[*weapon_table[i].gsn] = 1; // Reset this in case it got set up somehow
                 count++;
             }
         if (!count) { // This is bad, no weapon available - just bug it, it shouldn't happen but can be corrected by an imm after
@@ -2293,14 +2295,11 @@ void creation_finalize(DESCRIPTOR_DATA *d,
             ch->perm_stat[i] = pc_race_table[ch->race].stats[i];
             continue; // Removed
         }
-        ch->perm_stat[i] =
-            pc_race_table[ch->race].stats[i] + 3; // Simulate even distribution
+        ch->perm_stat[i] = pc_race_table[ch->race].stats[i] + 3; // Simulate even distribution
     }
     ch->perm_stat[class_table[ch->pcdata->old_class].attr_prime] += 3;
     ch->perm_stat[class_table[ch->pcdata->old_class].attr_second] += 2;
-    ch->perm_stat
-        [ch->pcdata
-             ->pref_stat]++; // How you view your character sets your first train spent
+    ch->perm_stat[ch->pcdata->pref_stat]++; // How you view your character sets your first train spent
 
     ch->affected_by = ch->affected_by | race_table[ch->race].aff;
     ch->imm_flags = ch->imm_flags | race_table[ch->race].imm;
@@ -2339,7 +2338,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
     if (d->connected != CON_GET_SURNAME && !strcmp(arg, "back") &&
         !IS_SET(d->character->mhs,
                 MHS_PREFRESHED)) // Prefresh chars can't go back atm
-    { // Accept the surname Back, they can go back if it was unintended
+    {                            // Accept the surname Back, they can go back if it was unintended
         d->connected = creation_step(d, false, false);
         creation_message(d, false);
         return;
@@ -2358,18 +2357,15 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
                 do_help(ch, "race help");
             else
                 do_help(ch, argument);
-            write_to_buffer(
-                d, "What is your race (help for more information)? ", 0);
+            write_to_buffer(d, "What is your race (help for more information)? ", 0);
             return;
         }
 
         race = race_lookup(argument);
 
-        if (race == 0 || !race_table[race].pc_race ||
-            race == race_lookup("mutant") || race == race_lookup("smurf")) {
+        if (race == 0 || !race_table[race].pc_race || race == race_lookup("mutant") || race == race_lookup("smurf")) {
             if (race == race_lookup("mutant")) {
-                write_to_buffer(
-                    d, "Sorry Mutants are Out of Order, Pick Again.\n\r", 0);
+                write_to_buffer(d, "Sorry Mutants are Out of Order, Pick Again.\n\r", 0);
                 write_to_buffer(d, "\n\r", 0);
             }
 
@@ -2417,8 +2413,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             ch->pcdata->true_sex = SEX_FEMALE;
             break;
         default:
-            write_to_buffer(d, "That's not a sex.\n\rWhat IS your sex (M/F)? ",
-                            0);
+            write_to_buffer(d, "That's not a sex.\n\rWhat IS your sex (M/F)? ", 0);
             return;
         }
         break;
@@ -2438,8 +2433,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
         i = class_lookup(argument);
 
         if (i == -1) {
-            write_to_buffer(d, "That's not a class.\n\rWhat IS your class? ",
-                            0);
+            write_to_buffer(d, "That's not a class.\n\rWhat IS your class? ", 0);
             return;
         }
 
@@ -2454,8 +2448,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
                 if (class_table[i].reclass)
                     continue;
 
-                if (class_table[ch->class].allowed[0] == i ||
-                    class_table[ch->class].allowed[1] == i) {
+                if (class_table[ch->class].allowed[0] == i || class_table[ch->class].allowed[1] == i) {
                     oldClass = i;
                     count++;
                 }
@@ -2489,11 +2482,8 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
         i = class_lookup(argument);
 
         if (i == -1 || class_table[i].reclass ||
-            (class_table[ch->class].allowed[0] != i &&
-             class_table[ch->class].allowed[1] != i)) {
-            write_to_buffer(
-                d, "That's not a valid old class.\n\rWhat IS your old class? ",
-                0);
+            (class_table[ch->class].allowed[0] != i && class_table[ch->class].allowed[1] != i)) {
+            write_to_buffer(d, "That's not a valid old class.\n\rWhat IS your old class? ", 0);
             return;
         }
 
@@ -2529,30 +2519,25 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
                     weapon_found = true;
             }
             if (!weapon_found) {
-                strcat(
-                    buf,
-                    "\n\rYou have no weapons to choose from. Please add one. ");
+                strcat(buf, "\n\rYou have no weapons to choose from. Please add one. ");
                 write_to_buffer(d, buf, 0);
                 return;
             }
 
             sprintf(buf, "Creation points: %d\n\r", ch->pcdata->points);
             send_to_char(buf, ch);
-            sprintf(buf, "Experience per level: %d\n\r",
-                    exp_per_level(ch, ch->gen_data->points_chosen));
+            sprintf(buf, "Experience per level: %d\n\r", exp_per_level(ch, ch->gen_data->points_chosen));
             send_to_char(buf, ch);
 
             /* Pfresh Chars dont pick a new deity */
-            if (IS_SET(
-                    ch->mhs,
-                    MHS_PREFRESHED)) { // Notify them of how many debit levels they have at this point
+            if (IS_SET(ch->mhs,
+                       MHS_PREFRESHED)) { // Notify them of how many debit levels they have at this point
                 int newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
                 /* remove the free level "1" */
                 newLevel -= 1;
                 if ((ch->level < 11) && (newLevel > ch->level))
                     newLevel = ch->level;
-                if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) ||
-                    IS_SET(ch->act, PLR_MUMMY)) {
+                if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
                     if (newLevel > 76)
                         newLevel = 76;
                 } else {
@@ -2566,20 +2551,17 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         if (!parse_gen_groups(ch, argument))
-            send_to_char(
-                "Choices are: list,learned,premise,add,drop,info,help, and "
-                "done.\n\r",
-                ch);
+            send_to_char("Choices are: list,learned,premise,add,drop,info,help, and "
+                         "done.\n\r",
+                         ch);
 
         send_to_char("\n\r", ch);
         do_help(ch, "menu choice");
         return;
     case CON_PICK_WEAPON: {
         int weapon = weapon_lookup(argument);
-        if (weapon == -1 ||
-            ch->pcdata->learned[*weapon_table[weapon].gsn] <= 0) {
-            write_to_buffer(d, "That's not a valid selection. Choices are:\n\r",
-                            0);
+        if (weapon == -1 || ch->pcdata->learned[*weapon_table[weapon].gsn] <= 0) {
+            write_to_buffer(d, "That's not a valid selection. Choices are:\n\r", 0);
             buf[0] = '\0';
             for (i = 0; weapon_table[i].name != NULL; i++)
                 if (ch->pcdata->learned[*weapon_table[i].gsn] > 0) {
@@ -2590,9 +2572,8 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             write_to_buffer(d, buf, 0);
             return;
         }
-        for (
-            i = 0; weapon_table[i].name != NULL;
-            i++) { // Reset all weapons to 1 so you can't get multiple at 80 by going back
+        for (i = 0; weapon_table[i].name != NULL;
+             i++) { // Reset all weapons to 1 so you can't get multiple at 80 by going back
             if (ch->pcdata->learned[*weapon_table[i].gsn] > 0) {
                 ch->pcdata->learned[*weapon_table[i].gsn] = 1;
             }
@@ -2609,9 +2590,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
                 do_help(ch, "deity");
             else
                 do_help(ch, argument);
-            write_to_buffer(
-                d, "Please pick a Deity (help deity for more information)\n\r",
-                0);
+            write_to_buffer(d, "Please pick a Deity (help deity for more information)\n\r", 0);
             write_to_buffer(d, "Your choice? ", 0);
             return;
         }
@@ -2620,9 +2599,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
 
         if (deity == -1) {
             write_to_buffer(d, "Not an existing Deity.\n\r", 0);
-            write_to_buffer(
-                d, "Please pick a Deity (help deity for more information)\n\r",
-                0);
+            write_to_buffer(d, "Please pick a Deity (help deity for more information)\n\r", 0);
             write_to_buffer(d, "Your choice? ", 0);
             return;
         }
@@ -2630,10 +2607,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
         /* smurfs can pick clanned deitied at creation */
         if (ch->race != race_lookup("smurf")) {
             if (deity_table[deity].clan && !is_clan(ch)) {
-                write_to_buffer(
-                    d,
-                    "Don't get ahead of yourself, you arent Clanned yet.\n\r",
-                    0);
+                write_to_buffer(d, "Don't get ahead of yourself, you arent Clanned yet.\n\r", 0);
                 write_to_buffer(d,
                                 "Please pick a Non-Clan-Deity (help deity for "
                                 "more information):\n\r",
@@ -2680,9 +2654,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             ch->pcdata->pref_stat = STAT_SOC;
             break;
         }
-        write_to_buffer(
-            d, "That is not an attribute. How do you identify yourself?\n\r",
-            0);
+        write_to_buffer(d, "That is not an attribute. How do you identify yourself?\n\r", 0);
         return;
     } // END SWITCH
     /* Generic next step - return from switch instead of break if this isn't appropriate */
@@ -2707,11 +2679,9 @@ void refund_skill(CHAR_DATA *ch, char *skill) {
             ch->pcdata->learned[sn] = 75;
         }
         prac_amount = UMAX(1, abs(skill_table[sn].rating[ch->class]));
-        prac_amount =
-            UMAX(1, int_app[get_max_train(ch, STAT_INT)].learn / prac_amount);
+        prac_amount = UMAX(1, int_app[get_max_train(ch, STAT_INT)].learn / prac_amount);
         refund += (ch->pcdata->learned[sn] + prac_amount - 1) / prac_amount;
-        sprintf(buf, "You are refunded %d pracs for the removal of %s.\n\r",
-                refund, skill);
+        sprintf(buf, "You are refunded %d pracs for the removal of %s.\n\r", refund, skill);
         send_to_char(buf, ch);
         ch->practice += refund;
         ch->pcdata->learned[sn] = 0;
@@ -2722,37 +2692,38 @@ void do_version_up(CHAR_DATA *ch) {
     char buf[256];
     int i;
     if (ch->version < 32) {
-        if (ch->perm_stat[STAT_END] !=
-            pc_race_table[ch->race].stats[STAT_END]) {
-            int refund = ch->perm_stat[STAT_END] -
-                         pc_race_table[ch->race].stats[STAT_END];
+        if (ch->perm_stat[STAT_END] != pc_race_table[ch->race].stats[STAT_END]) {
+            int refund = ch->perm_stat[STAT_END] - pc_race_table[ch->race].stats[STAT_END];
             if (refund > 0) {
-                sprintf(buf,
-                        "$N is removing endurance. Old value: %d, refund: %d",
-                        ch->perm_stat[STAT_END], refund);
-                wiznet(buf, ch, NULL, WIZ_NOTES, WIZ_SECURE, get_trust(ch));
+                sprintf(buf, "$N is removing endurance. Old value: %d, refund: %d", ch->perm_stat[STAT_END], refund);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_NOTES,
+                       WIZ_SECURE,
+                       get_trust(ch));
                 ch->train += refund;
                 sprintf(buf,
                         "\n\r{W*** Endurance has been removed. You are "
                         "refunded %d train%s. ***{x",
                         refund, refund == 1 ? "" : "s");
-                if (ch->perm_stat[STAT_AGT] ==
-                    pc_race_table[ch->race].stats[STAT_AGT])
+                if (ch->perm_stat[STAT_AGT] == pc_race_table[ch->race].stats[STAT_AGT])
                     strcat(buf, "\n\r"); // Get nice spacing
                 send_to_char(buf, ch);
             }
             ch->perm_stat[STAT_END] = pc_race_table[ch->race].stats[STAT_END];
         }
 
-        if (ch->perm_stat[STAT_AGT] !=
-            pc_race_table[ch->race].stats[STAT_AGT]) {
-            int refund = ch->perm_stat[STAT_AGT] -
-                         pc_race_table[ch->race].stats[STAT_AGT];
+        if (ch->perm_stat[STAT_AGT] != pc_race_table[ch->race].stats[STAT_AGT]) {
+            int refund = ch->perm_stat[STAT_AGT] - pc_race_table[ch->race].stats[STAT_AGT];
             if (refund > 0) {
-                sprintf(buf,
-                        "$N is removing agility. Old value: %d, refund: %d",
-                        ch->perm_stat[STAT_AGT], refund);
-                wiznet(buf, ch, NULL, WIZ_NOTES, WIZ_SECURE, get_trust(ch));
+                sprintf(buf, "$N is removing agility. Old value: %d, refund: %d", ch->perm_stat[STAT_AGT], refund);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_NOTES,
+                       WIZ_SECURE,
+                       get_trust(ch));
                 ch->train += refund;
                 sprintf(buf,
                         "\n\r{W*** Agility has been removed. You are refunded "
@@ -2778,15 +2749,12 @@ void do_version_up(CHAR_DATA *ch) {
         refund_skill(ch, "cone of silence");
         if (ch->pcdata->clan_info && ch->pcdata->clan_info->award_merit > 0) {
             int previous = ch->pcdata->clan_info->award_merit;
-            ch->pcdata->clan_info->award_merit =
-                calculate_bonus_merit(ch, false);
-            if (ch->pcdata->clan_info->award_merit > previous &&
-                ch->pcdata->clan_info->award_merit > 100) {
+            ch->pcdata->clan_info->award_merit = calculate_bonus_merit(ch, false);
+            if (ch->pcdata->clan_info->award_merit > previous && ch->pcdata->clan_info->award_merit > 100) {
                 sprintf(buf,
                         "Your starter tribute has been increased to %d from "
                         "%d.\n\r",
-                        ch->pcdata->clan_info->award_merit / 100,
-                        previous / 100);
+                        ch->pcdata->clan_info->award_merit / 100, previous / 100);
                 send_to_char(buf, ch);
             }
             if (!ch->pcdata->clan_info->clan->default_clan)
@@ -2822,8 +2790,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
     ch = d->character;
 
-    if (is_creation(
-            d)) { // Intercept, the creation steps don't go in the main loop any more
+    if (is_creation(d)) { // Intercept, the creation steps don't go in the main loop any more
         creation_input(d, argument);
         if (is_creation(d))
             return; // Catch the end of creation and go back
@@ -2842,8 +2809,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 char marker[80];
                 d->connected = CON_READ_MOTD;
                 nanny(d, "");
-                snprintf(marker, sizeof(marker), "\n\r@MHS-RESTORED:%s\n\r",
-                         token);
+                snprintf(marker, sizeof(marker), "\n\r@MHS-RESTORED:%s\n\r", token);
                 write_to_buffer(d, marker, 0);
             } else {
                 write_to_buffer(d, "Unable to restore your session. Name: ", 0);
@@ -2870,8 +2836,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         ch = d->character;
 
-        if (IS_SET(ch->act, PLR_DENY) &&
-            (ch->version > 32 || IS_IMMORTAL(ch))) {
+        if (IS_SET(ch->act, PLR_DENY) && (ch->version > 32 || IS_IMMORTAL(ch))) {
             sprintf(log_buf, "Denying access to %s@%s.", argument, d->host);
             log_info(log_buf);
             write_to_buffer(d, "You are denied access.\n\r", 0);
@@ -2882,8 +2847,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (check_ban(d->host, BAN_PERMIT) && !IS_SET(ch->act, PLR_PERMIT)) {
             sprintf(log_buf, "Permit ban, denied %s@%s.", argument, d->host);
             log_info(log_buf);
-            write_to_buffer(d, "Your site has been banned from this Sled.\n\r",
-                            0);
+            write_to_buffer(d, "Your site has been banned from this Sled.\n\r", 0);
             close_socket(d);
             return;
         }
@@ -2892,8 +2856,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             fOld = true;
         } else {
 #ifdef OLC_VERSION
-            if (!IS_SET(ch->act, PLR_FREEZE) &&
-                !IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_IMMORTAL(ch))
+            if (!IS_SET(ch->act, PLR_FREEZE) && !IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_IMMORTAL(ch))
 #else /*game version*/
             if (wizlock && !IS_IMMORTAL(ch))
 #endif
@@ -2924,8 +2887,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             }
 
             if (check_ban(d->host, BAN_NEWBIES)) {
-                write_to_buffer(
-                    d, "New players are not allowed from your site.\n\r", 0);
+                write_to_buffer(d, "New players are not allowed from your site.\n\r", 0);
                 close_socket(d);
                 return;
             }
@@ -2946,8 +2908,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                             "manage to come up with something that falls into "
                             "that category.\n\r",
                             0);
-            sprintf(buf, "Are you sure that %s is reasonable? (Y/N) ",
-                    argument);
+            sprintf(buf, "Are you sure that %s is reasonable? (Y/N) ", argument);
             write_to_buffer(d, buf, 0);
             d->connected = CON_CONFIRM_NEW_NAME;
             return;
@@ -2983,7 +2944,12 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         sprintf(log_buf, "%s@%s has connected.", ch->name, d->host);
         log_info(log_buf);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
 
         if (ch->race == race_lookup("smurf")) {
             close_socket(d);
@@ -2997,9 +2963,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 else
                     group_remove(ch, kit_table[ch->kit].skills[i]);
 
-            sprintf(log_buf,
-                    "Taking buffy kit from %s and giving them 100 pracs .",
-                    ch->name);
+            sprintf(log_buf, "Taking buffy kit from %s and giving them 100 pracs .", ch->name);
             log_info(log_buf);
 
             ch->kit = 0;
@@ -3022,8 +2986,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         /* COREY put the kaethan check here*/
-        if (!IS_SET(ch->mhs, MHS_KAETH_CLEAN) &&
-            !IS_IMMORTAL(ch)) { /*BEGIN KAETH CHECK*/
+        if (!IS_SET(ch->mhs, MHS_KAETH_CLEAN) && !IS_IMMORTAL(ch)) { /*BEGIN KAETH CHECK*/
             /* Remove all EQ Worn just for good measure */
             remove_all_objs(ch, true);
 
@@ -3039,21 +3002,15 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                         obj_next2 = obj2->next_content;
 
                         /*putting this in*/
-                        if (obj2->pIndexData->vnum == 12046 ||
-                            obj2->pIndexData->vnum == 12047 ||
-                            obj2->pIndexData->vnum == 12048 ||
-                            obj2->pIndexData->vnum == 12049 ||
-                            obj2->pIndexData->vnum == 12050 ||
-                            obj2->pIndexData->vnum == 12051 ||
-                            obj2->pIndexData->vnum == 12055 ||
-                            obj2->pIndexData->vnum == 12056 ||
-                            obj2->pIndexData->vnum == 12057 ||
-                            obj2->pIndexData->vnum == 12058
+                        if (obj2->pIndexData->vnum == 12046 || obj2->pIndexData->vnum == 12047 ||
+                            obj2->pIndexData->vnum == 12048 || obj2->pIndexData->vnum == 12049 ||
+                            obj2->pIndexData->vnum == 12050 || obj2->pIndexData->vnum == 12051 ||
+                            obj2->pIndexData->vnum == 12055 || obj2->pIndexData->vnum == 12056 ||
+                            obj2->pIndexData->vnum == 12057 || obj2->pIndexData->vnum == 12058
 
                         ) {
                             log_buf[0] = '\0';
-                            sprintf(log_buf, "Taking %d from %s .",
-                                    obj2->pIndexData->vnum, ch->name);
+                            sprintf(log_buf, "Taking %d from %s .", obj2->pIndexData->vnum, ch->name);
                             log_info(log_buf);
                             extract_obj(obj2);
                         }
@@ -3063,30 +3020,19 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
             for (obj = ch->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
-                if (obj->pIndexData->vnum == 12046 ||
-                    obj->pIndexData->vnum == 12047 ||
-                    obj->pIndexData->vnum == 12048 ||
-                    obj->pIndexData->vnum == 12049 ||
-                    obj->pIndexData->vnum == 12050 ||
-                    obj->pIndexData->vnum == 12051 ||
-                    obj->pIndexData->vnum == 12055 ||
-                    obj->pIndexData->vnum == 12056 ||
-                    obj->pIndexData->vnum == 12057 ||
-                    obj->pIndexData->vnum == 12058
+                if (obj->pIndexData->vnum == 12046 || obj->pIndexData->vnum == 12047 ||
+                    obj->pIndexData->vnum == 12048 || obj->pIndexData->vnum == 12049 ||
+                    obj->pIndexData->vnum == 12050 || obj->pIndexData->vnum == 12051 ||
+                    obj->pIndexData->vnum == 12055 || obj->pIndexData->vnum == 12056 ||
+                    obj->pIndexData->vnum == 12057 || obj->pIndexData->vnum == 12058
 
                 ) {
                     log_buf[0] = '\0';
-                    sprintf(log_buf,
-                            "Taking %d from %s and giving them two shards.",
-                            obj->pIndexData->vnum, ch->name);
+                    sprintf(log_buf, "Taking %d from %s and giving them two shards.", obj->pIndexData->vnum, ch->name);
                     log_info(log_buf);
                     extract_obj(obj);
-                    obj_to_char(
-                        create_object(get_obj_index(OBJ_VNUM_SHARD), 0, false),
-                        ch);
-                    obj_to_char(
-                        create_object(get_obj_index(OBJ_VNUM_SHARD), 0, false),
-                        ch);
+                    obj_to_char(create_object(get_obj_index(OBJ_VNUM_SHARD), 0, false), ch);
+                    obj_to_char(create_object(get_obj_index(OBJ_VNUM_SHARD), 0, false), ch);
                 }
             }
 
@@ -3101,8 +3047,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
             do_help(ch, "pfreshmotd");
             write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(
-                d, "'Continue' or 'Quit' Which would you like to do? ", 0);
+            write_to_buffer(d, "'Continue' or 'Quit' Which would you like to do? ", 0);
             d->connected = CON_PREFRESH_CHAR;
             break;
         }
@@ -3139,9 +3084,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 if (d_old == d || d_old->character == NULL)
                     continue;
 
-                if (!str_cmp(ch->name, d_old->original
-                                           ? d_old->original->name
-                                           : d_old->character->name))
+                if (!str_cmp(ch->name, d_old->original ? d_old->original->name : d_old->character->name))
                     continue;
 
                 close_socket(d_old);
@@ -3231,8 +3174,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             }
 
             /* calculate gained xp for refresh purposes */
-            if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) ||
-                IS_SET(ch->act, PLR_MUMMY)) {
+            if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
                 ch->exp += 26 * exp_per_level(ch, ch->pcdata->points);
             }
 
@@ -3330,14 +3272,12 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             }
 
             write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(
-                d, "What is your race (help for more information)? ", 0);
+            write_to_buffer(d, "What is your race (help for more information)? ", 0);
             d->connected = CON_GET_NEW_RACE;
             break;
         } else {
             write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(
-                d, "'Continue' or 'Quit' Which would you like to do? ", 0);
+            write_to_buffer(d, "'Continue' or 'Quit' Which would you like to do? ", 0);
             break;
         }
         break;
@@ -3346,19 +3286,14 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         write_to_buffer(d, "\n\r", 2);
 
         if (strlen(argument) < 5) {
-            write_to_buffer(
-                d,
-                "Password must be at least five characters long.\n\rPassword: ",
-                0);
+            write_to_buffer(d, "Password must be at least five characters long.\n\rPassword: ", 0);
             return;
         }
 
         pwdnew = crypt(argument, ch->name);
         for (p = pwdnew; *p != '\0'; p++) {
             if (*p == '~') {
-                write_to_buffer(
-                    d,
-                    "New password not acceptable, try again.\n\rPassword: ", 0);
+                write_to_buffer(d, "New password not acceptable, try again.\n\rPassword: ", 0);
                 return;
             }
         }
@@ -3373,8 +3308,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         write_to_buffer(d, "\n\r", 2);
 
         if (strcmp(crypt(argument, ch->pcdata->pwd), ch->pcdata->pwd)) {
-            write_to_buffer(d,
-                            "Passwords don't match.\n\rRetype password: ", 0);
+            write_to_buffer(d, "Passwords don't match.\n\rRetype password: ", 0);
             d->connected = CON_GET_NEW_PASSWORD;
             return;
         }
@@ -3397,8 +3331,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (ch->pcdata == NULL || ch->pcdata->pwd[0] == '\0') {
             write_to_buffer(d, "Warning! Null password!\n\r", 0);
             write_to_buffer(d, "Please report old password with bug.\n\r", 0);
-            write_to_buffer(
-                d, "Type 'password null <new password>' to fix.\n\r", 0);
+            write_to_buffer(d, "Type 'password null <new password>' to fix.\n\r", 0);
         }
 
         write_to_buffer(d,
@@ -3412,8 +3345,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         ch->pcdata->clan_info = find_char_clan(ch->name);
         if (is_clan(ch) && !IS_IMMORTAL(ch)) {
             ch->pcdata->start_time = 3;
-            if (ch->pcdata->clan_info &&
-                ch->pcdata->clan_info->clan->type == CLAN_TYPE_FAITH &&
+            if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->type == CLAN_TYPE_FAITH &&
                 ch->pcdata->deity != ch->pcdata->clan_info->clan->enemy) {
                 ch->pcdata->deity = ch->pcdata->clan_info->clan->enemy;
                 ch->pcdata->deity_timer = 0;
@@ -3462,11 +3394,8 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 do_outfit(ch, "");
                 sprintf(buf, "SMURF: %s after outfit", ch->name);
                 log_info(buf);
-                obj_to_char(
-                    create_object(get_obj_index(OBJ_VNUM_MAP), 0, false), ch);
-                obj_to_char(
-                    create_object(get_obj_index(OBJ_VNUM_MAP_BOINGA), 0, false),
-                    ch);
+                obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP), 0, false), ch);
+                obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP_BOINGA), 0, false), ch);
             }
 
 #ifdef OLC_VERSION
@@ -3485,48 +3414,52 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         } else {
             char_to_room(ch, get_room_index(ROOM_VNUM_TEMPLE));
         }
-        if (ch->in_room->vnum < 0 && ch->pcdata->clan_info &&
-            !ch->pcdata->clan_info->clan->default_clan &&
+        if (ch->in_room->vnum < 0 && ch->pcdata->clan_info && !ch->pcdata->clan_info->clan->default_clan &&
             (ch->pcdata->clan_info->clan->vnum_min < abs(ch->in_room->vnum) ||
              ch->pcdata->clan_info->clan->vnum_max >
-                 abs(ch->in_room
-                         ->vnum))) { /* Send them elsewhere, this is not their hall */
+                 abs(ch->in_room->vnum))) { /* Send them elsewhere, this is not their hall */
             char_from_room(ch);
-            if (!ch->pcdata->clan_info->clan->hall ||
-                !ch->pcdata->clan_info->clan->hall->to_place)
+            if (!ch->pcdata->clan_info->clan->hall || !ch->pcdata->clan_info->clan->hall->to_place)
                 char_to_room(ch, get_room_index(ROOM_VNUM_MATOOK));
             else
-                char_to_room(ch, (ROOM_INDEX_DATA *)ch->pcdata->clan_info->clan
-                                     ->hall->to_place);
+                char_to_room(ch, (ROOM_INDEX_DATA *)ch->pcdata->clan_info->clan->hall->to_place);
         }
 
-        act("$n has entered the game.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n has entered the game.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
 
         do_look(ch, "auto");
 
-        wiznet("$N has left real life behind.", ch, NULL, WIZ_LOGINS, WIZ_SITES,
+        wiznet("$N has left real life behind.",
+               ch,
+               NULL,
+               WIZ_LOGINS,
+               WIZ_SITES,
                get_trust(ch));
-        if ((!IS_IMMORTAL(ch) ||
-             (ch->incog_level == 0 && ch->invis_level == 0)) &&
-            ch->desc != NULL) {
-            pnet("$N has entered Boinga.", ch, NULL, PNET_LOGINS, 0,
+        if ((!IS_IMMORTAL(ch) || (ch->incog_level == 0 && ch->invis_level == 0)) && ch->desc != NULL) {
+            pnet("$N has entered Boinga.",
+                 ch,
+                 NULL,
+                 PNET_LOGINS,
+                 0,
                  IS_IMMORTAL(ch) ? get_trust(ch) : 1);
         }
         do_version_up(ch);
 
         /* All Highlanders(with certain kills) feel a Highlander enter */
         if (IS_SET(ch->mhs, MHS_HIGHLANDER)) {
-            sprintf(
-                buf,
-                "You feel the presence of a Highlander entering Boinga.\n\r");
+            sprintf(buf, "You feel the presence of a Highlander entering Boinga.\n\r");
 
             for (d = descriptor_list; d != NULL; d = d->next) {
                 CHAR_DATA *victm;
 
                 victm = d->original ? d->original : d->character;
 
-                if (d->connected == CON_PLAYING && d->character != ch &&
-                    IS_SET(victm->mhs, MHS_HIGHLANDER) &&
+                if (d->connected == CON_PLAYING && d->character != ch && IS_SET(victm->mhs, MHS_HIGHLANDER) &&
                     (victm->pcdata->highlander_data[ALL_KILLS] >= 6))
                     send_to_char(buf, victm);
             }
@@ -3538,7 +3471,11 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         if (ch->pet != NULL) {
             char_to_room(ch->pet, ch->in_room);
-            act("$n has entered the game.", ch->pet, NULL, NULL, TO_ROOM,
+            act("$n has entered the game.",
+                ch->pet,
+                NULL,
+                NULL,
+                TO_ROOM,
                 false);
         }
 #ifdef GAME_VERSION
@@ -3546,10 +3483,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         do_count(ch, "");
 #endif
         if (!IS_NPC(ch) && ch->pcdata->start_time > 0) {
-            sprintf(
-                buf,
-                "\n\r{WYou may not attack other players for %d ticks.{x\n\r",
-                ch->pcdata->start_time);
+            sprintf(buf, "\n\r{WYou may not attack other players for %d ticks.{x\n\r", ch->pcdata->start_time);
             send_to_char(buf, ch);
         }
 
@@ -3571,13 +3505,11 @@ bool check_parse_surname(char *name) {
 
     /* check clans */
     for (clan = 0; clan < MAX_CLAN; clan++) {
-        if (LOWER(name[0]) == LOWER(clan_table[clan].name[0]) &&
-            str_cmp(name, clan_table[clan].name))
+        if (LOWER(name[0]) == LOWER(clan_table[clan].name[0]) && str_cmp(name, clan_table[clan].name))
             return false;
     }
 
-    if (!str_cmp(capitalize(name), "Rusty") &&
-        (str_prefix("rusty", name) || str_suffix("rusty", name)))
+    if (!str_cmp(capitalize(name), "Rusty") && (str_prefix("rusty", name) || str_suffix("rusty", name)))
         return false;
 
     /*
@@ -3648,8 +3580,7 @@ bool check_parse_name(char *name) {
         count = 0;
         for (d = descriptor_list; d != NULL; d = dnext) {
             dnext = d->next;
-            if (d->connected != CON_PLAYING && d->character &&
-                d->character->name && d->character->name[0] &&
+            if (d->connected != CON_PLAYING && d->character && d->character->name && d->character->name[0] &&
                 str_cmp(d->character->name, name)) {
                 count++;
                 close_socket(d);
@@ -3657,7 +3588,12 @@ bool check_parse_name(char *name) {
         }
         if (count) {
             sprintf(log_buf, "Double newbie alert (%s)", name);
-            wiznet(log_buf, NULL, NULL, WIZ_LOGINS, 0, 0);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_LOGINS,
+                   0,
+                   0);
 
             return false;
         }
@@ -3668,13 +3604,11 @@ bool check_parse_name(char *name) {
 
     /* check clans */
     for (clan = 0; clan < MAX_CLAN; clan++) {
-        if (LOWER(name[0]) == LOWER(clan_table[clan].name[0]) &&
-            str_cmp(name, clan_table[clan].name))
+        if (LOWER(name[0]) == LOWER(clan_table[clan].name[0]) && str_cmp(name, clan_table[clan].name))
             return false;
     }
 
-    if (!str_cmp(capitalize(name), "Rusty") &&
-        (str_prefix("rusty", name) || str_suffix("rusty", name)))
+    if (!str_cmp(capitalize(name), "Rusty") && (str_prefix("rusty", name) || str_suffix("rusty", name)))
         return false;
 
     /*
@@ -3731,8 +3665,7 @@ bool check_mob_name(char *name, bool old_char) {
     int iHash;
 
     for (iHash = 0; iHash < MAX_KEY_HASH; iHash++) {
-        for (pMobIndex = mob_index_hash[iHash]; pMobIndex != NULL;
-             pMobIndex = pMobIndex->next) {
+        for (pMobIndex = mob_index_hash[iHash]; pMobIndex != NULL; pMobIndex = pMobIndex->next) {
             if (is_name(name, pMobIndex->player_name)) {
                 if (old_char) {
                     char buf[MAX_STRING_LENGTH];
@@ -3756,8 +3689,7 @@ bool check_reconnect(DESCRIPTOR_DATA *d, char *name, bool fConn) {
     bool found = false;
 
     for (ch = char_list; ch != NULL; ch = ch->next) {
-        if (!IS_NPC(ch) && (!fConn || ch->desc == NULL) &&
-            str_cmp(d->character->name, ch->name)) {
+        if (!IS_NPC(ch) && (!fConn || ch->desc == NULL) && str_cmp(d->character->name, ch->name)) {
             if (fConn == false) {
                 str_free(d->character->pcdata->pwd);
                 d->character->pcdata->pwd = str_dup(ch->pcdata->pwd);
@@ -3783,26 +3715,36 @@ bool check_reconnect(DESCRIPTOR_DATA *d, char *name, bool fConn) {
                     }
                 }
                 if (!found) {
-                    sprintf(log_buf, "%s not found in char_list on reconnect",
-                            d->character->name);
+                    sprintf(log_buf, "%s not found in char_list on reconnect", d->character->name);
                     log_info(log_buf);
                     d->character->next = char_list;
                     char_list = d->character;
                 }
-                send_to_char(
-                    "Reconnecting. Type replay to see missed tells.\n\r", ch);
-                act("$n has reconnected.", ch, NULL, NULL, TO_ROOM, false);
-                if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL &&
-                    obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
+                send_to_char("Reconnecting. Type replay to see missed tells.\n\r", ch);
+                act("$n has reconnected.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
                     --ch->in_room->light;
 
                 sprintf(log_buf, "%s@%s reconnected.", ch->name, d->host);
                 log_info(log_buf);
-                wiznet("$N groks the fullness of $S link.", ch, NULL, WIZ_LINKS,
-                       0, get_trust(ch));
+                wiznet("$N groks the fullness of $S link.",
+                       ch,
+                       NULL,
+                       WIZ_LINKS,
+                       0,
+                       get_trust(ch));
                 if (!IS_IMMORTAL(ch))
-                    pnet("$N groks the fullness of $S link.", ch, NULL,
-                         PNET_LINKS, 0, 1);
+                    pnet("$N groks the fullness of $S link.",
+                         ch,
+                         NULL,
+                         PNET_LINKS,
+                         0,
+                         1);
                 d->connected = CON_PLAYING;
             }
             return true;
@@ -3819,11 +3761,9 @@ bool check_playing(DESCRIPTOR_DATA *d, char *name) {
     DESCRIPTOR_DATA *dold;
 
     for (dold = descriptor_list; dold; dold = dold->next) {
-        if (dold != d && dold->character != NULL &&
-            dold->connected != CON_GET_NAME &&
+        if (dold != d && dold->character != NULL && dold->connected != CON_GET_NAME &&
             dold->connected != CON_GET_OLD_PASSWORD &&
-            str_cmp(name, dold->original ? dold->original->name
-                                         : dold->character->name)) {
+            str_cmp(name, dold->original ? dold->original->name : dold->character->name)) {
             write_to_buffer(d, "That character is already playing.\n\r", 0);
             strcpy(d->incomm, "\n");
             for (dold = descriptor_list; dold != NULL; dold = d_next) {
@@ -3831,9 +3771,7 @@ bool check_playing(DESCRIPTOR_DATA *d, char *name) {
                 if (dold == d || dold->character == NULL)
                     continue;
 
-                if (!str_cmp(d->character->name, dold->original
-                                                     ? dold->original->name
-                                                     : dold->character->name))
+                if (!str_cmp(d->character->name, dold->original ? dold->original->name : dold->character->name))
                     continue;
 
                 close_socket(dold);
@@ -3850,8 +3788,7 @@ bool check_playing(DESCRIPTOR_DATA *d, char *name) {
 }
 
 void stop_idling(CHAR_DATA *ch) {
-    if (ch == NULL || ch->desc == NULL || ch->desc->connected != CON_PLAYING ||
-        ch->was_in_room == NULL ||
+    if (ch == NULL || ch->desc == NULL || ch->desc->connected != CON_PLAYING || ch->was_in_room == NULL ||
         ch->in_room != get_room_index(ROOM_VNUM_LIMBO))
         return;
 
@@ -3863,7 +3800,12 @@ void stop_idling(CHAR_DATA *ch) {
         char_to_room(ch->riding, ch->was_in_room);
     }
     ch->was_in_room = NULL;
-    act("$n has returned from the void.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n has returned from the void.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -3936,14 +3878,11 @@ void page_to_char(const char *txt, CHAR_DATA *ch) {
         return;
     }
 
-    if (ch->desc->showstr_head &&
-        (strlen(txt) + strlen(ch->desc->showstr_head) + 1) < 32000) {
-        char *temp =
-            GC_MALLOC(strlen(txt) + strlen(ch->desc->showstr_head) + 1);
+    if (ch->desc->showstr_head && (strlen(txt) + strlen(ch->desc->showstr_head) + 1) < 32000) {
+        char *temp = GC_MALLOC(strlen(txt) + strlen(ch->desc->showstr_head) + 1);
         strcpy(temp, ch->desc->showstr_head);
         strcat(temp, txt);
-        ch->desc->showstr_point =
-            temp + (ch->desc->showstr_point - ch->desc->showstr_head);
+        ch->desc->showstr_point = temp + (ch->desc->showstr_point - ch->desc->showstr_head);
         GC_FREE(ch->desc->showstr_head);
         ch->desc->showstr_head = temp;
     } else {
@@ -3995,8 +3934,7 @@ void show_string(struct descriptor_data *d, char *input) {
     if (full) {
         /* Keep color codes and UTF-8 characters together across pages. */
         size_t rewind = 0;
-        while (scan > buffer && rewind < 3 &&
-               ((unsigned char)*d->showstr_point & 0xc0) == 0x80) {
+        while (scan > buffer && rewind < 3 && ((unsigned char)*d->showstr_point & 0xc0) == 0x80) {
             scan--;
             d->showstr_point--;
             rewind++;
@@ -4036,14 +3974,18 @@ void fix_sex(CHAR_DATA *ch) {
         ch->sex = IS_NPC(ch) ? 0 : ch->pcdata->true_sex;
 }
 
-void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2,
-         int type, bool ooc) {
+void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, bool ooc) {
     /* to be compatible with older code */
-    act_new(format, ch, arg1, arg2, type, POS_RESTING, ooc);
+    act_new(format,
+            ch,
+            arg1,
+            arg2,
+            type,
+            POS_RESTING,
+            ooc);
 }
 
-void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
-             const void *arg2, int type, int min_pos, bool ooc) {
+void act_new(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, int min_pos, bool ooc) {
     static char *const he_she[] = {"it", "he", "she"};
     static char *const him_her[] = {"it", "him", "her"};
     static char *const his_her[] = {"its", "his", "her"};
@@ -4124,11 +4066,8 @@ void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
                 case 'l':
                 case 'n':
                     if (ch) {
-                        if (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                            gladiator_info.blind == true) {
-                            i = (!IS_NPC(to) && IS_SET(to->act, PLR_HOLYLIGHT))
-                                    ? PERS(ch, to, ooc)
-                                    : ch->long_descr;
+                        if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true) {
+                            i = (!IS_NPC(to) && IS_SET(to->act, PLR_HOLYLIGHT)) ? PERS(ch, to, ooc) : ch->long_descr;
                         } else {
                             i = PERS(ch, to, ooc);
                         }
@@ -4137,11 +4076,8 @@ void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
                 case 'L':
                 case 'N':
                     if (vch) {
-                        if (IS_SET(vch->mhs, MHS_GLADIATOR) &&
-                            gladiator_info.blind == true) {
-                            i = (!IS_NPC(to) && IS_SET(to->act, PLR_HOLYLIGHT))
-                                    ? PERS(vch, to, ooc)
-                                    : vch->long_descr;
+                        if (IS_SET(vch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true) {
+                            i = (!IS_NPC(to) && IS_SET(to->act, PLR_HOLYLIGHT)) ? PERS(vch, to, ooc) : vch->long_descr;
                         } else {
                             i = PERS(vch, to, ooc);
                         }
@@ -4179,14 +4115,12 @@ void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
 
                 case 'p':
                     if (obj1)
-                        i = can_see_obj(to, obj1) ? obj1->short_descr
-                                                  : "something";
+                        i = can_see_obj(to, obj1) ? obj1->short_descr : "something";
                     break;
 
                 case 'P':
                     if (obj2)
-                        i = can_see_obj(to, obj2) ? obj2->short_descr
-                                                  : "something";
+                        i = can_see_obj(to, obj2) ? obj2->short_descr : "something";
                     break;
 
                 case 'd':

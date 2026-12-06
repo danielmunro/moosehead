@@ -196,8 +196,7 @@ SPEC_FUN *spec_lookup(const char *name) {
     int i;
 
     for (i = 0; spec_table[i].name != NULL; i++) {
-        if (LOWER(name[0]) == LOWER(spec_table[i].name[0]) &&
-            str_prefix(name, spec_table[i].name))
+        if (LOWER(name[0]) == LOWER(spec_table[i].name[0]) && str_prefix(name, spec_table[i].name))
             return spec_table[i].function;
     }
 
@@ -238,9 +237,7 @@ bool spec_honor_guard(CHAR_DATA *ch) {
         if (!is_clan(victim))
             return false;
         /*  The next line is the meat and potatoes.  Change the clan as appropriate */
-        if ((IS_SET(victim->mhs, MHS_BANISH) ||
-             victim->clan != nonclan_lookup("honor")) &&
-            !IS_IMMORTAL(victim))
+        if ((IS_SET(victim->mhs, MHS_BANISH) || victim->clan != nonclan_lookup("honor")) && !IS_IMMORTAL(victim))
             break;
     }
 
@@ -248,8 +245,7 @@ bool spec_honor_guard(CHAR_DATA *ch) {
         do_stand(ch, "");
 
     if (victim != NULL && is_clan(victim)) {
-        sprintf(buf, "What are you doing here, %s?!  Halt, knave!",
-                victim->name);
+        sprintf(buf, "What are you doing here, %s?!  Halt, knave!", victim->name);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -262,19 +258,15 @@ bool spec_honor_guard(CHAR_DATA *ch) {
             if (d->connected != CON_PLAYING)
                 continue;
 
-            if ((d->connected == CON_PLAYING) &&
-                (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
+            if ((d->connected == CON_PLAYING) && (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
                 (!IS_SET(d->character->comm, COMM_QUIET))) {
                 if (IS_IMMORTAL(clanmate) && IS_SET(clanmate->mhs, MHS_LISTEN))
                     send_to_char("[{CHonor{x] A guard {Gclans{x 'Help!  We are "
                                  "under attack!'\n\r",
                                  clanmate);
 
-                if (clanmate->clan == nonclan_lookup("honor") &&
-                    !IS_IMMORTAL(clanmate))
-                    send_to_char(
-                        "A guard {Gclans{x 'Help!  We are under attack!'\n\r",
-                        clanmate);
+                if (clanmate->clan == nonclan_lookup("honor") && !IS_IMMORTAL(clanmate))
+                    send_to_char("A guard {Gclans{x 'Help!  We are under attack!'\n\r", clanmate);
             }
         }
         return true;
@@ -306,9 +298,7 @@ bool spec_demise_guard(CHAR_DATA *ch) {
 
         /*  The next line is the meat and potatoes.  Change the clan as appropriate */
         //if ( victim->clan != clan_lookup("demise") && !IS_IMMORTAL(victim) )
-        if ((IS_SET(victim->mhs, MHS_BANISH) ||
-             victim->clan != nonclan_lookup("demise")) &&
-            !IS_IMMORTAL(victim))
+        if ((IS_SET(victim->mhs, MHS_BANISH) || victim->clan != nonclan_lookup("demise")) && !IS_IMMORTAL(victim))
             break;
     }
 
@@ -316,8 +306,7 @@ bool spec_demise_guard(CHAR_DATA *ch) {
         do_stand(ch, "");
 
     if (victim != NULL) {
-        sprintf(buf, "What are you doing here, %s?!  Halt, knave!",
-                victim->name);
+        sprintf(buf, "What are you doing here, %s?!  Halt, knave!", victim->name);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -330,19 +319,15 @@ bool spec_demise_guard(CHAR_DATA *ch) {
             if (d->connected != CON_PLAYING)
                 continue;
 
-            if ((d->connected == CON_PLAYING) &&
-                (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
+            if ((d->connected == CON_PLAYING) && (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
                 (!IS_SET(d->character->comm, COMM_QUIET))) {
                 if (IS_IMMORTAL(clanmate) && IS_SET(clanmate->mhs, MHS_LISTEN))
                     send_to_char("[{RDemise{x] A guard {Gclans{x 'Help!  We "
                                  "are under attack!'\n\r",
                                  clanmate);
 
-                if (clanmate->clan == nonclan_lookup("demise") &&
-                    !IS_IMMORTAL(clanmate))
-                    send_to_char(
-                        "A guard {Gclans{x 'Help!  We are under attack!'\n\r",
-                        clanmate);
+                if (clanmate->clan == nonclan_lookup("demise") && !IS_IMMORTAL(clanmate))
+                    send_to_char("A guard {Gclans{x 'Help!  We are under attack!'\n\r", clanmate);
             }
         }
         return true;
@@ -374,9 +359,7 @@ bool spec_posse_guard(CHAR_DATA *ch) {
         /*  The next line is the meat and potatoes.  Change the clan as appropriate */
         //    if ( victim->clan != clan_lookup("posse") && !IS_IMMORTAL(victim) )
         //      break;
-        if ((IS_SET(victim->mhs, MHS_BANISH) ||
-             victim->clan != nonclan_lookup("posse")) &&
-            !IS_IMMORTAL(victim))
+        if ((IS_SET(victim->mhs, MHS_BANISH) || victim->clan != nonclan_lookup("posse")) && !IS_IMMORTAL(victim))
             break;
     }
 
@@ -384,8 +367,7 @@ bool spec_posse_guard(CHAR_DATA *ch) {
         do_stand(ch, "");
 
     if (victim != NULL && is_clan(victim)) {
-        sprintf(buf, "What are you doing here, %s?!  Halt, knave!",
-                victim->name);
+        sprintf(buf, "What are you doing here, %s?!  Halt, knave!", victim->name);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -398,19 +380,15 @@ bool spec_posse_guard(CHAR_DATA *ch) {
             if (d->connected != CON_PLAYING)
                 continue;
 
-            if ((d->connected == CON_PLAYING) &&
-                (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
+            if ((d->connected == CON_PLAYING) && (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
                 (!IS_SET(d->character->comm, COMM_QUIET))) {
                 if (IS_IMMORTAL(clanmate) && IS_SET(clanmate->mhs, MHS_LISTEN))
                     send_to_char("[{MPosse{x] A guard {Gclans{x 'Help!  We are "
                                  "under attack!'\n\r",
                                  clanmate);
 
-                if (clanmate->clan == nonclan_lookup("posse") &&
-                    !IS_IMMORTAL(clanmate))
-                    send_to_char(
-                        "A guard {Gclans{x 'Help!  We are under attack!'\n\r",
-                        clanmate);
+                if (clanmate->clan == nonclan_lookup("posse") && !IS_IMMORTAL(clanmate))
+                    send_to_char("A guard {Gclans{x 'Help!  We are under attack!'\n\r", clanmate);
             }
         }
         return true;
@@ -439,9 +417,7 @@ bool spec_zealot_guard(CHAR_DATA *ch) {
         if (!is_clan(victim))
             return false;
         /*  The next line is the meat and potatoes.  Change the clan as appropriate */
-        if ((IS_SET(victim->mhs, MHS_BANISH) ||
-             victim->clan != nonclan_lookup("zealot")) &&
-            !IS_IMMORTAL(victim))
+        if ((IS_SET(victim->mhs, MHS_BANISH) || victim->clan != nonclan_lookup("zealot")) && !IS_IMMORTAL(victim))
             break;
     }
 
@@ -449,8 +425,7 @@ bool spec_zealot_guard(CHAR_DATA *ch) {
         do_stand(ch, "");
 
     if (victim != NULL && is_clan(victim)) {
-        sprintf(buf, "What are you doing here, %s?!  Halt, knave!",
-                victim->name);
+        sprintf(buf, "What are you doing here, %s?!  Halt, knave!", victim->name);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -463,19 +438,15 @@ bool spec_zealot_guard(CHAR_DATA *ch) {
             if (d->connected != CON_PLAYING)
                 continue;
 
-            if ((d->connected == CON_PLAYING) &&
-                (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
+            if ((d->connected == CON_PLAYING) && (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
                 (!IS_SET(d->character->comm, COMM_QUIET))) {
                 if (IS_IMMORTAL(clanmate) && IS_SET(clanmate->mhs, MHS_LISTEN))
                     send_to_char("[{YZealot{x] A guard {Gclans{x 'Help!  We "
                                  "are under attack!'\n\r",
                                  clanmate);
 
-                if (clanmate->clan == nonclan_lookup("zealot") &&
-                    !IS_IMMORTAL(clanmate))
-                    send_to_char(
-                        "A guard {Gclans{x 'Help!  We are under attack!'\n\r",
-                        clanmate);
+                if (clanmate->clan == nonclan_lookup("zealot") && !IS_IMMORTAL(clanmate))
+                    send_to_char("A guard {Gclans{x 'Help!  We are under attack!'\n\r", clanmate);
             }
         }
         return true;
@@ -507,9 +478,7 @@ bool spec_warlock_guard(CHAR_DATA *ch) {
         /*  The next line is the meat and potatoes.  Change the clan as appropriate */
         //if ( victim->clan != clan_lookup("warlock") && !IS_IMMORTAL(victim) )
         //    break;
-        if ((IS_SET(victim->mhs, MHS_BANISH) ||
-             victim->clan != nonclan_lookup("warlock")) &&
-            !IS_IMMORTAL(victim))
+        if ((IS_SET(victim->mhs, MHS_BANISH) || victim->clan != nonclan_lookup("warlock")) && !IS_IMMORTAL(victim))
             break;
     }
 
@@ -517,8 +486,7 @@ bool spec_warlock_guard(CHAR_DATA *ch) {
         do_stand(ch, "");
 
     if (victim != NULL && is_clan(victim)) {
-        sprintf(buf, "What are you doing here, %s?!  Halt, knave!",
-                victim->name);
+        sprintf(buf, "What are you doing here, %s?!  Halt, knave!", victim->name);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -531,19 +499,15 @@ bool spec_warlock_guard(CHAR_DATA *ch) {
             if (d->connected != CON_PLAYING)
                 continue;
 
-            if ((d->connected == CON_PLAYING) &&
-                (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
+            if ((d->connected == CON_PLAYING) && (!IS_SET(d->character->comm, COMM_NOCLAN)) &&
                 (!IS_SET(d->character->comm, COMM_QUIET))) {
                 if (IS_IMMORTAL(clanmate) && IS_SET(clanmate->mhs, MHS_LISTEN))
                     send_to_char("[{gWarlock{x] A guard {Gclans{x 'Help!  We "
                                  "are under attack!'\n\r",
                                  clanmate);
 
-                if (clanmate->clan == nonclan_lookup("warlock") &&
-                    !IS_IMMORTAL(clanmate))
-                    send_to_char(
-                        "A guard {Gclans{x 'Help!  We are under attack!'\n\r",
-                        clanmate);
+                if (clanmate->clan == nonclan_lookup("warlock") && !IS_IMMORTAL(clanmate))
+                    send_to_char("A guard {Gclans{x 'Help!  We are under attack!'\n\r", clanmate);
             }
         }
         return true;
@@ -557,8 +521,7 @@ bool spec_rabbit(CHAR_DATA *ch) {
     char social[MAX_STRING_LENGTH];
     int cmd;
 
-    if (!IS_AWAKE(ch) || ch->in_room == NULL || IS_AFFECTED(ch, AFF_CHARM) ||
-        ch->fighting != NULL)
+    if (!IS_AWAKE(ch) || ch->in_room == NULL || IS_AFFECTED(ch, AFF_CHARM) || ch->fighting != NULL)
         return false;
 
     /* Find someone asleep to annoy */
@@ -576,14 +539,28 @@ bool spec_rabbit(CHAR_DATA *ch) {
 
         for (cmd = 0; social_table[cmd].name[0] != '\0'; cmd++) {
             strcpy(social, "slap");
-            if (social[0] == social_table[cmd].name[0] &&
-                str_prefix(social, social_table[cmd].name))
+            if (social[0] == social_table[cmd].name[0] && str_prefix(social, social_table[cmd].name))
                 break;
         }
 
-        act(social_table[cmd].others_found, ch, NULL, vch, TO_NOTVICT, false);
-        act(social_table[cmd].char_found, ch, NULL, vch, TO_CHAR, false);
-        act(social_table[cmd].vict_found, ch, NULL, vch, TO_VICT, false);
+        act(social_table[cmd].others_found,
+            ch,
+            NULL,
+            vch,
+            TO_NOTVICT,
+            false);
+        act(social_table[cmd].char_found,
+            ch,
+            NULL,
+            vch,
+            TO_CHAR,
+            false);
+        act(social_table[cmd].vict_found,
+            ch,
+            NULL,
+            vch,
+            TO_VICT,
+            false);
 
         send_to_char("\n\r", vch);
 
@@ -598,8 +575,8 @@ bool spec_troll_member(CHAR_DATA *ch) {
     int count = 0;
     char *message;
 
-    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL ||
-        IS_AFFECTED(ch, AFF_CHARM) || ch->fighting != NULL)
+    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL || IS_AFFECTED(ch, AFF_CHARM) ||
+        ch->fighting != NULL)
         return false;
 
     /* find an ogre to beat up */
@@ -610,8 +587,7 @@ bool spec_troll_member(CHAR_DATA *ch) {
         if (vch->pIndexData->vnum == MOB_VNUM_PATROLMAN)
             return false;
 
-        if (vch->pIndexData->group == GROUP_VNUM_OGRES &&
-            ch->level > vch->level - 2 && !is_safe(ch, vch)) {
+        if (vch->pIndexData->group == GROUP_VNUM_OGRES && ch->level > vch->level - 2 && !is_safe(ch, vch)) {
             if (number_range(0, count) == 0)
                 victim = vch;
 
@@ -634,8 +610,7 @@ bool spec_troll_member(CHAR_DATA *ch) {
         message = "With a scream of rage, $n attacks $N.";
         break;
     case 2:
-        message =
-            "$n says 'What's slimy Ogre trash like you doing around here?'";
+        message = "$n says 'What's slimy Ogre trash like you doing around here?'";
         break;
     case 3:
         message = "$n cracks his knuckles and says 'Do ya feel lucky?'";
@@ -652,7 +627,12 @@ bool spec_troll_member(CHAR_DATA *ch) {
     }
 
     if (message != NULL)
-        act(message, ch, NULL, victim, TO_ALL, false);
+        act(message,
+            ch,
+            NULL,
+            victim,
+            TO_ALL,
+            false);
     multi_hit(ch, victim, TYPE_UNDEFINED);
     return true;
 }
@@ -662,8 +642,8 @@ bool spec_ogre_member(CHAR_DATA *ch) {
     int count = 0;
     char *message;
 
-    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL ||
-        IS_AFFECTED(ch, AFF_CHARM) || ch->fighting != NULL)
+    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL || IS_AFFECTED(ch, AFF_CHARM) ||
+        ch->fighting != NULL)
         return false;
 
     /* find an troll to beat up */
@@ -674,8 +654,7 @@ bool spec_ogre_member(CHAR_DATA *ch) {
         if (vch->pIndexData->vnum == MOB_VNUM_PATROLMAN)
             return false;
 
-        if (vch->pIndexData->group == GROUP_VNUM_TROLLS &&
-            ch->level > vch->level - 2 && !is_safe(ch, vch)) {
+        if (vch->pIndexData->group == GROUP_VNUM_TROLLS && ch->level > vch->level - 2 && !is_safe(ch, vch)) {
             if (number_range(0, count) == 0)
                 victim = vch;
 
@@ -715,7 +694,12 @@ bool spec_ogre_member(CHAR_DATA *ch) {
     }
 
     if (message != NULL)
-        act(message, ch, NULL, victim, TO_ALL, false);
+        act(message,
+            ch,
+            NULL,
+            victim,
+            TO_ALL,
+            false);
     multi_hit(ch, victim, TYPE_UNDEFINED);
     return true;
 }
@@ -726,8 +710,8 @@ bool spec_patrolman(CHAR_DATA *ch) {
     char *message;
     int count = 0;
 
-    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL ||
-        IS_AFFECTED(ch, AFF_CHARM) || ch->fighting != NULL)
+    if (!IS_AWAKE(ch) || IS_AFFECTED(ch, AFF_CALM) || ch->in_room == NULL || IS_AFFECTED(ch, AFF_CHARM) ||
+        ch->fighting != NULL)
         return false;
 
     /* look for a fight in the room */
@@ -738,8 +722,7 @@ bool spec_patrolman(CHAR_DATA *ch) {
         if (vch->fighting != NULL) /* break it up! */
         {
             if (number_range(0, count) == 0)
-                victim =
-                    (vch->level > vch->fighting->level) ? vch : vch->fighting;
+                victim = (vch->level > vch->fighting->level) ? vch : vch->fighting;
             count++;
         }
     }
@@ -747,20 +730,26 @@ bool spec_patrolman(CHAR_DATA *ch) {
     if (victim == NULL || (IS_NPC(victim) && victim->spec_fun == ch->spec_fun))
         return false;
 
-    if (((obj = get_eq_char(ch, WEAR_NECK_1)) != NULL &&
-         obj->pIndexData->vnum == OBJ_VNUM_WHISTLE) ||
-        ((obj = get_eq_char(ch, WEAR_NECK_2)) != NULL &&
-         obj->pIndexData->vnum == OBJ_VNUM_WHISTLE)) {
-        act("You blow down hard on $p.", ch, obj, NULL, TO_CHAR, false);
-        act("$n blows on $p, ***WHEEEEEEEEEEEET***", ch, obj, NULL, TO_ROOM,
+    if (((obj = get_eq_char(ch, WEAR_NECK_1)) != NULL && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE) ||
+        ((obj = get_eq_char(ch, WEAR_NECK_2)) != NULL && obj->pIndexData->vnum == OBJ_VNUM_WHISTLE)) {
+        act("You blow down hard on $p.",
+            ch,
+            obj,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n blows on $p, ***WHEEEEEEEEEEEET***",
+            ch,
+            obj,
+            NULL,
+            TO_ROOM,
             false);
 
         for (vch = char_list; vch != NULL; vch = vch->next) {
             if (vch->in_room == NULL)
                 continue;
 
-            if (vch->in_room != ch->in_room &&
-                vch->in_room->area == ch->in_room->area)
+            if (vch->in_room != ch->in_room && vch->in_room->area == ch->in_room->area)
                 send_to_char("You hear a shrill whistling sound.\n\r", vch);
         }
     }
@@ -793,7 +782,12 @@ bool spec_patrolman(CHAR_DATA *ch) {
     }
 
     if (message != NULL)
-        act(message, ch, NULL, NULL, TO_ALL, false);
+        act(message,
+            ch,
+            NULL,
+            NULL,
+            TO_ALL,
+            false);
 
     multi_hit(ch, victim, TYPE_UNDEFINED);
 
@@ -811,8 +805,7 @@ bool spec_nasty(CHAR_DATA *ch) {
     if (ch->position != POS_FIGHTING) {
         for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
             v_next = victim->next_in_room;
-            if (!IS_NPC(victim) && (victim->level > ch->level) &&
-                (victim->level < ch->level + 10)) {
+            if (!IS_NPC(victim) && (victim->level > ch->level) && (victim->level < ch->level + 10)) {
                 do_backstab(ch, victim->name);
                 if (ch->position != POS_FIGHTING)
                     do_murder(ch, victim->name);
@@ -829,11 +822,23 @@ bool spec_nasty(CHAR_DATA *ch) {
 
     switch (number_bits(2)) {
     case 0:
-        act("$n rips apart your coin purse, spilling your gold!", ch, NULL,
-            victim, TO_VICT, false);
-        act("You slash apart $N's coin purse and gather his gold.", ch, NULL,
-            victim, TO_CHAR, false);
-        act("$N's coin purse is ripped apart!", ch, NULL, victim, TO_NOTVICT,
+        act("$n rips apart your coin purse, spilling your gold!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You slash apart $N's coin purse and gather his gold.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$N's coin purse is ripped apart!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
             false);
         gold = victim->gold / 10; /* steal 10% of his gold */
         victim->gold -= gold;
@@ -857,8 +862,7 @@ bool dragon(CHAR_DATA *ch, char *spell_name) {
     CHAR_DATA *v_next;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
         return false;
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
@@ -872,7 +876,11 @@ bool dragon(CHAR_DATA *ch, char *spell_name) {
 
     if ((sn = skill_lookup(spell_name)) < 0)
         return false;
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -916,13 +924,15 @@ bool spec_breath_gas(CHAR_DATA *ch) {
 
     if ((sn = skill_lookup("gas breath")) < 0)
         return false;
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, NULL, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 NULL,
+                                 TARGET_CHAR);
     return true;
 }
 
-bool spec_breath_lightning(CHAR_DATA *ch) {
-    return dragon(ch, "lightning breath");
-}
+bool spec_breath_lightning(CHAR_DATA *ch) { return dragon(ch, "lightning breath"); }
 
 bool spec_cast_adept(CHAR_DATA *ch) {
     CHAR_DATA *victim;
@@ -933,8 +943,7 @@ bool spec_cast_adept(CHAR_DATA *ch) {
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
         v_next = victim->next_in_room;
-        if (victim != ch && can_see(ch, victim, false) && number_bits(1) == 0 &&
-            !IS_NPC(victim) && victim->level < 11)
+        if (victim != ch && can_see(ch, victim, false) && number_bits(1) == 0 && !IS_NPC(victim) && victim->level < 11)
             break;
     }
 
@@ -943,53 +952,115 @@ bool spec_cast_adept(CHAR_DATA *ch) {
 
     switch (number_bits(4)) {
     case 0:
-        act("$n utters the word 'abrazak'.", ch, NULL, NULL, TO_ROOM, false);
-        spell_armor(skill_lookup("armor"), ch->level, ch, victim, TARGET_CHAR);
+        act("$n utters the word 'abrazak'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_armor(skill_lookup("armor"),
+                    ch->level,
+                    ch,
+                    victim,
+                    TARGET_CHAR);
         return true;
 
     case 1:
-        act("$n utters the word 'fido'.", ch, NULL, NULL, TO_ROOM, false);
-        spell_bless(skill_lookup("bless"), ch->level, ch, victim, TARGET_CHAR);
+        act("$n utters the word 'fido'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_bless(skill_lookup("bless"),
+                    ch->level,
+                    ch,
+                    victim,
+                    TARGET_CHAR);
         return true;
 
     case 2:
-        act("$n utters the words 'judicandus noselacri'.", ch, NULL, NULL,
-            TO_ROOM, false);
-        spell_cure_blindness(skill_lookup("cure blindness"), ch->level, ch,
-                             victim, TARGET_CHAR);
+        act("$n utters the words 'judicandus noselacri'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_cure_blindness(skill_lookup("cure blindness"),
+                             ch->level,
+                             ch,
+                             victim,
+                             TARGET_CHAR);
         return true;
 
     case 3:
-        act("$n utters the words 'judicandus dies'.", ch, NULL, NULL, TO_ROOM,
+        act("$n utters the words 'judicandus dies'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        spell_cure_light(skill_lookup("cure light"), ch->level, ch, victim,
+        spell_cure_light(skill_lookup("cure light"),
+                         ch->level,
+                         ch,
+                         victim,
                          TARGET_CHAR);
         return true;
 
     case 4:
-        act("$n utters the words 'judicandus sausabru'.", ch, NULL, NULL,
-            TO_ROOM, false);
-        spell_cure_poison(skill_lookup("cure poison"), ch->level, ch, victim,
+        act("$n utters the words 'judicandus sausabru'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_cure_poison(skill_lookup("cure poison"),
+                          ch->level,
+                          ch,
+                          victim,
                           TARGET_CHAR);
         return true;
 
     case 5:
-        act("$n utters the word 'candusima'.", ch, NULL, NULL, TO_ROOM, false);
-        spell_refresh(skill_lookup("refresh"), ch->level, ch, victim,
+        act("$n utters the word 'candusima'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_refresh(skill_lookup("refresh"),
+                      ch->level,
+                      ch,
+                      victim,
                       TARGET_CHAR);
         return true;
 
     case 6:
-        act("$n utters the words 'judicandus eugzagz'.", ch, NULL, NULL,
-            TO_ROOM, false);
-        spell_cure_disease(skill_lookup("cure disease"), ch->level, ch, victim,
+        act("$n utters the words 'judicandus eugzagz'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        spell_cure_disease(skill_lookup("cure disease"),
+                           ch->level,
+                           ch,
+                           victim,
                            TARGET_CHAR);
         return true;
 
     case 7:
-        act("$n utters the words 'yummy tummy'.", ch, NULL, NULL, TO_ROOM,
+        act("$n utters the words 'yummy tummy'.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        spell_feast(skill_lookup("feast"), ch->level, ch, victim, TARGET_CHAR);
+        spell_feast(skill_lookup("feast"),
+                    ch->level,
+                    ch,
+                    victim,
+                    TARGET_CHAR);
         return true;
     }
 
@@ -1002,8 +1073,7 @@ bool spec_cast_cleric(CHAR_DATA *ch) {
     char *spell;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
         return false;
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
@@ -1081,7 +1151,11 @@ bool spec_cast_cleric(CHAR_DATA *ch) {
         blow_orb(victim, skill_lookup("orb of turning"));
         return false;
     }
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
 
     return true;
 }
@@ -1092,8 +1166,7 @@ bool spec_cast_judge(CHAR_DATA *ch) {
     char *spell;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
         return false;
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
@@ -1113,7 +1186,11 @@ bool spec_cast_judge(CHAR_DATA *ch) {
         blow_orb(victim, skill_lookup("orb of turning"));
         return false;
     }
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -1122,8 +1199,7 @@ bool spec_cast_dispel(CHAR_DATA *ch) {
     CHAR_DATA *v_next;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2)) {
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2)) {
         return false;
     }
 
@@ -1143,7 +1219,11 @@ bool spec_cast_dispel(CHAR_DATA *ch) {
         blow_orb(victim, skill_lookup("orb of turning"));
         return false;
     }
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -1165,10 +1245,18 @@ bool spec_altirin_undead(CHAR_DATA *ch) {
             if (ch->invis_level) {
                 ch->invis_level = 0;
                 act("The air before you shimmers as $n fades into existance.",
-                    ch, NULL, NULL, TO_ROOM, false);
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 return true;
             } else { /* undead already went vis, which means somebody is here attack! */
-                act("$n shifts and phases briefly.", ch, NULL, NULL, TO_ROOM,
+                act("$n shifts and phases briefly.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
                     false);
                 multi_hit(ch, rch, 0);
                 return true;
@@ -1181,7 +1269,11 @@ bool spec_altirin_undead(CHAR_DATA *ch) {
         return false;
     }
 
-    act("The air shimmers, and then $n fades away.", ch, NULL, NULL, TO_ROOM,
+    act("The air shimmers, and then $n fades away.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
         false);
     ch->invis_level = 53;
     return true;
@@ -1192,8 +1284,7 @@ bool spec_salesman(CHAR_DATA *ch) {
     CHAR_DATA *vch;
 
     /* see if we're already following someone and they're in the room */
-    if (ch->master != NULL &&
-        (vch = get_char_room(ch, ch->master->name)) != NULL) {
+    if (ch->master != NULL && (vch = get_char_room(ch, ch->master->name)) != NULL) {
         OBJ_DATA *obj, *sobj;
 
         /* anything to sell? */
@@ -1217,10 +1308,18 @@ bool spec_salesman(CHAR_DATA *ch) {
 
         switch (dice(1, 30)) {
         case 3:
-            act("$N inquires, 'Would you like to buy $p?'", vch, sobj, ch,
-                TO_CHAR, false);
-            act("$N inquires of $n, 'Would you like to buy $p?'", vch, sobj, ch,
-                TO_ROOM, false);
+            act("$N inquires, 'Would you like to buy $p?'",
+                vch,
+                sobj,
+                ch,
+                TO_CHAR,
+                false);
+            act("$N inquires of $n, 'Would you like to buy $p?'",
+                vch,
+                sobj,
+                ch,
+                TO_ROOM,
+                false);
             break;
         case 9:
             do_say(ch, ch->pIndexData->spec_words[1]);
@@ -1228,7 +1327,11 @@ bool spec_salesman(CHAR_DATA *ch) {
         case 21:
             act("$n's face wells up with tears.\n\rShaking $s head from side "
                 "to side and staring at $p in disbelief...",
-                ch, sobj, NULL, TO_ROOM, false);
+                ch,
+                sobj,
+                NULL,
+                TO_ROOM,
+                false);
             do_say(ch, "It's such a great deal, why won't they buy it?");
             break;
         case 14:
@@ -1240,8 +1343,17 @@ bool spec_salesman(CHAR_DATA *ch) {
         case 26:
             act("$N points to $p.\n\r$N says, 'This is the finest $p in "
                 "Boinga.  I'll give you a fabulous deal on it.'",
-                vch, sobj, ch, TO_CHAR, false);
-            act("$n points to $p.", ch, sobj, vch, TO_NOTVICT, false);
+                vch,
+                sobj,
+                ch,
+                TO_CHAR,
+                false);
+            act("$n points to $p.",
+                ch,
+                sobj,
+                vch,
+                TO_NOTVICT,
+                false);
             break;
         default:
             break;
@@ -1394,7 +1506,11 @@ bool spec_monk(CHAR_DATA *ch) {
 
     if (target) {
         sn = skill_lookup(spell);
-        (*skill_table[sn].spell_fun)(sn, ch->level, ch, ch, TARGET_CHAR);
+        (*skill_table[sn].spell_fun)(sn,
+                                     ch->level,
+                                     ch,
+                                     ch,
+                                     TARGET_CHAR);
         return true;
     }
 
@@ -1405,14 +1521,11 @@ bool spec_monk(CHAR_DATA *ch) {
         do_backstab(ch, "");
         return true;
     } else /* Just for our remorts */
-        if (IS_SET(victim->act, PLR_VAMP) && !IS_NPC(victim) &&
-            victim->pcdata->condition[COND_FULL] < 46)
+        if (IS_SET(victim->act, PLR_VAMP) && !IS_NPC(victim) && victim->pcdata->condition[COND_FULL] < 46)
             spell = "feast";
-        else if (victim->mana > (victim->max_mana / 8) && !IS_NPC(victim) &&
-                 class_table[victim->class].fMana)
+        else if (victim->mana > (victim->max_mana / 8) && !IS_NPC(victim) && class_table[victim->class].fMana)
             spell = "energy drain";
-        else if (IS_NPC(victim) &&
-                 victim->pIndexData->vnum == MOB_VNUM_SKEL_WAR) {
+        else if (IS_NPC(victim) && victim->pIndexData->vnum == MOB_VNUM_SKEL_WAR) {
             spell = "turn undead";
             do_say(ch, ch->pIndexData->spec_words[0]);
         } else { /* Maladictions! */
@@ -1467,7 +1580,11 @@ bool spec_monk(CHAR_DATA *ch) {
         return true;
     }
 
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -1477,8 +1594,7 @@ bool spec_cast_mage(CHAR_DATA *ch) {
     char *spell;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
         return false;
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
@@ -1549,7 +1665,11 @@ bool spec_cast_mage(CHAR_DATA *ch) {
         blow_orb(victim, skill_lookup("orb of turning"));
         return false;
     }
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -1559,8 +1679,7 @@ bool spec_cast_undead(CHAR_DATA *ch) {
     char *spell;
     int sn;
 
-    if (ch->position != POS_FIGHTING ||
-        (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
+    if (ch->position != POS_FIGHTING || (ch->daze > 0 && number_percent() > (ch->level * 3) / 2))
         return false;
 
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
@@ -1629,7 +1748,11 @@ bool spec_cast_undead(CHAR_DATA *ch) {
         blow_orb(victim, skill_lookup("orb of turning"));
         return false;
     }
-    (*skill_table[sn].spell_fun)(sn, ch->level, ch, victim, TARGET_CHAR);
+    (*skill_table[sn].spell_fun)(sn,
+                                 ch->level,
+                                 ch,
+                                 victim,
+                                 TARGET_CHAR);
     return true;
 }
 
@@ -1664,20 +1787,17 @@ bool spec_executioner(CHAR_DATA *ch) {
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
         v_next = victim->next_in_room;
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) &&
-            !clanwar_winner(victim)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) && !clanwar_winner(victim)) {
             crime = "KILLER";
             break;
         }
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) &&
-            !clanwar_winner(victim)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) && !clanwar_winner(victim)) {
             crime = "THIEF";
             break;
         }
 
-        if (!IS_NPC(victim) && IS_SET(victim->wiznet, PLR_RUFFIAN) &&
-            number_percent() < 10) {
+        if (!IS_NPC(victim) && IS_SET(victim->wiznet, PLR_RUFFIAN) && number_percent() < 10) {
             do_say(ch, "SETTLE DOWN!");
             return true;
         }
@@ -1689,8 +1809,7 @@ bool spec_executioner(CHAR_DATA *ch) {
     if (ch->position < POS_STANDING)
         do_stand(ch, "");
 
-    sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!  MORE BLOOOOD!!!",
-            victim->name, crime);
+    sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!  MORE BLOOOOD!!!", victim->name, crime);
     REMOVE_BIT(ch->comm, COMM_NOSHOUT);
     do_yell(ch, buf);
     multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -1708,10 +1827,18 @@ bool spec_phoenix(CHAR_DATA *ch) {
         if ((sn = skill_lookup("teleport")) < 0)
             return false;
 
-        (*skill_table[sn].spell_fun)(sn, 50, ch, ch, TARGET_CHAR);
+        (*skill_table[sn].spell_fun)(sn,
+                                     50,
+                                     ch,
+                                     ch,
+                                     TARGET_CHAR);
     } else if (number_percent() * number_percent() <= 5) {
         /* Despawn */
-        act("$n fades away to the outer planes.", ch, NULL, NULL, TO_ROOM,
+        act("$n fades away to the outer planes.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
         extract_char(ch, true);
     }
@@ -1756,7 +1883,11 @@ bool spec_puff(CHAR_DATA *ch) {
 
         if ((sn = skill_lookup("teleport")) < 0)
             return false;
-        (*skill_table[sn].spell_fun)(sn, 50, ch, victim, TARGET_CHAR);
+        (*skill_table[sn].spell_fun)(sn,
+                                     50,
+                                     ch,
+                                     victim,
+                                     TARGET_CHAR);
         return true;
     }
 
@@ -1770,8 +1901,18 @@ bool spec_puff(CHAR_DATA *ch) {
     silliness = number_range(1, 100);
 
     if (silliness <= 17) {
-        act(social_table[rnd_social].others_auto, ch, NULL, ch, TO_ROOM, false);
-        act(social_table[rnd_social].char_auto, ch, NULL, ch, TO_CHAR, false);
+        act(social_table[rnd_social].others_auto,
+            ch,
+            NULL,
+            ch,
+            TO_ROOM,
+            false);
+        act(social_table[rnd_social].char_auto,
+            ch,
+            NULL,
+            ch,
+            TO_CHAR,
+            false);
     } else if (silliness <= 23) {
         sprintf(buf, "Tongue-tied and twisted, just an earthbound misfit, ...");
         do_say(ch, buf);
@@ -1782,9 +1923,17 @@ bool spec_puff(CHAR_DATA *ch) {
         sprintf(buf, "Did you know that I'm written in C?");
         do_say(ch, buf);
     } else if (silliness <= 55) {
-        act(social_table[rnd_social].others_no_arg, ch, NULL, NULL, TO_ROOM,
+        act(social_table[rnd_social].others_no_arg,
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        act(social_table[rnd_social].char_no_arg, ch, NULL, NULL, TO_CHAR,
+        act(social_table[rnd_social].char_no_arg,
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
             false);
     } else if (silliness <= 88) {
 
@@ -1803,36 +1952,78 @@ bool spec_puff(CHAR_DATA *ch) {
         if (victim == NULL || victim == ch)
             return false;
 
-        act(social_table[rnd_social].others_found, ch, NULL, victim, TO_NOTVICT,
+        act(social_table[rnd_social].others_found,
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
             false);
-        act(social_table[rnd_social].char_found, ch, NULL, victim, TO_CHAR,
+        act(social_table[rnd_social].char_found,
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
             false);
-        act(social_table[rnd_social].vict_found, ch, NULL, victim, TO_VICT,
+        act(social_table[rnd_social].vict_found,
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
             false);
     }
 
     else if (silliness <= 93) {
-        act("For a moment, $n flickers and phases.", ch, NULL, NULL, TO_ROOM,
+        act("For a moment, $n flickers and phases.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        act("For a moment, you flicker and phase.", ch, NULL, NULL, TO_CHAR,
+        act("For a moment, you flicker and phase.",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
             false);
     } else if (silliness <= 94) {
         if (ch->pIndexData->count < 2)
             return false;
 
-        act("The Operator kills $n's job!", ch, NULL, NULL, TO_ROOM, false);
-        act("  $n howls in anguish, and unravels!", ch, NULL, NULL, TO_ROOM,
+        act("The Operator kills $n's job!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        act("The Operator kills your job!  You unravel!", ch, NULL, NULL,
-            TO_CHAR, false);
+        act("  $n howls in anguish, and unravels!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("The Operator kills your job!  You unravel!",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         extract_char(ch, true);
     } else if (silliness <= 95) {
         if (ch->pIndexData->count >= MAXPUFF)
             return false;
 
-        act("$n pushes $s stack frame, and clones $mself!", ch, NULL, NULL,
-            TO_ROOM, false);
-        act("You clone yourself!", ch, NULL, NULL, TO_CHAR, false);
+        act("$n pushes $s stack frame, and clones $mself!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("You clone yourself!",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         char_to_room(create_mobile(ch->pIndexData), ch->in_room);
     }
 
@@ -1843,21 +2034,41 @@ bool spec_puff(CHAR_DATA *ch) {
 
     else {
         if (ch->position < POS_STANDING) {
-            act("For a moment, $n seems lucid...", ch, NULL, NULL, TO_ROOM,
+            act("For a moment, $n seems lucid...",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
                 false);
             act("   ...but then $e returns to $s contemplations once again.",
-                ch, NULL, NULL, TO_ROOM, false);
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             act("For a moment, the world's mathematical beauty is lost to you!",
-                ch, NULL, NULL, TO_CHAR, false);
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             act("   ...but joy! yet another novel phenomenon seizes your "
                 "attention.",
-                ch, NULL, NULL, TO_CHAR, false);
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             return true;
         }
 
         if ((sn = skill_lookup("teleport")) < 0)
             return false;
-        (*skill_table[sn].spell_fun)(sn, ch->level, ch, ch, TARGET_CHAR);
+        (*skill_table[sn].spell_fun)(sn,
+                                     ch->level,
+                                     ch,
+                                     ch,
+                                     TARGET_CHAR);
     }
 
     return true;
@@ -1877,7 +2088,12 @@ bool spec_fido(CHAR_DATA *ch) {
         if (corpse->item_type != ITEM_CORPSE_NPC)
             continue;
 
-        act("$n savagely devours a corpse.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n savagely devours a corpse.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         for (obj = corpse->contains; obj; obj = obj_next) {
             obj_next = obj->next_content;
             obj_from_obj(obj);
@@ -1911,20 +2127,19 @@ bool spec_guard_d(CHAR_DATA *ch) {
         if (IS_IMMORTAL(victim))
             continue;
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) &&
-            !clanwar_winner(victim) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) && !clanwar_winner(victim) &&
+            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             crime = "KILLER";
             break;
         }
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) &&
-            !clanwar_winner(victim) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) && !clanwar_winner(victim) &&
+            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             crime = "THIEF";
             break;
         }
 
-        if (victim->fighting != NULL && victim->fighting != ch &&
-            victim->alignment < max_evil) {
+        if (victim->fighting != NULL && victim->fighting != ch && victim->alignment < max_evil) {
             max_evil = victim->alignment;
             ech = victim;
         }
@@ -1933,8 +2148,7 @@ bool spec_guard_d(CHAR_DATA *ch) {
     if (victim != NULL) {
         if (victim->kit == kit_lookup("fence")) {
             connive_check = number_percent();
-            if (!IS_NPC(victim) &&
-                connive_check < get_curr_stat(victim, STAT_SOC) * 2) {
+            if (!IS_NPC(victim) && connive_check < get_curr_stat(victim, STAT_SOC) * 2) {
                 sprintf(buf, "%s you are tooo cool.", victim->name);
                 do_say(ch, buf);
                 return false;
@@ -1944,8 +2158,7 @@ bool spec_guard_d(CHAR_DATA *ch) {
         if (ch->position < POS_STANDING)
             do_stand(ch, "");
 
-        sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!",
-                victim->name, crime);
+        sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!", victim->name, crime);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -1956,8 +2169,12 @@ bool spec_guard_d(CHAR_DATA *ch) {
         if (ch->position < POS_STANDING)
             do_stand(ch, "");
 
-        act("$n screams 'PROTECT THE INNOCENT!!  BANZAI!!", ch, NULL, NULL,
-            TO_ROOM, false);
+        act("$n screams 'PROTECT THE INNOCENT!!  BANZAI!!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         multi_hit(ch, ech, TYPE_UNDEFINED);
         return true;
     }
@@ -1986,20 +2203,19 @@ bool spec_guard_l(CHAR_DATA *ch) {
         if (IS_IMMORTAL(victim))
             continue;
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) &&
-            !clanwar_winner(victim) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER) && !clanwar_winner(victim) &&
+            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             crime = "KILLER";
             break;
         }
 
-        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) &&
-            !clanwar_winner(victim) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF) && !clanwar_winner(victim) &&
+            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             crime = "THIEF";
             break;
         }
 
-        if (victim->fighting != NULL && victim->fighting != ch &&
-            victim->alignment < max_evil) {
+        if (victim->fighting != NULL && victim->fighting != ch && victim->alignment < max_evil) {
             max_evil = victim->alignment;
             ech = victim;
         }
@@ -2009,8 +2225,7 @@ bool spec_guard_l(CHAR_DATA *ch) {
         if (ch->position < POS_STANDING)
             do_stand(ch, "");
 
-        sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!",
-                victim->name, crime);
+        sprintf(buf, "%s is a %s!  PROTECT THE INNOCENT!!  BANZAI!!", victim->name, crime);
         REMOVE_BIT(ch->comm, COMM_NOSHOUT);
         do_yell(ch, buf);
         multi_hit(ch, victim, TYPE_UNDEFINED);
@@ -2021,8 +2236,12 @@ bool spec_guard_l(CHAR_DATA *ch) {
         if (ch->position < POS_STANDING)
             do_stand(ch, "");
 
-        act("$n screams 'PROTECT THE INNOCENT!!  BANZAI!!", ch, NULL, NULL,
-            TO_ROOM, false);
+        act("$n screams 'PROTECT THE INNOCENT!!  BANZAI!!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         multi_hit(ch, ech, TYPE_UNDEFINED);
         return true;
     }
@@ -2041,9 +2260,13 @@ bool spec_janitor(CHAR_DATA *ch) {
         trash_next = trash->next_content;
         if (!IS_SET(trash->wear_flags, ITEM_TAKE) || !can_loot(ch, trash, true))
             continue;
-        if (trash->item_type == ITEM_DRINK_CON ||
-            trash->item_type == ITEM_TRASH || trash->cost < 10) {
-            act("$n picks up some trash.", ch, NULL, NULL, TO_ROOM, false);
+        if (trash->item_type == ITEM_DRINK_CON || trash->item_type == ITEM_TRASH || trash->cost < 10) {
+            act("$n picks up some trash.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             obj_from_room(trash);
             obj_to_char(trash, ch);
             return true;
@@ -2054,11 +2277,9 @@ bool spec_janitor(CHAR_DATA *ch) {
 }
 
 bool spec_mayor(CHAR_DATA *ch) {
-    static const char open_path[] =
-        "W3a3003b33000c111d0d111Oe333333Oe22c222112212111a1S.";
+    static const char open_path[] = "W3a3003b33000c111d0d111Oe333333Oe22c222112212111a1S.";
 
-    static const char close_path[] =
-        "W3a3003b33000c111d0d111CE333333CE22c222112212111a1S.";
+    static const char close_path[] = "W3a3003b33000c111d0d111CE333333CE22c222112212111a1S.";
 
     static const char *path;
     static int pos;
@@ -2093,31 +2314,58 @@ bool spec_mayor(CHAR_DATA *ch) {
 
     case 'W':
         ch->position = POS_STANDING;
-        act("$n awakens and groans loudly.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n awakens and groans loudly.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'S':
         ch->position = POS_SLEEPING;
-        act("$n lies down and falls asleep.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n lies down and falls asleep.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'a':
-        act("$n says 'Hello Honey!'", ch, NULL, NULL, TO_ROOM, false);
+        act("$n says 'Hello Honey!'",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'b':
-        act("$n says 'What a view!  I must do something about that dump!'", ch,
-            NULL, NULL, TO_ROOM, false);
+        act("$n says 'What a view!  I must do something about that dump!'",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'c':
-        act("$n says 'Vandals!  Youngsters have no respect for anything!'", ch,
-            NULL, NULL, TO_ROOM, false);
+        act("$n says 'Vandals!  Youngsters have no respect for anything!'",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'd':
-        act("$n says 'Good day, citizens! Re-Elect me for Mayor!'", ch, NULL,
-            NULL, TO_ROOM, false);
+        act("$n says 'Good day, citizens! Re-Elect me for Mayor!'",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'e':
@@ -2126,7 +2374,11 @@ bool spec_mayor(CHAR_DATA *ch) {
 	    */
         act("$n says 'I'm glad I left the city gates open, one less thing to "
             "do!'",
-            ch, NULL, NULL, TO_ROOM, false);
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'E':
@@ -2135,7 +2387,11 @@ bool spec_mayor(CHAR_DATA *ch) {
 	    */
         act("$n says 'I hereby declare the city ... bah I'm too tired to close "
             "the gates!'",
-            ch, NULL, NULL, TO_ROOM, false);
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         break;
 
     case 'O':
@@ -2160,14 +2416,32 @@ bool spec_mayor(CHAR_DATA *ch) {
 bool spec_poison(CHAR_DATA *ch) {
     CHAR_DATA *victim;
 
-    if (ch->position != POS_FIGHTING || (victim = ch->fighting) == NULL ||
-        number_percent() > 2 * ch->level)
+    if (ch->position != POS_FIGHTING || (victim = ch->fighting) == NULL || number_percent() > 2 * ch->level)
         return false;
 
-    act("You bite $N!", ch, NULL, victim, TO_CHAR, false);
-    act("$n bites $N!", ch, NULL, victim, TO_NOTVICT, false);
-    act("$n bites you!", ch, NULL, victim, TO_VICT, false);
-    spell_poison(gsn_poison, ch->level, ch, victim, TARGET_CHAR);
+    act("You bite $N!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("$n bites $N!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
+    act("$n bites you!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    spell_poison(gsn_poison,
+                 ch->level,
+                 ch,
+                 victim,
+                 TARGET_CHAR);
     return true;
 }
 
@@ -2182,24 +2456,29 @@ bool spec_thief(CHAR_DATA *ch) {
     for (victim = ch->in_room->people; victim != NULL; victim = v_next) {
         v_next = victim->next_in_room;
 
-        if (IS_NPC(victim) || victim->level >= LEVEL_IMMORTAL ||
-            number_bits(5) != 0 || !can_see(ch, victim, false))
+        if (IS_NPC(victim) || victim->level >= LEVEL_IMMORTAL || number_bits(5) != 0 || !can_see(ch, victim, false))
             continue;
 
         if (IS_AWAKE(victim) && number_range(0, ch->level) == 0) {
-            act("You discover $n's hands in your wallet!", ch, NULL, victim,
-                TO_VICT, false);
-            act("$N discovers $n's hands in $S wallet!", ch, NULL, victim,
-                TO_NOTVICT, false);
+            act("You discover $n's hands in your wallet!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("$N discovers $n's hands in $S wallet!",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             return true;
         } else {
-            gold =
-                victim->gold * UMIN(number_range(1, 20), ch->level / 2) / 100;
+            gold = victim->gold * UMIN(number_range(1, 20), ch->level / 2) / 100;
             gold = UMIN(gold, ch->level * ch->level * 10);
             ch->gold += gold;
             victim->gold -= gold;
-            silver =
-                victim->silver * UMIN(number_range(1, 20), ch->level / 2) / 100;
+            silver = victim->silver * UMIN(number_range(1, 20), ch->level / 2) / 100;
             silver = UMIN(silver, ch->level * ch->level * 25);
             ch->silver += silver;
             victim->silver -= silver;
@@ -2230,16 +2509,32 @@ bool spec_vhan(CHAR_DATA *vhan) {
 
     victim = vhan->fighting;
     /* Next, see who we're fighting.  If it's an NPC, kill them */
-    if (victim != NULL && IS_NPC(victim) &&
-        victim->pIndexData->vnum != MOB_VNUM_SKEL_WAR) {
-        act("$n wraps $s coils around $N and constricts!", vhan, NULL, victim,
-            TO_NOTVICT, false);
-        act("$n wraps $s coils around you and constricts!", vhan, NULL, victim,
-            TO_VICT, false);
-        act("You wrap your coils around $N and constrict!", vhan, NULL, victim,
-            TO_CHAR, false);
+    if (victim != NULL && IS_NPC(victim) && victim->pIndexData->vnum != MOB_VNUM_SKEL_WAR) {
+        act("$n wraps $s coils around $N and constricts!",
+            vhan,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("$n wraps $s coils around you and constricts!",
+            vhan,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You wrap your coils around $N and constrict!",
+            vhan,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         victim->hit = UMIN(victim->hit, 1);
-        act("You begin to die.", vhan, NULL, victim, TO_VICT, false);
+        act("You begin to die.",
+            vhan,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         return true;
     } else if (victim != NULL) {
         /* Ok.  Now!  If we DIDN'T do that, inject them with venom */
@@ -2261,29 +2556,37 @@ bool spec_vhan(CHAR_DATA *vhan) {
         if (IS_SET(victim->imm_flags, IMM_POISON))
             resist_chance *= 2;
 
-        if (number_percent() * 2 > resist_chance &&
-            !is_affected(victim, sn)) /* GOT EM! */
+        if (number_percent() * 2 > resist_chance && !is_affected(victim, sn)) /* GOT EM! */
         {
             affect_to_char(victim, &af);
-            act("$n sinks $s teeth into you, injecting deadly venom.", vhan,
-                NULL, victim, TO_VICT, false);
-            act("You sink your teeth into $N, injecting deadly venom.", vhan,
-                NULL, victim, TO_CHAR, false);
-            act("$n sinks $s teeth into $N, injecting deadly venom.", vhan,
-                NULL, victim, TO_NOTVICT, false);
+            act("$n sinks $s teeth into you, injecting deadly venom.",
+                vhan,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("You sink your teeth into $N, injecting deadly venom.",
+                vhan,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n sinks $s teeth into $N, injecting deadly venom.",
+                vhan,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             return true;
         }
     }
 
     /* Now check for skellies and steal them! */
-    for (victim = vhan->in_room->people; victim != NULL;
-         victim = victim->next_in_room)
-        if (IS_NPC(victim) && victim->pIndexData->vnum == MOB_VNUM_SKEL_WAR &&
-            !is_same_group(victim, vhan)) {
+    for (victim = vhan->in_room->people; victim != NULL; victim = victim->next_in_room)
+        if (IS_NPC(victim) && victim->pIndexData->vnum == MOB_VNUM_SKEL_WAR && !is_same_group(victim, vhan)) {
             switch (number_range(1, 10)) {
             case 1:
-                do_say(vhan,
-                       "Kash'tak vhan.  Your restless soul belongs to me now.");
+                do_say(vhan, "Kash'tak vhan.  Your restless soul belongs to me now.");
                 break;
             case 2:
                 do_say(vhan, "The dead walk with Vhan.");
@@ -2293,22 +2596,16 @@ bool spec_vhan(CHAR_DATA *vhan) {
                              "the Dead.");
                 break;
             case 4:
-                do_say(
-                    vhan,
-                    "Turn your lifeless eyes upon the visage of the Master.");
+                do_say(vhan, "Turn your lifeless eyes upon the visage of the Master.");
                 break;
             case 5:
-                do_say(vhan,
-                       "From listless sleep you rise and only to follow me.");
+                do_say(vhan, "From listless sleep you rise and only to follow me.");
                 break;
             case 6:
-                do_say(vhan,
-                       "Vhanta neis.  Arise and step into the shadow of Vhan.");
+                do_say(vhan, "Vhanta neis.  Arise and step into the shadow of Vhan.");
                 break;
             case 7:
-                do_say(
-                    vhan,
-                    "Turn upon your captors, and fight for your true Master.");
+                do_say(vhan, "Turn upon your captors, and fight for your true Master.");
                 break;
             case 8:
                 do_say(vhan, "Slay now those you captured you.");
@@ -2321,10 +2618,24 @@ bool spec_vhan(CHAR_DATA *vhan) {
                 break;
             }
 
-            act("$n shudders and then bows before $N.", victim, NULL, vhan,
-                TO_NOTVICT, false);
-            act("You now follow $N.", victim, NULL, vhan, TO_CHAR, false);
-            act("$n now follows you.", victim, NULL, vhan, TO_VICT, false);
+            act("$n shudders and then bows before $N.",
+                victim,
+                NULL,
+                vhan,
+                TO_NOTVICT,
+                false);
+            act("You now follow $N.",
+                victim,
+                NULL,
+                vhan,
+                TO_CHAR,
+                false);
+            act("$n now follows you.",
+                victim,
+                NULL,
+                vhan,
+                TO_VICT,
+                false);
 
             stop_follower(victim);
             add_follower(victim, vhan);
@@ -2393,21 +2704,45 @@ bool spec_drachlan_melee(CHAR_DATA *ch) {
             af.location = APPLY_HITROLL;
             af.bitvector = AFF_BLIND;
 
-            act("$n rakes $s claws across your face and gouges your eyes!", ch,
-                NULL, victim, TO_VICT, false);
-            act("You rake your claws across $N's face and gouge $S eyes!", ch,
-                NULL, victim, TO_CHAR, false);
-            act("$n takes $s claws across $N's face and gouges $S eyes!", ch,
-                NULL, victim, TO_NOTVICT, false);
+            act("$n rakes $s claws across your face and gouges your eyes!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("You rake your claws across $N's face and gouge $S eyes!",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n takes $s claws across $N's face and gouges $S eyes!",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
 
             affect_to_char(victim, &af);
             return true;
         }
-        act("$n snarls and claws at your face!", ch, NULL, victim, TO_VICT,
+        act("$n snarls and claws at your face!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
             false);
-        act("You snarl and claw at $N's face!", ch, NULL, victim, TO_CHAR,
+        act("You snarl and claw at $N's face!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
             false);
-        act("$n snarls and claws at $N's face!", ch, NULL, victim, TO_NOTVICT,
+        act("$n snarls and claws at $N's face!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
             false);
         return false;
     }
@@ -2423,12 +2758,10 @@ bool spec_drachlan_melee(CHAR_DATA *ch) {
         else {
             CHAR_DATA *vch;
 
-            for (vch = pExit->u1.to_room->people; vch != NULL;
-                 vch = vch->next_in_room)
+            for (vch = pExit->u1.to_room->people; vch != NULL; vch = vch->next_in_room)
                 if (IS_NPC(vch) && vch->fighting != NULL &&
                     (vch->spec_fun == spec_drachlan_melee ||
-                     vch->spec_fun ==
-                         spec_drachlan_medic)) { /* If a drachlan NPC is fighting in this room, move in! */
+                     vch->spec_fun == spec_drachlan_medic)) { /* If a drachlan NPC is fighting in this room, move in! */
                     move_char(ch, i, false);
                     return true;
                 }
@@ -2444,10 +2777,8 @@ bool spec_drachlan_melee(CHAR_DATA *ch) {
         else {
             CHAR_DATA *vch;
 
-            for (vch = pExit->u1.to_room->people; vch != NULL;
-                 vch = vch->next_in_room)
-                if (!IS_NPC(vch) &&
-                    !is_affected(vch, skill_lookup("wraithform")) &&
+            for (vch = pExit->u1.to_room->people; vch != NULL; vch = vch->next_in_room)
+                if (!IS_NPC(vch) && !is_affected(vch, skill_lookup("wraithform")) &&
                     can_see(ch, vch, false)) { /* A player?  KILL! */
                     move_char(ch, i, false);
                     return true;
@@ -2478,11 +2809,9 @@ bool spec_drachlan_medic(CHAR_DATA *ch) {
         sn_hot = skill_lookup("blistering skin");
         sn_elec = skill_lookup("electrocution");
 
-        if (victim->race == race_lookup("dragon") &&
-            !is_affected(victim, sn_cold))
+        if (victim->race == race_lookup("dragon") && !is_affected(victim, sn_cold))
             use_sn = sn_cold;
-        else if (victim->race == race_lookup("yinn") &&
-                 !is_affected(victim, sn_hot))
+        else if (victim->race == race_lookup("yinn") && !is_affected(victim, sn_hot))
             use_sn = sn_hot;
         else if (!is_affected(victim, sn_elec))
             use_sn = sn_elec;
@@ -2497,36 +2826,52 @@ bool spec_drachlan_medic(CHAR_DATA *ch) {
             return false;
 
         say_spell(ch, use_sn);
-        (*skill_table[use_sn].spell_fun)(use_sn, ch->level, ch, victim,
+        (*skill_table[use_sn].spell_fun)(use_sn,
+                                         ch->level,
+                                         ch,
+                                         victim,
                                          TARGET_CHAR);
         return true;
     }
 
     /* First, if any melee drachlans are here and fighting, heal them */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) && vch->fighting != NULL &&
-            vch->spec_fun == spec_drachlan_melee &&
+        if (IS_NPC(vch) && vch->fighting != NULL && vch->spec_fun == spec_drachlan_melee &&
             vch->hit < (75 * vch->max_hit / 100)) {
             int sn = skill_lookup("heal");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     /* Nobody?  Check for the same thing, only not fighting, heal to 100% */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             vch->hit < vch->max_hit) {
             act("$n's hands glow with a blue aura; $N appears to feel better.",
-                ch, NULL, vch, TO_NOTVICT, false);
+                ch,
+                NULL,
+                vch,
+                TO_NOTVICT,
+                false);
             act("Your hands glow with a blue aura; $N appears to feel better.",
-                ch, NULL, vch, TO_CHAR, false);
-            act("$n's hands glow with a blue aura; you feel better.", ch, NULL,
-                vch, TO_VICT, false);
+                ch,
+                NULL,
+                vch,
+                TO_CHAR,
+                false);
+            act("$n's hands glow with a blue aura; you feel better.",
+                ch,
+                NULL,
+                vch,
+                TO_VICT,
+                false);
 
             vch->hit = UMIN(vch->hit + 100, vch->max_hit);
             return true;
@@ -2542,12 +2887,10 @@ bool spec_drachlan_medic(CHAR_DATA *ch) {
         else {
             CHAR_DATA *vch;
 
-            for (vch = pExit->u1.to_room->people; vch != NULL;
-                 vch = vch->next_in_room)
+            for (vch = pExit->u1.to_room->people; vch != NULL; vch = vch->next_in_room)
                 if (IS_NPC(vch) && vch->fighting != NULL &&
                     (vch->spec_fun == spec_drachlan_melee ||
-                     vch->spec_fun ==
-                         spec_drachlan_medic)) { /* If a drachlan NPC is fighting in this room, move in! */
+                     vch->spec_fun == spec_drachlan_medic)) { /* If a drachlan NPC is fighting in this room, move in! */
                     move_char(ch, i, false);
                     return true;
                 }
@@ -2556,114 +2899,129 @@ bool spec_drachlan_medic(CHAR_DATA *ch) {
 
     /* Nobody?  Cure poison/disease/blind */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             is_affected(vch, gsn_blindness)) {
             int sn;
 
             sn = skill_lookup("cure blindness");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     /* Nobody?  Cure poison/disease/blind */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             is_affected(vch, gsn_poison)) {
             int sn;
 
             sn = skill_lookup("cure poison");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     /* Nobody?  Cure poison/disease/blind */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             is_affected(vch, gsn_plague)) {
             int sn;
 
             sn = skill_lookup("cure disease");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     /* Nobody? Start spelling up! */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             !IS_AFFECTED(vch, AFF_SANCTUARY)) {
             say_spell(ch, gsn_sanctuary);
-            (*skill_table[gsn_sanctuary].spell_fun)(gsn_sanctuary, ch->level,
-                                                    ch, vch, TARGET_CHAR);
+            (*skill_table[gsn_sanctuary].spell_fun)(gsn_sanctuary,
+                                                    ch->level,
+                                                    ch,
+                                                    vch,
+                                                    TARGET_CHAR);
             return true;
         }
     }
 
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             !IS_AFFECTED(vch, AFF_HASTE) && !IS_SET(vch->off_flags, OFF_FAST)) {
             int sn = skill_lookup("haste");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             !is_affected(vch, skill_lookup("armor"))) {
             int sn = skill_lookup("armor");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             !is_affected(vch, skill_lookup("shield"))) {
             int sn = skill_lookup("shield");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
 
     /* VISION! */
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next) {
-        if (IS_NPC(vch) &&
-            (vch->spec_fun == spec_drachlan_melee ||
-             vch->spec_fun == spec_drachlan_medic) &&
+        if (IS_NPC(vch) && (vch->spec_fun == spec_drachlan_melee || vch->spec_fun == spec_drachlan_medic) &&
             !is_affected(vch, skill_lookup("vision"))) {
             int sn = skill_lookup("vision");
 
             say_spell(ch, sn);
-            (*skill_table[sn].spell_fun)(sn, ch->level, ch, vch, TARGET_CHAR);
+            (*skill_table[sn].spell_fun)(sn,
+                                         ch->level,
+                                         ch,
+                                         vch,
+                                         TARGET_CHAR);
             return true;
         }
     }
@@ -2717,10 +3075,8 @@ bool check_wear(CHAR_DATA *ch, OBJ_DATA *obj1) {
 
         case ITEM_ARMOR:
             /* give the item points for AC values, half for magic */
-            sum1 = obj1->value[0] + obj1->value[1] + obj1->value[2] +
-                   obj1->value[3] / 2;
-            sum2 = obj2->value[0] + obj2->value[1] + obj2->value[2] +
-                   obj1->value[3] / 2;
+            sum1 = obj1->value[0] + obj1->value[1] + obj1->value[2] + obj1->value[3] / 2;
+            sum2 = obj2->value[0] + obj2->value[1] + obj2->value[2] + obj1->value[3] / 2;
 
             /* give some value to enchantments */
             for (paf = obj1->affected; paf != NULL; paf = paf->next) {
@@ -2824,8 +3180,7 @@ bool check_wear(CHAR_DATA *ch, OBJ_DATA *obj1) {
 	   or if attribs are better and we're not losing PAF's
 	   or if attribs are worse but we gain PAF's and don't lose levels
 	 */
-        if ((sum1 == sum2 && pafC1 > pafC2) ||
-            (sum1 > sum2 && pafC1 >= pafC2) ||
+        if ((sum1 == sum2 && pafC1 > pafC2) || (sum1 > sum2 && pafC1 >= pafC2) ||
             (sum1 <= sum2 && pafC1 > pafC2 && obj1->level > obj2->level))
             return true;
     }
@@ -2864,10 +3219,8 @@ bool spec_elemental_king(CHAR_DATA *king) {
                 king->mana -= cost;
                 summ = create_mobile(get_mob_index(summon));
                 char_to_room(summ, king->in_room);
-                send_to_room("A shining globe appears and help arrives!\n\r",
-                             king->in_room);
-                do_say(king,
-                       "Show the mortals the true power of the elements.");
+                send_to_room("A shining globe appears and help arrives!\n\r", king->in_room);
+                do_say(king, "Show the mortals the true power of the elements.");
                 do_rescue(summ, "king");
                 multi_hit(king, victim, TYPE_UNDEFINED);
                 return true;
@@ -2888,15 +3241,16 @@ bool spec_elemental_king(CHAR_DATA *king) {
 
     if (use_sn > 0) {
         say_spell(king, use_sn);
-        (*skill_table[use_sn].spell_fun)(use_sn, king->level, king, victim,
+        (*skill_table[use_sn].spell_fun)(use_sn,
+                                         king->level,
+                                         king,
+                                         victim,
                                          TARGET_CHAR);
         return true;
     }
 
     if (king->hit < king->max_hit / 4) {
-        do_say(
-            king,
-            "Follow me mortal, to the realm of the Spirit King.  If you dare.");
+        do_say(king, "Follow me mortal, to the realm of the Spirit King.  If you dare.");
         segment = create_object(get_obj_index(VNUM_FIRE_SEGMENT), 0, false);
         send_to_room("A small piece of gold falls from the King's grasp as he "
                      "suddenly disappears!\n\r",
@@ -2919,12 +3273,10 @@ bool spec_elemental_fire(CHAR_DATA *ch) {
 	   If there is, attach whoever he's fighting, if anyone. */
     if ((victim = ch->fighting) == NULL) {
         for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room) {
-            if (IS_NPC(vch) && (vch->pIndexData->vnum == MOB_VNUM_KING_FIRE ||
-                                vch->spec_fun == spec_elemental_fire ||
+            if (IS_NPC(vch) && (vch->pIndexData->vnum == MOB_VNUM_KING_FIRE || vch->spec_fun == spec_elemental_fire ||
                                 vch->spec_fun == spec_breath_fire)) {
                 if ((victim = vch->fighting) != NULL &&
-                    (victim->spec_fun != spec_elemental_fire &&
-                     victim->spec_fun != spec_breath_fire)) {
+                    (victim->spec_fun != spec_elemental_fire && victim->spec_fun != spec_breath_fire)) {
                     do_say(ch, ch->pIndexData->spec_words[2]);
                     multi_hit(ch, victim, TYPE_UNDEFINED);
                     return true;
@@ -2957,8 +3309,7 @@ bool spec_elemental_fire(CHAR_DATA *ch) {
                 ch->mana -= cost;
                 summ = create_mobile(get_mob_index(summon));
                 char_to_room(summ, ch->in_room);
-                send_to_room("A shining globe appears and help arrives!\n\r",
-                             ch->in_room);
+                send_to_room("A shining globe appears and help arrives!\n\r", ch->in_room);
                 do_say(ch, ch->pIndexData->spec_words[0]);
                 /* Always rescue the king to prevent animated corpses
 			   from getting rescued and having summoned attack king
@@ -3014,8 +3365,7 @@ bool spec_elemental_water(CHAR_DATA *ch) {
                 ch->mana -= cost;
                 summ = create_mobile(get_mob_index(summon));
                 char_to_room(summ, ch->in_room);
-                send_to_room("A shining globe appears and help arrives!\n\r",
-                             ch->in_room);
+                send_to_room("A shining globe appears and help arrives!\n\r", ch->in_room);
                 do_say(ch, ch->pIndexData->spec_words[0]);
                 /* Always rescue the king to prevent animated corpses
 			   from getting rescued and having summoned attack king
@@ -3034,7 +3384,10 @@ bool spec_elemental_water(CHAR_DATA *ch) {
 
     if (use_sn > 0) {
         say_spell(ch, use_sn);
-        (*skill_table[use_sn].spell_fun)(use_sn, ch->level, ch, victim,
+        (*skill_table[use_sn].spell_fun)(use_sn,
+                                         ch->level,
+                                         ch,
+                                         victim,
                                          TARGET_CHAR);
         return true;
     }
@@ -3050,9 +3403,7 @@ bool spec_elemental_water_king(CHAR_DATA *king) {
     OBJ_DATA *segment;
 
     if (king->hit < king->max_hit / 4) {
-        do_say(
-            king,
-            "Follow me mortal, to the realm of the Spirit King.  If you dare.");
+        do_say(king, "Follow me mortal, to the realm of the Spirit King.  If you dare.");
         segment = create_object(get_obj_index(VNUM_WATER_SEGMENT), 0, false);
         send_to_room("A small piece of gold falls from the King's grasp as he "
                      "suddenly disappears!\n\r",
@@ -3070,7 +3421,10 @@ bool spec_elemental_water_king(CHAR_DATA *king) {
     else if (count > 1) {
         sn6 = skill_lookup("tsunami");
         say_spell(king, sn6);
-        (*skill_table[sn6].spell_fun)(sn6, king->level, king, victim,
+        (*skill_table[sn6].spell_fun)(sn6,
+                                      king->level,
+                                      king,
+                                      victim,
                                       TARGET_CHAR);
         return true;
     } else {
@@ -3084,20 +3438,25 @@ bool spec_elemental_water_king(CHAR_DATA *king) {
 
         if (!is_room_affected(king->in_room, gsn_wall_ice)) {
             say_spell(king, sn5);
-            (*skill_table[sn5].spell_fun)(sn5, king->level, king, victim,
+            (*skill_table[sn5].spell_fun)(sn5,
+                                          king->level,
+                                          king,
+                                          victim,
                                           TARGET_CHAR);
             return true;
         }
 
         if (!is_affected(victim, gsn_hydrophilia)) {
             say_spell(king, sn1);
-            (*skill_table[sn1].spell_fun)(sn1, king->level, king, victim,
+            (*skill_table[sn1].spell_fun)(sn1,
+                                          king->level,
+                                          king,
+                                          victim,
                                           TARGET_CHAR);
             return true;
         }
 
-        if (king->hit <= king->max_hit * 3 / 4 &&
-            king->hit > king->max_hit / 4) {
+        if (king->hit <= king->max_hit * 3 / 4 && king->hit > king->max_hit / 4) {
 
             percent = number_percent();
 
@@ -3106,28 +3465,34 @@ bool spec_elemental_water_king(CHAR_DATA *king) {
                     king->mana -= cost;
                     summ = create_mobile(get_mob_index(summon));
                     char_to_room(summ, king->in_room);
-                    send_to_room(
-                        "A shining globe appears and help arrives!\n\r",
-                        king->in_room);
-                    do_say(king,
-                           "Show the mortals the true power of the elements.");
+                    send_to_room("A shining globe appears and help arrives!\n\r", king->in_room);
+                    do_say(king, "Show the mortals the true power of the elements.");
                     do_rescue(summ, "king");
                     multi_hit(king, victim, TYPE_UNDEFINED);
                     return true;
                 }
             } else if (percent <= 60 && !is_affected(victim, sn2)) {
                 say_spell(king, sn4);
-                (*skill_table[sn4].spell_fun)(sn4, king->level, king, victim,
+                (*skill_table[sn4].spell_fun)(sn4,
+                                              king->level,
+                                              king,
+                                              victim,
                                               TARGET_CHAR);
                 return true;
             } else if (percent <= 80) {
                 say_spell(king, sn3);
-                (*skill_table[sn3].spell_fun)(sn3, king->level, king, victim,
+                (*skill_table[sn3].spell_fun)(sn3,
+                                              king->level,
+                                              king,
+                                              victim,
                                               TARGET_CHAR);
                 return true;
             } else if (percent <= 90) {
                 say_spell(king, sn2);
-                (*skill_table[sn2].spell_fun)(sn2, king->level, king, victim,
+                (*skill_table[sn2].spell_fun)(sn2,
+                                              king->level,
+                                              king,
+                                              victim,
                                               TARGET_CHAR);
                 return true;
             } else
@@ -3147,9 +3512,19 @@ void log_quest_detail(char *buf, int quest) {
     else
         sprintf(wizbuf, "Quest %d: %s", quest, buf);
     if (quest == QUEST_BOUNTY_KILL || quest == QUEST_BOUNTY_CLAIM)
-        wiznet(wizbuf, NULL, NULL, WIZ_SHADEBOUNTY, 0, 0);
+        wiznet(wizbuf,
+               NULL,
+               NULL,
+               WIZ_SHADEBOUNTY,
+               0,
+               0);
     else
-        wiznet(wizbuf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+        wiznet(wizbuf,
+               NULL,
+               NULL,
+               WIZ_DEITYFAVOR,
+               0,
+               0);
     if (!fp) // Opened earlier
         return;
     strtime = ctime(&current_time);
@@ -3170,8 +3545,7 @@ bool poison_eater_handler(CHAR_DATA *creature, CHAR_DATA *ch, OBJ_DATA *obj) {
     if (!can_see_obj(creature, obj) || obj->item_type != ITEM_FOOD)
         food = false;
 
-    if (food && obj->pIndexData->vnum >= OBJ_VNUM_TORN_HEART &&
-        obj->pIndexData->vnum <= OBJ_VNUM_BRAINS) {
+    if (food && obj->pIndexData->vnum >= OBJ_VNUM_TORN_HEART && obj->pIndexData->vnum <= OBJ_VNUM_BRAINS) {
         if (obj->timer == 0) { // Not edible
             preserved = true;
         } else if (obj->value[3] != 0) { // Poisoned
@@ -3186,53 +3560,105 @@ bool poison_eater_handler(CHAR_DATA *creature, CHAR_DATA *ch, OBJ_DATA *obj) {
     if (!edible) { // Give it back
         if (!food)
             act("A look of distaste crosses $n's face. That is not food!",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         else if (preserved)
             act("A look of distaste crosses $n's face. The food is not fresh!",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         else // Not poisoned is the last edible failure
             act("A look of distaste crosses $n's face. The food is too "
                 "healthy!",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
 
         obj_from_char(obj);
         obj_to_char(obj, ch);
-        act("$n gives $p to $N.", creature, obj, ch, TO_NOTVICT, false);
-        act("$n gives you $p.", creature, obj, ch, TO_VICT, false);
-        act("You give $p to $N.", creature, obj, ch, TO_CHAR, false);
+        act("$n gives $p to $N.",
+            creature,
+            obj,
+            ch,
+            TO_NOTVICT,
+            false);
+        act("$n gives you $p.",
+            creature,
+            obj,
+            ch,
+            TO_VICT,
+            false);
+        act("You give $p to $N.",
+            creature,
+            obj,
+            ch,
+            TO_CHAR,
+            false);
 
         return edible;
     }
 
-    act("$n messily consumes $p and smiles happily at you.", creature, obj, ch,
-        TO_VICT, false);
-    act("$n messily consumes $p and smiles happily at $N.", creature, obj, ch,
-        TO_NOTVICT, false);
-    act("You messily consume $p and smile happily at $N.", creature, obj, ch,
-        TO_CHAR, false);
+    act("$n messily consumes $p and smiles happily at you.",
+        creature,
+        obj,
+        ch,
+        TO_VICT,
+        false);
+    act("$n messily consumes $p and smiles happily at $N.",
+        creature,
+        obj,
+        ch,
+        TO_NOTVICT,
+        false);
+    act("You messily consume $p and smile happily at $N.",
+        creature,
+        obj,
+        ch,
+        TO_CHAR,
+        false);
     sliver = create_object(get_obj_index(OBJ_VNUM_TINYFAVOR), 0, false);
     sliver->timer = 110; // Slightly longer than two last
     obj_to_char(sliver, ch);
-    act("$n spits something from $s cheek into $s hand.", creature, NULL, NULL,
-        TO_ROOM, false);
-    act("$n gives you a sliver from a crystal.", creature, NULL, ch, TO_VICT,
+    act("$n spits something from $s cheek into $s hand.",
+        creature,
+        NULL,
+        NULL,
+        TO_ROOM,
         false);
-    act("$n gives you a sliver from a crystal.", creature, NULL, ch, TO_NOTVICT,
+    act("$n gives you a sliver from a crystal.",
+        creature,
+        NULL,
+        ch,
+        TO_VICT,
         false);
-    act("You give $N a sliver from a crystal.", creature, NULL, ch, TO_CHAR,
+    act("$n gives you a sliver from a crystal.",
+        creature,
+        NULL,
+        ch,
+        TO_NOTVICT,
+        false);
+    act("You give $N a sliver from a crystal.",
+        creature,
+        NULL,
+        ch,
+        TO_CHAR,
         false);
 
-    if (!IS_NPC(ch) &&
-        (ch->pcdata->debit_level > 0 || ch->level > 5 ||
-         ch->exp > (exp_per_level(ch, ch->pcdata->points) * (ch->level + 1)))) {
+    if (!IS_NPC(ch) && (ch->pcdata->debit_level > 0 || ch->level > 5 ||
+                        ch->exp > (exp_per_level(ch, ch->pcdata->points) * (ch->level + 1)))) {
         char buf[256];
-        sprintf(buf, "%s fed the poison eater a %s for 0 xp.", ch->name,
-                obj->name);
+        sprintf(buf, "%s fed the poison eater a %s for 0 xp.", ch->name, obj->name);
         log_quest_detail(buf, TASK_POISON_EATER);
     } else { // Only reward a player that can get xp
         char buf[256];
-        sprintf(buf, "%s fed the poison eater a %s for 200 xp.", ch->name,
-                obj->name);
+        sprintf(buf, "%s fed the poison eater a %s for 200 xp.", ch->name, obj->name);
         log_quest_detail(buf, TASK_POISON_EATER);
         gain_exp(ch, 200);
         send_to_char("You receive 200 experience points!\n\r", ch);
@@ -3243,8 +3669,7 @@ bool poison_eater_handler(CHAR_DATA *creature, CHAR_DATA *ch, OBJ_DATA *obj) {
 }
 
 bool check_rainbow_move(CHAR_DATA *creature, int dir) {
-    if (!creature->in_room->exit[dir] ||
-        !creature->in_room->exit[dir]->u1.to_room ||
+    if (!creature->in_room->exit[dir] || !creature->in_room->exit[dir]->u1.to_room ||
         IS_SET(creature->in_room->exit[dir]->exit_info, EX_CLOSED) ||
         creature->in_room->exit[dir]->u1.to_room->area != rainbow_area ||
         creature->in_room->exit[dir]->u1.to_room == creature->in_room)
@@ -3256,7 +3681,12 @@ bool spec_rainbow(CHAR_DATA *creature) {
     CHAR_DATA *nearby, *partner = NULL, *player = NULL;
     int need_move = -2;
     if (!rainbow) {
-        act("$n fades away.", creature, NULL, NULL, TO_ROOM, false);
+        act("$n fades away.",
+            creature,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         extract_char(creature, true);
         return true;
     }
@@ -3266,8 +3696,7 @@ bool spec_rainbow(CHAR_DATA *creature) {
         stop_fighting(creature, true);
         creature->hit = creature->max_hit; /* Rainbows don't get hurt */
     }
-    for (nearby = creature->in_room->people; nearby;
-         nearby = nearby->next_in_room) {
+    for (nearby = creature->in_room->people; nearby; nearby = nearby->next_in_room) {
         if (nearby == creature)
             continue;
         if (!IS_NPC(nearby)) { /* FLEE! */
@@ -3290,19 +3719,16 @@ bool spec_rainbow(CHAR_DATA *creature) {
                 gold = UMAX(50, gold * (current_time - rainbow_found) / 39600);
             pot = create_money(gold, 0);
             if (gold > 700) {
-                clear_string(&pot->description,
-                             "A large pot of gold shines here.");
+                clear_string(&pot->description, "A large pot of gold shines here.");
                 clear_string(&pot->name, "large pot gold");
             } else if (gold > 300) {
                 clear_string(&pot->description, "A pot of gold shines here.");
                 clear_string(&pot->name, "pot gold");
             } else if (gold > 100) {
-                clear_string(&pot->description,
-                             "A small pot of gold shines here.");
+                clear_string(&pot->description, "A small pot of gold shines here.");
                 clear_string(&pot->name, "small pot gold");
             } else {
-                clear_string(&pot->description,
-                             "A tiny pot of gold shines here.");
+                clear_string(&pot->description, "A tiny pot of gold shines here.");
                 clear_string(&pot->name, "tiny pot gold");
             }
             obj_to_room(pot, creature->in_room);
@@ -3328,16 +3754,30 @@ bool spec_rainbow(CHAR_DATA *creature) {
                             "It's so beautiful.");
                 break;
             }
-            act(buf, creature, NULL, NULL, TO_ROOM, false);
+            act(buf,
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             act("As the {rr{Ra{Yi{Gn{Cb{Bo{Mw{x fades, a pot of gold shimmers "
                 "into view.",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             extract_char(creature, true);
             extract_char(partner, true);
             rainbow_found = current_time;
             rainbow = 0;
             sprintf(buf, "The rainbow was completed by %s.", player->name);
-            wiznet(buf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+            wiznet(buf,
+                   NULL,
+                   NULL,
+                   WIZ_DEITYFAVOR,
+                   0,
+                   0);
         }
         return true;
     }
@@ -3346,8 +3786,7 @@ bool spec_rainbow(CHAR_DATA *creature) {
         ROOM_INDEX_DATA *dest;
         int i, count = 0;
         if (rainbow > 0)
-            rainbow =
-                -45; /* Half an hour to chase rainbows in circles once you get in the room with one */
+            rainbow = -45; /* Half an hour to chase rainbows in circles once you get in the room with one */
         for (i = 0; i < 6; i++) {
             if (i == need_move || !check_rainbow_move(creature, i))
                 continue;
@@ -3369,13 +3808,27 @@ bool spec_rainbow(CHAR_DATA *creature) {
         }
         dest = creature->in_room->exit[i]->u1.to_room;
         sprintf(buf, "$n shifts away %s.", dir_name[i]);
-        act(buf, creature, NULL, NULL, TO_ROOM, false);
+        act(buf,
+            creature,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         char_from_room(creature);
         char_to_room(creature, dest);
-        act("$n bathes you with its light.", creature, NULL, NULL, TO_ROOM,
+        act("$n bathes you with its light.",
+            creature,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
         sprintf(buf, "The rainbow is being chased by %s.", player->name);
-        wiznet(buf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+        wiznet(buf,
+               NULL,
+               NULL,
+               WIZ_DEITYFAVOR,
+               0,
+               0);
     }
     return true;
 }
@@ -3395,15 +3848,27 @@ bool spec_poison_eater(CHAR_DATA *creature) {
         switch (number_range(1, 3)) {
         case 1:
             act("$n looks around for fresh, poisonous body parts to consume.",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             break;
         case 2:
             act("$n snuffles around the room, clearly looking for something.",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             break;
         case 3:
             act("$n drools a bit.  The globs sizzle when they hit the ground.",
-                creature, NULL, NULL, TO_ROOM, false);
+                creature,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             break;
         }
         /* Check if there's any guts or poison flagged bits that have not been cryo'ed */
@@ -3411,8 +3876,12 @@ bool spec_poison_eater(CHAR_DATA *creature) {
             obj_next = obj->next_content;
             if (poison_eater_handler(creature, NULL,
                                      obj)) { // Pick it up and consume it
-                act("$n picks up and messily consumes $p.", creature, obj, NULL,
-                    TO_ROOM, false);
+                act("$n picks up and messily consumes $p.",
+                    creature,
+                    obj,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 extract_obj(obj);
                 break; // Only eat one per time, regardless of how many are in the room
             }
@@ -3438,8 +3907,7 @@ bool spec_poison_eater(CHAR_DATA *creature) {
 
                     if (pExit == NULL || IS_SET(pExit->exit_info, EX_CLOSED))
                         continue;
-                    if (IS_SET(pExit->u1.to_room->room_flags,
-                               ROOM_NEWBIES_ONLY)) {
+                    if (IS_SET(pExit->u1.to_room->room_flags, ROOM_NEWBIES_ONLY)) {
                         count--;
                         if (count <= 0)
                             break;
@@ -3455,8 +3923,7 @@ bool spec_poison_eater(CHAR_DATA *creature) {
 }
 
 /* A function to use for any quest based kill (Rather than kill through damage) */
-bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
-                   bool deathcry, int bodypart, int quest) {
+bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand, bool deathcry, int bodypart, int quest) {
     int i;
     char *msg;
     char log_buf[256], buf[256];
@@ -3470,7 +3937,12 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
     sprintf(buf, "%s quest killed by %s.", victim->name, killer->name);
     log_quest_detail(buf, quest);
 
-    act("$n is {RDEAD{x!!", victim, 0, 0, TO_ROOM, false);
+    act("$n is {RDEAD{x!!",
+        victim,
+        0,
+        0,
+        TO_ROOM,
+        false);
     send_to_char("You have been {RKILLED{x!!\n\r\n\r", victim);
 
     stop_fighting(victim, true);
@@ -3486,10 +3958,15 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
         for (door = 0; door <= 5; door++) {
             EXIT_DATA *pexit;
 
-            if ((pexit = was_in_room->exit[door]) != NULL &&
-                pexit->u1.to_room != NULL && pexit->u1.to_room != was_in_room) {
+            if ((pexit = was_in_room->exit[door]) != NULL && pexit->u1.to_room != NULL &&
+                pexit->u1.to_room != was_in_room) {
                 victim->in_room = pexit->u1.to_room;
-                act(msg, victim, NULL, NULL, TO_ROOM, false);
+                act(msg,
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
         }
 
@@ -3498,11 +3975,17 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
     /* Wound transfer death code removed here, quest kills don't currently trigger it */
 
     if (IS_NPC(victim)) {
-        sprintf(log_buf, "%s got quest killed by %s at %s [room %d]",
-                (IS_NPC(victim) ? victim->short_descr : victim->name),
+        sprintf(log_buf,
+                "%s got quest killed by %s at %s [room %d]", (IS_NPC(victim) ? victim->short_descr : victim->name),
                 (IS_NPC(killer) ? killer->short_descr : killer->name),
-                victim->in_room->name, victim->in_room->vnum);
-        wiznet(log_buf, NULL, NULL, WIZ_MOBDEATHS, 0, 0);
+                victim->in_room->name,
+                victim->in_room->vnum);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_MOBDEATHS,
+               0,
+               0);
         make_corpse(victim, killer);
         victim->pIndexData->killed++;
         kill_table[URANGE(0, victim->level, MAX_LEVEL - 1)].killed++;
@@ -3510,9 +3993,7 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
         return true;
     }
 
-    if (!ignorewithstand &&
-        IS_SET(victim->affected_by,
-               AFF_WITHSTAND_DEATH)) { /* They withstood this death */
+    if (!ignorewithstand && IS_SET(victim->affected_by, AFF_WITHSTAND_DEATH)) { /* They withstood this death */
         victim->position = POS_STANDING;
         while (victim->flash_affected)
             flash_affect_remove(victim, victim->flash_affected, APPLY_BOTH);
@@ -3523,18 +4004,19 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
         if (victim->pcdata && victim->pcdata->clan_info)
             victim->pcdata->clan_info->lost_merit = 0;
 
-        victim->affected_by =
-            victim->affected_by | race_table[victim->race].aff;
+        victim->affected_by = victim->affected_by | race_table[victim->race].aff;
         victim->hit = victim->max_hit / 8;
         stop_fighting(victim, true);
-        act("$n twitches a bit then stands up.", victim, NULL, NULL, TO_ROOM,
+        act("$n twitches a bit then stands up.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
-        send_to_char("A chilling wave passes over as you withstand death.\n\r",
-                     victim);
+        send_to_char("A chilling wave passes over as you withstand death.\n\r", victim);
         WAIT_STATE(victim, 4);
         if (victim->pcdata->deity_trial_timer > 0) {
-            sprintf(buf, "%s allows you to continue in your trial.\n\r",
-                    deity_table[victim->pcdata->deity].pname);
+            sprintf(buf, "%s allows you to continue in your trial.\n\r", deity_table[victim->pcdata->deity].pname);
             send_to_char(buf, victim);
         }
 
@@ -3570,7 +4052,12 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
                 vnum = OBJ_VNUM_BRAINS;
                 break;
             }
-            act(msg, victim, NULL, NULL, TO_ROOM, false);
+            act(msg,
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             if (vnum != 0) {
                 OBJ_DATA *obj;
                 char *name;
@@ -3601,32 +4088,44 @@ bool do_quest_kill(CHAR_DATA *victim, CHAR_DATA *killer, bool ignorewithstand,
             }
         }
 
-        sprintf(log_buf, "%s got quest killed by %s at %s [room %d]",
-                (IS_NPC(victim) ? victim->short_descr : victim->name),
+        sprintf(log_buf,
+                "%s got quest killed by %s at %s [room %d]", (IS_NPC(victim) ? victim->short_descr : victim->name),
                 (IS_NPC(killer) ? killer->short_descr : killer->name),
-                victim->in_room->name, victim->in_room->vnum);
-        wiznet(log_buf, NULL, NULL, WIZ_DEATHS, 0, 0);
+                victim->in_room->name,
+                victim->in_room->vnum);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_DEATHS,
+               0,
+               0);
         if (!is_clan(victim))
-            pnet("$N died.", victim, NULL, PNET_DEATHS, 0, 0);
+            pnet("$N died.",
+                 victim,
+                 NULL,
+                 PNET_DEATHS,
+                 0,
+                 0);
         if (victim->pcdata->deity_trial_timer > 0) {
             victim->pcdata->deity_trial_timer = 0;
-            sprintf(buf, "You have failed your trial from %s.\n\r",
-                    deity_table[victim->pcdata->deity].pname);
+            sprintf(buf, "You have failed your trial from %s.\n\r", deity_table[victim->pcdata->deity].pname);
             send_to_char(buf, victim);
             log_deity_favor(victim, killer, DEITY_TRIAL_FAIL_DEATH);
         }
         if (IS_SET(victim->in_room->room_flags, ROOM_NODIE) ||
-            (victim->clan == nonclan_lookup("smurf") ||
-             victim->clan == nonclan_lookup("smurf"))) {
-            act("$n disintegrates into dust.", victim, NULL, NULL, TO_ROOM,
+            (victim->clan == nonclan_lookup("smurf") || victim->clan == nonclan_lookup("smurf"))) {
+            act("$n disintegrates into dust.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
                 false);
             char_from_room(victim);
             clear_mount(victim);
             if (IS_SET(victim->act, PLR_DWEEB))
                 char_to_room(victim, get_room_index(ROOM_VNUM_ALTAR));
             else
-                char_to_room(victim,
-                             get_room_index(clan_table[victim->clan].hall));
+                char_to_room(victim, get_room_index(clan_table[victim->clan].hall));
         } else {
             make_corpse(victim, killer);
             extract_char(victim, false);
@@ -3664,20 +4163,27 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
     ROOM_INDEX_DATA *pRoomIndex;
     switch (update) {
     case QSTEP_MOVE:
-        act("$n shrugs and begins to run in place, fading as $e goes.", mime,
-            NULL, NULL, TO_ROOM, false);
+        act("$n shrugs and begins to run in place, fading as $e goes.",
+            mime,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         stop_fighting(mime, true); // Just in case
         pRoomIndex = get_random_room(mime);
         char_from_room(mime);
         char_to_room(mime, pRoomIndex);
         mime->zone = NULL; // Clear the zone, no wandering home
-        act("$n fades into the room, running in place.", mime, NULL, NULL,
-            TO_ROOM, false);
+        act("$n fades into the room, running in place.",
+            mime,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         if (mime->qchar != NULL) {
             mime->qchar->pcdata->quest_count =
-                UMAX(0, mime->qchar->pcdata->quest_count -
-                            1); // No longer interested in this player
-            mime->qchar = NULL; // Reset mime values
+                UMAX(0, mime->qchar->pcdata->quest_count - 1); // No longer interested in this player
+            mime->qchar = NULL;                                // Reset mime values
         }
         mime->qnum = 0;
         mime->qnum2 = 0;
@@ -3688,44 +4194,56 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
             int wins_needed = mime->qchar->level / 5;
             if (mime->qnum < 0) {
                 mime->qnum = 0;
-                sprintf(buf, "%s has accepted the mime duel!",
-                        mime->qchar->name);
-                wiznet(buf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+                sprintf(buf, "%s has accepted the mime duel!", mime->qchar->name);
+                wiznet(buf,
+                       NULL,
+                       NULL,
+                       WIZ_DEITYFAVOR,
+                       0,
+                       0);
             }
-            if (mime->qnum / 16 >=
-                wins_needed) { // They have won enough - 1 per every 5 levels, 11 at 51
+            if (mime->qnum / 16 >= wins_needed) { // They have won enough - 1 per every 5 levels, 11 at 51
                 mime->qchar->pcdata->quest_wins[QUEST_MIME]++;
-                if (wins_needed <
-                    10) { // XP reward + a little gold, higher chance of winning a "jackpot" bonus
+                if (wins_needed < 10) { // XP reward + a little gold, higher chance of winning a "jackpot" bonus
                     // Reward a little more gold and no xp if they already qualify for level
                     int gold = 0;
                     int xp = 0;
-                    if (number_percent() <
-                        28 + mime->qchar->pcdata->quest_wins[QUEST_MIME] *
-                                 2) // Base 30%
+                    if (number_percent() < 28 + mime->qchar->pcdata->quest_wins[QUEST_MIME] * 2) // Base 30%
                     { // Clearing the counter often also means you can't build the counter much for the cone before you can earn the cone
-                        mime->qchar->pcdata->quest_wins[QUEST_MIME] =
-                            0; // Clear the counter
+                        mime->qchar->pcdata->quest_wins[QUEST_MIME] = 0; // Clear the counter
                         xp = 200;
-                        gold = UMAX(
-                            5, wins_needed * 5 +
-                                   number_range(wins_needed, wins_needed * 4));
+                        gold = UMAX(5, wins_needed * 5 + number_range(wins_needed, wins_needed * 4));
                         act("$n makes a deep bow before you then hands you "
                             "some coins.",
-                            mime, NULL, mime->qchar, TO_VICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_VICT,
+                            false);
                         act("$n makes a deep bow before $N then hands $M some "
                             "coins.",
-                            mime, NULL, mime->qchar, TO_NOTVICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_NOTVICT,
+                            false);
                     } else {
                         xp = 100;
-                        gold = UMAX(3, wins_needed * 4 +
-                                           number_range(0, wins_needed * 3));
+                        gold = UMAX(3, wins_needed * 4 + number_range(0, wins_needed * 3));
                         act("$n bows in recognition of your victory then hands "
                             "you some coins.",
-                            mime, NULL, mime->qchar, TO_VICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_VICT,
+                            false);
                         act("$n bows in recognition of $N's victory then hands "
                             "$M some coins.",
-                            mime, NULL, mime->qchar, TO_NOTVICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_NOTVICT,
+                            false);
                     }
                     if ((mime->qchar->pcdata->debit_level > 0) ||
                         (mime->qchar->exp >
@@ -3734,70 +4252,78 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
                              (mime->qchar->level +
                               1))) { // Already qualified, don't let someone store a bunch of levels from this
                         xp = 0;
-                        gold +=
-                            wins_needed * 3; // Averages less than a 51 still.
+                        gold += wins_needed * 3; // Averages less than a 51 still.
                     }
                     if (xp > 0) {
                         gain_exp(mime->qchar, xp);
-                        sprintf(buf, "You receive %d experience points!\n\r",
-                                xp);
+                        sprintf(buf, "You receive %d experience points!\n\r", xp);
                         send_to_char(buf, mime->qchar);
                     }
-                    send_to_char("You have gained some skill!\n\r",
-                                 mime->qchar);
+                    send_to_char("You have gained some skill!\n\r", mime->qchar);
                     mime->qchar->skill_points++;
                     mime->qchar->gold += gold;
-                    sprintf(buf, "%s won insane mime for %d gold and %d xp",
-                            mime->qchar->name, gold, xp);
+                    sprintf(buf,
+                            "%s won insane mime for %d gold and %d xp",
+                            mime->qchar->name,
+                            gold,
+                            xp);
                     log_quest_detail(buf, QUEST_MIME);
                 } else { // A diamond, low but increasing chance of winning cone of silence
-                    if (number_percent() <
-                        (mime->qchar->pcdata->quest_wins[QUEST_MIME] - 1) /
-                            4) { // First 4 you have no chance, then 1% next 10, 2% next 10, etc.
+                    if (number_percent() < (mime->qchar->pcdata->quest_wins[QUEST_MIME] - 1) /
+                                               4) { // First 4 you have no chance, then 1% next 10, 2% next 10, etc.
                         // After 40 mime victories you have nearly a 50% chance to have earned this, should be doable
                         // Win cone of silence!
                         mime->qchar->pcdata->quest_wins[QUEST_MIME] =
                             0; // Clear this counter, you start fresh for earning it again
                         act("$n grabs an invisible bag, then pulls a crumpled "
                             "scroll out of it.",
-                            mime, NULL, NULL, TO_ROOM, false);
+                            mime,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         act("$n's shoulders slump in defeat as $e hands you a "
                             "crumpled scroll.",
-                            mime, NULL, mime->qchar, TO_VICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_VICT,
+                            false);
                         act("$n's shoulders slump in defeat as $e hands $N a "
                             "crumpled scroll.",
-                            mime, NULL, mime->qchar, TO_NOTVICT, false);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_NOTVICT,
+                            false);
                         //						act("$n's shoulders slump in utter defeat as $e hands you a jewelled shard.", mime, NULL, mime->qchar, TO_VICT, false);
                         //						act("$n's shoulders slump in utter defeat as $e hands $N a jewelled shard.", mime, NULL, mime->qchar, TO_NOTVICT, false);
-                        obj_to_char(create_object(
-                                        get_obj_index(OBJ_VNUM_SCROLL_SILENCE),
-                                        0, false),
-                                    mime->qchar);
-                        sprintf(buf, "%s won insane mime for shard.",
-                                mime->qchar->name);
+                        obj_to_char(create_object(get_obj_index(OBJ_VNUM_SCROLL_SILENCE), 0, false), mime->qchar);
+                        sprintf(buf, "%s won insane mime for shard.", mime->qchar->name);
                         log_quest_detail(buf, QUEST_MIME);
                     } else { // Just a diamond - not bad anyway
                         act("$n bows in recognition of your victory and hands "
                             "you a diamond.",
-                            mime, NULL, mime->qchar, TO_VICT, false);
-                        act("$n bows before $N and hands $M a diamond.", mime,
-                            NULL, mime->qchar, TO_NOTVICT, false);
-                        obj_to_char(
-                            create_object(get_obj_index(OBJ_VNUM_DIAMOND), 0,
-                                          false),
-                            mime->qchar);
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_VICT,
+                            false);
+                        act("$n bows before $N and hands $M a diamond.",
+                            mime,
+                            NULL,
+                            mime->qchar,
+                            TO_NOTVICT,
+                            false);
+                        obj_to_char(create_object(get_obj_index(OBJ_VNUM_DIAMOND), 0, false), mime->qchar);
                         if (mime->qchar->level < LEVEL_HERO) {
                             gain_exp(mime->qchar, 100);
-                            send_to_char(
-                                "You receive 100 experience points!\n\r",
-                                mime->qchar);
+                            send_to_char("You receive 100 experience points!\n\r", mime->qchar);
                         }
-                        sprintf(buf, "%s won insane mime for a diamond.",
-                                mime->qchar->name);
+                        sprintf(buf, "%s won insane mime for a diamond.", mime->qchar->name);
                         log_quest_detail(buf, QUEST_MIME);
                     }
-                    send_to_char("You have gained some skill!\n\r",
-                                 mime->qchar);
+                    send_to_char("You have gained some skill!\n\r", mime->qchar);
                     if (mime->qchar->level < LEVEL_HERO)
                         mime->qchar->skill_points++;
                     else
@@ -3805,17 +4331,24 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
                 }
                 act("$n makes a wiping motion in the air, vanishing as $s hand "
                     "passes!",
-                    mime, NULL, NULL, TO_ROOM, false);
+                    mime,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 stop_fighting(mime, true); // Just in case
                 pRoomIndex = get_random_room(mime);
                 char_from_room(mime);
                 char_to_room(mime, pRoomIndex);
                 act("$n appears in the room as $e wipes away invisible dirt.",
-                    mime, NULL, NULL, TO_ROOM, false);
+                    mime,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 mime->qchar->pcdata->quest_count =
-                    UMAX(0, mime->qchar->pcdata->quest_count -
-                                1); // No longer interested in this player
-                mime->qchar = NULL; // Reset mime values
+                    UMAX(0, mime->qchar->pcdata->quest_count - 1); // No longer interested in this player
+                mime->qchar = NULL;                                // Reset mime values
                 mime->qnum = 0;
                 mime->qnum2 = 0;
             } else { // Next social
@@ -3833,54 +4366,80 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
                                         QSTEP_MOVE); // Abort!
                     return;
                 }
-                act(social_table[i].others_found, mime, NULL, mime->qchar,
-                    TO_NOTVICT, false);
-                act(social_table[i].char_found, mime, NULL, mime->qchar,
-                    TO_CHAR, false);
-                act(social_table[i].vict_found, mime, NULL, mime->qchar,
-                    TO_VICT, false);
+                act(social_table[i].others_found,
+                    mime,
+                    NULL,
+                    mime->qchar,
+                    TO_NOTVICT,
+                    false);
+                act(social_table[i].char_found,
+                    mime,
+                    NULL,
+                    mime->qchar,
+                    TO_CHAR,
+                    false);
+                act(social_table[i].vict_found,
+                    mime,
+                    NULL,
+                    mime->qchar,
+                    TO_VICT,
+                    false);
 
-                mime->qnum = (mime->qnum & 496) +
-                             16; // Strip out 1-15 (Supports up to 30 socials)
-                mime->qnum2 = i; // The social to respond to
+                mime->qnum = (mime->qnum & 496) + 16; // Strip out 1-15 (Supports up to 30 socials)
+                mime->qnum2 = i;                      // The social to respond to
             }
         }
         break;
     case QSTEP_LOSE:
         /* Hide the exact base number */
-        i = number_range(mime->qchar->level + 1,
-                         mime->qchar->level * 3 / 2 + 2);
-        act("$n grins in triumph and shoves $s hands towards you!", mime, NULL,
-            mime->qchar, TO_VICT, false);
-        act("$n grins in triumph and shoves $s hands towards $N!", mime, NULL,
-            mime->qchar, TO_NOTVICT, false);
-        if (mime->qchar->hit >
-            i) { // Leave them at enough hp so remort burn probably won't kill them
+        i = number_range(mime->qchar->level + 1, mime->qchar->level * 3 / 2 + 2);
+        act("$n grins in triumph and shoves $s hands towards you!",
+            mime,
+            NULL,
+            mime->qchar,
+            TO_VICT,
+            false);
+        act("$n grins in triumph and shoves $s hands towards $N!",
+            mime,
+            NULL,
+            mime->qchar,
+            TO_NOTVICT,
+            false);
+        if (mime->qchar->hit > i) { // Leave them at enough hp so remort burn probably won't kill them
             send_to_char("The world {Yshatters{x around you, shards "
                          "{Rcutting{x into you as they fly past!\n\r",
                          mime->qchar);
             if (mime->qchar->hit - i > mime->qchar->max_hit / 4)
                 send_to_char("That really did {YHURT{x!\n\r", mime->qchar);
-            if (i < mime->qchar->max_hit / 4 &&
-                !IS_SET(mime->qchar->comm, COMM_SILENCE)) {
+            if (i < mime->qchar->max_hit / 4 && !IS_SET(mime->qchar->comm, COMM_SILENCE)) {
                 send_to_char("You sure are {RBLEEDING{x!\n\r", mime->qchar);
             }
             mime->qchar->hit = i;
         } else // No damage dealt, different message
             send_to_char("The world {Yshatters{x around you!\n\r", mime->qchar);
         send_to_char("\n\r", mime->qchar);
-        sprintf(buf, "%s failed insane mime at step %d on %s.",
-                mime->qchar->name, mime->qnum / 16,
+        sprintf(buf,
+                "%s failed insane mime at step %d on %s.",
+                mime->qchar->name,
+                mime->qnum / 16,
                 social_table[mime->qnum2].name);
         log_quest_detail(buf, QUEST_MIME);
-        act("$n {Wvanishes{x abruptly!", mime->qchar, NULL, NULL, TO_ROOM,
+        act("$n {Wvanishes{x abruptly!",
+            mime->qchar,
+            NULL,
+            NULL,
+            TO_ROOM,
             false);
         pRoomIndex = get_random_room(mime->qchar);
         char_from_room(mime->qchar);
         char_to_room(mime->qchar, pRoomIndex);
         clear_mount(mime->qchar);
-        act("$n suddenly appears in the room!", mime->qchar, NULL, NULL,
-            TO_ROOM, false);
+        act("$n suddenly appears in the room!",
+            mime->qchar,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         do_look(mime->qchar, "auto");
         break;
     case QSTEP_QUIT:
@@ -3890,9 +4449,8 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
     case QSTEP_NPC_DEAD:
         if (mime->qchar) { // Clear the values if he's doing anything
             mime->qchar->pcdata->quest_count =
-                UMAX(0, mime->qchar->pcdata->quest_count -
-                            1); // No longer interested in this player
-            mime->qchar = NULL; // Reset mime values
+                UMAX(0, mime->qchar->pcdata->quest_count - 1); // No longer interested in this player
+            mime->qchar = NULL;                                // Reset mime values
             mime->qnum = 0;
             mime->qnum2 = 0;
         }
@@ -3901,8 +4459,7 @@ void insane_mime_handler(CHAR_DATA *mime, CHAR_DATA *target, int update) {
 }
 
 /* Separate function to save doubling up this list */
-void quest_handler_function(CHAR_DATA *quest_npc, CHAR_DATA *ch, OBJ_DATA *obj,
-                            int quest, int update) {
+void quest_handler_function(CHAR_DATA *quest_npc, CHAR_DATA *ch, OBJ_DATA *obj, int quest, int update) {
     switch (quest) {
     case TASK_POISON_EATER:
         poison_eater_handler(quest_npc, ch, obj);
@@ -3929,18 +4486,20 @@ int get_quest_vnum(CHAR_DATA *quest_npc) {
 
 /* Ensure that all the quest handler functions can be accessed through here */
 /* Passes on only the variables that each function needs */
-void quest_handler(CHAR_DATA *quest_npc, CHAR_DATA *ch, OBJ_DATA *obj,
-                   int quest, int update) {
+void quest_handler(CHAR_DATA *quest_npc, CHAR_DATA *ch, OBJ_DATA *obj, int quest, int update) {
     CHAR_DATA *qnext = NULL;
-    if (update == QSTEP_QUIT &&
-        quest_npc == NULL) { // All of them -- if NPC is NULL, find each.
+    if (update == QSTEP_QUIT && quest_npc == NULL) { // All of them -- if NPC is NULL, find each.
         if (ch == NULL || IS_NPC(ch) || ch->pcdata->quest_count <= 0)
             return; // Shouldn't have been called
         for (quest_npc = char_list; quest_npc != NULL; quest_npc = qnext) {
             qnext = quest_npc->next;
             if (IS_NPC(quest_npc) && quest_npc->in_room != NULL) {
                 if ((quest = get_quest_vnum(quest_npc)) != QUEST_UNKNOWN)
-                    quest_handler_function(quest_npc, ch, obj, quest, update);
+                    quest_handler_function(quest_npc,
+                                           ch,
+                                           obj,
+                                           quest,
+                                           update);
             }
         }
         return;
@@ -3954,7 +4513,10 @@ void quest_handler(CHAR_DATA *quest_npc, CHAR_DATA *ch, OBJ_DATA *obj,
             return; // Couldn't find it
         }
     }
-    quest_handler_function(quest_npc, ch, obj, quest,
+    quest_handler_function(quest_npc,
+                           ch,
+                           obj,
+                           quest,
                            update); // Pass it straight through
 }
 
@@ -3968,47 +4530,67 @@ bool spec_insane_mime(CHAR_DATA *mime) {
     ROOM_INDEX_DATA *pRoomIndex;
     int i;
     bool teleport = false;
-    if (mime->qchar &&
-        mime->qchar->in_room !=
-            mime->in_room) { // The target left, get bored and bug out
+    if (mime->qchar && mime->qchar->in_room != mime->in_room) { // The target left, get bored and bug out
         teleport = true;
         if (mime->qnum > 0) {
-            sprintf(buf, "%s failed insane mime by leaving at step %d on %s.",
-                    mime->qchar->name, mime->qnum / 16,
+            sprintf(buf,
+                    "%s failed insane mime by leaving at step %d on %s.",
+                    mime->qchar->name,
+                    mime->qnum / 16,
                     social_table[mime->qnum2].name);
             log_quest_detail(buf, QUEST_MIME);
         }
     } else if (mime->qchar && mime->qnum > 0 && mime->qchar->fighting) {
         teleport = true;
-        if (mime->qchar->fighting ==
-            mime) { // The mime-dueller attacked the mime.  Kill them.
-            act("$n glares at $N and draws $s hand across $s throat!", mime,
-                NULL, mime->qchar, TO_NOTVICT, false);
-            act("$n glares at you and draws $s hand across $s throat!", mime,
-                NULL, mime->qchar, TO_VICT, false);
+        if (mime->qchar->fighting == mime) { // The mime-dueller attacked the mime.  Kill them.
+            act("$n glares at $N and draws $s hand across $s throat!",
+                mime,
+                NULL,
+                mime->qchar,
+                TO_NOTVICT,
+                false);
+            act("$n glares at you and draws $s hand across $s throat!",
+                mime,
+                NULL,
+                mime->qchar,
+                TO_VICT,
+                false);
             act("$n looks shocked as a {Rcrimson{x line traces across $s neck.",
-                mime->qchar, NULL, NULL, TO_ROOM, false);
-            send_to_char(
-                "You feel a {Rblazing pain{x shoot through your neck!\n\r",
-                mime->qchar);
-            do_quest_kill(mime->qchar, mime, false, false, PART_HEAD,
+                mime->qchar,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            send_to_char("You feel a {Rblazing pain{x shoot through your neck!\n\r", mime->qchar);
+            do_quest_kill(mime->qchar,
+                          mime,
+                          false,
+                          false,
+                          PART_HEAD,
                           QUEST_MIME);
         }
         { // Someone interrupted the duel with combat
             act("$n looks insulted.\n\r$n quickly acts out a box shrinking "
                 "around $mself and {Wvanishes{x!\n\r",
-                mime, NULL, NULL, TO_ROOM, false);
+                mime,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             stop_fighting(mime, true);
             pRoomIndex = get_random_room(mime);
             char_from_room(mime);
             char_to_room(mime, pRoomIndex);
             act("A pair of hands fade in and push away invisible walls.\n\r$n "
                 "appears in the room!",
-                mime, NULL, NULL, TO_ROOM, false);
+                mime,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             mime->qchar->pcdata->quest_count =
-                UMAX(0, mime->qchar->pcdata->quest_count -
-                            1); // No longer interested in this player
-            mime->qchar = NULL; // Reset mime values
+                UMAX(0, mime->qchar->pcdata->quest_count - 1); // No longer interested in this player
+            mime->qchar = NULL;                                // Reset mime values
             mime->qnum = 0;
             mime->qnum2 = 0;
             return true;
@@ -4018,8 +4600,12 @@ bool spec_insane_mime(CHAR_DATA *mime) {
         if (mime->qchar == NULL)
             teleport = true; // Don't let others break a duel
         mime->hit = mime->max_hit;
-        act("$n looks annoyed and flicks $s fingers in a shooing motion.", mime,
-            NULL, NULL, TO_ROOM, false);
+        act("$n looks annoyed and flicks $s fingers in a shooing motion.",
+            mime,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         for (target = mime->in_room->people; target != NULL; target = t_next) {
             t_next = target->next_in_room;
             if (target == mime || target->fighting != mime)
@@ -4027,23 +4613,30 @@ bool spec_insane_mime(CHAR_DATA *mime) {
             /* Someone is in combat with the mime, teleport them. There is no way to avoid being teleported. */
             stop_fighting(target, true);
             send_to_char("You have been teleported!\n\r\n\r", target);
-            act("$n {Wvanishes{x!", target, NULL, NULL, TO_ROOM, false);
+            act("$n {Wvanishes{x!",
+                target,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             pRoomIndex = get_random_room(target);
             char_from_room(target);
             char_to_room(target, pRoomIndex);
             clear_mount(target);
-            act("$n slowly fades into existence.", target, NULL, NULL, TO_ROOM,
+            act("$n slowly fades into existence.",
+                target,
+                NULL,
+                NULL,
+                TO_ROOM,
                 false);
             do_look(target, "auto");
         }
     }
     if (!teleport) {
         if (mime->qchar == NULL) {
-            if (number_range(1, 5) ==
-                1) {   // Check if there's a valid target in the room
-                i = 0; // Count of players
-                for (target = mime->in_room->people; target != NULL;
-                     target = target->next_in_room) {
+            if (number_range(1, 5) == 1) { // Check if there's a valid target in the room
+                i = 0;                     // Count of players
+                for (target = mime->in_room->people; target != NULL; target = target->next_in_room) {
                     if (IS_NPC(target) || IS_IMMORTAL(target))
                         continue;
                     i++;
@@ -4051,8 +4644,7 @@ bool spec_insane_mime(CHAR_DATA *mime) {
                 if (i > 1)
                     i = number_range(1, i);
                 if (i != 0) { // Select a target
-                    for (target = mime->in_room->people; target != NULL;
-                         target = target->next_in_room) {
+                    for (target = mime->in_room->people; target != NULL; target = target->next_in_room) {
                         if (IS_NPC(target) || IS_IMMORTAL(target))
                             continue;
                         i--;
@@ -4061,96 +4653,142 @@ bool spec_insane_mime(CHAR_DATA *mime) {
                     }
                     if (target) { // We have a player target now
                         for (i = 0; i < social_count; i++) {
-                            if ('b' == social_table[i].name[0] &&
-                                str_prefix("bow", social_table[i].name))
+                            if ('b' == social_table[i].name[0] && str_prefix("bow", social_table[i].name))
                                 break;
                         }
                         if (i == social_count) { // Failed to find a social
-                            bug("spec_insane_mime: Failed to find bow social",
-                                0);
+                            bug("spec_insane_mime: Failed to find bow social", 0);
                             return true;
                         }
-                        act(social_table[i].others_found, mime, NULL, target,
-                            TO_NOTVICT, false);
-                        act(social_table[i].char_found, mime, NULL, target,
-                            TO_CHAR, false);
-                        act(social_table[i].vict_found, mime, NULL, target,
-                            TO_VICT, false);
+                        act(social_table[i].others_found,
+                            mime,
+                            NULL,
+                            target,
+                            TO_NOTVICT,
+                            false);
+                        act(social_table[i].char_found,
+                            mime,
+                            NULL,
+                            target,
+                            TO_CHAR,
+                            false);
+                        act(social_table[i].vict_found,
+                            mime,
+                            NULL,
+                            target,
+                            TO_VICT,
+                            false);
 
-                        mime->qnum =
-                            -1; // Begin waiting - initial one is negative
+                        mime->qnum = -1; // Begin waiting - initial one is negative
                         mime->qnum2 = i; // The social to respond to
                         mime->qchar = target;
                         mime->qchar->pcdata->quest_count++;
-                        sprintf(buf, "%s has been challenged to a mime duel.",
-                                mime->qchar->name);
-                        wiznet(buf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+                        sprintf(buf, "%s has been challenged to a mime duel.", mime->qchar->name);
+                        wiznet(buf,
+                               NULL,
+                               NULL,
+                               WIZ_DEITYFAVOR,
+                               0,
+                               0);
                     }
                 }
             } else if (number_range(1, 40) == 1) { // Randomly bored.
 
-                for (target = mime->in_room->people; target != NULL;
-                     target = target->next_in_room) {
+                for (target = mime->in_room->people; target != NULL; target = target->next_in_room) {
                     if (IS_NPC(target) || IS_IMMORTAL(target))
                         continue;
                     break;
                 }
-                if (target ==
-                    NULL) // Teleport if nobody is in the room, else wait to challenge them then teleport
+                if (target == NULL) // Teleport if nobody is in the room, else wait to challenge them then teleport
                     teleport = true;
             } else if (number_percent() < 50) {
                 switch (number_range(1, 9)) {
                 case 1:
                     act("$n is trapped in an invisible box! Panic flashes in "
                         "$s eyes.",
-                        mime, NULL, NULL, TO_ROOM, false);
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 2:
                     act("$n wipes down some non-existant windows very "
                         "carefully.",
-                        mime, NULL, NULL, TO_ROOM, false);
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 3:
                     act("$n opens an invisible door, steps through it, turns, "
                         "and locks it.",
-                        mime, NULL, NULL, TO_ROOM, false);
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 4:
-                    act("$n smiles with exaggerated pleasure.", mime, NULL,
-                        NULL, TO_ROOM, false);
+                    act("$n smiles with exaggerated pleasure.",
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 5:
-                    act("$n melodramatically collapses in despair.", mime, NULL,
-                        NULL, TO_ROOM, false);
+                    act("$n melodramatically collapses in despair.",
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 6:
-                    act("$n twitches a bit.", mime, NULL, NULL, TO_ROOM, false);
+                    act("$n twitches a bit.",
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 7:
                     act("$n sets up an invisible easel and paints nothing.",
-                        mime, NULL, NULL, TO_ROOM, false);
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 8:
-                    act("$n strikes a pose and holds it a while.", mime, NULL,
-                        NULL, TO_ROOM, false);
+                    act("$n strikes a pose and holds it a while.",
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 case 9:
                     act("$n peers around intently, looking very suspicious.",
-                        mime, NULL, NULL, TO_ROOM, false);
+                        mime,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
                 }
             }
         } else {
             if (mime->qnum < 0) {
                 mime->qnum--;
-                if (mime->qnum <
-                    -5) // He's out of here, target didn't react in time
+                if (mime->qnum < -5) // He's out of here, target didn't react in time
                     teleport = true;
             } else {
                 mime->qnum++;
-                if ((mime->qnum & 15) >
-                    2) // Mask to 15 for convenience - Do NOT go above 15, it counts by 16's
-                { // Lost the duel due to timeout
+                if ((mime->qnum & 15) > 2) // Mask to 15 for convenience - Do NOT go above 15, it counts by 16's
+                {                          // Lost the duel due to timeout
                     insane_mime_handler(mime, mime->qchar, QSTEP_LOSE);
                     teleport = true;
                 }
@@ -4177,15 +4815,19 @@ bool check_guardian_target(CHAR_DATA *guardian, CHAR_DATA *target) {
 
 void do_guardian_attack(CHAR_DATA *guardian) {
     CHAR_DATA *target;
-    for (target = guardian->in_room->people; target;
-         target = target->next_in_room) {
+    for (target = guardian->in_room->people; target; target = target->next_in_room) {
         if (IS_NPC(target) || !check_guardian_target(guardian, target))
             continue;
         if (can_see(guardian->qchar, target, false))
             break;
     }
     if (target) {
-        act("$n screams and attacks!", guardian, NULL, NULL, TO_ROOM, false);
+        act("$n screams and attacks!",
+            guardian,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         multi_hit(guardian, target, TYPE_UNDEFINED);
     }
 }
@@ -4198,36 +4840,44 @@ bool spec_clan_guardian(CHAR_DATA *guardian) {
         return false;
     if (!guardian->qchar) {
         act("$n flares and vanishes as $e is released from service!\n\r",
-            guardian, NULL, NULL, TO_ROOM, false);
+            guardian,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         extract_char(guardian, true);
         return true;
     }
     if (!guardian->master && IS_SET(guardian->qnum, GUARDIAN_FOLLOW)) {
         guardian->master = guardian->qchar;
         if (guardian->in_room == guardian->qchar->in_room)
-            act("$N now follows you.", guardian->qchar, NULL, guardian, TO_CHAR,
+            act("$N now follows you.",
+                guardian->qchar,
+                NULL,
+                guardian,
+                TO_CHAR,
                 false);
     }
     if (guardian->fighting) /* No special AI once it's fighting */
         return false;       /* It can use any standard actions it has */
     if (IS_SET(guardian->qnum, GUARDIAN_PEACE))
-        return true; /* Not doing anything */
-    if (IS_SET(
-            guardian->qnum,
-            GUARDIAN_ASSIST)) { /* No movement check, can do an attack check */
+        return true;                               /* Not doing anything */
+    if (IS_SET(guardian->qnum, GUARDIAN_ASSIST)) { /* No movement check, can do an attack check */
         if (guardian->in_room == guardian->qchar->in_room) {
-            if (guardian->qchar->fighting &&
-                check_guardian_target(guardian, guardian->qchar->fighting)) {
-                act("$n screams and attacks!", guardian, NULL, NULL, TO_ROOM,
+            if (guardian->qchar->fighting && check_guardian_target(guardian, guardian->qchar->fighting)) {
+                act("$n screams and attacks!",
+                    guardian,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
                     false);
                 multi_hit(guardian, guardian->qchar->fighting, TYPE_UNDEFINED);
             }
         }
         return true;
     }
-    if (IS_SET(
-            guardian->qnum,
-            GUARDIAN_ATTACK)) { /* Look for a target.  This is based on if its owner can see the target. */
+    if (IS_SET(guardian->qnum,
+               GUARDIAN_ATTACK)) { /* Look for a target.  This is based on if its owner can see the target. */
         do_guardian_attack(guardian);
     }
     return true;
@@ -4252,13 +4902,27 @@ void bounty_admin_claim(CHAR_DATA *ch, CHAR_DATA *shade, OBJ_DATA *obj) {
         return;
     }
     if (IS_NPC(ch)) {
-        send_to_char("It is not interested in receiving that from you.\n\r",
-                     ch);
+        send_to_char("It is not interested in receiving that from you.\n\r", ch);
         return;
     }
-    act("$n gives $p to $N.", ch, obj, shade, TO_NOTVICT, false);
-    act("$n gives you $p.", ch, obj, shade, TO_VICT, false);
-    act("You give $p to $N.", ch, obj, shade, TO_CHAR, false);
+    act("$n gives $p to $N.",
+        ch,
+        obj,
+        shade,
+        TO_NOTVICT,
+        false);
+    act("$n gives you $p.",
+        ch,
+        obj,
+        shade,
+        TO_VICT,
+        false);
+    act("You give $p to $N.",
+        ch,
+        obj,
+        shade,
+        TO_CHAR,
+        false);
     send_to_char("The man {gwhispers{x to you, 'Good job.  Here is the reward "
                  "you were promised.'\n\r",
                  ch);
@@ -4300,29 +4964,57 @@ void bounty_admin_claim(CHAR_DATA *ch, CHAR_DATA *shade, OBJ_DATA *obj) {
     if (IS_SET(obj->value[3], BOUNTY_AWARD_STONE))
         gold += 100; // Flat bonus for completing an exceptional
 
-    sprintf(buf, "You receive %d gold and %d skill point%s\n\r", gold, sp,
+    sprintf(buf,
+            "You receive %d gold and %d skill point%s\n\r",
+            gold,
+            sp,
             sp == 1 ? "." : "s.");
     ch->gold += gold;
     ch->skill_points += sp;
     send_to_char(buf, ch);
     if (IS_SET(obj->value[3], BOUNTY_AWARD_STONE)) {
-        OBJ_DATA *stone =
-            create_object(get_obj_index(OBJ_VNUM_SHADE_STONE), 35, false);
+        OBJ_DATA *stone = create_object(get_obj_index(OBJ_VNUM_SHADE_STONE), 35, false);
         send_to_char("'That's an exceptional bounty. Accept this as well, it "
                      "is valued among us.'\n\r",
                      ch);
-        act("$n gives you $p.", shade, stone, ch, TO_VICT, false);
-        obj_to_char(stone, ch);
-        act("A dark shadow passes briefly over $n.", ch, NULL, NULL, TO_ROOM,
+        act("$n gives you $p.",
+            shade,
+            stone,
+            ch,
+            TO_VICT,
             false);
-        sprintf(buf, "%s completed big bounty! %d sp, %d gold. (%d %d %d %d)",
-                ch->name, sp, gold, obj->value[0], obj->value[1], obj->value[2],
+        obj_to_char(stone, ch);
+        act("A dark shadow passes briefly over $n.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        sprintf(buf,
+                "%s completed big bounty! %d sp, %d gold. (%d %d %d %d)",
+                ch->name,
+                sp,
+                gold,
+                obj->value[0],
+                obj->value[1],
+                obj->value[2],
                 obj->value[4]); // value[3] is already covered by big bounty
         log_quest_detail(buf, QUEST_BOUNTY_CLAIM);
     } else {
-        act("A shadow passes briefly over $n.", ch, NULL, NULL, TO_ROOM, false);
-        sprintf(buf, "%s completed bounty! %d sp, %d gold. (%d %d %d %d)",
-                ch->name, sp, gold, obj->value[0], obj->value[1], obj->value[2],
+        act("A shadow passes briefly over $n.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        sprintf(buf,
+                "%s completed bounty! %d sp, %d gold. (%d %d %d %d)",
+                ch->name,
+                sp,
+                gold,
+                obj->value[0],
+                obj->value[1],
+                obj->value[2],
                 obj->value[4]); // value[3] is already covered by big bounty
         log_quest_detail(buf, QUEST_BOUNTY_CLAIM);
     }
@@ -4339,9 +5031,7 @@ void bounty_admin_claim(CHAR_DATA *ch, CHAR_DATA *shade, OBJ_DATA *obj) {
         send_to_char("\n\rA voice {gwhispers{x, 'Good work, but you must "
                      "perform a few more services\n\r",
                      ch);
-        send_to_char(
-            "  for us if you would convince us of your true sincerity.'\n\r",
-            ch);
+        send_to_char("  for us if you would convince us of your true sincerity.'\n\r", ch);
     } else if (ch->pcdata->quest_wins[QUEST_BOUNTY_CLAIM] == 6) {
         send_to_char("\n\rA voice {gwhispers{x, 'You have served us well, so "
                      "we grant you this boon:\n\r",
@@ -4370,8 +5060,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
     OBJ_INDEX_DATA *item = NULL;
     if (bounty_vnum < 0) {
         if (IS_IMMORTAL(ch)) {
-            send_to_char(
-                "Sorry there seems to be a problem with the bounty.\n\r", ch);
+            send_to_char("Sorry there seems to be a problem with the bounty.\n\r", ch);
             return;
         }
         return;
@@ -4426,16 +5115,13 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
         }
         switch (bounty_timer) {
         case -1:
-            send_to_char("  The reports should be coming in anytime now.'\n\r",
-                         ch);
+            send_to_char("  The reports should be coming in anytime now.'\n\r", ch);
             break;
         case -2:
-            send_to_char("  I expect I will get a report fairly soon.'\n\r",
-                         ch);
+            send_to_char("  I expect I will get a report fairly soon.'\n\r", ch);
             break;
         case -3:
-            send_to_char(
-                "  It's not been long enough to expect an answer.'\n\r", ch);
+            send_to_char("  It's not been long enough to expect an answer.'\n\r", ch);
             break;
         case -4:
             send_to_char("  There may be a bit of a wait still, the scouts "
@@ -4443,8 +5129,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
                          ch);
             break;
         default:
-            send_to_char("  They just left so it will be a little while.'\n\r",
-                         ch);
+            send_to_char("  They just left so it will be a little while.'\n\r", ch);
             break;
         }
         return;
@@ -4493,8 +5178,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
     //23, 45, 78 are the break-timers for an hour, only using 23/78 at this point
     //30 is the 2/3rds break-timer for half an hour
     if (bounty_timer >= 30 && bounty_type >= BOUNTY_ITEM_NAME &&
-        (bounty_downgrade ||
-         !IS_IMMORTAL(ch))) { // Reward lowered, extra tip added
+        (bounty_downgrade || !IS_IMMORTAL(ch))) { // Reward lowered, extra tip added
         bounty_downgrade = true;
         switch (bounty_desc % 3) {
         case 0:
@@ -4514,26 +5198,22 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
             break;
         }
         if (bounty_type == BOUNTY_MOB_DESC)
-            sprintf(buf, "The creature is called {W%s{x\n\r",
-                    pMobIndex->short_descr);
+            sprintf(buf, "The creature is called {W%s{x\n\r", pMobIndex->short_descr);
         else if (bounty_type == BOUNTY_ITEM_DESC)
-            sprintf(buf, "The item worn by the creature was seen: {W%s{x\n\r",
-                    item->short_descr);
+            sprintf(buf, "The item worn by the creature was seen: {W%s{x\n\r", item->short_descr);
         else // if(bounty_type == BOUNTY_ROOM_DESC)
             sprintf(buf, "The creature was spotted in {W%s{x\n\r", room->name);
         send_to_char(buf, ch);
     } else {
         switch (bounty_type) {
         default:
-            sprintf(buf, "The creature is called {W%s{x\n\r",
-                    pMobIndex->short_descr);
+            sprintf(buf, "The creature is called {W%s{x\n\r", pMobIndex->short_descr);
             break;
         case BOUNTY_ROOM_NAME:
             sprintf(buf, "The creature was spotted in {W%s{x\n\r", room->name);
             break;
         case BOUNTY_ITEM_NAME:
-            sprintf(buf, "Only an item was spotted on the creature: {W%s{x\n\r",
-                    item->short_descr);
+            sprintf(buf, "Only an item was spotted on the creature: {W%s{x\n\r", item->short_descr);
             break;
         case BOUNTY_MOB_DESC:
             send_to_char("We didn't get a close enough look to identify it, "
@@ -4584,8 +5264,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
         }
     }
     if (bounty_timer >= 40)
-        send_to_char(
-            "{DHurry{x! You are almost out of time on this bounty!'\n\r", ch);
+        send_to_char("{DHurry{x! You are almost out of time on this bounty!'\n\r", ch);
     else {
         if (just_started) {
             if (IS_IMMORTAL(ch))
@@ -4609,8 +5288,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
                              ch);
                 break;
             case 2:
-                send_to_char(
-                    "Kill it for us then you may claim your reward.'\n\r", ch);
+                send_to_char("Kill it for us then you may claim your reward.'\n\r", ch);
                 break;
             case 3:
                 send_to_char("Bring proof that you have eliminated it and I "
@@ -4623,8 +5301,7 @@ void describe_mob_bounty(CHAR_DATA *ch, CHAR_DATA *teller, bool just_started) {
                              ch);
                 break;
             case 5:
-                send_to_char(
-                    "Eliminate it swiftly and you will be rewarded.'\n\r", ch);
+                send_to_char("Eliminate it swiftly and you will be rewarded.'\n\r", ch);
                 break;
             case 6:
                 send_to_char("You will be suitably rewarded but you must kill "
@@ -4653,8 +5330,7 @@ bool is_shaded(CHAR_DATA *shade) {
         return false;
     if (is_affected(shade, gsn_light_blast))
         return false;
-    return (IS_SET(shade->affected_by_ext, AFF_EXT_SHADED) &&
-            IS_SET(shade->in_room->room_affects, RAFF_SHADED));
+    return (IS_SET(shade->affected_by_ext, AFF_EXT_SHADED) && IS_SET(shade->in_room->room_affects, RAFF_SHADED));
 }
 
 void shade_room(CHAR_DATA *shade) {
@@ -4671,7 +5347,11 @@ void shade_room(CHAR_DATA *shade) {
     }
     if (!raf) { // Not shaded yet, display the startup message
         act("Total {DDARKNESS{x explodes from $n and all light vanishes!\n\r",
-            shade, NULL, NULL, TO_ROOM, false);
+            shade,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("You fill the room with {DDARKNESS{x!\n\r", shade);
     }
     //Always apply the affect so if the other one dies it stays shaded properly
@@ -4691,14 +5371,17 @@ void remove_shaded_room(CHAR_DATA *shade) {
     for (raf = shade->in_room->affected; raf != NULL; raf = raf->next) {
         if (raf->type == gsn_shaded_room && raf->caster_id == shade->id) {
             if (skill_table[raf->type].msg_off) {
-                for (raf_sec = shade->in_room->affected; raf_sec != NULL;
-                     raf_sec = raf_sec->next) {
+                for (raf_sec = shade->in_room->affected; raf_sec != NULL; raf_sec = raf_sec->next) {
                     if (raf_sec->type == gsn_shaded_room && raf_sec != raf)
                         break; // A second source of it, don't display the end message
                 }
                 if (!raf_sec)
-                    act(skill_table[raf->type].msg_off, shade, NULL, NULL,
-                        TO_ALL, false);
+                    act(skill_table[raf->type].msg_off,
+                        shade,
+                        NULL,
+                        NULL,
+                        TO_ALL,
+                        false);
             }
             raffect_remove(shade->in_room, raf);
             break;
@@ -4725,9 +5408,7 @@ bool spec_shade_major(CHAR_DATA *shade) {
     }
     if (is_shaded(shade)) {
         // Automatically regens in the shadow
-        shade->hit =
-            UMIN(shade->hit + number_range(shade->level, shade->level * 2),
-                 shade->max_hit);
+        shade->hit = UMIN(shade->hit + number_range(shade->level, shade->level * 2), shade->max_hit);
         shade_room(shade); // Renew it
     } else if (!is_affected(shade, gsn_light_blast))
         shade_room(shade);
@@ -4735,8 +5416,7 @@ bool spec_shade_major(CHAR_DATA *shade) {
         vch_next = vch->next;
         if (vch->fighting == shade) {
             if (IS_NPC(vch)) {
-                if (IS_AFFECTED(vch, AFF_CHARM) &&
-                    (!vch->master || vch->master->pet != vch))
+                if (IS_AFFECTED(vch, AFF_CHARM) && (!vch->master || vch->master->pet != vch))
                     mob_targets++;
             }
         }
@@ -4746,8 +5426,7 @@ bool spec_shade_major(CHAR_DATA *shade) {
             vch_next = vch->next;
             if (vch->fighting == shade) {
                 if (IS_NPC(vch)) {
-                    if (IS_AFFECTED(vch, AFF_CHARM) &&
-                        (!vch->master || vch->master->pet != vch)) {
+                    if (IS_AFFECTED(vch, AFF_CHARM) && (!vch->master || vch->master->pet != vch)) {
                         mob_targets--;
                         if (mob_targets == 0)
                             break;
@@ -4757,15 +5436,22 @@ bool spec_shade_major(CHAR_DATA *shade) {
         }
         if (vch) // Whisper to this target
         {
-            act("Sibilant {Dwhispers{x fill the room, focusing on $n.", vch,
-                NULL, NULL, TO_ROOM, false);
+            act("Sibilant {Dwhispers{x fill the room, focusing on $n.",
+                vch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             if (IS_NPC(vch)) {
-                if (IS_SET(
-                        vch->form,
-                        FORM_UNDEAD)) { // Skellies are overwhelmed by the whispering
+                if (IS_SET(vch->form,
+                           FORM_UNDEAD)) { // Skellies are overwhelmed by the whispering
                     OBJ_DATA *obj, *next_obj;
-                    act("$n twitches violently and crumbles into dust.", vch,
-                        NULL, NULL, TO_ROOM, false);
+                    act("$n twitches violently and crumbles into dust.",
+                        vch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     for (obj = vch->carrying; obj != NULL; obj = next_obj) {
                         next_obj = obj->next_content;
                         obj_from_char(obj);
@@ -4777,15 +5463,22 @@ bool spec_shade_major(CHAR_DATA *shade) {
                     extract_char(vch, true);
                 } else if (!saves_spell(shade->level, vch, DAM_NEUTRAL)) {
                     if (IS_AFFECTED(vch, AFF_CHARM) && vch->master) {
-                        if (vch->master->pet !=
-                            vch) { // Break its charm and turn it against its master
+                        if (vch->master->pet != vch) { // Break its charm and turn it against its master
                             CHAR_DATA *owner = vch->master;
                             act("$n looks around with hate filled eyes, then "
                                 "turns against YOU!",
-                                vch, NULL, owner, TO_VICT, false);
+                                vch,
+                                NULL,
+                                owner,
+                                TO_VICT,
+                                false);
                             act("$n looks around with hate filled eyes, then "
                                 "turns against $N!",
-                                vch, NULL, owner, TO_NOTVICT, false);
+                                vch,
+                                NULL,
+                                owner,
+                                TO_NOTVICT,
+                                false);
                             stop_follower(vch);
                             vch->fighting = owner;
                         }
@@ -4806,8 +5499,7 @@ bool spec_shade_bounty(CHAR_DATA *shade) {
         return false;
     if (shade->qnum2 > 0)
         shade->qnum2--;
-    if (!shade->fighting &&
-        shade->qnum2 <= 0) { // Check if someone is sitting in the room
+    if (!shade->fighting && shade->qnum2 <= 0) { // Check if someone is sitting in the room
         ROOM_INDEX_DATA *sit = get_room_index(ROOM_VNUM_BOUNTY_WATCH);
         if (sit && sit->people) {
             for (target = sit->people; target; target = target->next_in_room) {
@@ -4815,34 +5507,38 @@ bool spec_shade_bounty(CHAR_DATA *shade) {
                     continue;
                 if (target->position != POS_SITTING)
                     continue;
-                if (target->pcdata->quest_wins[QUEST_BOUNTY_CLAIM] >= 6 ||
-                    IS_IMMORTAL(target)) {
+                if (target->pcdata->quest_wins[QUEST_BOUNTY_CLAIM] >= 6 || IS_IMMORTAL(target)) {
                     describe_mob_bounty(target, NULL, just_started);
                     shade->qnum2 = 5;
                 }
             }
         }
     }
-    if (shade->fighting &&
-        !IS_SET(shade->affected_by_ext, AFF_EXT_SHADED)) { // Transform
+    if (shade->fighting && !IS_SET(shade->affected_by_ext, AFF_EXT_SHADED)) { // Transform
         CHAR_DATA *attacker = shade->fighting;
         if (IS_NPC(attacker) && attacker->master)
             attacker = attacker->master;
-        sprintf(buf, "The bounty administrator is being engaged by %s.",
-                attacker->name);
-        wiznet(buf, NULL, NULL, WIZ_DEITYFAVOR, 0, 0);
+        sprintf(buf, "The bounty administrator is being engaged by %s.", attacker->name);
+        wiznet(buf,
+               NULL,
+               NULL,
+               WIZ_DEITYFAVOR,
+               0,
+               0);
         shade->qnum = 0;
         shade->act |= ACT_AGGRESSIVE;
         SET_BIT(shade->affected_by_ext, AFF_EXT_SHADED);
         act("$n hisses, 'You dare!' and erupts into a creature of shadow!",
-            shade, NULL, NULL, TO_ROOM, false);
+            shade,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         clear_string(&shade->name, "large shade");
         clear_string(&shade->short_descr, "a large shade");
-        clear_string(&shade->long_descr,
-                     "A large shade obscures the room in darkness.\n\r");
-        clear_string(&shade->description,
-                     "Try as hard as you can, you can't make out any details "
-                     "among the shadows.\n\r");
+        clear_string(&shade->long_descr, "A large shade obscures the room in darkness.\n\r");
+        clear_string(&shade->description, "Try as hard as you can, you can't make out any details "
+                                          "among the shadows.\n\r");
         spec_shade_major(shade);
         return true;
     }
@@ -4850,9 +5546,8 @@ bool spec_shade_bounty(CHAR_DATA *shade) {
         return true;
     else if (shade->alert)
         return false; // Free it to do other combat-ey things
-    if (IS_SET(
-            shade->affected_by_ext,
-            AFF_EXT_SHADED)) { // Undo the transformation as well as removing all affects on the guy
+    if (IS_SET(shade->affected_by_ext,
+               AFF_EXT_SHADED)) { // Undo the transformation as well as removing all affects on the guy
         AFFECT_DATA *paf, *paf_next;
         shade->qnum = shade->qnum2 = 0;
         shade->hit = shade->max_hit;
@@ -4862,7 +5557,12 @@ bool spec_shade_bounty(CHAR_DATA *shade) {
         clear_string(&shade->short_descr, shade->pIndexData->short_descr);
         clear_string(&shade->long_descr, shade->pIndexData->long_descr);
         clear_string(&shade->description, shade->pIndexData->description);
-        act("$n reforms from the shadows.", shade, NULL, NULL, TO_ROOM, false);
+        act("$n reforms from the shadows.",
+            shade,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         for (paf = shade->affected; paf; paf = paf_next) {
             paf_next = paf->next;
             affect_remove(shade, paf, APPLY_BOTH);
@@ -4873,15 +5573,13 @@ bool spec_shade_bounty(CHAR_DATA *shade) {
         }
     }
     // Check if someone is sitting in the room, randomly tell them about the bounty
-    for (target = shade->in_room->people; target != NULL;
-         target = target->next_in_room) {
+    for (target = shade->in_room->people; target != NULL; target = target->next_in_room) {
         if (IS_NPC(target))
             continue;
         if (target->position != POS_SITTING)
             continue;
         shade->qnum++;
-        if (shade->qnum - 5 >
-            number_percent()) { // Tell anyone sitting -- wait 5 rounds before it can happen
+        if (shade->qnum - 5 > number_percent()) { // Tell anyone sitting -- wait 5 rounds before it can happen
             for (; target; target = target->next_in_room) {
                 if (!IS_NPC(target) && target->position == POS_SITTING)
                     describe_mob_bounty(target, shade, just_started);

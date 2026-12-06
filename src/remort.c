@@ -41,21 +41,17 @@ bool out_of_element(CHAR_DATA *ch) {
     if (time_info.hour < 6 || time_info.hour > 19)
         DARK = true;
 
-    if (LIGHT && IS_SET(ch->act, PLR_VAMP) && !IS_NPC(ch) &&
-        !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
+    if (LIGHT && IS_SET(ch->act, PLR_VAMP) && !IS_NPC(ch) && !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
         return true;
 
-    if (IS_SET(ch->act, PLR_WERE) && DARK && !IS_NPC(ch) &&
-        !IS_SET(ch->in_room->room_flags, ROOM_INDOORS) &&
+    if (IS_SET(ch->act, PLR_WERE) && DARK && !IS_NPC(ch) && !IS_SET(ch->in_room->room_flags, ROOM_INDOORS) &&
         IS_AFFECTED(ch, AFF_MORPH))
         return true;
 
-    if (LIGHT && IS_SET(ch->act, PLR_MUMMY) && !IS_NPC(ch) &&
-        !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
+    if (LIGHT && IS_SET(ch->act, PLR_MUMMY) && !IS_NPC(ch) && !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
         return true;
 
-    if (LIGHT && !IS_NPC(ch) && ch->race == race_lookup("gargoyle") &&
-        !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
+    if (LIGHT && !IS_NPC(ch) && ch->race == race_lookup("gargoyle") && !IS_SET(ch->in_room->room_flags, ROOM_INDOORS))
         return true;
 
     return false;
@@ -74,21 +70,17 @@ void do_remort(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->position != POS_STANDING) {
-        send_to_char("I don't think so, you're too preoccupied to remort.\n\r",
-                     ch);
+        send_to_char("I don't think so, you're too preoccupied to remort.\n\r", ch);
         return;
     }
 
-    if (IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_VAMP) ||
-        IS_SET(ch->act, PLR_MUMMY)) {
+    if (IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_MUMMY)) {
         send_to_char("Nope, can't do it twice.\n\r", ch);
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) ||
-        IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
-        send_to_char("You are not allowed to remort while shapeshifted.\n\r",
-                     ch);
+    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) || IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
+        send_to_char("You are not allowed to remort while shapeshifted.\n\r", ch);
         return;
     }
 
@@ -103,8 +95,7 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (str_cmp(arg, "garou") || str_cmp(arg, "nosferatu") ||
-        str_cmp(arg, "mummy")) {
+    if (str_cmp(arg, "garou") || str_cmp(arg, "nosferatu") || str_cmp(arg, "mummy")) {
         /* strip them down and prepare to be remorted */
         while (ch->flash_affected)
             flash_affect_remove(ch, ch->flash_affected, APPLY_BOTH);
@@ -127,10 +118,8 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         ch->pcdata->trained_move /= 2;
 
         /* Remove buffy kit  and special groups*/
-        if (ch->kit == kit_lookup("buffy") ||
-            ch->kit == kit_lookup("archeologist") ||
-            ch->kit == kit_lookup("lycanthrope hunter") ||
-            ch->kit == kit_lookup("vampyre hunter")) {
+        if (ch->kit == kit_lookup("buffy") || ch->kit == kit_lookup("archeologist") ||
+            ch->kit == kit_lookup("lycanthrope hunter") || ch->kit == kit_lookup("vampyre hunter")) {
             for (i = 0; i < 5; i++) {
                 if (kit_table[ch->kit].skills[i] == NULL) {
                     break;
@@ -167,13 +156,11 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         ch->pcdata->switched = ch->played;
         ch->exp = (25 * (exp_per_level(ch, ch->pcdata->points)));
         for (sn = 0; sn < MAX_SKILL; sn++) {
-            if ((skill_table[sn].name != NULL) &&
-                (ch->pcdata->learned[sn] >= 75))
+            if ((skill_table[sn].name != NULL) && (ch->pcdata->learned[sn] >= 75))
                 ch->pcdata->learned[sn] = 75;
         }
     } else {
-        send_to_char(
-            "You must pick a valid remort, mummy, garou or nosferatu.\n\r", ch);
+        send_to_char("You must pick a valid remort, mummy, garou or nosferatu.\n\r", ch);
         return;
     }
 

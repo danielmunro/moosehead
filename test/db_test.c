@@ -14,13 +14,10 @@ extern char *string_space;
 extern char *top_string;
 
 void test_str_dup_hello_world() {
-    ok(strcmp("hello world", str_dup("hello world")) == 0,
-       "str_dup returns an identical string");
+    ok(strcmp("hello world", str_dup("hello world")) == 0, "str_dup returns an identical string");
 }
 
-void test_str_dup_empty() {
-    ok(strcmp("", str_dup("")) == 0, "str_dup works with empty strings");
-}
+void test_str_dup_empty() { ok(strcmp("", str_dup("")) == 0, "str_dup works with empty strings"); }
 
 static void test_str_dup_null_and_empty_share_empty_string(void) {
     ok(str_dup(NULL) == str_empty && str_dup("") == str_empty,
@@ -31,8 +28,7 @@ static void test_str_dup_allocates_independent_string(void) {
     char source[] = "hello";
     char *copy = str_dup(source);
     source[0] = 'j';
-    ok(strcmp(copy, "hello") == 0,
-       "str_dup copies strings outside the shared arena");
+    ok(strcmp(copy, "hello") == 0, "str_dup copies strings outside the shared arena");
     str_free(copy);
 }
 
@@ -58,8 +54,7 @@ static void test_str_free_leaves_shared_strings_intact(void) {
     str_free(arena);
     str_free(str_empty);
     str_free(NULL);
-    ok(strcmp(arena, "shared string") == 0,
-       "str_free leaves shared and empty strings intact");
+    ok(strcmp(arena, "shared string") == 0, "str_free leaves shared and empty strings intact");
     string_space = old_space;
     top_string = old_top;
 }
@@ -88,8 +83,7 @@ void test_rename_area_restores_absolute_backup() {
             contents[0] = '\0';
         fclose(fp);
     }
-    ok(strcmp(contents, "backup") == 0,
-       "area recovery restores its backup using an absolute path");
+    ok(strcmp(contents, "backup") == 0, "area recovery restores its backup using an absolute path");
     unlink(area);
     unlink(backup);
     unlink(old);
@@ -106,17 +100,14 @@ static bool reader_case(bool eol, int scenario, int expected_status) {
     if (pid == -1)
         return false;
     if (pid == 0) {
-        if (!freopen("/dev/null", "w", stdout) ||
-            !freopen("/dev/null", "w", stderr))
+        if (!freopen("/dev/null", "w", stdout) || !freopen("/dev/null", "w", stderr))
             _exit(2);
         alarm(5);
         const size_t capacity = 4500000;
         string_space = GC_MALLOC(capacity);
         if (!string_space)
             _exit(2);
-        top_string =
-            string_space +
-            (scenario == 2 ? capacity - MAX_STRING_LENGTH - sizeof(char *) : 0);
+        top_string = string_space + (scenario == 2 ? capacity - MAX_STRING_LENGTH - sizeof(char *) : 0);
         fBootDb = false;
         FILE *fp = tmpfile();
         if (!fp)
@@ -132,8 +123,7 @@ static bool reader_case(bool eol, int scenario, int expected_status) {
             fputs(eol ? "h\303\251\n" : "h\303\251~", fp);
         rewind(fp);
         char *result = eol ? fread_string_eol(fp) : fread_string(fp);
-        int result_status =
-            scenario == 3 && result && strcmp(result, "h\303\251") == 0 ? 0 : 2;
+        int result_status = scenario == 3 && result && strcmp(result, "h\303\251") == 0 ? 0 : 2;
         fclose(fp);
         _exit(result_status);
     }
@@ -143,33 +133,22 @@ static bool reader_case(bool eol, int scenario, int expected_status) {
     return WIFEXITED(status) && WEXITSTATUS(status) == expected_status;
 }
 
-void test_fread_string_empty_eof(void) {
-    ok(reader_case(false, 0, 1), "fread_string rejects EOF before a string");
-}
-void test_fread_string_truncated(void) {
-    ok(reader_case(false, 1, 1), "fread_string rejects an unterminated string");
-}
+void test_fread_string_empty_eof(void) { ok(reader_case(false, 0, 1), "fread_string rejects EOF before a string"); }
+void test_fread_string_truncated(void) { ok(reader_case(false, 1, 1), "fread_string rejects an unterminated string"); }
 void test_fread_string_bounds(void) {
-    ok(reader_case(false, 2, 1),
-       "fread_string rejects input that exceeds string space");
+    ok(reader_case(false, 2, 1), "fread_string rejects input that exceeds string space");
 }
-void test_fread_string_unicode(void) {
-    ok(reader_case(false, 3, 0), "fread_string preserves non-ASCII bytes");
-}
+void test_fread_string_unicode(void) { ok(reader_case(false, 3, 0), "fread_string preserves non-ASCII bytes"); }
 void test_fread_string_eol_empty_eof(void) {
     ok(reader_case(true, 0, 1), "fread_string_eol rejects EOF before a string");
 }
 void test_fread_string_eol_truncated(void) {
-    ok(reader_case(true, 1, 1),
-       "fread_string_eol rejects an unterminated line");
+    ok(reader_case(true, 1, 1), "fread_string_eol rejects an unterminated line");
 }
 void test_fread_string_eol_bounds(void) {
-    ok(reader_case(true, 2, 1),
-       "fread_string_eol rejects input that exceeds string space");
+    ok(reader_case(true, 2, 1), "fread_string_eol rejects input that exceeds string space");
 }
-void test_fread_string_eol_unicode(void) {
-    ok(reader_case(true, 3, 0), "fread_string_eol preserves non-ASCII bytes");
-}
+void test_fread_string_eol_unicode(void) { ok(reader_case(true, 3, 0), "fread_string_eol preserves non-ASCII bytes"); }
 
 void test_fread_to_eol_handles_unterminated_line(void) {
     fflush(stdout);
@@ -185,8 +164,7 @@ void test_fread_to_eol_handles_unterminated_line(void) {
         _exit(fgetc(fp) == EOF ? 0 : 1);
     }
     int status = 0;
-    ok(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
-           WEXITSTATUS(status) == 0,
+    ok(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0,
        "fread_to_eol stops at an unterminated end of file");
 }
 

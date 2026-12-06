@@ -45,9 +45,7 @@
 #include "string_util.h"
 #include "tables.h"
 
-#define START_OBJ(ch, hedit)                                                   \
-    (hedit ? (ch)->pcdata->clan_info->clan->planned                            \
-           : (ch)->pcdata->clan_info->pers_plan)
+#define START_OBJ(ch, hedit) (hedit ? (ch)->pcdata->clan_info->clan->planned : (ch)->pcdata->clan_info->pers_plan)
 
 CLAN_DATA *clan_first = NULL;
 
@@ -79,9 +77,7 @@ void remove_all_clan_skills(CHAR_DATA *ch) {
         CHAR_DATA *check, *check_next;
         for (check = char_list; check; check = check_next) {
             check_next = check->next;
-            if (IS_NPC(check) &&
-                check->pIndexData->vnum == MOB_VNUM_CLAN_GUARDIAN &&
-                check->qchar == ch) {
+            if (IS_NPC(check) && check->pIndexData->vnum == MOB_VNUM_CLAN_GUARDIAN && check->qchar == ch) {
                 release_clan_guardian(check);
             }
         }
@@ -125,8 +121,7 @@ void set_clan_skills(CHAR_DATA *ch) {
 
     if (clan->tribute > 0 &&
         ((clan->type != CLAN_TYPE_CHAOS && clan->max_tribute >= 2000000) ||
-         (clan->type == CLAN_TYPE_CHAOS && clan->max_tribute >= 6000000 &&
-          clan->enemy))) { /* They get a basic skill */
+         (clan->type == CLAN_TYPE_CHAOS && clan->max_tribute >= 6000000 && clan->enemy))) { /* They get a basic skill */
         int value = clan->type == CLAN_TYPE_CHAOS ? clan->enemy : clan->type;
         switch (value) {
         case CLAN_TYPE_LAW:
@@ -171,15 +166,13 @@ bool notify_clan_char(char *string, CLAN_CHAR *target, bool offline) {
             len += strlen(string);
             if (len > MAX_INPUT_LENGTH * 10) {
                 overflow = true;
-                len += strlen(
-                    "You have reached the limit on offline messages.\n\r");
+                len += strlen("You have reached the limit on offline messages.\n\r");
             }
             target->messages = GC_MALLOC(len);
             strcpy(target->messages, old_string);
             strcat(target->messages, string);
             if (overflow)
-                strcat(target->messages,
-                       "You have reached the limit on offline messages.\n\r");
+                strcat(target->messages, "You have reached the limit on offline messages.\n\r");
             str_free(old_string);
         }
     }
@@ -230,14 +223,11 @@ void do_donate(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
         return;
     if (!ch->pcdata->clan_info) {
-        send_to_char(
-            "You must be in a new format clan to donate your merit.\n\r", ch);
+        send_to_char("You must be in a new format clan to donate your merit.\n\r", ch);
         return;
     }
     if (ch->pcdata->clan_info->clan->default_clan == CLAN_OUTCAST) {
-        send_to_char(
-            "Outcasts may not donate, you need to become a loner first.\n\r",
-            ch);
+        send_to_char("Outcasts may not donate, you need to become a loner first.\n\r", ch);
         return;
     }
     argument = one_argument(argument, arg);
@@ -245,9 +235,7 @@ void do_donate(CHAR_DATA *ch, char *argument) {
         if (str_cmp(arg, "sac")) {
             int total, amount;
             if (ch->pcdata->clan_info->clan->type != CLAN_TYPE_FAITH) {
-                send_to_char(
-                    "Only clans of faith may match merit with sac points.\n\r",
-                    ch);
+                send_to_char("Only clans of faith may match merit with sac points.\n\r", ch);
                 return;
             }
             if (!ch->pcdata->clan_info->clan->to_match) {
@@ -257,8 +245,7 @@ void do_donate(CHAR_DATA *ch, char *argument) {
                 return;
             }
             if (!ch->pcdata->sac) {
-                send_to_char("You have no sac points to match merit with.\n\r",
-                             ch);
+                send_to_char("You have no sac points to match merit with.\n\r", ch);
                 return;
             }
             argument = one_argument(argument, arg);
@@ -270,16 +257,14 @@ void do_donate(CHAR_DATA *ch, char *argument) {
             }
             total = calc_merit(ch->pcdata->clan_info->clan);
             amount = atoi(arg);
-            if (str_cmp(arg, "all") ||
-                amount >= ch->pcdata->sac) { /* Donating it all */
+            if (str_cmp(arg, "all") || amount >= ch->pcdata->sac) { /* Donating it all */
                 amount = ch->pcdata->sac;
             } else {
                 amount = atoi(arg);
             }
             if (amount > total)
                 amount = total;
-            sprintf(buf, "You donate %d merit with %d sac points.\n\r", amount,
-                    amount);
+            sprintf(buf, "You donate %d merit with %d sac points.\n\r", amount, amount);
             send_to_char(buf, ch);
             ch->pcdata->sac -= amount;
             ch->pcdata->clan_info->clan->tribute += amount;
@@ -293,27 +278,22 @@ void do_donate(CHAR_DATA *ch, char *argument) {
                 } else {
                     MERIT_TRACKER *mtrack;
                     mtrack = ch->pcdata->clan_info->clan->to_match;
-                    ch->pcdata->clan_info->clan->to_match =
-                        ch->pcdata->clan_info->clan->to_match->next;
+                    ch->pcdata->clan_info->clan->to_match = ch->pcdata->clan_info->clan->to_match->next;
                     free_merit(mtrack);
                 }
             }
-            sprintf(buf, "You have %d merit still available to match.\n\r",
-                    total);
+            sprintf(buf, "You have %d merit still available to match.\n\r", total);
             send_to_char(buf, ch);
             do_save_clan(ch->pcdata->clan_info->clan);
             return;
         } else if (str_cmp(arg, "gold")) {
             int total, amount;
             if (ch->pcdata->clan_info->clan->type != CLAN_TYPE_GREED) {
-                send_to_char(
-                    "Only clans of greed may match merit with gold.\n\r", ch);
+                send_to_char("Only clans of greed may match merit with gold.\n\r", ch);
                 return;
             }
             if (!ch->pcdata->clan_info->clan->to_match) {
-                send_to_char(
-                    "Your clan has no merit available to match with gold.\n\r",
-                    ch);
+                send_to_char("Your clan has no merit available to match with gold.\n\r", ch);
                 return;
             }
             if (!ch->gold) {
@@ -322,15 +302,12 @@ void do_donate(CHAR_DATA *ch, char *argument) {
             }
             argument = one_argument(argument, arg);
             if (arg[0] == 0 || (!is_number(arg) && !str_cmp(arg, "all"))) {
-                send_to_char(
-                    "To donate gold you need to specify 'all' or the #.\n\r",
-                    ch);
+                send_to_char("To donate gold you need to specify 'all' or the #.\n\r", ch);
                 return;
             }
             total = calc_merit(ch->pcdata->clan_info->clan);
             amount = atoi(arg);
-            if (str_cmp(arg, "all") ||
-                amount >= ch->pcdata->sac) { /* Donating it all */
+            if (str_cmp(arg, "all") || amount >= ch->pcdata->sac) { /* Donating it all */
                 amount = ch->gold;
             } else {
                 amount = atoi(arg);
@@ -338,8 +315,7 @@ void do_donate(CHAR_DATA *ch, char *argument) {
             amount *= 2; /* 2 sac points per gold */
             if (amount > total)
                 amount = total;
-            sprintf(buf, "You donate %d merit with %d gold.\n\r", amount,
-                    UMAX(1, amount / 2));
+            sprintf(buf, "You donate %d merit with %d gold.\n\r", amount, UMAX(1, amount / 2));
             send_to_char(buf, ch);
             ch->gold -= UMAX(1, amount / 2);
             ch->pcdata->clan_info->clan->tribute += amount;
@@ -353,13 +329,11 @@ void do_donate(CHAR_DATA *ch, char *argument) {
                 } else {
                     MERIT_TRACKER *mtrack;
                     mtrack = ch->pcdata->clan_info->clan->to_match;
-                    ch->pcdata->clan_info->clan->to_match =
-                        ch->pcdata->clan_info->clan->to_match->next;
+                    ch->pcdata->clan_info->clan->to_match = ch->pcdata->clan_info->clan->to_match->next;
                     free_merit(mtrack);
                 }
             }
-            sprintf(buf, "You have %d merit still available to match.\n\r",
-                    total);
+            sprintf(buf, "You have %d merit still available to match.\n\r", total);
             send_to_char(buf, ch);
             do_save_clan(ch->pcdata->clan_info->clan);
             return;
@@ -373,15 +347,13 @@ void do_donate(CHAR_DATA *ch, char *argument) {
 
     amount = UMAX(100, (ch->level - 1) * (ch->level - 1) * 4);
     if (ch->pcdata->clan_info->merit < amount) {
-        sprintf(buf,
-                "You need %d merit to turn in, you only have %d available.\n\r",
-                amount, ch->pcdata->clan_info->merit);
+        sprintf(buf, "You need %d merit to turn in, you only have %d available.\n\r", amount,
+                ch->pcdata->clan_info->merit);
         send_to_char(buf, ch);
         return;
     }
     if (ch->in_room->vnum >= 0) {
-        for (changer = ch->in_room->people; changer;
-             changer = changer->next_in_room) {
+        for (changer = ch->in_room->people; changer; changer = changer->next_in_room) {
             if (IS_NPC(changer) && IS_SET(changer->act, ACT_IS_CHANGER))
                 break;
         }
@@ -394,28 +366,23 @@ void do_donate(CHAR_DATA *ch, char *argument) {
     }
     amount = (ch->pcdata->clan_info->merit / amount) * amount;
     ch->pcdata->clan_info->merit -= amount;
-    if (ch->pcdata->clan_info->clan->default_clan ||
-        ch->pcdata->clan_info->clan->initiation) {
+    if (ch->pcdata->clan_info->clan->default_clan || ch->pcdata->clan_info->clan->initiation) {
         ch->pcdata->clan_info->banked_merit += amount;
-        sprintf(buf, "You donate %d merit for use as future tribute (%d).\n\r",
-                amount, amount / 100);
+        sprintf(buf, "You donate %d merit for use as future tribute (%d).\n\r", amount, amount / 100);
         send_to_char(buf, ch);
     } else {
         int extra = 0;
         ch->pcdata->clan_info->clan->tribute += amount;
         ch->pcdata->clan_info->donated += amount;
-        sprintf(buf, "You donate %d merit as tribute (%d) for your clan.\n\r",
-                amount, amount / 100);
+        sprintf(buf, "You donate %d merit as tribute (%d) for your clan.\n\r", amount, amount / 100);
         send_to_char(buf, ch);
         /* Bonus calculations */
         switch (ch->pcdata->clan_info->clan->type) {
         default:
         case CLAN_TYPE_LAW:
             if (ch->pcdata->clan_info->primary_merit) {
-                if (ch->pcdata->clan_info->primary_merit <=
-                    amount) { /* The whole batch of primary is bonus */
-                    extra += (ch->pcdata->clan_info->primary_merit + 4) /
-                             5; /* 20% */
+                if (ch->pcdata->clan_info->primary_merit <= amount) {        /* The whole batch of primary is bonus */
+                    extra += (ch->pcdata->clan_info->primary_merit + 4) / 5; /* 20% */
                     amount -= ch->pcdata->clan_info->primary_merit;
                     ch->pcdata->clan_info->primary_merit = 0;
                 } else {
@@ -426,10 +393,8 @@ void do_donate(CHAR_DATA *ch, char *argument) {
             }
             if (ch->pcdata->clan_info->secondary_merit && amount) {
                 ch->pcdata->clan_info->secondary_merit = 0;
-                if (ch->pcdata->clan_info->secondary_merit <=
-                    amount) { /* The whole batch of secondary is bonus */
-                    extra += (ch->pcdata->clan_info->secondary_merit + 9) /
-                             10; /* 10% */
+                if (ch->pcdata->clan_info->secondary_merit <= amount) { /* The whole batch of secondary is bonus */
+                    extra += (ch->pcdata->clan_info->secondary_merit + 9) / 10; /* 10% */
                     amount -= ch->pcdata->clan_info->secondary_merit;
                     ch->pcdata->clan_info->secondary_merit = 0;
                 } else {
@@ -460,18 +425,13 @@ void do_donate(CHAR_DATA *ch, char *argument) {
                         "points.\n\r",
                         mtrack->amount);
             else
-                sprintf(
-                    buf,
-                    "%d additional merit is available to match with gold.\n\r",
-                    mtrack->amount);
+                sprintf(buf, "%d additional merit is available to match with gold.\n\r", mtrack->amount);
             send_to_char(buf, ch);
         } break;
         case CLAN_TYPE_MALICE:
             if (ch->pcdata->clan_info->primary_merit) {
-                if (ch->pcdata->clan_info->primary_merit <=
-                    amount) { /* The whole batch of primary is bonus */
-                    extra += (ch->pcdata->clan_info->primary_merit + 9) /
-                             10; /* 10% */
+                if (ch->pcdata->clan_info->primary_merit <= amount) {         /* The whole batch of primary is bonus */
+                    extra += (ch->pcdata->clan_info->primary_merit + 9) / 10; /* 10% */
                     amount -= ch->pcdata->clan_info->primary_merit;
                     ch->pcdata->clan_info->primary_merit = 0;
                 } else {
@@ -483,10 +443,8 @@ void do_donate(CHAR_DATA *ch, char *argument) {
             break;
         case CLAN_TYPE_PEACE:
             if (ch->pcdata->clan_info->primary_merit) {
-                if (ch->pcdata->clan_info->primary_merit <=
-                    amount) { /* The whole batch of primary is bonus */
-                    extra += (ch->pcdata->clan_info->primary_merit + 19) /
-                             20; /* 5% */
+                if (ch->pcdata->clan_info->primary_merit <= amount) {          /* The whole batch of primary is bonus */
+                    extra += (ch->pcdata->clan_info->primary_merit + 19) / 20; /* 5% */
                     amount -= ch->pcdata->clan_info->primary_merit;
                     ch->pcdata->clan_info->primary_merit = 0;
                 } else {
@@ -524,10 +482,8 @@ void do_rank(CHAR_DATA *ch, char *argument) {
             send_to_char("You do not have the power to rank someone.\n\r", ch);
             return;
         }
-    } else if (!ch->pcdata->clan_info ||
-               ch->pcdata->clan_info->rank < MAX_RANK) {
-        send_to_char(
-            "You must be a leader of a current clan to rank someone.\n\r", ch);
+    } else if (!ch->pcdata->clan_info || ch->pcdata->clan_info->rank < MAX_RANK) {
+        send_to_char("You must be a leader of a current clan to rank someone.\n\r", ch);
         return;
     }
     argument = one_argument(argument, arg1);
@@ -546,8 +502,7 @@ void do_rank(CHAR_DATA *ch, char *argument) {
     if (IS_IMMORTAL(ch)) { /* Check all clans for exact match name */
         CLAN_DATA *clan = clan_first;
         for (; clan != NULL; clan = clan->next) {
-            for (victim = clan->members; victim != NULL;
-                 victim = victim->next) {
+            for (victim = clan->members; victim != NULL; victim = victim->next) {
                 if (str_cmp(victim->name, arg1)) {
                     clan = NULL; /* End the outer loop */
                     break;
@@ -557,17 +512,14 @@ void do_rank(CHAR_DATA *ch, char *argument) {
                 break;
         }
     } else {
-        for (victim = ch->pcdata->clan_info->clan->members; victim != NULL;
-             victim = victim->next) {
+        for (victim = ch->pcdata->clan_info->clan->members; victim != NULL; victim = victim->next) {
             if (str_cmp(victim->name, arg1)) {
                 break;
             }
         }
     }
     if (!victim) {
-        sprintf(arg2,
-                "%.32s not found to set the rank of.  Name must be exact.\n\r",
-                arg1);
+        sprintf(arg2, "%.32s not found to set the rank of.  Name must be exact.\n\r", arg1);
         send_to_char(arg2, ch);
         return;
     }
@@ -576,12 +528,10 @@ void do_rank(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (rank == 5 && victim->clan->leaders >= 3) {
-        send_to_char("The clan already has as many leaders as are allowed.\n\r",
-                     ch);
+        send_to_char("The clan already has as many leaders as are allowed.\n\r", ch);
         return;
     }
-    if (victim->rank == 5 && !IS_IMMORTAL(ch) &&
-        strcmp(ch->name, victim->name) != 0) {
+    if (victim->rank == 5 && !IS_IMMORTAL(ch) && strcmp(ch->name, victim->name) != 0) {
         send_to_char("You may not demote another leader.\n\r", ch);
         return;
     }
@@ -632,16 +582,13 @@ void do_chelp(CHAR_DATA *ch, char *argument) { /* Charters or rules */
 
     if (!arg[0] || str_prefix(arg, "charter")) {
         if (!clan->charter) {
-            send_to_char("There is no charter available for that clan.\n\r",
-                         ch);
+            send_to_char("There is no charter available for that clan.\n\r", ch);
             return;
         }
         to_page = clan->charter;
     } else if (str_prefix(arg, "rules")) {
-        if (!IS_IMMORTAL(ch) &&
-            (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan != clan)) {
-            send_to_char("You may only check the rules for your own clan.\n\r",
-                         ch);
+        if (!IS_IMMORTAL(ch) && (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan != clan)) {
+            send_to_char("You may only check the rules for your own clan.\n\r", ch);
             return;
         }
         if (!clan->rules) {
@@ -679,8 +626,7 @@ void do_cinfo(CHAR_DATA *ch, char *argument) {
             }
         }
     }
-    if (!clan &&
-        (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan)) {
+    if (!clan && (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan)) {
         send_to_char("You are not in a clan with a member list.\n\r", ch);
         return;
     }
@@ -709,16 +655,17 @@ void do_cinfo(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "%s info:\n\rLeaders: %d\n\rRecruiters: %d\n\rTotal Members: "
             "%d\n\rNumber of Alliances: %d\n\r",
-            clan->name, leaders, recruiters, count, allies);
+            clan->name,
+            leaders,
+            recruiters,
+            count,
+            allies);
     send_to_char(buf, ch);
     if (clan->initiation) {
-        sprintf(buf,
-                "Currently in initiation, %d merit remaining to complete.\n\r",
-                clan->initiation);
+        sprintf(buf, "Currently in initiation, %d merit remaining to complete.\n\r", clan->initiation);
         send_to_char(buf, ch);
     }
-    sprintf(buf, "Available Tribute: %d\n\rTotal Tribute: %d\n\r",
-            clan->tribute / 100, clan->max_tribute / 100);
+    sprintf(buf, "Available Tribute: %d\n\rTotal Tribute: %d\n\r", clan->tribute / 100, clan->max_tribute / 100);
     send_to_char(buf, ch);
     if (clan->inactive)
         send_to_char("{RThe clan is currently inactive.{x\n\r", ch);
@@ -787,8 +734,7 @@ void do_cmembers(CHAR_DATA *ch, char *argument) {
             }
         }
     }
-    if (!cchar &&
-        (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan)) {
+    if (!cchar && (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan)) {
         send_to_char("You are not in a clan with a member list.\n\r", ch);
         return;
     }
@@ -796,8 +742,11 @@ void do_cmembers(CHAR_DATA *ch, char *argument) {
         cchar = ch->pcdata->clan_info->clan->members;
     for (; cchar != NULL; cchar = cchar->next) {
         if (IS_IMMORTAL(ch) || ch->pcdata->clan_info->rank == 5) {
-            sprintf(buf, "%s. Rank: %d. Tribute: %d.\n\r", cchar->name,
-                    cchar->rank, cchar->donated / 100);
+            sprintf(buf,
+                    "%s. Rank: %d. Tribute: %d.\n\r",
+                    cchar->name,
+                    cchar->rank,
+                    cchar->donated / 100);
         } else
             sprintf(buf, "%s. Rank: %d.\n\r", cchar->name, cchar->rank);
         add_buf(output, buf);
@@ -827,8 +776,7 @@ void do_callies(CHAR_DATA *ch, char *argument) {
             ally = clan->allies;
         }
     }
-    if (!ally &&
-        (!ch->pcdata->clan_info || !ch->pcdata->clan_info->clan->allies)) {
+    if (!ally && (!ch->pcdata->clan_info || !ch->pcdata->clan_info->clan->allies)) {
         send_to_char("Your clan has no allies currently.\n\r", ch);
         return;
     }
@@ -836,20 +784,28 @@ void do_callies(CHAR_DATA *ch, char *argument) {
         ally = ch->pcdata->clan_info->clan->allies;
     output = new_buf();
     for (; ally != NULL; ally = ally->next) {
-        if (ally->pending && !IS_IMMORTAL(ch) &&
-            ch->pcdata->clan_info->rank != 5)
+        if (ally->pending && !IS_IMMORTAL(ch) && ch->pcdata->clan_info->rank != 5)
             continue;
         if (ally->duration < 90)
-            sprintf(buf, "%s. Duration: %d minute%s.%s\n\r", ally->clan->name,
-                    ally->duration * 2 / 3, ally->duration == 2 ? "" : "s",
+            sprintf(buf,
+                    "%s. Duration: %d minute%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration * 2 / 3,
+                    ally->duration == 2 ? "" : "s",
                     ally->pending ? " (Pending)" : "");
         else if (ally->duration < 2160)
-            sprintf(buf, "%s. Duration: %d hour%s.%s\n\r", ally->clan->name,
-                    ally->duration / 90, ally->duration < 180 ? "" : "s",
+            sprintf(buf,
+                    "%s. Duration: %d hour%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration / 90,
+                    ally->duration < 180 ? "" : "s",
                     ally->pending ? " (Pending)" : "");
         else
-            sprintf(buf, "%s. Duration: %d day%s.%s\n\r", ally->clan->name,
-                    ally->duration / 2160, ally->duration < 5320 ? "" : "s",
+            sprintf(buf,
+                    "%s. Duration: %d day%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration / 2160,
+                    ally->duration < 5320 ? "" : "s",
                     ally->pending ? " (Pending)" : "");
         add_buf(output, buf);
     }
@@ -873,17 +829,15 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         }
         return;
     }
-    if (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan ||
-        ch->pcdata->clan_info->rank != 5) {
+    if (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan || ch->pcdata->clan_info->rank != 5) {
         send_to_char("You may not form alliances for your clan.\n\r", ch);
         return;
     }
     argument = one_argument(argument, arg);
     if (arg[0] == '\0') {
-        send_to_char(
-            "Usage: ally <clan> <duration> <payment> <bribe>\n\rUsage: ally "
-            "<clan> <display/accept/reject/withdraw>\n\r",
-            ch);
+        send_to_char("Usage: ally <clan> <duration> <payment> <bribe>\n\rUsage: ally "
+                     "<clan> <display/accept/reject/withdraw>\n\r",
+                     ch);
         return;
     }
     if ((target = clan_lookup(arg)) == NULL) {
@@ -891,22 +845,17 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         return;
     }
     argument = one_argument(argument, arg);
-    if (str_prefix(arg, "display") || str_prefix(arg, "accept") ||
-        str_prefix(arg, "reject")) {
+    if (str_prefix(arg, "display") || str_prefix(arg, "accept") || str_prefix(arg, "reject")) {
         prev_ally = NULL;
-        for (ally = ch->pcdata->clan_info->clan->allies; ally != NULL;
-             ally = ally->next) {
+        for (ally = ch->pcdata->clan_info->clan->allies; ally != NULL; ally = ally->next) {
             if (ally->clan == target) {
-                if (ally->pending) { /* Can do something based on command */
-                    if (str_cmp(
-                            arg,
-                            "reject")) { /* The simplest, kill the offer - refund the reserved tribute */
+                if (ally->pending) {              /* Can do something based on command */
+                    if (str_cmp(arg, "reject")) { /* The simplest, kill the offer - refund the reserved tribute */
                         send_to_char("You reject the alliance.\n\r", ch);
                         sprintf(buf,
                                 "%s has {Rrejected{x your alliance offer, %d "
                                 "reserved tribute refunded.\n\r",
-                                ch->pcdata->clan_info->clan->name,
-                                ally->cost / 100);
+                                ch->pcdata->clan_info->clan->name, ally->cost / 100);
                         notify_clan_leaders(buf, ally->clan, false);
                         ally->clan->tribute += ally->cost;
                         if (prev_ally)
@@ -916,32 +865,31 @@ void do_ally(CHAR_DATA *ch, char *argument) {
                         free_ally(ally);
                         return;
                     }
-                    if (str_cmp(
-                            arg,
-                            "display")) { /* Show the details of the offer */
+                    if (str_cmp(arg, "display")) { /* Show the details of the offer */
                         if (ally->bribe)
                             sprintf(buf,
                                     "Offer from %s for %d days. Cost: %d "
                                     "tribute. Bribe: %d tribute.\n\r",
-                                    ally->clan->name, ally->offer_duration,
-                                    ally->to_pay / 100, ally->bribe / 100);
+                                    ally->clan->name,
+                                    ally->offer_duration,
+                                    ally->to_pay / 100,
+                                    ally->bribe / 100);
                         else
                             sprintf(buf,
                                     "Offer from %s for %d days. Cost: %d "
                                     "tribute.\n\r",
-                                    ally->clan->name, ally->offer_duration,
+                                    ally->clan->name,
+                                    ally->offer_duration,
                                     ally->to_pay / 100);
                         send_to_char(buf, ch);
                         return;
                     }
                     /* Must be accept - pay for both clans, attach alliance to the offering clan */
-                    if (ally->to_pay &&
-                        ally->to_pay > ch->pcdata->clan_info->clan->tribute) {
+                    if (ally->to_pay && ally->to_pay > ch->pcdata->clan_info->clan->tribute) {
                         sprintf(buf,
                                 "It costs %d tribute to accept that alliance, "
                                 "your clan only has %d.\n\r",
-                                ally->to_pay / 100,
-                                ch->pcdata->clan_info->clan->tribute / 100);
+                                ally->to_pay / 100, ch->pcdata->clan_info->clan->tribute / 100);
                         send_to_char(buf, ch);
                         return;
                     }
@@ -951,16 +899,12 @@ void do_ally(CHAR_DATA *ch, char *argument) {
                     sprintf(buf,
                             "%s has {Gaccepted{x your alliance offer, you will "
                             "be allied for %d days.\n\r",
-                            ch->pcdata->clan_info->clan->name,
-                            ally->offer_duration);
+                            ch->pcdata->clan_info->clan->name, ally->offer_duration);
                     notify_clan_leaders(buf, ally->clan, false);
-                    sprintf(buf,
-                            "Your clan is now allied with %s for %d days.\n\r",
-                            ally->clan->name, ally->offer_duration);
+                    sprintf(buf, "Your clan is now allied with %s for %d days.\n\r", ally->clan->name,
+                            ally->offer_duration);
                     notify_clan(buf, ch->pcdata->clan_info->clan);
-                    sprintf(buf,
-                            "Your clan is now allied with %s for %d days.\n\r",
-                            ch->pcdata->clan_info->clan->name,
+                    sprintf(buf, "Your clan is now allied with %s for %d days.\n\r", ch->pcdata->clan_info->clan->name,
                             ally->offer_duration);
                     notify_clan(buf, ally->clan);
                     ally->duration = ally->offer_duration * 24 * 60 * 60 / 40;
@@ -978,8 +922,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
                     prev_ally->clan = ch->pcdata->clan_info->clan;
                     prev_ally->duration = ally->duration;
                 } else
-                    send_to_char(
-                        "You already have an alliance with that clan.\n\r", ch);
+                    send_to_char("You already have an alliance with that clan.\n\r", ch);
                 return;
             }
             prev_ally = ally;
@@ -995,8 +938,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
             prev_ally = ally;
         }
         if (!ally) {
-            send_to_char(
-                "You do not have a pending alliance with that clan.\n\r", ch);
+            send_to_char("You do not have a pending alliance with that clan.\n\r", ch);
             return;
         }
         sprintf(buf,
@@ -1005,8 +947,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
                 ally->cost / 100);
         send_to_char(buf, ch);
         ch->pcdata->clan_info->clan->tribute += ally->cost;
-        sprintf(buf, "%s has withdrawn their alliance offer.\n\r",
-                ch->pcdata->clan_info->clan->name);
+        sprintf(buf, "%s has withdrawn their alliance offer.\n\r", ch->pcdata->clan_info->clan->name);
         notify_clan_leaders(buf, ally->clan, false);
         if (!prev_ally)
             ally->clan->allies = ally->next;
@@ -1020,8 +961,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         return;
     }
     cost = duration * 1400 + 200; /* Tracking the alliance itself's cost */
-    if (ch->pcdata->clan_info->clan->type == CLAN_TYPE_PEACE ||
-        target->type == CLAN_TYPE_PEACE)
+    if (ch->pcdata->clan_info->clan->type == CLAN_TYPE_PEACE || target->type == CLAN_TYPE_PEACE)
         cost -= duration * 400;
     argument = one_argument(argument, arg);
     if (arg[0] == '\0') {
@@ -1036,8 +976,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         cost /= 2;
         other_cost = cost;
     } else {
-        send_to_char("Invalid payment option.  Available: full, split.\n\r",
-                     ch);
+        send_to_char("Invalid payment option.  Available: full, split.\n\r", ch);
         return;
     }
     argument = one_argument(argument, arg);
@@ -1051,35 +990,33 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         cost += bribe;
     }
     if (ch->pcdata->clan_info->clan->tribute < cost) {
-        sprintf(
-            buf,
-            "It costs %d tribute to offer that alliance, your clan has %d.\n\r",
-            cost / 100, ch->pcdata->clan_info->clan->tribute / 100);
+        sprintf(buf, "It costs %d tribute to offer that alliance, your clan has %d.\n\r", cost / 100,
+                ch->pcdata->clan_info->clan->tribute / 100);
         send_to_char(buf, ch);
         return;
     }
     sprintf(buf,
             "Your clan pays 5 tribute to offer %s an alliance for %d "
             "days.\n\r%d tribute is reserved until they accept or reject.\n\r",
-            target->name, duration, (cost - 500) / 100);
+            target->name,
+            duration, (cost - 500) / 100);
     send_to_char(buf, ch);
     ch->pcdata->clan_info->clan->tribute -= cost; /* Reserved */
     if (bribe > 0)
-        sprintf(
-            buf,
-            "%s offers your clan an alliance for %d days with %d bribe.\n\r",
-            ch->pcdata->clan_info->clan->name, duration, bribe / 100);
+        sprintf(buf,
+                "%s offers your clan an alliance for %d days with %d bribe.\n\r",
+                ch->pcdata->clan_info->clan->name,
+                duration,
+                bribe / 100);
     else
-        sprintf(buf, "%s offers your clan an alliance for %d days.\n\r",
-                ch->pcdata->clan_info->clan->name, duration);
+        sprintf(buf, "%s offers your clan an alliance for %d days.\n\r", ch->pcdata->clan_info->clan->name, duration);
     if (other_cost)
         sprintf(arg,
                 "They want to split the cost 50/50, it will cost your clan %d "
                 "tribute.\n\r",
                 other_cost / 100);
     else
-        sprintf(arg,
-                "They are paying full cost for the alliance themselves.\n\r");
+        sprintf(arg, "They are paying full cost for the alliance themselves.\n\r");
     strcat(buf, arg);
     notify_clan_leaders(buf, target, false);
     ally = new_ally();
@@ -1116,8 +1053,7 @@ void calculate_award_tribute(CLAN_DATA *clan) {
         }
         if (highest) {
             if (!clan->awarded_tribute)
-                clan->awarded_tribute =
-                    BASE_BONUS_TRIBUTE; /* Earned for having anyone with bonus tribute */
+                clan->awarded_tribute = BASE_BONUS_TRIBUTE; /* Earned for having anyone with bonus tribute */
             /* 3/3, 3/4, 3/5, 3/6 -- less harsh than 1, 1/2, 1/3, 1/4 */
             clan->awarded_tribute += highest->award_merit * 3 / divisor;
             highest->award_merit *= -1; /* Mark it as used */
@@ -1161,35 +1097,38 @@ void remove_clan_member(CLAN_CHAR *cchar) {
         if (!prev) {
             cchar->clan->members = cchar->clan->members->next;
             if (cchar->clan->members == NULL &&
-                !cchar->clan
-                     ->default_clan) { /* Last member is gone, mark to disband the clan */
+                !cchar->clan->default_clan) { /* Last member is gone, mark to disband the clan */
                 char save_old[256], save_new[256];
                 CLAN_DATA *clan;
                 deleted_clan = true;
-                for (old_c = outcast->members; old_c != NULL;
-                     old_c = old_c->next) {
-                    if (old_c->old_clan ==
-                        cchar->clan) { /* Can't rebel, clan is gone */
+                for (old_c = outcast->members; old_c != NULL; old_c = old_c->next) {
+                    if (old_c->old_clan == cchar->clan) { /* Can't rebel, clan is gone */
                         old_c->old_clan = NULL;
                         old_c->old_donated = 0;
                         old_c->rebel_timer = 0;
                     }
                 }
                 /* Back it up to this member's name, fairly protected backup this way */
-                sprintf(save_old, "%s%s.clan", CLAN_DIR,
-                        capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.clanbak", CLAN_BAK_DIR,
-                        capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_old, "%s%s.clan", CLAN_DIR, capitalize(cchar->clan->name));
+                sprintf(save_new,
+                        "%s%s_%s.clanbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
-                sprintf(save_old, "%s%s.hall", CLAN_DIR,
-                        capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.hallbak", CLAN_BAK_DIR,
-                        capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_old, "%s%s.hall", CLAN_DIR, capitalize(cchar->clan->name));
+                sprintf(save_new,
+                        "%s%s_%s.hallbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
-                sprintf(save_old, "%s%s.msgs", CLAN_DIR,
-                        capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.msgsbak", CLAN_BAK_DIR,
-                        capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_old, "%s%s.msgs", CLAN_DIR, capitalize(cchar->clan->name));
+                sprintf(save_new,
+                        "%s%s_%s.msgsbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
 
                 /* Save the clan list */
@@ -1253,7 +1192,11 @@ int calculate_bonus_merit(CHAR_DATA *ch, bool new_join) {
         hours = 0;
     if (rank < 0 || rank > 5)
         rank = 0;
-    sprintf(buf, "Starting stats: %d clan %d hours %d rank", clan, hours, rank);
+    sprintf(buf,
+            "Starting stats: %d clan %d hours %d rank",
+            clan,
+            hours,
+            rank);
     log_info(buf);
 
     /* Assign them reward merit based on current clan, rank, and hours */
@@ -1261,14 +1204,12 @@ int calculate_bonus_merit(CHAR_DATA *ch, bool new_join) {
         bonus_merit = 50;
     if (clan == nonclan_lookup("zealot"))
         bonus_merit = 40;
-    else if (clan && clan != nonclan_lookup("loner") &&
-             clan != nonclan_lookup("outcast"))
+    else if (clan && clan != nonclan_lookup("loner") && clan != nonclan_lookup("outcast"))
         bonus_merit = 35;
     else
         bonus_merit = 30;
     hold1 = bonus_merit;
-    bonus_merit = BASE_BONUS_TRIBUTE * bonus_merit /
-                  100; /* Less loss to integer division */
+    bonus_merit = BASE_BONUS_TRIBUTE * bonus_merit / 100; /* Less loss to integer division */
     hold2 = bonus_merit;
     /* 100 = 25%, 300 = 50%, 600 = 75%, 1000 = 100% */
     while (hours > 0) {
@@ -1279,16 +1220,21 @@ int calculate_bonus_merit(CHAR_DATA *ch, bool new_join) {
     }
     hourmod = UMAX(100, hourmod);
     hold3 = hourtotal;
-    hourtotal *= 25; /* 25% - 100% */
-    hourtotal +=
-        (abs(hours) * 25) / (hourmod * 100); /* 0-25% based on amount left */
+    hourtotal *= 25;                                  /* 25% - 100% */
+    hourtotal += (abs(hours) * 25) / (hourmod * 100); /* 0-25% based on amount left */
     hold4 = hourtotal;
     bonus_merit = bonus_merit * hourtotal / 100;
     /* Leaders get 100%, everyone else is 3% less per less rank */
     hold5 = bonus_merit;
     bonus_merit = bonus_merit * (ch->pcdata->rank * 3 + 85) / 100;
-    sprintf(buf, "%d start %d mult %d htotal %d hresult %d hbonus %d final",
-            hold1, hold2, hold3, hold4, hold5, bonus_merit);
+    sprintf(buf,
+            "%d start %d mult %d htotal %d hresult %d hbonus %d final",
+            hold1,
+            hold2,
+            hold3,
+            hold4,
+            hold5,
+            bonus_merit);
     log_info(buf);
     return bonus_merit;
 }
@@ -1317,8 +1263,7 @@ void add_clan_member(CLAN_DATA *clan, CHAR_DATA *ch, int rank) {
         ch->pcdata->clan_info = new_c;
         /* Assign them reward merit based on current clan, rank, and hours */
         if (!IS_IMMORTAL(ch)) {
-            ch->pcdata->clan_info->award_merit =
-                calculate_bonus_merit(ch, true);
+            ch->pcdata->clan_info->award_merit = calculate_bonus_merit(ch, true);
             if (ch->pcdata->clan_info->award_merit < 100)
                 send_to_char("You are awarded starter tribute credit for your "
                              "past experience.\n\r",
@@ -1333,8 +1278,7 @@ void add_clan_member(CLAN_DATA *clan, CHAR_DATA *ch, int rank) {
         }
         ch->pcdata->old_c_clan = ch->clan;
         ch->pcdata->old_c_rank = ch->pcdata->rank;
-        ch->pcdata->old_c_hours =
-            UMIN(1000, (int)(ch->played + (current_time - ch->logon)) / 3600);
+        ch->pcdata->old_c_hours = UMIN(1000, (int)(ch->played + (current_time - ch->logon)) / 3600);
     }
     new_c->next = NULL;
 
@@ -1399,15 +1343,11 @@ bool is_clan_friendly(CHAR_DATA *first, CHAR_DATA *second) {
     //  if(!is_name("fight", second->pcdata->title))
     //    return true;
     //}
-    if (first->pcdata->clan_info &&
-        !first->pcdata->clan_info->clan->default_clan) {
-        if (second->pcdata->clan_info &&
-            !second->pcdata->clan_info->clan->default_clan) {
-            if (first->pcdata->clan_info->clan ==
-                second->pcdata->clan_info->clan)
+    if (first->pcdata->clan_info && !first->pcdata->clan_info->clan->default_clan) {
+        if (second->pcdata->clan_info && !second->pcdata->clan_info->clan->default_clan) {
+            if (first->pcdata->clan_info->clan == second->pcdata->clan_info->clan)
                 return true;
-            return check_alliance(first->pcdata->clan_info->clan,
-                                  second->pcdata->clan_info->clan);
+            return check_alliance(first->pcdata->clan_info->clan, second->pcdata->clan_info->clan);
         }
     }
     /* No chance of them being in the same clan/alliance, just check if they're clanners */
@@ -1473,8 +1413,7 @@ bool check_offline_outcast(char *name) {
 
 /* Returns if this is a bonus qualifying kill or not */
 bool clan_kill_type(CHAR_DATA *killer, CHAR_DATA *victim) {
-    if (IS_NPC(killer) || !killer->pcdata->clan_info ||
-        killer->pcdata->clan_info->clan->default_clan)
+    if (IS_NPC(killer) || !killer->pcdata->clan_info || killer->pcdata->clan_info->clan->default_clan)
         return false;
     if (IS_SET(victim->act, PLR_DWEEB))
         return true;
@@ -1486,37 +1425,26 @@ bool clan_kill_type(CHAR_DATA *killer, CHAR_DATA *victim) {
         default:
             return false;
         case CLAN_ENEMY_SMALL:
-            return (victim->size == SIZE_TINY || victim->size == SIZE_SMALL ||
-                    victim->size == SIZE_MEDIUM);
+            return (victim->size == SIZE_TINY || victim->size == SIZE_SMALL || victim->size == SIZE_MEDIUM);
         case CLAN_ENEMY_MEDIUM:
             return (victim->size == SIZE_MEDIUM || victim->size == SIZE_LARGE);
         case CLAN_ENEMY_LARGE:
-            return (victim->size == SIZE_LARGE || victim->size == SIZE_HUGE ||
-                    victim->size == SIZE_GIANT);
+            return (victim->size == SIZE_LARGE || victim->size == SIZE_HUGE || victim->size == SIZE_GIANT);
         case CLAN_ENEMY_FIGHTER:
-            return (victim->class == class_lookup("warrior") ||
-                    victim->class == class_lookup("blademaster") ||
-                    victim->class == class_lookup("berzerker") ||
-                    victim->class == class_lookup("thief") ||
-                    victim->class == class_lookup("monk") ||
-                    victim->class == class_lookup("rogue") ||
-                    victim->class == class_lookup("samurai") ||
-                    victim->class == class_lookup("paladin"));
+            return (victim->class == class_lookup("warrior") || victim->class == class_lookup("blademaster") ||
+                    victim->class == class_lookup("berzerker") || victim->class == class_lookup("thief") ||
+                    victim->class == class_lookup("monk") || victim->class == class_lookup("rogue") ||
+                    victim->class == class_lookup("samurai") || victim->class == class_lookup("paladin"));
         case CLAN_ENEMY_CASTER:
-            return (victim->class == class_lookup("mage") ||
-                    victim->class == class_lookup("wizard") ||
-                    victim->class == class_lookup("cleric") ||
-                    victim->class == class_lookup("crusader") ||
-                    victim->class == class_lookup("druid") ||
-                    victim->class == class_lookup("assassin") ||
+            return (victim->class == class_lookup("mage") || victim->class == class_lookup("wizard") ||
+                    victim->class == class_lookup("cleric") || victim->class == class_lookup("crusader") ||
+                    victim->class == class_lookup("druid") || victim->class == class_lookup("assassin") ||
                     victim->class == class_lookup("elementalist"));
         case CLAN_ENEMY_FLAGGED:
             return (IS_SET(victim->wiznet, PLR_RUFFIAN) ||
-                    IS_SET(victim->act, (PLR_THUG | PLR_KILLER | PLR_THIEF)) !=
-                        0);
+                    IS_SET(victim->act, (PLR_THUG | PLR_KILLER | PLR_THIEF)) != 0);
         case CLAN_ENEMY_UNFLAGGED:
-            return (!IS_SET(victim->wiznet, PLR_RUFFIAN) &&
-                    !IS_SET(victim->act, (PLR_THUG | PLR_KILLER | PLR_THIEF)));
+            return (!IS_SET(victim->wiznet, PLR_RUFFIAN) && !IS_SET(victim->act, (PLR_THUG | PLR_KILLER | PLR_THIEF)));
         case CLAN_ENEMY_REMORTED:
             return IS_SET(victim->act, (PLR_VAMP | PLR_WERE | PLR_MUMMY)) != 0;
         case CLAN_ENEMY_UNREMORTED:
@@ -1540,8 +1468,7 @@ bool clan_kill_type(CHAR_DATA *killer, CHAR_DATA *victim) {
             return (victim->pcdata && victim->pcdata->clan_info &&
                     victim->pcdata->clan_info->clan->type == CLAN_TYPE_CHAOS);
         case CLAN_ENEMY_GANG:
-            return (victim->pcdata && victim->pcdata->clan_info &&
-                    !victim->pcdata->clan_info->clan->default_clan &&
+            return (victim->pcdata && victim->pcdata->clan_info && !victim->pcdata->clan_info->clan->default_clan &&
                     !victim->pcdata->clan_info->clan->type);
         }
         break;
@@ -1565,28 +1492,23 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (ch->level < 5) {
-        send_to_char("You must be at least level 5 to establish a clan.\n\r",
-                     ch);
+        send_to_char("You must be at least level 5 to establish a clan.\n\r", ch);
         return;
     }
     if (!IS_IMMORTAL(ch) && (!ch->in_room || ch->in_room->vnum != 3001)) {
         //    send_to_char("You must be in the Priest of All Gods' room to establish a clan or its type.\n\r", ch);
         //    return;
     }
-    if (ch->pcdata->clan_info && !ch->pcdata->clan_info->clan->default_clan &&
-        !ch->pcdata->clan_info->clan->inactive) {
+    if (ch->pcdata->clan_info && !ch->pcdata->clan_info->clan->default_clan && !ch->pcdata->clan_info->clan->inactive) {
         argument = one_argument(argument, arg);
         if (arg[0] == '\0')
-            send_to_char(
-                "Usage: establish type <type> <options>\n\r",
-                ch); //{RWarning{x: If you already have a type set, this will require initiation.\n\r", ch);
+            send_to_char("Usage: establish type <type> <options>\n\r",
+                         ch); //{RWarning{x: If you already have a type set, this will require initiation.\n\r", ch);
         else if (str_cmp(arg, "type")) {
             char type[10];
             int new_type = 0, new_enemy = 0;
             if (!IS_IMMORTAL(ch) && ch->pcdata->clan_info->rank != 5) {
-                send_to_char(
-                    "Only a clan leader may establish the clan's type.\n\r",
-                    ch);
+                send_to_char("Only a clan leader may establish the clan's type.\n\r", ch);
                 return;
             }
             if (!IS_IMMORTAL(
@@ -1594,9 +1516,7 @@ void do_establish(CHAR_DATA *ch, char *argument) {
             {
                 //send_to_char("It costs 1000 points to change a clan type, your clan does not have enough.\n\r", ch);
                 //return;
-                send_to_char(
-                    "Eventually it will cost to change your clan type.\n\r",
-                    ch);
+                send_to_char("Eventually it will cost to change your clan type.\n\r", ch);
             }
             argument = one_argument(argument, arg);
             type[0] = '\0';
@@ -1661,23 +1581,17 @@ void do_establish(CHAR_DATA *ch, char *argument) {
             else if (str_cmp(arg, "chaos"))
                 new_type = CLAN_TYPE_CHAOS;
             else { /* '\0' or wrong argument */
-                send_to_char(
-                    "Clan types: Law, Faith, Greed, Malice, Peace, Chaos.\n\r",
-                    ch);
+                send_to_char("Clan types: Law, Faith, Greed, Malice, Peace, Chaos.\n\r", ch);
                 return;
             }
-            if (ch->pcdata->clan_info->clan->type !=
-                0) { /* Initiation, failure will deactivate type */
+            if (ch->pcdata->clan_info->clan->type != 0) { /* Initiation, failure will deactivate type */
                 CLAN_CHAR *cchar;
-                if (ch->pcdata->clan_info->clan->type == new_type &&
-                    ch->pcdata->clan_info->clan->enemy == new_enemy) {
+                if (ch->pcdata->clan_info->clan->type == new_type && ch->pcdata->clan_info->clan->enemy == new_enemy) {
                     send_to_char("Your clan is already that type.\n\r", ch);
                     return;
                 }
-                for (cchar = ch->pcdata->clan_info->clan->members; cchar;
-                     cchar = cchar->next)
-                    cchar->primary_merit =
-                        0; /* With a type change, primary merit earned is wiped out */
+                for (cchar = ch->pcdata->clan_info->clan->members; cchar; cchar = cchar->next)
+                    cchar->primary_merit = 0; /* With a type change, primary merit earned is wiped out */
                 clan = ch->pcdata->clan_info->clan;
                 while (clan->to_match) { /* No carrying over match merit */
                     MERIT_TRACKER *temp = clan->to_match->next;
@@ -1686,15 +1600,13 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 }
 
                 if (new_enemy)
-                    sprintf(
-                        buf,
-                        "Your clan type has been changed to %s with %s %s.\n\r",
-                        type,
-                        new_type == CLAN_TYPE_LAW ? "enemy type" : "deity",
-                        arg);
-                else
-                    sprintf(buf, "Your clan type has been changed to %s.\n\r",
+                    sprintf(buf,
+                            "Your clan type has been changed to %s with %s %s.\n\r",
+                            type,
+                            new_type == CLAN_TYPE_LAW ? "enemy type" : "deity",
                             arg);
+                else
+                    sprintf(buf, "Your clan type has been changed to %s.\n\r", arg);
                 send_to_char(buf, ch);
                 if (!IS_IMMORTAL(ch)) {
                     //send_to_char("1000 points have been deducted from your clan's tribute.\n\r", ch);
@@ -1723,12 +1635,9 @@ void do_establish(CHAR_DATA *ch, char *argument) {
 
                     victm = d->original ? d->original : d->character;
 
-                    if (d->connected == CON_PLAYING && victm && victm->pcdata &&
-                        victm->pcdata->clan_info &&
-                        victm->pcdata->clan_info->clan ==
-                            ch->pcdata->clan_info->clan) {
-                        if (new_type == CLAN_TYPE_FAITH &&
-                            victm->pcdata->deity != new_enemy) {
+                    if (d->connected == CON_PLAYING && victm && victm->pcdata && victm->pcdata->clan_info &&
+                        victm->pcdata->clan_info->clan == ch->pcdata->clan_info->clan) {
+                        if (new_type == CLAN_TYPE_FAITH && victm->pcdata->deity != new_enemy) {
                             victm->pcdata->deity = new_enemy;
                             victm->pcdata->deity_timer = 0;
                             sprintf(buf,
@@ -1746,9 +1655,7 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         } else if (str_cmp(arg, "color")) {
             char color;
             if (!IS_IMMORTAL(ch) && ch->pcdata->clan_info->rank != 5) {
-                send_to_char(
-                    "Only a clan leader may establish the clan's color.\n\r",
-                    ch);
+                send_to_char("Only a clan leader may establish the clan's color.\n\r", ch);
                 return;
             }
             argument = one_argument_cs(argument, arg);
@@ -1786,7 +1693,9 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 sprintf(buf,
                         "Your clan will be {%c%s{x. Use 'establish color %c "
                         "set' to finalize.\n\r",
-                        color, ch->pcdata->clan_info->clan->name, color);
+                        color,
+                        ch->pcdata->clan_info->clan->name,
+                        color);
                 send_to_char(buf, ch);
                 if (ch->pcdata->clan_info->clan->color[0]) {
                     send_to_char("It is currently free to switch colors but "
@@ -1797,16 +1706,13 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 ch->pcdata->clan_info->clan->color[0] = '{';
                 ch->pcdata->clan_info->clan->color[1] = color;
                 ch->pcdata->clan_info->clan->color[2] = '\0';
-                sprintf(buf, "Your clan is now %s%s{x.\n\r",
-                        ch->pcdata->clan_info->clan->color,
+                sprintf(buf, "Your clan is now %s%s{x.\n\r", ch->pcdata->clan_info->clan->color,
                         ch->pcdata->clan_info->clan->name);
                 send_to_char(buf, ch);
                 save_clan(ch, true, false, true);
             }
         } else {
-            send_to_char(
-                "Use rebel if you want to split from your current clan.\n\r",
-                ch);
+            send_to_char("Use rebel if you want to split from your current clan.\n\r", ch);
             send_to_char("Rebel is not currently functional but will be "
                          "available later.\n\r",
                          ch);
@@ -1814,8 +1720,7 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         return;
     }
     argument = one_argument(argument, arg);
-    if (!IS_IMMORTAL(ch) && ch->level > 20 &&
-        clan_table[ch->clan].true_clan == false && !ch->pcdata->clan_info) {
+    if (!IS_IMMORTAL(ch) && ch->level > 20 && clan_table[ch->clan].true_clan == false && !ch->pcdata->clan_info) {
         send_to_char("You are too high level to join the clan system, you may "
                      "not establish a clan.\n\r",
                      ch);
@@ -1829,8 +1734,7 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (strlen(arg) < 3) {
-        send_to_char("Name too short, name must be at least 3 characters.\n\r",
-                     ch);
+        send_to_char("Name too short, name must be at least 3 characters.\n\r", ch);
         return;
     }
     if (strlen(arg) > 8) {
@@ -1858,14 +1762,12 @@ void do_establish(CHAR_DATA *ch, char *argument) {
     { /* Immortals may override the blocked names */
         for (i = 0; i < MAX_CLAN; i++) {
             if (str_cmp(arg, clan_table[i].name)) {
-                send_to_char(
-                    "That is a reserved name, please select another.\n\r", ch);
+                send_to_char("That is a reserved name, please select another.\n\r", ch);
                 return;
             }
         }
         if (str_cmp(arg, "gladiator") || str_cmp(arg, "barbarian")) {
-            send_to_char("That is a reserved name, please select another.\n\r",
-                         ch);
+            send_to_char("That is a reserved name, please select another.\n\r", ch);
             return;
         }
     }
@@ -1925,17 +1827,12 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         add_clan_member(clan, ch, 5);
         if (!IS_IMMORTAL(ch)) {
             if (ch->pcdata->clan_info->award_merit) {
-                sprintf(
-                    buf,
-                    "%s created.  Skipping initiation due to bonus merit.\n\r",
-                    clan->name);
+                sprintf(buf, "%s created.  Skipping initiation due to bonus merit.\n\r", clan->name);
                 send_to_char(buf, ch);
             } else {
                 clan->initiation = 100000;
-                if (ch->pcdata->clan_info &&
-                    ch->pcdata->clan_info->clan->default_clan == CLAN_OUTCAST) {
-                    clan->initiation +=
-                        (50000 - ch->pcdata->clan_info->merit) * 2;
+                if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->default_clan == CLAN_OUTCAST) {
+                    clan->initiation += (50000 - ch->pcdata->clan_info->merit) * 2;
                     ch->pcdata->clan_info->merit = 0;
                 }
                 clan->init_date = current_time;
@@ -1952,8 +1849,7 @@ void do_establish(CHAR_DATA *ch, char *argument) {
         ch->pcdata->clan_info->clan->inactive = false; /* Reactivate */
         if (clan->type > 0)
             clan->type = clan->type * -1; /* Type is cleared on reactivation */
-        clan->initiation =
-            1000000; /* 10,000 * 100 (It tracks in merit, not points) */
+        clan->initiation = 1000000;       /* 10,000 * 100 (It tracks in merit, not points) */
         clan->init_date = current_time;
         sprintf(buf,
                 "%s reactivated, type has been cleared.\n\rYou must complete "
@@ -1987,9 +1883,8 @@ void update_clan_version(CLAN_DATA *clan) {
     bool clan_update = false;
     bool hall_update = false;
     if (clan->version >= CLAN_FILE_VERSION)
-        return; /* No updates */
-    if (clan->version <
-        1) { /* Recalculate all earned tribute based on current members */
+        return;              /* No updates */
+    if (clan->version < 1) { /* Recalculate all earned tribute based on current members */
         /* Only works because nobody has outcast yet since it's early in the system */
         CLAN_CHAR *cchar;
         PLAN_DATA *obj;
@@ -2005,12 +1900,10 @@ void update_clan_version(CLAN_DATA *clan) {
         calculate_award_tribute(clan);
         /* Restored, now subtract their placed items */
         if (clan->planned)
-            hall_update =
-                true; /* If it has no planned items, don't save the hall */
+            hall_update = true; /* If it has no planned items, don't save the hall */
         for (obj = clan->planned; obj; obj = obj->next) {
             /* Calculate item cost fresh, this has been corrected too */
-            if (IS_SET(obj->type, PLAN_ROOM) &&
-                IS_SET(obj->flags, PLAN_ROOM_LAB)) {
+            if (IS_SET(obj->type, PLAN_ROOM) && IS_SET(obj->flags, PLAN_ROOM_LAB)) {
                 if (obj->opt[0] > PRICE_LAB_COUNT)
                     obj->opt[0] = PRICE_LAB_COUNT;
             }
@@ -2022,10 +1915,8 @@ void update_clan_version(CLAN_DATA *clan) {
     if (clan->version < 2) { /* Fix index collisions */
         PLAN_DATA *obj;
         CLAN_DATA *check = clan_first;
-        for (; check != clan;
-             check = check->next) { /* Check earlier clans for a match */
-            if (check->vnum_min ==
-                clan->vnum_min) { /* Collision, reset this clan's vnum to as high as needed */
+        for (; check != clan; check = check->next) { /* Check earlier clans for a match */
+            if (check->vnum_min == clan->vnum_min) { /* Collision, reset this clan's vnum to as high as needed */
                 bug("Clan vnum collision found, correcting.", 0);
                 int max = 1;
                 for (check = clan_first; check; check = check->next) {
@@ -2035,8 +1926,7 @@ void update_clan_version(CLAN_DATA *clan) {
                 clan->vnum_min = max;
                 clan->vnum_max = clan->vnum_min + 99;
                 for (obj = clan->planned; obj; obj = obj->next) {
-                    obj->plan_index =
-                        obj->plan_index % 100 + clan->vnum_min - 1;
+                    obj->plan_index = obj->plan_index % 100 + clan->vnum_min - 1;
                     if (obj->loc > 0)
                         obj->loc = obj->loc % 100 + clan->vnum_min - 1;
                 }
@@ -2086,8 +1976,7 @@ void load_clans(void) {
             loner = true;
         else if (!outcast && str_cmp(clan->name, "Outcast"))
             outcast = true;
-        update_clan_version(
-            clan); /* Even on the default clans, in case it impacts their members */
+        update_clan_version(clan); /* Even on the default clans, in case it impacts their members */
     }
     if (!loner) {
         clan = new_clan();
@@ -2119,8 +2008,7 @@ void fread_clan_messages(FILE *fp, CLAN_DATA *clan) {
             if (!fscanf(fp, "%s", input)) {
                 log_error("fread_clan_messages: error reading Msg");
             }
-            for (member = clan->members; member != NULL;
-                 member = member->next) {
+            for (member = clan->members; member != NULL; member = member->next) {
                 if (!member->messages && str_cmp(member->name, input)) {
                     read_to_tilde(fp, &member->messages);
                     break;
@@ -2184,8 +2072,7 @@ void load_clan(char *clan_name, int def_clan) {
                 ALLIANCE_DATA *ally;
                 CLAN_DATA *target;
                 found = true;
-                for (target = clan_first; target != NULL;
-                     target = target->next) {
+                for (target = clan_first; target != NULL; target = target->next) {
                     if (str_cmp(target->name, input))
                         break;
                 }
@@ -2203,8 +2090,13 @@ void load_clan(char *clan_name, int def_clan) {
                 } else
                     clan->allies = ally;
                 ally->clan = target;
-                if (fscanf(fp, "%d %d %d %d %d %d", &ally->cost, &ally->bribe,
-                           &ally->to_pay, &in_int, &ally->offer_duration,
+                if (fscanf(fp,
+                           "%d %d %d %d %d %d",
+                           &ally->cost,
+                           &ally->bribe,
+                           &ally->to_pay,
+                           &in_int,
+                           &ally->offer_duration,
                            &ally->duration) < 6) {
                     log_error("load_clan: error reading Ally");
                 }
@@ -2398,8 +2290,7 @@ void load_clan(char *clan_name, int def_clan) {
                 if (fscanf(fp, "%d %d", &amount, &expire) < 2) {
                     log_error("load_clan: error reading MeritMatch 1");
                 }
-                while (!feof(fp) && amount >= 0 && expire >= 0 &&
-                       (amount != 0 || expire != 0)) {
+                while (!feof(fp) && amount >= 0 && expire >= 0 && (amount != 0 || expire != 0)) {
                     cur = new_merit();
                     cur->amount = amount;
                     cur->expire = expire;
@@ -2434,8 +2325,7 @@ void load_clan(char *clan_name, int def_clan) {
                     MERIT_TRACKER *cur, *last = NULL;
                     int amount = -1, expire = -1;
                     if (fscanf(fp, "%d %d", &amount, &expire) < 2) {
-                        log_error("load_clan: error reading amount & expire "
-                                  "for MeritTrack 1");
+                        log_error("load_clan: error reading amount & expire for MeritTrack 1");
                     }
                     while (!feof(fp) && (amount != 0 || expire != 0)) {
                         cur = new_merit();
@@ -2449,8 +2339,7 @@ void load_clan(char *clan_name, int def_clan) {
                             last = last->next;
                         }
                         if (fscanf(fp, "%d %d", &amount, &expire) < 2) {
-                            log_error("load_clan: error reading amount & "
-                                      "expire for MeritTrack 2");
+                            log_error("load_clan: error reading amount & expire for MeritTrack 2");
                         }
                     }
                     if (feof(fp))
@@ -2515,13 +2404,10 @@ void load_clan(char *clan_name, int def_clan) {
             for (obj = clan->planned; obj != NULL; obj = obj->next) {
                 if (IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
                     respawn_plan_obj(obj, clan->planned, true);
-                    if (IS_SET(obj->type, PLAN_ITEM) &&
-                        IS_SET(obj->flags, PLAN_ITEM_PORTAL)) {
-                        PLAN_DATA *room = find_edit_obj_by_index(
-                            clan->planned, PLAN_ROOM, obj->loc);
+                    if (IS_SET(obj->type, PLAN_ITEM) && IS_SET(obj->flags, PLAN_ITEM_PORTAL)) {
+                        PLAN_DATA *room = find_edit_obj_by_index(clan->planned, PLAN_ROOM, obj->loc);
                         if (room && room->to_place)
-                            update_room_sign(clan,
-                                             (ROOM_INDEX_DATA *)room->to_place);
+                            update_room_sign(clan, (ROOM_INDEX_DATA *)room->to_place);
                     }
                 }
             }
@@ -2529,8 +2415,7 @@ void load_clan(char *clan_name, int def_clan) {
         }
     }
     sprintf(hload, "%s%s.msgs", CLAN_DIR, capitalize(clan_name));
-    if ((fp = fopen(hload, "r")) !=
-        NULL) { /* Any stored messages for the players in the clan */
+    if ((fp = fopen(hload, "r")) != NULL) { /* Any stored messages for the players in the clan */
         fread_clan_messages(fp, clan);
         fclose(fp);
     }
@@ -2631,9 +2516,14 @@ void do_save_clan(CLAN_DATA *clan) {
     if (clan->allies) {
         ALLIANCE_DATA *ally;
         for (ally = clan->allies; ally != NULL; ally = ally->next) {
-            fprintf(fp, "Ally %s %d %d %d %d %d %d\n", ally->clan->name,
-                    ally->cost, ally->bribe, ally->to_pay,
-                    ally->pending ? 1 : 0, ally->offer_duration,
+            fprintf(fp,
+                    "Ally %s %d %d %d %d %d %d\n",
+                    ally->clan->name,
+                    ally->cost,
+                    ally->bribe,
+                    ally->to_pay,
+                    ally->pending ? 1 : 0,
+                    ally->offer_duration,
                     ally->duration);
         }
     }
@@ -2646,7 +2536,11 @@ bool save_hall(char *clan_name, PLAN_DATA *plans, bool save_immediately) {
     char hsave[255];
     PLAN_DATA *obj;
     FILE *fp = NULL;
-    sprintf(hsave, "%s%s%s", CLAN_DIR, capitalize(clan_name), ".hall");
+    sprintf(hsave,
+            "%s%s%s",
+            CLAN_DIR,
+            capitalize(clan_name),
+            ".hall");
     if ((fp = fopen(TEMP_FILE, "w")) == NULL) {
         bug("Save_clan hall: fopen", 0);
         perror(hsave);
@@ -2658,8 +2552,7 @@ bool save_hall(char *clan_name, PLAN_DATA *plans, bool save_immediately) {
     }
     /* Write the plan exits */
     for (obj = plans; obj != NULL; obj = obj->next) {
-        if (!IS_SET(obj->type, (PLAN_ROOM | PLAN_PLACED)) ||
-            obj->to_place == NULL)
+        if (!IS_SET(obj->type, (PLAN_ROOM | PLAN_PLACED)) || obj->to_place == NULL)
             continue;
         fwrite_room_exits(fp, obj);
     }
@@ -2670,8 +2563,7 @@ bool save_hall(char *clan_name, PLAN_DATA *plans, bool save_immediately) {
     return true;
 }
 
-void save_clan(CHAR_DATA *ch, bool save_c, bool save_h,
-               bool hedit) { /* If hedit is false, save_clan means save_char */
+void save_clan(CHAR_DATA *ch, bool save_c, bool save_h, bool hedit) { /* If hedit is false, save_clan means save_char */
     /* Save both into temp files, then after the save is done replace both temp files */
     /* This minimizes the chance of a desync from a bad crash timing between a clan
    * payment and the associated hall upgrade - only needed if both saves are true */
@@ -2683,11 +2575,13 @@ void save_clan(CHAR_DATA *ch, bool save_c, bool save_h,
         //FILE *fp = NULL;
         char hsave[256];
         if (save_h) {
-            sprintf(hsave, "%s%s%s", CLAN_DIR,
-                    capitalize(ch->pcdata->clan_info->clan->name), ".hall");
+            sprintf(hsave,
+                    "%s%s%s",
+                    CLAN_DIR,
+                    capitalize(ch->pcdata->clan_info->clan->name),
+                    ".hall");
             ch->pcdata->edits_made = false;
-            if (!save_hall(ch->pcdata->clan_info->clan->name,
-                           START_OBJ(ch, hedit), false))
+            if (!save_hall(ch->pcdata->clan_info->clan->name, START_OBJ(ch, hedit), false))
                 return;
         }
         /* clan save is similar, but saves clan into TEMP_FILE2 */

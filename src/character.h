@@ -199,8 +199,8 @@ struct char_data {
     sh_int save_race;
     sh_int save_con_mod;
     sh_int saves[MAX_SAVES]; /* 0 = fort, 1 = reflex, 2 = willpower */
-    int qnum; /* For saving script details - sometimes saving state is needed */
-    int qnum2; /* Being in all NPCs allows far more complexity in quests */
+    int qnum;                /* For saving script details - sometimes saving state is needed */
+    int qnum2;               /* Being in all NPCs allows far more complexity in quests */
     sh_int last_move;
     int alert;
     CHAR_DATA *qchar;
@@ -562,27 +562,20 @@ struct gen_data {
 #define IS_EVIL(ch) (ch->alignment <= -350)
 #define IS_NEUTRAL(ch) (!IS_GOOD(ch) && !IS_EVIL(ch))
 #define IS_AWAKE(ch) (ch->position > POS_SLEEPING)
-#define GET_AC(ch, type)                                                       \
-    ((ch)->armor[type] +                                                       \
-     (IS_AWAKE(ch) ? dex_app[get_curr_stat(ch, STAT_DEX)].defensive : 0))
-#define GET_HITROLL(ch)                                                        \
-    ((ch)->hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
-#define GET_DAMROLL(ch)                                                        \
-    ((ch)->damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
-#define GET_SECOND_HITROLL(ch)                                                 \
-    ((ch)->pcdata->second_hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
-#define GET_SECOND_DAMROLL(ch)                                                 \
-    ((ch)->pcdata->second_damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
+#define GET_AC(ch, type) ((ch)->armor[type] + (IS_AWAKE(ch) ? dex_app[get_curr_stat(ch, STAT_DEX)].defensive : 0))
+#define GET_HITROLL(ch) ((ch)->hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
+#define GET_DAMROLL(ch) ((ch)->damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
+#define GET_SECOND_HITROLL(ch) ((ch)->pcdata->second_hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
+#define GET_SECOND_DAMROLL(ch) ((ch)->pcdata->second_damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
 #define WAIT_STATE wait_state
 #define DAZE_STATE(ch, npulse) ((ch)->daze = UMAX((ch)->daze, (npulse)))
-#define get_carry_weight(ch)                                                   \
-    ((ch)->carry_weight + (ch)->silver / 10 + (ch)->gold * 2 / 5)
+#define get_carry_weight(ch) ((ch)->carry_weight + (ch)->silver / 10 + (ch)->gold * 2 / 5)
 
 /*
  * Description macros.
  */
-#define PERS(ch, looker, ooc)                                                  \
-    (can_see(looker, ch, ooc) ? (IS_NPC(ch) ? ch->short_descr : ch->name)      \
+#define PERS(ch, looker, ooc)                                                                                          \
+    (can_see(looker, ch, ooc) ? (IS_NPC(ch) ? ch->short_descr : ch->name)                                              \
                               : (IS_IMMORTAL(ch) ? "an Immortal" : "someone"))
 
 #define MAX_SAC_PNTS 300

@@ -19,5 +19,4 @@
 #define QUEST_MIME 0
 #define QUEST_BOUNTY_KILL 1
 #define QUEST_BOUNTY_CLAIM 2
-#define QUEST_UNKNOWN                                                          \
-    QUEST_COUNT // Yes, this changes - it just means we don't know which quest it is
+#define QUEST_UNKNOWN QUEST_COUNT // Yes, this changes - it just means we don't know which quest it is

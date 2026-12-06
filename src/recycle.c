@@ -706,10 +706,8 @@ PC_DATA *new_pcdata(void) {
     pcdata->buffer = new_buf();
 
     pcdata->edit = edit_zero;
-    pcdata->edit.per_flags =
-        EDIT_DEFAULT_ROOM | EDIT_DEFAULT_OBJ | EDIT_DEFAULT_MOB |
-        EDIT_CREATE_MINIMAL |
-        EDIT_DOUBLE_DOOR; /* kris - take out after saving to char file */
+    pcdata->edit.per_flags = EDIT_DEFAULT_ROOM | EDIT_DEFAULT_OBJ | EDIT_DEFAULT_MOB | EDIT_CREATE_MINIMAL |
+                             EDIT_DOUBLE_DOOR; /* kris - take out after saving to char file */
 
     VALIDATE(pcdata);
     return pcdata;
@@ -773,8 +771,16 @@ long get_mob_id(void) {
 BUFFER *buf_free = NULL;
 
 /* buffer sizes */
-const int buf_size[MAX_BUF_LIST] = {16,   32,   64,   128,  256,
-                                    1024, 2048, 4096, 8192, 16384};
+const int buf_size[MAX_BUF_LIST] = {16,
+                                    32,
+                                    64,
+                                    128,
+                                    256,
+                                    1024,
+                                    2048,
+                                    4096,
+                                    8192,
+                                    16384};
 
 /* local procedure for finding the next acceptable size */
 /* -1 indicates out-of-boundary error */

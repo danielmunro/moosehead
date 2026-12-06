@@ -91,8 +91,7 @@ extern bool bounty_downgrade;
 void select_bounty(int qualifier);
 
 void check_shapeshifted(CHAR_DATA *ch) {
-    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) ||
-        IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
+    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) || IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
         if ((ch->race != ch->save_race) || IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
             if (number_percent() <= 20) {
                 ch->mod_stat[STAT_CON] -= 1;
@@ -133,32 +132,56 @@ void check_savant(CHAR_DATA *ch) {
         int dam;
         switch (number_percent() * number_percent()) {
         case 1:
-            act("The wind picks up and whips your cloak about violently.", ch,
-                NULL, NULL, TO_CHAR, false);
+            act("The wind picks up and whips your cloak about violently.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             ch->pcdata->savant += 10;
             break;
         case 2:
-            act("Your arms feel cold and stiff suddenly.", ch, NULL, NULL,
-                TO_CHAR, false);
+            act("Your arms feel cold and stiff suddenly.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             ch->pcdata->savant += 3;
             break;
         case 3:
             act("You double over in pain as a high scream pierces your head.",
-                ch, NULL, NULL, TO_CHAR, false);
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             ch->pcdata->savant += 2;
             break;
         case 4:
-            act("You hear voices babbling on the edges of the wind.", ch, NULL,
-                NULL, TO_CHAR, false);
+            act("You hear voices babbling on the edges of the wind.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             ch->pcdata->savant += 4;
             break;
         case 5:
-            act("Your vision blurs momentarily.", ch, NULL, NULL, TO_CHAR,
+            act("Your vision blurs momentarily.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
                 false);
             ch->pcdata->savant += 9;
             break;
         case 6:
-            act("Your soul cries out in agony.", ch, NULL, NULL, TO_CHAR,
+            act("Your soul cries out in agony.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
                 false);
             dam = number_range(ch->level, ch->level * 2);
             ch->hit = UMAX(1, ch->hit - dam);
@@ -198,17 +221,19 @@ void check_savant(CHAR_DATA *ch) {
         };
     }
 
-    if (!IS_IMMORTAL(ch) && number_percent() * number_percent() < 10 &&
-        number_percent() * number_percent() < 10 &&
-        number_percent() < ch->level &&
-        number_percent() < get_curr_stat(ch, STAT_INT) &&
+    if (!IS_IMMORTAL(ch) && number_percent() * number_percent() < 10 && number_percent() * number_percent() < 10 &&
+        number_percent() < ch->level && number_percent() < get_curr_stat(ch, STAT_INT) &&
         !IS_SET(ch->mhs, MHS_SAVANT)) {
         ch->hit /= 2;
         ch->hit++;
-        send_to_char("A sudden shooting pain runs through your forearms.\n\r",
-                     ch);
+        send_to_char("A sudden shooting pain runs through your forearms.\n\r", ch);
         SET_BIT(ch->mhs, MHS_SAVANT);
-        act("$n cringes in sudden pain.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n cringes in sudden pain.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         return;
     }
 
@@ -222,17 +247,29 @@ void check_nethermancer(CHAR_DATA *ch) {
         return;
 
     //    changed the line below to be > 15 instead of <12
-    if (number_percent() * number_percent() < 20 &&
-        ((weapon = get_eq_char(ch, WEAR_WIELD)) != NULL) &&
+    if (number_percent() * number_percent() < 20 && ((weapon = get_eq_char(ch, WEAR_WIELD)) != NULL) &&
         // changed the line below to 4:2 instead of 5:2
-        number_percent() < ch->level / (weapon->enchanted ? 5 : 2) &&
-        (!IS_SET(weapon->value[4], WEAPON_NETHER)) &&
+        number_percent() < ch->level / (weapon->enchanted ? 5 : 2) && (!IS_SET(weapon->value[4], WEAPON_NETHER)) &&
         (!IS_SET(weapon->value[4], WEAPON_FAVORED))) {
-        wiznet("{YNether Weapon made by:  $N.{x", ch, NULL, WIZ_NOTES,
-               WIZ_SECURE, get_trust(ch));
+        wiznet("{YNether Weapon made by:  $N.{x",
+               ch,
+               NULL,
+               WIZ_NOTES,
+               WIZ_SECURE,
+               get_trust(ch));
         SET_BIT(weapon->value[4], WEAPON_NETHER);
-        act("$p glows with a black aura.", ch, weapon, NULL, TO_CHAR, false);
-        act("$p glows with a black aura.", ch, weapon, NULL, TO_ROOM, false);
+        act("$p glows with a black aura.",
+            ch,
+            weapon,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$p glows with a black aura.",
+            ch,
+            weapon,
+            NULL,
+            TO_ROOM,
+            false);
     }
 }
 
@@ -247,18 +284,28 @@ void check_vampirictouch(CHAR_DATA *ch) {
     }
     if (
         //number_percent() * number_percent() < 25       &&
-        number_percent() * number_percent() < 50 &&
-        ((weapon = get_eq_char(ch, WEAR_WIELD)) != NULL) &&
-        number_percent() < ch->level / (weapon->enchanted ? 5 : 2) &&
-        (!IS_SET(weapon->value[4], WEAPON_VAMPIRIC)) &&
+        number_percent() * number_percent() < 50 && ((weapon = get_eq_char(ch, WEAR_WIELD)) != NULL) &&
+        number_percent() < ch->level / (weapon->enchanted ? 5 : 2) && (!IS_SET(weapon->value[4], WEAPON_VAMPIRIC)) &&
         (!IS_SET(weapon->value[4], WEAPON_FAVORED))) {
-        wiznet("Vampiric Weapon made by:  $N.", ch, NULL, WIZ_DEITYFAVOR, 0,
+        wiznet("Vampiric Weapon made by:  $N.",
+               ch,
+               NULL,
+               WIZ_DEITYFAVOR,
+               0,
                get_trust(ch));
         SET_BIT(weapon->value[4], WEAPON_VAMPIRIC);
-        act("$p suddenly looks a bit more {Dwicked{x.", ch, weapon, NULL,
-            TO_CHAR, false);
-        act("$p suddenly looks a bit more {Dwicked{x.", ch, weapon, NULL,
-            TO_ROOM, false);
+        act("$p suddenly looks a bit more {Dwicked{x.",
+            ch,
+            weapon,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$p suddenly looks a bit more {Dwicked{x.",
+            ch,
+            weapon,
+            NULL,
+            TO_ROOM,
+            false);
     }
 }
 
@@ -293,7 +340,12 @@ void check_mutate(CHAR_DATA *ch) {
         ch->size = pc_race_table[new_race].size;
         ch->race = new_race;
         send_to_char("Your body shimmers and shakes.\n\r", ch);
-        act("$n's body shimmers and shakes.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n's body shimmers and shakes.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
 
     return;
@@ -316,21 +368,17 @@ void advance_level(CHAR_DATA *ch) {
     if (ch != NULL) {
         old_class = !IS_NPC(ch) ? ch->pcdata->old_class : 3;
 
-        ch->pcdata->last_level =
-            (ch->played + (int)(current_time - ch->logon)) / 3600;
+        ch->pcdata->last_level = (ch->played + (int)(current_time - ch->logon)) / 3600;
 
         /*    add_hp  = 3*(con_app[get_curr_stat(ch,STAT_CON)].hitp + number_range(
         class_table[old_class].hp_min,
         class_table[old_class].hp_max ))/3; */
-        add_hp =
-            3 *
-            (con_app[get_curr_stat(ch, STAT_CON)].hitp +
-             number_range(class_table[old_class].hp_min,
-                          class_table[old_class].hp_max)) /
-            4; // Replacing END with CON to not screw up gains, but this is broken
+        add_hp = 3 *
+                 (con_app[get_curr_stat(ch, STAT_CON)].hitp + number_range(class_table[old_class].hp_min,
+                                                                           class_table[old_class].hp_max)) /
+                 4; // Replacing END with CON to not screw up gains, but this is broken
         add_hp = add_hp + ((con_app[get_curr_stat(ch, STAT_STR)].hitp +
-                            number_range(class_table[old_class].hp_min,
-                                         class_table[old_class].hp_max)) /
+                            number_range(class_table[old_class].hp_min, class_table[old_class].hp_max)) /
                            5);
 
         real_size = pc_race_table[ch->race].size;
@@ -358,8 +406,7 @@ void advance_level(CHAR_DATA *ch) {
         mana = (fInt * .2 * (1 + fP1 + fP2));
         mana += (fWis * .1 * (1 + fP3));
 
-        if (ch->race == race_lookup("elf") ||
-            ch->race == race_lookup("half-elf"))
+        if (ch->race == race_lookup("elf") || ch->race == race_lookup("half-elf"))
             mana *= 1.1;
 
         if (ch->race == race_lookup("faerie"))
@@ -455,7 +502,11 @@ void advance_level(CHAR_DATA *ch) {
         if (ch->desc != NULL && ch->desc->connected == CON_PLAYING) {
             sprintf(buf,
                     "You gain %d hp, %d mana, %d moves and %d/%d prac.\n\r",
-                    add_hp, add_mana, add_move, add_prac, ch->practice);
+                    add_hp,
+                    add_mana,
+                    add_move,
+                    add_prac,
+                    ch->practice);
             send_to_char(buf, ch);
 
             if (ch->level == 9)
@@ -477,8 +528,7 @@ void do_level(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
         return;
 
-    if (ch->exp < exp_per_level(ch, ch->pcdata->points) * (ch->level + 1) &&
-        ch->pcdata->debit_level <= 0) {
+    if (ch->exp < exp_per_level(ch, ch->pcdata->points) * (ch->level + 1) && ch->pcdata->debit_level <= 0) {
         send_to_char("You have no debit levels available.\n\r", ch);
         return;
     }
@@ -493,8 +543,7 @@ void do_level(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) ||
-        IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
+    if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) || IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
         sprintf(buf, "You are not allowed to train while shapeshifted.\n\r");
         send_to_char(buf, ch);
         return;
@@ -505,14 +554,11 @@ void do_level(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (ch->level == 20 &&
-        !is_clan(
-            ch)) { // Using confirm_outcast to not interfere with confirm_loner
+    if (ch->level == 20 && !is_clan(ch)) { // Using confirm_outcast to not interfere with confirm_loner
         if (!ch->pcdata->confirm_outcast) {
-            send_to_char(
-                "{YDid you mean to level without clanning?{x\n\rEnter "
-                "'{Wlevel{x' again to continue or '{Wloner{x' first.\n\r",
-                ch);
+            send_to_char("{YDid you mean to level without clanning?{x\n\rEnter "
+                         "'{Wlevel{x' again to continue or '{Wloner{x' first.\n\r",
+                         ch);
             ch->pcdata->confirm_outcast = true;
             return;
         }
@@ -522,14 +568,17 @@ void do_level(CHAR_DATA *ch, char *argument) {
     if (ch->pcdata->debit_level > 0) {
         ch->pcdata->debit_level--;
         ch->exp += exp_per_level(ch, ch->pcdata->points);
-        sprintf(buf, "%s is using a debit level (%d remaining)", ch->name,
-                ch->pcdata->debit_level);
-        wiznet(buf, ch, NULL, WIZ_LEVELS, 0, 0);
+        sprintf(buf, "%s is using a debit level (%d remaining)", ch->name, ch->pcdata->debit_level);
+        wiznet(buf,
+               ch,
+               NULL,
+               WIZ_LEVELS,
+               0,
+               0);
 
         /* Give Pfresh Chars 10 skill points up to 500 max
 	   ie. not a remort */
-        if (!IS_SET(ch->act, PLR_VAMP) && !IS_SET(ch->act, PLR_WERE) &&
-            !IS_SET(ch->act, PLR_MUMMY))
+        if (!IS_SET(ch->act, PLR_VAMP) && !IS_SET(ch->act, PLR_WERE) && !IS_SET(ch->act, PLR_MUMMY))
             ch->skill_points += 10;
     }
     /*
@@ -547,8 +596,18 @@ void do_level(CHAR_DATA *ch, char *argument) {
     sprintf(buf, "%s has attained level %d", ch->name, ch->level);
     log_info(buf);
     sprintf(buf, "$N has attained level %d!", ch->level);
-    wiznet(buf, ch, NULL, WIZ_LEVELS, 0, 0);
-    pnet(buf, ch, NULL, PNET_LEVELS, 0, 0);
+    wiznet(buf,
+           ch,
+           NULL,
+           WIZ_LEVELS,
+           0,
+           0);
+    pnet(buf,
+         ch,
+         NULL,
+         PNET_LEVELS,
+         0,
+         0);
     return;
 }
 
@@ -567,9 +626,7 @@ void gain_exp(CHAR_DATA *ch, long gain) {
     cur_exp = ch->exp;
     ch->exp = UMAX(exp_per_level(ch, ch->pcdata->points), ch->exp + gain);
     if (cur_exp != ch->exp) {
-        while (ch->level < LEVEL_HERO &&
-               ch->exp >= exp_per_level(ch, ch->pcdata->points) *
-                              (ch->level + count)) {
+        while (ch->level < LEVEL_HERO && ch->exp >= exp_per_level(ch, ch->pcdata->points) * (ch->level + count)) {
             sprintf(buf, "You qualify for level %d!!\n\r", ch->level + count);
             send_to_char(buf, ch);
             if (ch->level == 20)
@@ -660,8 +717,7 @@ int hit_gain(CHAR_DATA *ch) {
             gain = (gain + 1) * 3 / 2;
     }
 
-    if (!IS_NPC(ch) &&
-        !(ch->in_room->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_REGEN))) {
+    if (!IS_NPC(ch) && !(ch->in_room->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_REGEN))) {
         gain = gain * ch->in_room->heal_rate / 100;
     }
 
@@ -701,7 +757,7 @@ int hit_gain(CHAR_DATA *ch) {
     if (has_medium)
         gain = (gain * (100 + has_medium) / 100);
 
-    if (is_clan(ch) && ch->level <= 20) /* Lower level clanners regen better */
+    if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
     return UMIN(gain, ch->max_hit - ch->hit);
@@ -733,9 +789,7 @@ int mana_gain(CHAR_DATA *ch) {
         }
     } else {
         has_medium = room_has_medium(ch);
-        gain = (get_curr_stat(ch, STAT_WIS) + get_curr_stat(ch, STAT_INT) +
-                ch->level) /
-               2;
+        gain = (get_curr_stat(ch, STAT_WIS) + get_curr_stat(ch, STAT_INT) + ch->level) / 2;
         number = number_percent();
         if (number < get_skill(ch, gsn_meditation)) {
             gain += number * gain / 100;
@@ -775,8 +829,7 @@ int mana_gain(CHAR_DATA *ch) {
             gain = (gain + 1) * 3 / 2;
     }
 
-    if (!IS_NPC(ch) &&
-        !(ch->in_room->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_REGEN))) {
+    if (!IS_NPC(ch) && !(ch->in_room->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_REGEN))) {
         gain = gain * ch->in_room->mana_rate / 100;
     }
 
@@ -820,7 +873,7 @@ int mana_gain(CHAR_DATA *ch) {
     if (has_medium)
         gain = (gain * (100 + has_medium) / 100);
 
-    if (is_clan(ch) && ch->level <= 20) /* Lower level clanners regen better */
+    if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
     return UMIN(gain, ch->max_mana - ch->mana);
@@ -890,7 +943,7 @@ int move_gain(CHAR_DATA *ch) {
     if (has_medium)
         gain = (gain * (100 + has_medium) / 100);
 
-    if (is_clan(ch) && ch->level <= 20) /* Lower level clanners regen better */
+    if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
     return UMIN(gain, ch->max_move - ch->move);
@@ -955,12 +1008,10 @@ void mobile_update(void) {
     for (ch = char_list; ch != NULL; ch = ch_next) {
         ch_next = ch->next;
 
-        if (!IS_NPC(ch) || ch->in_room == NULL ||
-            (IS_AFFECTED(ch, AFF_CHARM) && !IS_SET(ch->mhs, MHS_ELEMENTAL)))
+        if (!IS_NPC(ch) || ch->in_room == NULL || (IS_AFFECTED(ch, AFF_CHARM) && !IS_SET(ch->mhs, MHS_ELEMENTAL)))
             continue;
 
-        if (ch->in_room->area && ch->in_room->area->empty &&
-            !IS_SET(ch->act, ACT_UPDATE_ALWAYS))
+        if (ch->in_room->area && ch->in_room->area->empty && !IS_SET(ch->act, ACT_UPDATE_ALWAYS))
             continue;
 
         /* Examine call for special procedure */
@@ -971,10 +1022,8 @@ void mobile_update(void) {
 
         if (ch->pIndexData->pShop != NULL) /* give him some gold */
             if ((ch->gold * 100 + ch->silver) < ch->pIndexData->wealth) {
-                ch->gold +=
-                    ch->pIndexData->wealth * number_range(1, 20) / 5000000;
-                ch->silver +=
-                    ch->pIndexData->wealth * number_range(1, 20) / 50000;
+                ch->gold += ch->pIndexData->wealth * number_range(1, 20) / 5000000;
+                ch->silver += ch->pIndexData->wealth * number_range(1, 20) / 50000;
             }
 
         /* That's all for sleeping / busy monster, and empty zones */
@@ -982,9 +1031,8 @@ void mobile_update(void) {
             continue;
 
         /* Scavenge */
-        if (IS_SET(ch->act, ACT_SCAVENGER) && ch->in_room->contents != NULL &&
-            number_bits(6) == 0 && ch->in_room->area &&
-            !ch->in_room->area->freeze) {
+        if (IS_SET(ch->act, ACT_SCAVENGER) && ch->in_room->contents != NULL && number_bits(6) == 0 &&
+            ch->in_room->area && !ch->in_room->area->freeze) {
             OBJ_DATA *obj;
             OBJ_DATA *obj_best;
             int max;
@@ -992,8 +1040,8 @@ void mobile_update(void) {
             max = 1;
             obj_best = 0;
             for (obj = ch->in_room->contents; obj; obj = obj->next_content) {
-                if (CAN_WEAR(obj, ITEM_TAKE) && can_loot(ch, obj, true) &&
-                    obj->cost > max && obj->cost > 0 && count_users(obj) == 0) {
+                if (CAN_WEAR(obj, ITEM_TAKE) && can_loot(ch, obj, true) && obj->cost > max && obj->cost > 0 &&
+                    count_users(obj) == 0) {
                     obj_best = obj;
                     max = obj->cost;
                 }
@@ -1002,22 +1050,22 @@ void mobile_update(void) {
             if (obj_best) {
                 obj_from_room(obj_best);
                 obj_to_char(obj_best, ch);
-                act("$n gets $p.", ch, obj_best, NULL, TO_ROOM, false);
+                act("$n gets $p.",
+                    ch,
+                    obj_best,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
         }
 
         /* Wander */
-        if (!ch->in_room->area->freeze && !IS_SET(ch->act, ACT_SENTINEL) &&
-            number_bits(3) == 0 && (door = number_bits(5)) <= 5 &&
-            (pexit = ch->in_room->exit[door]) != NULL &&
-            pexit->u1.to_room != NULL && !IS_SET(pexit->exit_info, EX_CLOSED) &&
-            !IS_SET(pexit->u1.to_room->room_flags, ROOM_NO_MOB) &&
-            (!IS_SET(ch->act, ACT_STAY_AREA) ||
-             pexit->u1.to_room->area == ch->in_room->area) &&
-            (!IS_SET(ch->act, ACT_OUTDOORS) ||
-             !IS_SET(pexit->u1.to_room->room_flags, ROOM_INDOORS)) &&
-            (!IS_SET(ch->act, ACT_INDOORS) ||
-             IS_SET(pexit->u1.to_room->room_flags, ROOM_INDOORS))) {
+        if (!ch->in_room->area->freeze && !IS_SET(ch->act, ACT_SENTINEL) && number_bits(3) == 0 &&
+            (door = number_bits(5)) <= 5 && (pexit = ch->in_room->exit[door]) != NULL && pexit->u1.to_room != NULL &&
+            !IS_SET(pexit->exit_info, EX_CLOSED) && !IS_SET(pexit->u1.to_room->room_flags, ROOM_NO_MOB) &&
+            (!IS_SET(ch->act, ACT_STAY_AREA) || pexit->u1.to_room->area == ch->in_room->area) &&
+            (!IS_SET(ch->act, ACT_OUTDOORS) || !IS_SET(pexit->u1.to_room->room_flags, ROOM_INDOORS)) &&
+            (!IS_SET(ch->act, ACT_INDOORS) || IS_SET(pexit->u1.to_room->room_flags, ROOM_INDOORS))) {
             move_char(ch, door, false);
         }
     }
@@ -1037,7 +1085,11 @@ void load_rbow_char(ROOM_INDEX_DATA *pRoom, int vnum) {
     af.modifier = 0;
     af.bitvector = 0;
     affect_to_char(rbowchar, &af);
-    act("$n touches down right in front of you!", rbowchar, NULL, NULL, TO_ROOM,
+    act("$n touches down right in front of you!",
+        rbowchar,
+        NULL,
+        NULL,
+        TO_ROOM,
         false);
     /* Activate the AI just in case there's a player in the room already */
     spec_rainbow(rbowchar);
@@ -1066,8 +1118,7 @@ bool spawn_rainbow(void) {
     }
 
     count = 0;
-    for (target = pArea->min_vnum_room; target < pArea->max_vnum_room;
-         target++) {
+    for (target = pArea->min_vnum_room; target < pArea->max_vnum_room; target++) {
         pRoom = get_room_index(target);
         if (pRoom && !IS_SET(pRoom->room_flags, ROOM_INDOORS))
             count++;
@@ -1179,16 +1230,14 @@ void weather_update(void) {
         break;
 
     case SKY_CLOUDLESS:
-        if (weather_info.mmhg < 990 ||
-            (weather_info.mmhg < 1010 && number_bits(2) == 0)) {
+        if (weather_info.mmhg < 990 || (weather_info.mmhg < 1010 && number_bits(2) == 0)) {
             strcat(buf, "The sky is getting cloudy.\n\r");
             weather_info.sky = SKY_CLOUDY;
         }
         break;
 
     case SKY_CLOUDY:
-        if (weather_info.mmhg < 970 ||
-            (weather_info.mmhg < 990 && number_bits(2) == 0)) {
+        if (weather_info.mmhg < 970 || (weather_info.mmhg < 990 && number_bits(2) == 0)) {
             strcat(buf, "It starts to rain.\n\r");
             weather_info.sky = SKY_RAINING;
         }
@@ -1205,17 +1254,14 @@ void weather_update(void) {
             weather_info.sky = SKY_LIGHTNING;
         }
 
-        if (weather_info.mmhg > 1030 ||
-            (weather_info.mmhg > 1010 && number_bits(2) == 0)) {
+        if (weather_info.mmhg > 1030 || (weather_info.mmhg > 1010 && number_bits(2) == 0)) {
             strcat(buf, "The rain stopped.\n\r");
             weather_info.sky = SKY_CLOUDY;
-            if (time_info.hour >= 6 && time_info.hour < 19 &&
-                !rainbow) { /* Rainbows only start in the day */
+            if (time_info.hour >= 6 && time_info.hour < 19 && !rainbow) { /* Rainbows only start in the day */
                 if (current_time - rainbow_found > 36000 ||
                     (current_time - rainbow_found > 300 &&
-                     number_percent() <
-                         30)) { /* Always happens at 10 hours+, can happen anytime after 5 minutes */
-                    rainbow = 15; /* 15 ticks of rainbow appearing */
+                     number_percent() < 30)) { /* Always happens at 10 hours+, can happen anytime after 5 minutes */
+                    rainbow = 15;              /* 15 ticks of rainbow appearing */
                     if (spawn_rainbow()) {
                         //log_quest_detail("A rainbow has formed.", TASK_RAINBOW);
                     }
@@ -1225,8 +1271,7 @@ void weather_update(void) {
         break;
 
     case SKY_LIGHTNING:
-        if (weather_info.mmhg > 1010 ||
-            (weather_info.mmhg > 990 && number_bits(2) == 0)) {
+        if (weather_info.mmhg > 1010 || (weather_info.mmhg > 990 && number_bits(2) == 0)) {
             strcat(buf, "The lightning has stopped.\n\r");
             weather_info.sky = SKY_RAINING;
             break;
@@ -1236,8 +1281,7 @@ void weather_update(void) {
 
     if (buf[0] != '\0') {
         for (d = descriptor_list; d != NULL; d = d->next) {
-            if (d->connected == CON_PLAYING && IS_OUTSIDE(d->character) &&
-                IS_AWAKE(d->character) &&
+            if (d->connected == CON_PLAYING && IS_OUTSIDE(d->character) && IS_AWAKE(d->character) &&
                 !IS_SET(d->character->comm, COMM_SILENCE))
                 send_to_char(buf, d->character);
         }
@@ -1317,8 +1361,7 @@ void char_update(void) {
                 if (!ch->pcdata->deity_favor_timer) {
                     if (ch->pcdata->deity_trial_timer > 0)
                         ch->pcdata->deity_trial_timer = 1; // Ensure failure
-                    sprintf(buf, "%s's gaze turns away from you.\n\r",
-                            deity_table[ch->pcdata->deity].pname);
+                    sprintf(buf, "%s's gaze turns away from you.\n\r", deity_table[ch->pcdata->deity].pname);
                     send_to_char(buf, ch);
                 }
                 if (ch->pcdata->deity_trial_timer > 0) {
@@ -1350,12 +1393,10 @@ void char_update(void) {
         if (!IS_NPC(ch)) {
             if (ch->pcdata->skill_point_tracker > 0) {
                 /* If they have skill points, they should have a timer */
-                ch->pcdata->skill_point_timer =
-                    UMAX(0, ch->pcdata->skill_point_timer - 1);
+                ch->pcdata->skill_point_timer = UMAX(0, ch->pcdata->skill_point_timer - 1);
 
                 if (ch->pcdata->skill_point_timer == 0) {
-                    ch->pcdata->skill_point_tracker =
-                        UMAX(0, ch->pcdata->skill_point_tracker - 1);
+                    ch->pcdata->skill_point_tracker = UMAX(0, ch->pcdata->skill_point_tracker - 1);
                     if (ch->pcdata->skill_point_tracker > 0)
                         ch->pcdata->skill_point_timer = 2;
                 }
@@ -1380,16 +1421,18 @@ void char_update(void) {
         if (ch->position >= POS_STUNNED) {
 
             /* check to see if we need to go home */
-            if (IS_NPC(ch) && ch->zone != NULL &&
-                ch->zone != ch->in_room->area && ch->desc == NULL &&
+            if (IS_NPC(ch) && ch->zone != NULL && ch->zone != ch->in_room->area && ch->desc == NULL &&
                 ch->fighting == NULL && !IS_AFFECTED(ch, AFF_CHARM) &&
                 (number_percent() < 5 ||
-                 (str_prefix("spec_guard", spec_name(ch->spec_fun)) &&
-                  number_percent() < 33)) &&
-                !ch->in_room->area->freeze &&
-                ch->in_room != get_room_index(ROOM_VNUM_LIMBO) &&
-                ch->passenger == NULL && ch->pIndexData->pShop == NULL) {
-                act("$n wanders on home.", ch, NULL, NULL, TO_ROOM, false);
+                 (str_prefix("spec_guard", spec_name(ch->spec_fun)) && number_percent() < 33)) &&
+                !ch->in_room->area->freeze && ch->in_room != get_room_index(ROOM_VNUM_LIMBO) && ch->passenger == NULL &&
+                ch->pIndexData->pShop == NULL) {
+                act("$n wanders on home.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 extract_char(ch, true);
                 continue;
             }
@@ -1397,10 +1440,8 @@ void char_update(void) {
             /* check to see if we get moved from air/water currents,
 	    move players only who are in a standing position  */
 
-            if (!IS_NPC(ch) && (ch->position >= POS_STANDING) &&
-                (ch->in_room != NULL) &&
-                (ch->in_room->sector_type == SECT_AIR ||
-                 ch->in_room->sector_type == SECT_WATER_NOSWIM ||
+            if (!IS_NPC(ch) && (ch->position >= POS_STANDING) && (ch->in_room != NULL) &&
+                (ch->in_room->sector_type == SECT_AIR || ch->in_room->sector_type == SECT_WATER_NOSWIM ||
                  ch->in_room->sector_type == SECT_WATER_SWIM) &&
                 (number_percent() > get_skill(ch, gsn_swim))) {
 
@@ -1408,8 +1449,7 @@ void char_update(void) {
                 int original_type, new_type;
                 int door = number_door();
                 pexit = ch->in_room->exit[door];
-                if ((pexit == 0) || pexit->u1.to_room == NULL ||
-                    pexit->u1.to_room->clan ||
+                if ((pexit == 0) || pexit->u1.to_room == NULL || pexit->u1.to_room->clan ||
                     IS_SET(pexit->exit_info, EX_CLOSED)) {
                     /* do nothign, room does not exists or can't move in
 		    that direction */
@@ -1418,12 +1458,9 @@ void char_update(void) {
                     original_type = ch->in_room->sector_type;
                     if (/* can't from air to water */
                         (original_type == SECT_AIR &&
-                         (new_type == SECT_WATER_NOSWIM ||
-                          new_type ==
-                              SECT_WATER_SWIM)) || /* or from water to air */
+                         (new_type == SECT_WATER_NOSWIM || new_type == SECT_WATER_SWIM)) || /* or from water to air */
                         (new_type == SECT_AIR &&
-                         (original_type == SECT_WATER_NOSWIM ||
-                          original_type == SECT_WATER_SWIM))) {
+                         (original_type == SECT_WATER_NOSWIM || original_type == SECT_WATER_SWIM))) {
                         /* do nothing to player, wrong sector types */
                     } else {
                         /* move the player to the next room */
@@ -1445,8 +1482,7 @@ void char_update(void) {
                     ch->hit += hit_gain(ch);
                 else
                     ch->hit = ch->max_hit;
-            } else if (ch->desc != NULL &&
-                       ch->in_room != get_room_index(ROOM_VNUM_LIMBO)) {
+            } else if (ch->desc != NULL && ch->in_room != get_room_index(ROOM_VNUM_LIMBO)) {
                 /* Handle gargoyles first */
                 if (ch->race == race_lookup("gargoyle")) {
                     SET_BIT(ch->vuln_flags, VULN_WEAPON);
@@ -1455,31 +1491,29 @@ void char_update(void) {
                 }
 
                 /* ok, now remorts AND gargoyles */
-                if (IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_VAMP) ||
-                    IS_SET(ch->act, PLR_MUMMY)) {
+                if (IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_MUMMY)) {
 
                     if (ch->hit <= ch->max_hit) {
                         if (IS_SET(ch->act, PLR_MUMMY))
-                            send_to_char(
-                                "Your rags are {Rb{yu{rr{Yn{ri{yn{rg{x up!\n\r",
-                                ch);
+                            send_to_char("Your rags are {Rb{yu{rr{Yn{ri{yn{rg{x up!\n\r", ch);
                         else
-                            send_to_char(
-                                "Your {rb{Rl{ro{Ro{rd{x torments you.\n\r", ch);
+                            send_to_char("Your {rb{Rl{ro{Ro{rd{x torments you.\n\r", ch);
                         if (IS_AFFECTED(ch, AFF_SLEEP)) {
                             REMOVE_BIT(ch->affected_by, AFF_SLEEP);
                         }
 
-                        damage(ch, ch, ch->level / 3, gsn_plague, DAM_DISEASE,
-                               false, true);
+                        damage(ch,
+                               ch,
+                               ch->level / 3,
+                               gsn_plague,
+                               DAM_DISEASE,
+                               false,
+                               true);
                     } else {
                         if (IS_SET(ch->act, PLR_MUMMY))
-                            send_to_char(
-                                "Your rags are {Rb{yu{rr{Yn{ri{yn{rg{x up!\n\r",
-                                ch);
+                            send_to_char("Your rags are {Rb{yu{rr{Yn{ri{yn{rg{x up!\n\r", ch);
                         else
-                            send_to_char(
-                                "Your {rb{Rl{ro{Ro{rd{x torments you.\n\r", ch);
+                            send_to_char("Your {rb{Rl{ro{Ro{rd{x torments you.\n\r", ch);
                         ch->hit = ch->max_hit;
                     }
 
@@ -1498,9 +1532,21 @@ void char_update(void) {
         }
 
         else if (ch->position == POS_INCAP && number_range(0, 1) == 0) {
-            damage(ch, ch, 1, TYPE_UNDEFINED, DAM_NONE, false, false);
+            damage(ch,
+                   ch,
+                   1,
+                   TYPE_UNDEFINED,
+                   DAM_NONE,
+                   false,
+                   false);
         } else if (ch->position == POS_MORTAL) {
-            damage(ch, ch, 1, TYPE_UNDEFINED, DAM_NONE, false, false);
+            damage(ch,
+                   ch,
+                   1,
+                   TYPE_UNDEFINED,
+                   DAM_NONE,
+                   false,
+                   false);
         }
 
         if (ch->position == POS_STUNNED)
@@ -1512,8 +1558,7 @@ void char_update(void) {
         if (!IS_NPC(ch) && ch->pcdata && ch->pcdata->outcT > 0)
             --ch->pcdata->outcT;
 
-        if (!IS_NPC(ch) && ch->pcdata && ch->pcdata->ruffT > 0 &&
-            ch->pcdata->quit_time == 0)
+        if (!IS_NPC(ch) && ch->pcdata && ch->pcdata->ruffT > 0 && ch->pcdata->quit_time == 0)
             --ch->pcdata->ruffT;
 
         if (!IS_NPC(ch) && ch->clan == nonclan_lookup("matook")) {
@@ -1525,9 +1570,8 @@ void char_update(void) {
                              ch);
         }
 
-        if (!IS_NPC(ch) && ch->pcdata && ch->pcdata->ruffT == 0 &&
-            IS_SET(ch->wiznet, PLR_RUFFIAN) && ch->fighting == NULL &&
-            ch->pcdata->quit_time == 0) {
+        if (!IS_NPC(ch) && ch->pcdata && ch->pcdata->ruffT == 0 && IS_SET(ch->wiznet, PLR_RUFFIAN) &&
+            ch->fighting == NULL && ch->pcdata->quit_time == 0) {
             REMOVE_BIT(ch->wiznet, PLR_RUFFIAN);
             send_to_char("Your ruffian reputation has been forgotten.\n\r", ch);
         }
@@ -1535,16 +1579,29 @@ void char_update(void) {
         if (!IS_NPC(ch) && ch->level < LEVEL_IMMORTAL) {
             OBJ_DATA *obj;
 
-            if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL &&
-                obj->item_type == ITEM_LIGHT && obj->value[2] > 0) {
+            if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] > 0) {
                 if (--obj->value[2] == 0 && ch->in_room != NULL) {
                     --ch->in_room->light;
-                    act("$p goes out.", ch, obj, NULL, TO_ROOM, false);
-                    act("$p flickers and goes out.", ch, obj, NULL, TO_CHAR,
+                    act("$p goes out.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_ROOM,
+                        false);
+                    act("$p flickers and goes out.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_CHAR,
                         false);
                     extract_obj(obj);
                 } else if (obj->value[2] <= 5 && ch->in_room != NULL)
-                    act("$p flickers.", ch, obj, NULL, TO_CHAR, false);
+                    act("$p flickers.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_CHAR,
+                        false);
             }
 
             if (IS_IMMORTAL(ch))
@@ -1553,8 +1610,7 @@ void char_update(void) {
             if (ch->pcdata && ch->pcdata->start_time > 0) {
                 ch->pcdata->start_time -= 1;
                 if (ch->pcdata->start_time == 0)
-                    send_to_char("{WYou may now attack other players.{x\n\r",
-                                 ch);
+                    send_to_char("{WYou may now attack other players.{x\n\r", ch);
             }
 
             if (ch->pcdata && ch->pcdata->quit_time > 0)
@@ -1565,7 +1621,11 @@ void char_update(void) {
                     ch->was_in_room = ch->in_room;
                     if (ch->fighting != NULL)
                         stop_fighting(ch, true);
-                    act("$n disappears into the void.", ch, NULL, NULL, TO_ROOM,
+                    act("$n disappears into the void.",
+                        ch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
                         false);
                     send_to_char("You disappear into the void.\n\r", ch);
                     if (IS_SET(ch->mhs, MHS_HIGHLANDER)) {
@@ -1573,8 +1633,7 @@ void char_update(void) {
                     }
                     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
                         REMOVE_BIT(ch->mhs, MHS_GLADIATOR);
-                        sprintf(buf, "%s has left the arena for the void.",
-                                ch->name);
+                        sprintf(buf, "%s has left the arena for the void.", ch->name);
                         gladiator_talk(buf);
                         send_to_char("You drifted into the void and were "
                                      "removed from the Arena.\n\r",
@@ -1587,8 +1646,7 @@ void char_update(void) {
                     char_from_room(ch);
                     if (is_mounted(ch) && IS_NPC(ch->riding)) {
                         char_from_room(ch->riding);
-                        char_to_room(ch->riding,
-                                     get_room_index(ROOM_VNUM_LIMBO));
+                        char_to_room(ch->riding, get_room_index(ROOM_VNUM_LIMBO));
                     } else if (is_mounted(ch) && !IS_NPC(ch->riding))
                         clear_mount(ch);
                     if (ch->passenger != NULL)
@@ -1599,12 +1657,10 @@ void char_update(void) {
 
             gain_condition(ch, COND_DRUNK, ch->size > SIZE_LARGE ? -2 : -1);
             if (!IS_SET(ch->act, PLR_VAMP) ||
-                (IS_SET(ch->act, PLR_VAMP) &&
-                 (time_info.hour < 5 || time_info.hour > 20))) {
+                (IS_SET(ch->act, PLR_VAMP) && (time_info.hour < 5 || time_info.hour > 20))) {
                 gain_condition(ch, COND_FULL, ch->size > SIZE_MEDIUM ? -4 : -2);
                 gain_condition(ch, COND_THIRST, -1);
-                gain_condition(ch, COND_HUNGER,
-                               ch->size > SIZE_MEDIUM ? -2 : -1);
+                gain_condition(ch, COND_HUNGER, ch->size > SIZE_MEDIUM ? -2 : -1);
             }
         }
 
@@ -1626,8 +1682,7 @@ void char_update(void) {
                 }
                 /*Gladiators Do not lose spell duration/level during wait */
                 if (IS_SET(ch->mhs, MHS_GLADIATOR) && !IS_NPC(ch)) {
-                    if (gladiator_info.time_left < 1 &&
-                        gladiator_info.bet_counter < 1) {
+                    if (gladiator_info.time_left < 1 && gladiator_info.bet_counter < 1) {
                         paf->duration--;
                         if (number_range(0, 4) == 0 && paf->level > 0)
                             paf->level--; /* spell strength fades with time */
@@ -1640,8 +1695,7 @@ void char_update(void) {
             } else if (paf->duration < 0)
                 ;
             else {
-                if (paf_next == NULL || paf_next->type != paf->type ||
-                    paf_next->duration > 0) {
+                if (paf_next == NULL || paf_next->type != paf->type || paf_next->duration > 0) {
                     if (paf->type > 0 && skill_table[paf->type].msg_off) {
                         send_to_char(skill_table[paf->type].msg_off, ch);
                         send_to_char("\n\r", ch);
@@ -1649,8 +1703,7 @@ void char_update(void) {
                 }
 
                 /*Kill em if they're still in wraithform and haven't un wraithed*/
-                if (ch_in_wraithform == true &&
-                    is_affected(ch, skill_lookup("wraithform")) &&
+                if (ch_in_wraithform == true && is_affected(ch, skill_lookup("wraithform")) &&
                     paf->type == skill_lookup("wraithform")) {
                     if (!IS_IMMORTAL(ch)) {
                         send_to_char("OH NO! You've stayed in wraithform to "
@@ -1661,8 +1714,7 @@ void char_update(void) {
                 }
                 affect_remove(ch, paf, APPLY_BOTH);
             }
-            if (!IS_AFFECTED(ch, AFF_CHARM) && IS_NPC(ch) &&
-                !IS_SET(ch->act, ACT_PET) && ch->master != NULL &&
+            if (!IS_AFFECTED(ch, AFF_CHARM) && IS_NPC(ch) && !IS_SET(ch->act, ACT_PET) && ch->master != NULL &&
                 ch->fighting == NULL)
                 die_follower(ch);
         }
@@ -1677,20 +1729,42 @@ void char_update(void) {
             int dam;
 
             if (dice(3, 10) > get_curr_stat(ch, STAT_CON)) {
-                act("$n gasps in pain as $e struggles to breathe.", ch, NULL,
-                    NULL, TO_ROOM, false);
-                act("You gasp in pain as you struggle to breathe.", ch, NULL,
-                    NULL, TO_CHAR, false);
+                act("$n gasps in pain as $e struggles to breathe.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You gasp in pain as you struggle to breathe.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 dam = dice(10, 8);
             } else {
-                act("$n breathes laboriously, gasping.", ch, NULL, NULL,
-                    TO_ROOM, false);
-                act("You breathe laboriously, gasping.", ch, NULL, NULL,
-                    TO_CHAR, false);
+                act("$n breathes laboriously, gasping.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You breathe laboriously, gasping.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 dam = dice(5, 8);
             }
 
-            damage(ch, ch, dam, gsn_asphyxiate, DAM_OTHER, false, true);
+            damage(ch,
+                   ch,
+                   dam,
+                   gsn_asphyxiate,
+                   DAM_OTHER,
+                   false,
+                   true);
         }
 
         if (is_affected(ch, gsn_irradiate) && ch != NULL) {
@@ -1701,10 +1775,18 @@ void char_update(void) {
             if (ch->in_room == NULL)
                 return;
 
-            act("$n is wracked with painful nervous spasms.", ch, NULL, NULL,
-                TO_ROOM, false);
-            act("Your body is wracked by painful nervous spasms.", ch, NULL,
-                NULL, TO_CHAR, false);
+            act("$n is wracked with painful nervous spasms.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            act("Your body is wracked by painful nervous spasms.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
 
             for (paf = ch->affected; paf != NULL; paf = paf->next)
                 if (paf->type == gsn_irradiate) {
@@ -1715,7 +1797,13 @@ void char_update(void) {
             for (i = 0; i < duration; i++)
                 dam *= 2; /* dmage increases each round you have it */
 
-            damage(ch, ch, dam, gsn_irradiate, DAM_ENERGY, false, true);
+            damage(ch,
+                   ch,
+                   dam,
+                   gsn_irradiate,
+                   DAM_ENERGY,
+                   false,
+                   true);
         }
 
         if (is_affected(ch, gsn_plague) && ch != NULL) {
@@ -1729,8 +1817,12 @@ void char_update(void) {
             if (ch->in_room == NULL)
                 continue;
 
-            act("$n writhes in agony as plague sores erupt from $s skin.", ch,
-                NULL, NULL, TO_ROOM, false);
+            act("$n writhes in agony as plague sores erupt from $s skin.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             send_to_char("You writhe in agony from the plague.\n\r", ch);
             for (af = ch->affected; af != NULL; af = af->next) {
                 if (af->type == gsn_plague)
@@ -1754,14 +1846,16 @@ void char_update(void) {
             plague.modifier = -5;
             plague.bitvector = AFF_PLAGUE;
 
-            for (vch = ch->in_room->people; vch != NULL;
-                 vch = vch->next_in_room) {
-                if (!saves_spell(plague.level - 2, vch, DAM_DISEASE) &&
-                    vch->level > 10 && !IS_IMMORTAL(vch) &&
+            for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room) {
+                if (!saves_spell(plague.level - 2, vch, DAM_DISEASE) && vch->level > 10 && !IS_IMMORTAL(vch) &&
                     !IS_AFFECTED(vch, AFF_PLAGUE) && number_bits(4) == 0) {
                     send_to_char("You feel hot and feverish.\n\r", vch);
-                    act("$n shivers and looks very ill.", vch, NULL, NULL,
-                        TO_ROOM, false);
+                    act("$n shivers and looks very ill.",
+                        vch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     affect_join(vch, &plague);
                 }
             }
@@ -1770,9 +1864,14 @@ void char_update(void) {
             dam = UMIN(ch->level, af->level / 5 + 1);
             ch->mana -= dam;
             ch->move -= apply_chi(ch, dam);
-            damage(ch, ch, dam, gsn_plague, DAM_DISEASE, false, true);
-        } else if (IS_AFFECTED(ch, AFF_POISON) && ch != NULL &&
-                   !IS_AFFECTED(ch, AFF_SLOW))
+            damage(ch,
+                   ch,
+                   dam,
+                   gsn_plague,
+                   DAM_DISEASE,
+                   false,
+                   true);
+        } else if (IS_AFFECTED(ch, AFF_POISON) && ch != NULL && !IS_AFFECTED(ch, AFF_SLOW))
 
         {
             AFFECT_DATA *poison;
@@ -1780,10 +1879,20 @@ void char_update(void) {
             poison = affect_find(ch->affected, gsn_poison);
 
             if (poison != NULL) {
-                act("$n shivers and suffers.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n shivers and suffers.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 send_to_char("You shiver and suffer.\n\r", ch);
-                damage(ch, ch, poison->level / 10 + 1, gsn_poison, DAM_POISON,
-                       false, true);
+                damage(ch,
+                       ch,
+                       poison->level / 10 + 1,
+                       gsn_poison,
+                       DAM_POISON,
+                       false,
+                       true);
                 //COREY DO THE REM AFF SLEEP HERE
                 if (IS_AFFECTED(ch, AFF_SLEEP)) {
                     affect_strip(ch, gsn_sleep);
@@ -1802,20 +1911,33 @@ void char_update(void) {
                 OBJ_DATA *obj, *obj_next;
                 switch (ch->pIndexData->vnum) {
                 case MOB_VNUM_SKEL_WAR:
-                    act("$n reenters the realm of the dead.", ch, NULL, NULL,
-                        TO_ROOM, false);
+                    act("$n reenters the realm of the dead.",
+                        ch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
 
                     /* Added 28-AUG-00 By Boogums for warhorses to go poof */
                 case MOB_VNUM_WARHORSE:
                     nuke_pets(ch);
-                    act("$n returns to the OK Corral.\r\n", ch, NULL, NULL,
-                        TO_ROOM, false);
+                    act("$n returns to the OK Corral.\r\n",
+                        ch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     break;
 
                 case MOB_VNUM_CORPSE:
                 default:
-                    act("$n decays into dust.", ch, NULL, NULL, TO_ROOM, false);
+                    act("$n decays into dust.",
+                        ch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                 }
                 stop_fighting(ch, true);
                 for (obj = ch->carrying; obj != NULL; obj = obj_next) {
@@ -1843,8 +1965,7 @@ void char_update(void) {
      */
     for (ch = char_list; ch != NULL; ch = ch_next) {
         if (!IS_VALID(ch)) {
-            bug("update_char: Trying to work with an invalidated character.\n",
-                0);
+            bug("update_char: Trying to work with an invalidated character.\n", 0);
             break;
         }
 
@@ -1883,8 +2004,7 @@ void room_update(void) {
             } else if (raf->duration < 0)
                 ;
             else {
-                if (raf_next == NULL || raf_next->type != raf->type ||
-                    raf_next->duration > 0) {
+                if (raf_next == NULL || raf_next->type != raf->type || raf_next->duration > 0) {
                     if (raf->type > 0 && skill_table[raf->type].msg_off) {
                         send_to_room(skill_table[raf->type].msg_off, pRoom);
                     }
@@ -1913,8 +2033,7 @@ void obj_update(void) {
 
         obj_next = obj->next;
 
-        if (obj->item_type == ITEM_PORTAL && obj->value[2] > 0 &&
-            obj->carried_by == NULL &&
+        if (obj->item_type == ITEM_PORTAL && obj->value[2] > 0 && obj->carried_by == NULL &&
             IS_SET(obj->value[2], GATE_RANDOM_ROOM)) {
             obj->value[4] -= 1;
             if (obj->value[4] < 0) {
@@ -1924,8 +2043,7 @@ void obj_update(void) {
                 obj_to_room(obj, to_room);
             }
         }
-        if (obj->pIndexData->vnum == OBJ_VNUM_CORPSE_PC && obj->owner &&
-            obj->value[4] > 0) {
+        if (obj->pIndexData->vnum == OBJ_VNUM_CORPSE_PC && obj->owner && obj->value[4] > 0) {
             obj->value[4]--;
             if (!obj->value[4]) {
                 CHAR_DATA *owner = check_is_online(obj->owner);
@@ -1950,19 +2068,25 @@ void obj_update(void) {
             } else if (paf->duration < 0)
                 ;
             else {
-                if (paf_next == NULL || paf_next->type != paf->type ||
-                    paf_next->duration > 0) {
+                if (paf_next == NULL || paf_next->type != paf->type || paf_next->duration > 0) {
                     if (paf->type > 0 && skill_table[paf->type].msg_obj) {
                         if (obj->carried_by != NULL) {
                             rch = obj->carried_by;
-                            act(skill_table[paf->type].msg_obj, rch, obj, NULL,
-                                TO_CHAR, false);
+                            act(skill_table[paf->type].msg_obj,
+                                rch,
+                                obj,
+                                NULL,
+                                TO_CHAR,
+                                false);
                         }
-                        if (obj->in_room != NULL &&
-                            obj->in_room->people != NULL) {
+                        if (obj->in_room != NULL && obj->in_room->people != NULL) {
                             rch = obj->in_room->people;
-                            act(skill_table[paf->type].msg_obj, rch, obj, NULL,
-                                TO_ALL, false);
+                            act(skill_table[paf->type].msg_obj,
+                                rch,
+                                obj,
+                                NULL,
+                                TO_ALL,
+                                false);
                         }
                     }
                 }
@@ -1988,18 +2112,13 @@ void obj_update(void) {
   */
         if (obj->timer <= 0 || --obj->timer > 0) {
             /*  Added by Nightdagger, 07/16/03   */
-            if ((obj->carried_by != NULL) &&
-                (obj->timer > 0 && obj->timer < 5) &&
+            if ((obj->carried_by != NULL) && (obj->timer > 0 && obj->timer < 5) &&
                 (obj->pIndexData->vnum == OBJ_VNUM_DISC))
-                send_to_char(
-                    "Your floating disc shimmers and begins to fade\n\r",
-                    obj->carried_by);
+                send_to_char("Your floating disc shimmers and begins to fade\n\r", obj->carried_by);
 
             /* if the object is in a room, is takeable, and is in air or water */
-            if (obj->in_room != NULL && IS_SET(obj->wear_flags, ITEM_TAKE) &&
-                (obj->item_type != ITEM_FURNITURE) &&
-                (obj->in_room->sector_type == SECT_AIR ||
-                 obj->in_room->sector_type == SECT_WATER_NOSWIM ||
+            if (obj->in_room != NULL && IS_SET(obj->wear_flags, ITEM_TAKE) && (obj->item_type != ITEM_FURNITURE) &&
+                (obj->in_room->sector_type == SECT_AIR || obj->in_room->sector_type == SECT_WATER_NOSWIM ||
                  obj->in_room->sector_type == SECT_WATER_SWIM)) {
                 /* pick a direction, similar to tsumani code, can't move
    if no door in that direction, no room in that direction,
@@ -2010,8 +2129,7 @@ void obj_update(void) {
                 EXIT_DATA *pexit;
                 int original_type, new_type;
                 int door = number_door();
-                if ((pexit = obj->in_room->exit[door]) == 0 ||
-                    pexit->u1.to_room == NULL || pexit->u1.to_room->clan ||
+                if ((pexit = obj->in_room->exit[door]) == 0 || pexit->u1.to_room == NULL || pexit->u1.to_room->clan ||
                     IS_SET(pexit->exit_info, EX_CLOSED))
                     continue;
 
@@ -2019,24 +2137,38 @@ void obj_update(void) {
                 original_type = obj->in_room->sector_type;
                 if (/* can't from air to water */
                     (original_type == SECT_AIR &&
-                     (new_type == SECT_WATER_NOSWIM ||
-                      new_type ==
-                          SECT_WATER_SWIM)) || /* or from water to air */
-                    (new_type == SECT_AIR &&
-                     (original_type == SECT_WATER_NOSWIM ||
-                      original_type == SECT_WATER_SWIM)))
+                     (new_type == SECT_WATER_NOSWIM || new_type == SECT_WATER_SWIM)) || /* or from water to air */
+                    (new_type == SECT_AIR && (original_type == SECT_WATER_NOSWIM || original_type == SECT_WATER_SWIM)))
                     continue;
 
                 /* send a message to people in the original room with the object */
                 if ((rch = obj->in_room->people) != NULL) {
                     if (original_type == SECT_AIR) {
-                        act("$p is blown away.", rch, obj, NULL, TO_ROOM,
+                        act("$p is blown away.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_ROOM,
                             false);
-                        act("$p is blown away.", rch, obj, NULL, TO_CHAR,
+                        act("$p is blown away.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_CHAR,
                             false);
                     } else {
-                        act("$p floats away.", rch, obj, NULL, TO_ROOM, false);
-                        act("$p floats away.", rch, obj, NULL, TO_CHAR, false);
+                        act("$p floats away.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_ROOM,
+                            false);
+                        act("$p floats away.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_CHAR,
+                            false);
                     }
                 }
                 /* move the object to the next room */
@@ -2046,11 +2178,31 @@ void obj_update(void) {
                 /* send a message to people in the new room with the object */
                 if ((rch = obj->in_room->people) != NULL) {
                     if (original_type == SECT_AIR) {
-                        act("$p is blown in.", rch, obj, NULL, TO_ROOM, false);
-                        act("$p is blown in.", rch, obj, NULL, TO_CHAR, false);
+                        act("$p is blown in.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_ROOM,
+                            false);
+                        act("$p is blown in.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_CHAR,
+                            false);
                     } else {
-                        act("$p floats in.", rch, obj, NULL, TO_ROOM, false);
-                        act("$p floats in.", rch, obj, NULL, TO_CHAR, false);
+                        act("$p floats in.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_ROOM,
+                            false);
+                        act("$p floats in.",
+                            rch,
+                            obj,
+                            NULL,
+                            TO_CHAR,
+                            false);
                     }
                 }
             }
@@ -2094,21 +2246,37 @@ void obj_update(void) {
         }
 
         if (obj->carried_by != NULL) {
-            if (IS_NPC(obj->carried_by) &&
-                obj->carried_by->pIndexData->pShop != NULL)
+            if (IS_NPC(obj->carried_by) && obj->carried_by->pIndexData->pShop != NULL)
                 obj->carried_by->silver += obj->cost / 5;
             else {
-                act(message, obj->carried_by, obj, NULL, TO_CHAR, false);
+                act(message,
+                    obj->carried_by,
+                    obj,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 if (obj->wear_loc == WEAR_FLOAT)
-                    act(message, obj->carried_by, obj, NULL, TO_ROOM, false);
+                    act(message,
+                        obj->carried_by,
+                        obj,
+                        NULL,
+                        TO_ROOM,
+                        false);
             }
-        } else if (obj->in_room != NULL &&
-                   (rch = obj->in_room->people) != NULL) {
-            if (!(obj->in_obj &&
-                  obj->in_obj->pIndexData->vnum == OBJ_VNUM_PIT &&
-                  !CAN_WEAR(obj->in_obj, ITEM_TAKE))) {
-                act(message, rch, obj, NULL, TO_ROOM, false);
-                act(message, rch, obj, NULL, TO_CHAR, false);
+        } else if (obj->in_room != NULL && (rch = obj->in_room->people) != NULL) {
+            if (!(obj->in_obj && obj->in_obj->pIndexData->vnum == OBJ_VNUM_PIT && !CAN_WEAR(obj->in_obj, ITEM_TAKE))) {
+                act(message,
+                    rch,
+                    obj,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act(message,
+                    rch,
+                    obj,
+                    NULL,
+                    TO_CHAR,
+                    false);
             }
         }
 
@@ -2171,34 +2339,26 @@ void aggr_update(void) {
 
     for (wch = char_list; wch != NULL; wch = wch_next) {
         wch_next = wch->next;
-        if (IS_NPC(wch) || !wch->pcdata || wch->level >= LEVEL_IMMORTAL ||
-            wch->in_room == NULL || wch->in_room->area->empty)
+        if (IS_NPC(wch) || !wch->pcdata || wch->level >= LEVEL_IMMORTAL || wch->in_room == NULL ||
+            wch->in_room->area->empty)
             continue;
 
         for (ch = wch->in_room->people; ch != NULL; ch = ch_next) {
             int count;
 
             ch_next = ch->next_in_room;
-            if ((wch->pcdata->outcT > 0 &&
-                 wch->clan == nonclan_lookup("outcast")) &&
-                IS_NPC(ch) && IS_AWAKE(ch) && !IS_AFFECTED(ch, AFF_CALM) &&
-                !IS_AFFECTED(ch, AFF_CHARM) && ch->fighting == NULL &&
-                can_see(ch, wch, false) && !IS_IMMORTAL(wch) &&
-                number_bits(1) != 0 && ch->pIndexData->pShop == NULL &&
-                !IS_SET(ch->act, ACT_TRAIN) && !IS_SET(ch->act, ACT_PRACTICE) &&
-                !IS_SET(ch->act, ACT_IS_HEALER) &&
-                !IS_SET(ch->act, ACT_IS_CHANGER) &&
-                ch->pIndexData->vnum != 3011) {
+            if ((wch->pcdata->outcT > 0 && wch->clan == nonclan_lookup("outcast")) && IS_NPC(ch) && IS_AWAKE(ch) &&
+                !IS_AFFECTED(ch, AFF_CALM) && !IS_AFFECTED(ch, AFF_CHARM) && ch->fighting == NULL &&
+                can_see(ch, wch, false) && !IS_IMMORTAL(wch) && number_bits(1) != 0 && ch->pIndexData->pShop == NULL &&
+                !IS_SET(ch->act, ACT_TRAIN) && !IS_SET(ch->act, ACT_PRACTICE) && !IS_SET(ch->act, ACT_IS_HEALER) &&
+                !IS_SET(ch->act, ACT_IS_CHANGER) && ch->pIndexData->vnum != 3011) {
                 multi_hit(ch, wch, TYPE_UNDEFINED);
                 continue;
             }
 
-            if (!IS_NPC(ch) || !IS_SET(ch->act, ACT_AGGRESSIVE) ||
-                IS_SET(ch->in_room->room_flags, ROOM_SAFE) ||
-                IS_AFFECTED(ch, AFF_CALM) || ch->fighting != NULL ||
-                IS_AFFECTED(ch, AFF_CHARM) || !IS_AWAKE(ch) ||
-                (IS_SET(ch->act, ACT_WIMPY) && IS_AWAKE(wch)) ||
-                !can_see(ch, wch, false) || number_bits(1) == 0)
+            if (!IS_NPC(ch) || !IS_SET(ch->act, ACT_AGGRESSIVE) || IS_SET(ch->in_room->room_flags, ROOM_SAFE) ||
+                IS_AFFECTED(ch, AFF_CALM) || ch->fighting != NULL || IS_AFFECTED(ch, AFF_CHARM) || !IS_AWAKE(ch) ||
+                (IS_SET(ch->act, ACT_WIMPY) && IS_AWAKE(wch)) || !can_see(ch, wch, false) || number_bits(1) == 0)
                 continue;
 
             /*
@@ -2211,13 +2371,10 @@ void aggr_update(void) {
             for (vch = wch->in_room->people; vch != NULL; vch = vch_next) {
                 vch_next = vch->next_in_room;
 
-                if (!IS_NPC(vch) && vch->level < LEVEL_IMMORTAL &&
-                    vch->position > POS_INCAP && ch->level >= vch->level - 5 &&
-                    get_curr_stat(vch, STAT_SOC) +
-                            (vch->level - ch->level) / 3 <=
-                        number_range(16, 23) &&
-                    (!IS_SET(ch->act, ACT_WIMPY) || !IS_AWAKE(vch)) &&
-                    can_see(ch, vch, false)) {
+                if (!IS_NPC(vch) && vch->level < LEVEL_IMMORTAL && vch->position > POS_INCAP &&
+                    ch->level >= vch->level - 5 &&
+                    get_curr_stat(vch, STAT_SOC) + (vch->level - ch->level) / 3 <= number_range(16, 23) &&
+                    (!IS_SET(ch->act, ACT_WIMPY) || !IS_AWAKE(vch)) && can_see(ch, vch, false)) {
                     if (number_range(0, count) == 0)
                         victim = vch;
                     count++;
@@ -2264,8 +2421,7 @@ void update_handler(void) {
                     clan->to_match = clan->to_match->next;
                     free_merit(mtrack);
                 }
-                for (mtrack = clan->to_match; mtrack;
-                     mtrack = mtrack->next) { /* By two minute intervals */
+                for (mtrack = clan->to_match; mtrack; mtrack = mtrack->next) { /* By two minute intervals */
                     mtrack->expire--;
                 }
             }
@@ -2308,9 +2464,14 @@ void update_handler(void) {
         if (override > 0)
             override--;
         pulse_point = number_range(3 * PULSE_TICK / 4, 5 * PULSE_TICK / 4);
-        sprintf(buf, "TICK at %s{G-->{x Next tick lasts %d seconds",
-                (char *)ctime(&current_time), (pulse_point / 5) + 2);
-        wiznet(buf, NULL, NULL, WIZ_TICKS, 0, 0);
+        sprintf(buf, "TICK at %s{G-->{x Next tick lasts %d seconds", (char *)ctime(&current_time),
+                (pulse_point / 5) + 2);
+        wiznet(buf,
+               NULL,
+               NULL,
+               WIZ_TICKS,
+               0,
+               0);
         weather_update();
         char_update();
         obj_update();
@@ -2320,24 +2481,35 @@ void update_handler(void) {
             if (bounty_timer > 45) // Out of luck for this one
             {
                 int extra = 0;
-                if (bounty_type == BOUNTY_ITEM_NAME ||
-                    bounty_type == BOUNTY_ITEM_DESC)
+                if (bounty_type == BOUNTY_ITEM_NAME || bounty_type == BOUNTY_ITEM_DESC)
                     extra = bounty_item;
                 if (extra)
                     sprintf(buf,
                             "Mob %d(In %d)(Item %d) bounty failed (%d %d%s).",
-                            bounty_vnum, bounty_room, extra, bounty_complete,
-                            bounty_type, bounty_downgrade ? " down" : "");
+                            bounty_vnum,
+                            bounty_room,
+                            extra,
+                            bounty_complete,
+                            bounty_type,
+                            bounty_downgrade ? " down" : "");
                 else
-                    sprintf(buf, "Mob %d(In %d) bounty failed (%d %d%s).",
-                            bounty_vnum, bounty_room, bounty_complete,
-                            bounty_type, bounty_downgrade ? " down" : "");
+                    sprintf(buf,
+                            "Mob %d(In %d) bounty failed (%d %d%s).",
+                            bounty_vnum,
+                            bounty_room,
+                            bounty_complete,
+                            bounty_type,
+                            bounty_downgrade ? " down" : "");
                 bounty_complete = UMAX(0, bounty_complete - 1);
                 log_quest_detail(buf, QUEST_BOUNTY_KILL);
                 select_bounty(bounty_complete);
                 bounty_timer = -3;
-                pnet("A shadow bounty has failed. How disappointing.", NULL,
-                     NULL, PNET_SHADEBOUNTY, 0, 0);
+                pnet("A shadow bounty has failed. How disappointing.",
+                     NULL,
+                     NULL,
+                     PNET_SHADEBOUNTY,
+                     0,
+                     0);
             }
             bounty_timer++;
         }
@@ -2357,9 +2529,8 @@ void dot_update(void) {
 
         sector_damage(ch);
 
-        if (ch->affected == NULL ||
-            (IS_SET(ch->mhs, MHS_GLADIATOR) && !IS_NPC(ch) &&
-             (gladiator_info.time_left > 0 || gladiator_info.bet_counter > 0)))
+        if (ch->affected == NULL || (IS_SET(ch->mhs, MHS_GLADIATOR) && !IS_NPC(ch) &&
+                                     (gladiator_info.time_left > 0 || gladiator_info.bet_counter > 0)))
             continue;
 
         for (paf = ch->affected; paf != NULL; paf = paf_next) {
@@ -2387,27 +2558,52 @@ void sector_damage(CHAR_DATA *ch) {
         default:
             break;
         case SECT_FIRE_PLANE:
-            if (number_percent() < 15 && !IS_SET(ch->imm_flags, IMM_FIRE) &&
-                !IS_IMMORTAL(ch) &&
+            if (number_percent() < 15 && !IS_SET(ch->imm_flags, IMM_FIRE) && !IS_IMMORTAL(ch) &&
                 !is_affected(ch, skill_lookup("wraithform"))) {
-                act("You are scorched by a jet of flame from the ground!", ch,
-                    NULL, NULL, TO_CHAR, false);
-                act("$n is scorched by a jet of flame from the ground!", ch,
-                    NULL, NULL, TO_ROOM, false);
-                damage(ch, ch, ch->level / 2, 0, DAM_FIRE, false, false);
+                act("You are scorched by a jet of flame from the ground!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n is scorched by a jet of flame from the ground!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                damage(ch,
+                       ch,
+                       ch->level / 2,
+                       0,
+                       DAM_FIRE,
+                       false,
+                       false);
             }
             break;
         case SECT_WATER_PLANE:
-            if (number_percent() < 40 && !IS_SET(ch->imm_flags, IMM_DROWNING) &&
-                !IS_IMMORTAL(ch) && char_safe == false)
+            if (number_percent() < 40 && !IS_SET(ch->imm_flags, IMM_DROWNING) && !IS_IMMORTAL(ch) && char_safe == false)
             /*       ( (!is_affected(ch, skill_lookup("water breathing"))) || (!is_affected(ch,skill_lookup("wraithform"))) )
 */
             {
-                act("Your lungs scream with the need for air!", ch, NULL, NULL,
-                    TO_CHAR, false);
-                act("$n gasps for air and gulps down some water!", ch, NULL,
-                    NULL, TO_ROOM, false);
-                damage(ch, ch, ch->level * 3 / 2, 0, DAM_DROWNING, false,
+                act("Your lungs scream with the need for air!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n gasps for air and gulps down some water!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                damage(ch,
+                       ch,
+                       ch->level * 3 / 2,
+                       0,
+                       DAM_DROWNING,
+                       false,
                        false);
             }
             break;

@@ -77,8 +77,7 @@ extern int social_count;
 void boot_db(void);
 void area_update(void);
 void MobIndexToInstance(CHAR_DATA *mob, MOB_INDEX_DATA *pMobIndex);
-void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level,
-                        bool favored);
+void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level, bool favored);
 CHAR_DATA *create_mobile(MOB_INDEX_DATA *pMobIndex);
 void clone_mobile(CHAR_DATA *parent, CHAR_DATA *clone);
 OBJ_DATA *create_object(OBJ_INDEX_DATA *pObjIndex, int level, bool favored);

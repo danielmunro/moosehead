@@ -65,11 +65,9 @@ void prompt_pulse_command(CHAR_DATA *ch) {
     switch (ch->pcdata->pulse_type) {
     case PULSE_RECALL:
         if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->hall)
-            sprintf(buf, "<Recalling to hall in %d combat rounds>\n\r",
-                    (ch->pcdata->pulse_timer + 11) / 12);
+            sprintf(buf, "<Recalling to hall in %d combat rounds>\n\r", (ch->pcdata->pulse_timer + 11) / 12);
         else
-            sprintf(buf, "<Recalling in %d combat rounds>\n\r",
-                    (ch->pcdata->pulse_timer + 11) / 12);
+            sprintf(buf, "<Recalling in %d combat rounds>\n\r", (ch->pcdata->pulse_timer + 11) / 12);
         send_to_char(buf, ch);
         break;
     default:
@@ -85,10 +83,8 @@ bool tick_pulse_command(CHAR_DATA *ch) {
     case PULSE_RECALL:
         ch->pcdata->pulse_timer--;
         if (ch->pcdata->pulse_timer && !(ch->pcdata->pulse_timer % 12)) {
-            if (number_percent() <=
-                get_skill(ch, gsn_recall) + number_percent() / 4)
-                send_to_char(
-                    "Your vision of your destination grows clearer.\n\r", ch);
+            if (number_percent() <= get_skill(ch, gsn_recall) + number_percent() / 4)
+                send_to_char("Your vision of your destination grows clearer.\n\r", ch);
             else {
                 send_to_char("You fail to focus on your destination.\n\r", ch);
                 ch->pcdata->pulse_timer += 12;
@@ -119,21 +115,27 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
             if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->hall) {
                 for (i = 0; i < 6; i++) {
                     if (ch->pcdata->clan_info->clan->hall->exits[i].outside) {
-                        act("$n disappears.", ch, NULL, NULL, TO_ROOM, false);
+                        act("$n disappears.",
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         send_to_char("You return to your hall!  You take a "
                                      "moment to orient yourself.\n\r",
                                      ch);
                         char_from_room(ch);
                         clear_mount(ch);
-                        char_to_room(ch,
-                                     ch->pcdata->clan_info->clan->hall->exits[i]
-                                         .outside);
+                        char_to_room(ch, ch->pcdata->clan_info->clan->hall->exits[i].outside);
                         act("$n appears in the room, $e looks briefly "
                             "disoriented.",
-                            ch, NULL, NULL, TO_ROOM, false);
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         do_look(ch, "auto");
-                        WAIT_STATE(
-                            ch, PULSE_VIOLENCE); /* Slight delay on arrival */
+                        WAIT_STATE(ch, PULSE_VIOLENCE); /* Slight delay on arrival */
                         return;
                     }
                 }
@@ -143,11 +145,21 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
                 send_to_char("You are completely lost.\n\r", ch);
                 return;
             }
-            act("$n disappears.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n disappears.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             char_from_room(ch);
             clear_mount(ch);
             char_to_room(ch, loc);
-            act("$n appears in the room.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n appears in the room.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             do_look(ch, "auto");
             WAIT_STATE(ch, PULSE_VIOLENCE); /* Slight delay on arrival */
             return;
@@ -155,14 +167,30 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
             ch->pcdata->pulse_timer = 0;
             if (violent) {
                 DAZE_STATE(ch, PULSE_VIOLENCE);
-                act("You feel dazed as your focus is suddenly interrupted!", ch,
-                    NULL, NULL, TO_CHAR, false);
-                act("$n has been interrupted, $s eyes briefly lose focus.", ch,
-                    NULL, NULL, TO_ROOM, false);
-            } else {
-                act("You stop focusing on recalling.", ch, NULL, NULL, TO_CHAR,
+                act("You feel dazed as your focus is suddenly interrupted!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
                     false);
-                act("$n stops focusing so intently.", ch, NULL, NULL, TO_ROOM,
+                act("$n has been interrupted, $s eyes briefly lose focus.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+            } else {
+                act("You stop focusing on recalling.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n stops focusing so intently.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
                     false);
             }
         }
@@ -175,8 +203,7 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
             }
             steal(ch, "merit", ch->pcdata->pulse_target);
         } else
-            send_to_char("Your attempt to steal merit has been interrupted!",
-                         ch);
+            send_to_char("Your attempt to steal merit has been interrupted!", ch);
         return;
     default:
         return;
@@ -201,8 +228,7 @@ void damage_add(CHAR_DATA *ch, CHAR_DATA *victim, int amount, int duration) {
     if (ch == victim)
         return;            // No damage credit on yourself
     if (victim->damaged) { /* Check for an add rather than new allocation */
-        dam_new = damage_find(
-            victim, ch ? (ch->master ? ch->master->name : ch->name) : "");
+        dam_new = damage_find(victim, ch ? (ch->master ? ch->master->name : ch->name) : "");
         if (dam_new != NULL) { // Update the appropriate stats
             dam_new->duration = UMAX(dam_new->duration, duration);
             dam_new->damage += amount;
@@ -393,15 +419,13 @@ bool is_friend(CHAR_DATA *ch, CHAR_DATA *victim) {
     if (ch->group && ch->group == victim->group)
         return true;
 
-    if (IS_SET(ch->off_flags, ASSIST_VNUM) &&
-        ch->pIndexData == victim->pIndexData)
+    if (IS_SET(ch->off_flags, ASSIST_VNUM) && ch->pIndexData == victim->pIndexData)
         return true;
 
     if (IS_SET(ch->off_flags, ASSIST_RACE) && ch->race == victim->race)
         return true;
 
-    if (IS_SET(ch->off_flags, ASSIST_ALIGN) && !IS_SET(ch->act, ACT_NOALIGN) &&
-        !IS_SET(victim->act, ACT_NOALIGN) &&
+    if (IS_SET(ch->off_flags, ASSIST_ALIGN) && !IS_SET(ch->act, ACT_NOALIGN) && !IS_SET(victim->act, ACT_NOALIGN) &&
         ((IS_GOOD(ch) && IS_GOOD(victim)) || (IS_EVIL(ch) && IS_EVIL(victim)) ||
          (IS_NEUTRAL(ch) && IS_NEUTRAL(victim))))
         return true;
@@ -432,8 +456,7 @@ int race_lookup(const char *name) {
     int race;
 
     for (race = 0; race_table[race].name != NULL; race++) {
-        if (LOWER(name[0]) == LOWER(race_table[race].name[0]) &&
-            str_prefix(name, race_table[race].name))
+        if (LOWER(name[0]) == LOWER(race_table[race].name[0]) && str_prefix(name, race_table[race].name))
             return race;
     }
 
@@ -444,8 +467,7 @@ int liq_lookup(const char *name) {
     int liq;
 
     for (liq = 0; liq_table[liq].liq_name != NULL; liq++) {
-        if (LOWER(name[0]) == LOWER(liq_table[liq].liq_name[0]) &&
-            str_prefix(name, liq_table[liq].liq_name))
+        if (LOWER(name[0]) == LOWER(liq_table[liq].liq_name[0]) && str_prefix(name, liq_table[liq].liq_name))
             return liq;
     }
 
@@ -456,8 +478,7 @@ int weapon_lookup(const char *name) {
     int type;
 
     for (type = 0; weapon_table[type].name != NULL; type++) {
-        if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) &&
-            str_prefix(name, weapon_table[type].name))
+        if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) && str_prefix(name, weapon_table[type].name))
             return type;
     }
 
@@ -468,8 +489,7 @@ int weapon_type(const char *name) {
     int type;
 
     for (type = 0; weapon_table[type].name != NULL; type++) {
-        if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) &&
-            str_prefix(name, weapon_table[type].name))
+        if (LOWER(name[0]) == LOWER(weapon_table[type].name[0]) && str_prefix(name, weapon_table[type].name))
             return weapon_table[type].type;
     }
 
@@ -488,8 +508,7 @@ int item_lookup(const char *name) {
     int type;
 
     for (type = 0; item_table[type].name != NULL; type++) {
-        if (LOWER(name[0]) == LOWER(item_table[type].name[0]) &&
-            str_prefix(name, item_table[type].name))
+        if (LOWER(name[0]) == LOWER(item_table[type].name[0]) && str_prefix(name, item_table[type].name))
             return item_table[type].type;
     }
 
@@ -518,8 +537,7 @@ int attack_lookup(const char *name) {
     int att;
 
     for (att = 0; attack_table[att].name != NULL; att++) {
-        if (LOWER(name[0]) == LOWER(attack_table[att].name[0]) &&
-            str_prefix(name, attack_table[att].name))
+        if (LOWER(name[0]) == LOWER(attack_table[att].name[0]) && str_prefix(name, attack_table[att].name))
             return att;
     }
 
@@ -531,8 +549,7 @@ long wiznet_lookup(const char *name) {
     int flag;
 
     for (flag = 0; wiznet_table[flag].name != NULL; flag++) {
-        if (LOWER(name[0]) == LOWER(wiznet_table[flag].name[0]) &&
-            str_prefix(name, wiznet_table[flag].name))
+        if (LOWER(name[0]) == LOWER(wiznet_table[flag].name[0]) && str_prefix(name, wiznet_table[flag].name))
             return flag;
     }
 
@@ -544,8 +561,7 @@ long pnet_lookup(const char *name) {
     int flag;
 
     for (flag = 0; pnet_table[flag].name != NULL; flag++) {
-        if (LOWER(name[0]) == LOWER(pnet_table[flag].name[0]) &&
-            str_prefix(name, pnet_table[flag].name))
+        if (LOWER(name[0]) == LOWER(pnet_table[flag].name[0]) && str_prefix(name, pnet_table[flag].name))
             return flag;
     }
 
@@ -556,8 +572,7 @@ int kit_lookup(const char *name) {
     int kit;
 
     for (kit = 0; kit_table[kit].name != NULL; kit++) {
-        if (LOWER(name[0]) == LOWER(kit_table[kit].name[0]) &&
-            str_prefix(name, kit_table[kit].name))
+        if (LOWER(name[0]) == LOWER(kit_table[kit].name[0]) && str_prefix(name, kit_table[kit].name))
             return kit;
     }
 
@@ -569,8 +584,7 @@ int class_lookup(const char *name) {
     int class;
 
     for (class = 0; class < MAX_CLASS; class++) {
-        if (LOWER(name[0]) == LOWER(class_table[class].name[0]) &&
-            str_prefix(name, class_table[class].name))
+        if (LOWER(name[0]) == LOWER(class_table[class].name[0]) && str_prefix(name, class_table[class].name))
             return class;
     }
 
@@ -745,8 +759,7 @@ bool is_same_clan(CHAR_DATA *ch, CHAR_DATA *victim) {
             return false;
         }
         if (victim->pcdata->clan_info) {
-            return ch->pcdata->clan_info->clan ==
-                   victim->pcdata->clan_info->clan;
+            return ch->pcdata->clan_info->clan == victim->pcdata->clan_info->clan;
         }
         return false;
     } else if (victim->pcdata->clan_info) {
@@ -788,8 +801,7 @@ int get_skill(CHAR_DATA *ch, int sn) {
             skill = 0;
         else {
             skill = ch->pcdata->learned[sn];
-            if (ch->pcdata->deity_trial_timer > 0 &&
-                ch->pcdata->deity_trial == 8)
+            if (ch->pcdata->deity_trial_timer > 0 && ch->pcdata->deity_trial == 8)
                 skill /= 2; // Trial 8: Barely remember how to use your skills
         }
     }
@@ -810,8 +822,7 @@ int get_skill(CHAR_DATA *ch, int sn) {
         else if (sn == gsn_shield_block)
             skill = 10 + 2 * ch->level;
 
-        else if (sn == gsn_second_attack &&
-                 (IS_SET(ch->act, ACT_WARRIOR) || IS_SET(ch->act, ACT_THIEF)))
+        else if (sn == gsn_second_attack && (IS_SET(ch->act, ACT_WARRIOR) || IS_SET(ch->act, ACT_THIEF)))
             skill = 10 + 3 * ch->level;
 
         else if (sn == gsn_third_attack && IS_SET(ch->act, ACT_WARRIOR))
@@ -827,8 +838,7 @@ int get_skill(CHAR_DATA *ch, int sn) {
             skill = 10 + 3 * ch->level;
 
         else if (sn == gsn_disarm &&
-                 (IS_SET(ch->off_flags, OFF_DISARM) ||
-                  IS_SET(ch->act, ACT_WARRIOR) || IS_SET(ch->act, ACT_THIEF)))
+                 (IS_SET(ch->off_flags, OFF_DISARM) || IS_SET(ch->act, ACT_WARRIOR) || IS_SET(ch->act, ACT_THIEF)))
             skill = 20 + 3 * ch->level;
 
         else if (sn == gsn_berserk && IS_SET(ch->off_flags, OFF_BERSERK))
@@ -846,9 +856,8 @@ int get_skill(CHAR_DATA *ch, int sn) {
         else if (sn == gsn_recall)
             skill = 40 + ch->level;
 
-        else if (sn == gsn_sword || sn == gsn_dagger || sn == gsn_spear ||
-                 sn == gsn_mace || sn == gsn_axe || sn == gsn_flail ||
-                 sn == gsn_whip || sn == gsn_polearm)
+        else if (sn == gsn_sword || sn == gsn_dagger || sn == gsn_spear || sn == gsn_mace || sn == gsn_axe ||
+                 sn == gsn_flail || sn == gsn_whip || sn == gsn_polearm)
             skill = 40 + 5 * ch->level / 2;
 
         else
@@ -961,8 +970,7 @@ void reset_char(CHAR_DATA *ch) {
     if (IS_NPC(ch))
         return;
 
-    if (ch->pcdata->perm_hit == 0 || ch->pcdata->perm_mana == 0 ||
-        ch->pcdata->perm_move == 0)
+    if (ch->pcdata->perm_hit == 0 || ch->pcdata->perm_mana == 0 || ch->pcdata->perm_move == 0)
     //    ||  ch->pcdata->last_level == 0)
     {
         /* do a FULL reset */
@@ -971,8 +979,7 @@ void reset_char(CHAR_DATA *ch) {
             if (obj == NULL)
                 continue;
             if (!obj->enchanted)
-                for (af = obj->pIndexData->affected; af != NULL;
-                     af = af->next) {
+                for (af = obj->pIndexData->affected; af != NULL; af = af->next) {
                     mod = af->modifier;
                     switch (af->location) {
                     case APPLY_SEX:
@@ -1358,9 +1365,7 @@ int get_trust(CHAR_DATA *ch) {
 /*
  * Retrieve a character's age.
  */
-int get_age(CHAR_DATA *ch) {
-    return 17 + (ch->played + (int)(current_time - ch->logon)) / 72000;
-}
+int get_age(CHAR_DATA *ch) { return 17 + (ch->played + (int)(current_time - ch->logon)) / 72000; }
 
 /* command for retrieving stats */
 int get_curr_stat(CHAR_DATA *ch, int stat) {
@@ -1372,20 +1377,16 @@ int get_curr_stat(CHAR_DATA *ch, int stat) {
     else {
         max = pc_race_table[ch->race].max_stats[stat] + 4;
 
-        if ((ch->class <= class_lookup("warrior")) ||
-            (ch->class >= class_lookup("elementalist"))) {
+        if ((ch->class <= class_lookup("warrior")) || (ch->class >= class_lookup("elementalist"))) {
             if (class_table[ch->class].attr_prime == stat)
                 max += 2;
         } else {
-            if (class_table[class_table[ch->class].allowed[0]].attr_prime ==
-                    stat ||
-                class_table[class_table[ch->class].allowed[1]].attr_prime ==
-                    stat)
+            if (class_table[class_table[ch->class].allowed[0]].attr_prime == stat ||
+                class_table[class_table[ch->class].allowed[1]].attr_prime == stat)
                 max += 1;
         }
 
-        if (ch->race == race_lookup("human") ||
-            ch->race == race_lookup("goblin") ||
+        if (ch->race == race_lookup("human") || ch->race == race_lookup("goblin") ||
             ch->race == race_lookup("half-elf"))
             max += 1;
 
@@ -1414,8 +1415,7 @@ int get_max_train(CHAR_DATA *ch, int stat) {
         return 25;
 
     max = pc_race_table[ch->race].max_stats[stat];
-    if ((ch->class <= class_lookup("warrior")) ||
-        (ch->class >= class_lookup("elementalist"))) {
+    if ((ch->class <= class_lookup("warrior")) || (ch->class >= class_lookup("elementalist"))) {
         if (class_table[ch->class].attr_prime == stat)
             max += 2;
     } else {
@@ -1424,8 +1424,7 @@ int get_max_train(CHAR_DATA *ch, int stat) {
             max += 1;
     }
     if (class_table[ch->class].attr_prime == stat)
-        if (ch->race == race_lookup("human") ||
-            ch->race == race_lookup("goblin") ||
+        if (ch->race == race_lookup("human") || ch->race == race_lookup("goblin") ||
             ch->race == race_lookup("half-elf"))
             max += 1;
 
@@ -1698,15 +1697,13 @@ void affect_modify(CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd, int AppType) {
     case APPLY_HITROLL:
         if (AppType == APPLY_PRIMARY || AppType == APPLY_BOTH)
             ch->hitroll += mod;
-        if (!IS_NPC(ch) &&
-            (AppType == APPLY_SECONDARY || AppType == APPLY_BOTH))
+        if (!IS_NPC(ch) && (AppType == APPLY_SECONDARY || AppType == APPLY_BOTH))
             ch->pcdata->second_hitroll += mod;
         break;
     case APPLY_DAMROLL:
         if (AppType == APPLY_PRIMARY || AppType == APPLY_BOTH)
             ch->damroll += mod;
-        if (!IS_NPC(ch) &&
-            (AppType == APPLY_SECONDARY || AppType == APPLY_BOTH))
+        if (!IS_NPC(ch) && (AppType == APPLY_SECONDARY || AppType == APPLY_BOTH))
             ch->pcdata->second_damroll += mod;
         break;
     case APPLY_SAVES:
@@ -1751,16 +1748,19 @@ void affect_modify(CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd, int AppType) {
   }
     }*/
     if (!IS_NPC(ch) && (wield = get_eq_char(ch, WEAR_WIELD)) != NULL) {
-        if (get_obj_weight(wield) >
-            (str_app[get_curr_stat(ch, STAT_STR)].wield * 10)) {
+        if (get_obj_weight(wield) > (str_app[get_curr_stat(ch, STAT_STR)].wield * 10)) {
             static int depth;
 
-            if (!ch->pcdata->weapon_too_heavy && depth == 0 &&
-                ch->in_room != NULL && ch->in_room->vnum != ROOM_VNUM_LIMBO) {
+            if (!ch->pcdata->weapon_too_heavy && depth == 0 && ch->in_room != NULL &&
+                ch->in_room->vnum != ROOM_VNUM_LIMBO) {
                 depth++;
                 ch->pcdata->weapon_too_heavy = true;
-                act("$p is too heavy for you to wield effectively.", ch, wield,
-                    NULL, TO_CHAR, false);
+                act("$p is too heavy for you to wield effectively.",
+                    ch,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 /*act( "You drop $p.", ch, wield, NULL, TO_CHAR ,false);
             act( "$n drops $p.", ch, wield, NULL, TO_ROOM ,false);
             obj_from_char( wield );
@@ -1769,8 +1769,12 @@ void affect_modify(CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd, int AppType) {
             }
         } else if (ch->pcdata->weapon_too_heavy) {
             ch->pcdata->weapon_too_heavy = false;
-            act("You have the strength to wield $p again.", ch, wield, NULL,
-                TO_CHAR, false);
+            act("You have the strength to wield $p again.",
+                ch,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
         }
     }
 
@@ -1794,8 +1798,7 @@ void affect_check(CHAR_DATA *ch, int where, int vector) {
     AFFECT_DATA *paf;
     OBJ_DATA *obj;
 
-    if (where == TO_OBJECT || where == TO_WEAPON || vector == 0 ||
-        where == DAMAGE_OVER_TIME)
+    if (where == TO_OBJECT || where == TO_WEAPON || vector == 0 || where == DAMAGE_OVER_TIME)
         return;
 
     for (paf = ch->affected; paf != NULL; paf = paf->next)
@@ -1987,10 +1990,8 @@ void raffect_remove(ROOM_INDEX_DATA *room, AFFECT_DATA *paf) {
             return;
         }
     }
-    if (paf->bitvector &&
-        IS_SET(
-            room->room_affects,
-            paf->bitvector)) { // Check that it's not applied by a second affect
+    if (paf->bitvector && IS_SET(room->room_affects,
+                                 paf->bitvector)) { // Check that it's not applied by a second affect
         for (prev = room->affected; prev != NULL; prev = prev->next) {
             if (prev != paf && prev->bitvector == paf->bitvector)
                 break;
@@ -2227,13 +2228,18 @@ void char_from_room(CHAR_DATA *ch) {
     }
 
     if (is_room_affected(ch->in_room, gsn_wall_fire))
-        damage(ch, ch, dice(10, 10), gsn_wall_fire, DAM_FIRE, true, true);
+        damage(ch,
+               ch,
+               dice(10, 10),
+               gsn_wall_fire,
+               DAM_FIRE,
+               true,
+               true);
 
     if (!IS_NPC(ch))
         --ch->in_room->area->nplayer;
 
-    if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL &&
-        obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
+    if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
         ch->in_room->light > 0)
         --ch->in_room->light;
 
@@ -2294,8 +2300,7 @@ void char_to_room(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
         ++ch->in_room->area->nplayer;
     }
 
-    if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL &&
-        obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
+    if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
         ++ch->in_room->light;
 
     /*
@@ -2435,8 +2440,7 @@ void obj_from_char(OBJ_DATA *obj) {
     obj->next_content = NULL;
     ch->carry_number -= get_obj_number(obj);
     ch->carry_weight -= get_obj_weight(obj);
-    if (IS_SET(obj->extra_flags, ITEM_NODROP) &&
-        IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED))
+    if (IS_SET(obj->extra_flags, ITEM_NODROP) && IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED))
         REMOVE_BIT(obj->extra_flags2, ITEM2_TEMP_UNCURSED);
     return;
 }
@@ -2456,38 +2460,30 @@ int apply_ac(OBJ_DATA *obj, int iWear, int type) {
         if (obj->value[4] != 0 || ch->level <= 10) {
             switch (iWear) {
             case WEAR_HEAD:
-                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8) + 1);
+                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) + 1);
             case WEAR_ARMS:
-                return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) +
-                       1;
+                return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) + 1;
             case WEAR_BODY:
-                return 3 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8) + 1);
+                return 3 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) + 1);
             case WEAR_WAIST:
-                return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) +
-                       1;
+                return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) + 1;
             case WEAR_LEGS:
-                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8) + 1);
+                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8) + 1);
             default:
                 return 1;
             }
         } else {
             switch (iWear) {
             case WEAR_HEAD:
-                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8));
+                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8));
             case WEAR_ARMS:
                 return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8);
             case WEAR_BODY:
-                return 3 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8));
+                return 3 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8));
             case WEAR_WAIST:
                 return (400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8);
             case WEAR_LEGS:
-                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) +
-                            (ch->level / 8));
+                return 2 * ((400 / UMAX(10, get_obj_weight(obj))) + (ch->level / 8));
             default:
                 return 1;
             }
@@ -2614,15 +2610,22 @@ void equip_char(CHAR_DATA *ch, OBJ_DATA *obj, int iWear) {
         return;
     }
 
-    if ((IS_OBJ_STAT(obj, ITEM_ANTI_EVIL) && IS_EVIL(ch)) ||
-        (IS_OBJ_STAT(obj, ITEM_ANTI_GOOD) && IS_GOOD(ch)) ||
+    if ((IS_OBJ_STAT(obj, ITEM_ANTI_EVIL) && IS_EVIL(ch)) || (IS_OBJ_STAT(obj, ITEM_ANTI_GOOD) && IS_GOOD(ch)) ||
         (IS_OBJ_STAT(obj, ITEM_ANTI_NEUTRAL) && IS_NEUTRAL(ch))) {
         /*
    * Thanks to Morgenes for the bug fix here!
    */
-        act("You are zapped by $p and quickly remove it.", ch, obj, NULL,
-            TO_CHAR, false);
-        act("$n is zapped by $p and quickly remove it.", ch, obj, NULL, TO_ROOM,
+        act("You are zapped by $p and quickly remove it.",
+            ch,
+            obj,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n is zapped by $p and quickly remove it.",
+            ch,
+            obj,
+            NULL,
+            TO_ROOM,
             false);
         obj_from_char(obj);
         obj_to_char(obj, ch);
@@ -2648,19 +2651,16 @@ void equip_char(CHAR_DATA *ch, OBJ_DATA *obj, int iWear) {
         else
             affect_modify(ch, paf, true, AppType);
 
-    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
-        ch->in_room != NULL)
+    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 && ch->in_room != NULL)
         ++ch->in_room->light;
 
     if (IS_OBJ_STAT(obj, ITEM_TELEPORT) && (obj->item_type != ITEM_ARMOR) &&
         (obj->value[0] > 0 || obj->value[1] == -1)) {
         pRoomIndex = get_room_index(obj->value[4]);
 
-        if (IS_SET(ch->in_room->room_flags, ROOM_NO_RECALL) ||
-            IS_AFFECTED(ch, AFF_CURSE) || is_affected(ch, gsn_morph) ||
-            IS_SET(ch->act, PLR_DWEEB)) {
-            sprintf(buf, "%s has forsaken you.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+        if (IS_SET(ch->in_room->room_flags, ROOM_NO_RECALL) || IS_AFFECTED(ch, AFF_CURSE) ||
+            is_affected(ch, gsn_morph) || IS_SET(ch->act, PLR_DWEEB)) {
+            sprintf(buf, "%s has forsaken you.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             return;
         }
@@ -2675,12 +2675,22 @@ void equip_char(CHAR_DATA *ch, OBJ_DATA *obj, int iWear) {
                     return;
                 }
             }
-            act("$n flickers and phases.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n flickers and phases.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             char_from_room(ch);
             clear_mount(ch);
             char_to_room(ch, pRoomIndex);
             send_to_char("You flicker and phase.\n\r", ch);
-            act("$n phases in.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n phases in.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             do_look(ch, "auto");
             obj->value[0]--;
         }
@@ -2712,8 +2722,7 @@ void unequip_char(CHAR_DATA *ch, OBJ_DATA *obj) {
         return;
     }
 
-    if (IS_SET(obj->extra_flags, ITEM_NOREMOVE) &&
-        IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED))
+    if (IS_SET(obj->extra_flags, ITEM_NOREMOVE) && IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED))
         REMOVE_BIT(obj->extra_flags2, ITEM2_TEMP_UNCURSED);
 
     if (obj->damaged >= 100) {
@@ -2730,8 +2739,7 @@ void unequip_char(CHAR_DATA *ch, OBJ_DATA *obj) {
             if (paf->location == APPLY_SPELL_AFFECT) {
                 for (lpaf = ch->affected; lpaf != NULL; lpaf = lpaf_next) {
                     lpaf_next = lpaf->next;
-                    if ((lpaf->type == paf->type) &&
-                        (lpaf->level == paf->level) &&
+                    if ((lpaf->type == paf->type) && (lpaf->level == paf->level) &&
                         (lpaf->location == APPLY_SPELL_AFFECT)) {
                         affect_remove(ch, lpaf, AppType);
                         lpaf_next = NULL;
@@ -2762,8 +2770,7 @@ void unequip_char(CHAR_DATA *ch, OBJ_DATA *obj) {
             affect_check(ch, paf->where, paf->bitvector);
         }
 
-    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
-        ch->in_room != NULL && ch->in_room->light > 0)
+    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 && ch->in_room != NULL && ch->in_room->light > 0)
         --ch->in_room->light;
 
     /* Primary has been disarmed move Secondary to Primary */
@@ -2865,8 +2872,7 @@ void obj_to_obj(OBJ_DATA *obj, OBJ_DATA *obj_to) {
     for (; obj_to != NULL; obj_to = obj_to->in_obj) {
         if (obj_to->carried_by != NULL) {
             obj_to->carried_by->carry_number += get_obj_number(obj);
-            obj_to->carried_by->carry_weight +=
-                get_obj_weight(obj) * WEIGHT_MULT(obj_to) / 100;
+            obj_to->carried_by->carry_weight += get_obj_weight(obj) * WEIGHT_MULT(obj_to) / 100;
         }
     }
 
@@ -2910,8 +2916,7 @@ void obj_from_obj(OBJ_DATA *obj) {
     for (; obj_from != NULL; obj_from = obj_from->in_obj) {
         if (obj_from->carried_by != NULL) {
             obj_from->carried_by->carry_number -= get_obj_number(obj);
-            obj_from->carried_by->carry_weight -=
-                get_obj_weight(obj) * WEIGHT_MULT(obj_from) / 100;
+            obj_from->carried_by->carry_weight -= get_obj_weight(obj) * WEIGHT_MULT(obj_from) / 100;
         }
     }
 
@@ -2987,16 +2992,18 @@ void extract_char(CHAR_DATA *ch, bool fPull) {
             remove_shaded_room(ch); // Will only remove its shadow
             if (ch->pIndexData->vnum == MOB_VNUM_BOUNTY_ADMIN) {
                 char buf[255];
-                sprintf(buf,
-                        "The bounty administrator has been slain in room %d",
-                        ch->in_room->vnum);
+                sprintf(buf, "The bounty administrator has been slain in room %d", ch->in_room->vnum);
                 log_quest_detail(buf, QUEST_UNKNOWN);
             }
         }
         if (ch->pIndexData->vnum == MOB_VNUM_INSANE_MIME ||
             ch->pIndexData->vnum ==
                 MOB_VNUM_CLAN_GUARDIAN) { /* Consider adding a quest mob variable if we get a bunch of these */
-            quest_handler(ch, NULL, NULL, QUEST_UNKNOWN, QSTEP_NPC_DEAD);
+            quest_handler(ch,
+                          NULL,
+                          NULL,
+                          QUEST_UNKNOWN,
+                          QSTEP_NPC_DEAD);
         }
     }
 
@@ -3035,26 +3042,27 @@ void extract_char(CHAR_DATA *ch, bool fPull) {
         else {
             if (!ch->pcdata || !ch->pcdata->clan_info)
                 char_to_room(ch, get_room_index(clan_table[ch->clan].hall));
-            else if (!ch->pcdata->clan_info->clan->hall ||
-                     !ch->pcdata->clan_info->clan->hall->to_place)
+            else if (!ch->pcdata->clan_info->clan->hall || !ch->pcdata->clan_info->clan->hall->to_place)
                 char_to_room(ch, get_room_index(ROOM_VNUM_MATOOK));
             else
-                char_to_room(ch, (ROOM_INDEX_DATA *)ch->pcdata->clan_info->clan
-                                     ->hall->to_place);
+                char_to_room(ch, (ROOM_INDEX_DATA *)ch->pcdata->clan_info->clan->hall->to_place);
         }
         return;
     }
 
     if (ch->pcdata && ch->pcdata->quest_count) {
-        quest_handler(NULL, ch, NULL, QUEST_UNKNOWN, QSTEP_QUIT);
+        quest_handler(NULL,
+                      ch,
+                      NULL,
+                      QUEST_UNKNOWN,
+                      QSTEP_QUIT);
     }
     for (d = descriptor_list; d != NULL; d = d->next) {
         CHAR_DATA *victm;
 
         victm = d->original ? d->original : d->character;
 
-        if (d->connected == CON_PLAYING && victm && victm->pcdata &&
-            victm->pcdata->pulse_target == ch)
+        if (d->connected == CON_PLAYING && victm && victm->pcdata && victm->pcdata->pulse_target == ch)
             victm->pcdata->pulse_target = NULL;
     }
 
@@ -3132,11 +3140,9 @@ CHAR_DATA *get_char_room(CHAR_DATA *ch, char *argument) {
             }
         }
 
-        if (IS_SET(rch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true &&
-            rch != ch && !IS_NPC(ch) &&
-            !IS_SET(
-                ch->act,
-                PLR_HOLYLIGHT)) { //Moved the HOLYLIGHT check out to fix imm problems seeing blind glads
+        if (IS_SET(rch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true && rch != ch && !IS_NPC(ch) &&
+            !IS_SET(ch->act,
+                    PLR_HOLYLIGHT)) { //Moved the HOLYLIGHT check out to fix imm problems seeing blind glads
             //	  if(!IS_NPC(ch) && !IS_SET(ch->act, PLR_HOLYLIGHT))
             {
                 if (!is_name(arg, rch->long_descr))
@@ -3187,8 +3193,7 @@ CHAR_DATA *get_char_online(CHAR_DATA *ch, char *argument) {
     number = number_argument(argument, arg);
     count = 0;
     for (wch = char_list; wch != NULL; wch = wch->next) {
-        if (wch->in_room == NULL || !can_see(ch, wch, true) ||
-            !is_name(arg, wch->name))
+        if (wch->in_room == NULL || !can_see(ch, wch, true) || !is_name(arg, wch->name))
             continue;
         if (++count == number)
             return wch;
@@ -3212,8 +3217,7 @@ CHAR_DATA *get_char_world(CHAR_DATA *ch, char *argument) {
     number = number_argument(argument, arg);
     count = 0;
     for (wch = char_list; wch != NULL; wch = wch->next) {
-        if (wch->in_room == NULL || !can_see(ch, wch, false) ||
-            !is_name(arg, wch->name))
+        if (wch->in_room == NULL || !can_see(ch, wch, false) || !is_name(arg, wch->name))
             continue;
         if (++count == number)
             return wch;
@@ -3268,8 +3272,7 @@ OBJ_DATA *find_obj_carry(CHAR_DATA *thief, CHAR_DATA *victim, char *argument) {
     count = 0;
 
     for (obj = victim->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc == WEAR_NONE && (can_see_obj(thief, obj)) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc == WEAR_NONE && (can_see_obj(thief, obj)) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
@@ -3288,8 +3291,7 @@ OBJ_DATA *find_obj_wear(CHAR_DATA *thief, CHAR_DATA *victim, char *argument) {
     count = 0;
 
     for (obj = victim->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc != WEAR_NONE && (can_see_obj(thief, obj)) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc != WEAR_NONE && (can_see_obj(thief, obj)) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
@@ -3310,8 +3312,7 @@ OBJ_DATA *get_obj_carry(CHAR_DATA *ch, char *argument) {
     number = number_argument(argument, arg);
     count = 0;
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc == WEAR_NONE && (can_see_obj(ch, obj)) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc == WEAR_NONE && (can_see_obj(ch, obj)) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
@@ -3332,8 +3333,7 @@ OBJ_DATA *get_obj_wear(CHAR_DATA *ch, char *argument) {
     number = number_argument(argument, arg);
     count = 0;
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc > WEAR_NONE && can_see_obj(ch, obj) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc > WEAR_NONE && can_see_obj(ch, obj) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
@@ -3355,8 +3355,7 @@ OBJ_DATA *get_obj_here(CHAR_DATA *ch, char *argument) {
     count = 0;
 
     if (ch->in_room) {
-        for (obj = ch->in_room->contents; obj != NULL;
-             obj = obj->next_content) {
+        for (obj = ch->in_room->contents; obj != NULL; obj = obj->next_content) {
             if (can_see_obj(ch, obj) && is_name(arg, obj->name)) {
                 if (++count == number)
                     return obj;
@@ -3365,16 +3364,14 @@ OBJ_DATA *get_obj_here(CHAR_DATA *ch, char *argument) {
     }
 
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc == WEAR_NONE && (can_see_obj(ch, obj)) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc == WEAR_NONE && (can_see_obj(ch, obj)) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
     }
 
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc != WEAR_NONE && can_see_obj(ch, obj) &&
-            is_name(arg, obj->name)) {
+        if (obj->wear_loc != WEAR_NONE && can_see_obj(ch, obj) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
         }
@@ -3536,8 +3533,7 @@ bool room_is_dark(ROOM_INDEX_DATA *pRoomIndex) {
     if (IS_SET(pRoomIndex->room_flags, ROOM_DARK))
         return true;
 
-    if (pRoomIndex->sector_type == SECT_INSIDE ||
-        pRoomIndex->sector_type == SECT_CITY)
+    if (pRoomIndex->sector_type == SECT_INSIDE || pRoomIndex->sector_type == SECT_CITY)
         return false;
 
     if (weather_info.sunlight == SUN_SET || weather_info.sunlight == SUN_DARK)
@@ -3569,23 +3565,20 @@ bool room_is_private(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
     for (rch = pRoomIndex->people; rch != NULL; rch = rch->next_in_room)
         count++;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_PRIVATE) &&
-        (count >= 2 || IS_SET(ch->mhs, MHS_HIGHLANDER)))
+    if (IS_SET(pRoomIndex->room_flags, ROOM_PRIVATE) && (count >= 2 || IS_SET(ch->mhs, MHS_HIGHLANDER)))
         return true;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_SOLITARY) &&
-        (count >= 1 || IS_SET(ch->mhs, MHS_HIGHLANDER)))
+    if (IS_SET(pRoomIndex->room_flags, ROOM_SOLITARY) && (count >= 1 || IS_SET(ch->mhs, MHS_HIGHLANDER)))
         return true;
 
     if (IS_SET(pRoomIndex->room_flags, ROOM_IMP_ONLY))
         return true;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_NOCLAN) &&
-        (is_clan(ch) || IS_SET(ch->mhs, MHS_HIGHLANDER)) && !IS_IMMORTAL(ch))
+    if (IS_SET(pRoomIndex->room_flags, ROOM_NOCLAN) && (is_clan(ch) || IS_SET(ch->mhs, MHS_HIGHLANDER)) &&
+        !IS_IMMORTAL(ch))
         return true;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_CLANONLY) && (!is_clan(ch)) &&
-        !IS_IMMORTAL(ch))
+    if (IS_SET(pRoomIndex->room_flags, ROOM_CLANONLY) && (!is_clan(ch)) && !IS_IMMORTAL(ch))
         return true;
 
     return false;
@@ -3600,15 +3593,13 @@ bool is_room_clan(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
         CHAR_DATA *owner = NULL;
         if (!ch->pcdata) {
             if (ch->master && !IS_NPC(ch->master) &&
-                (ch->master->pet == ch ||
-                 ch->pIndexData->vnum == MOB_VNUM_CLAN_GUARDIAN))
+                (ch->master->pet == ch || ch->pIndexData->vnum == MOB_VNUM_CLAN_GUARDIAN))
                 owner = ch->master;
             else
                 return false;
         } else
             owner = ch;
-        if (!owner->pcdata->clan_info ||
-            owner->pcdata->clan_info->clan->vnum_min > abs(pRoomIndex->vnum) ||
+        if (!owner->pcdata->clan_info || owner->pcdata->clan_info->clan->vnum_min > abs(pRoomIndex->vnum) ||
             owner->pcdata->clan_info->clan->vnum_max < abs(pRoomIndex->vnum))
             return false;
         return true;
@@ -3625,8 +3616,7 @@ bool is_room_clan(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
 
 /* visibility on a room -- for entering and exits */
 bool can_see_room(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
-    if (IS_SET(pRoomIndex->room_flags, ROOM_IMP_ONLY) &&
-        get_trust(ch) < MAX_LEVEL)
+    if (IS_SET(pRoomIndex->room_flags, ROOM_IMP_ONLY) && get_trust(ch) < MAX_LEVEL)
         return false;
 
     if (IS_SET(pRoomIndex->room_flags, ROOM_GODS_ONLY) && !IS_IMMORTAL(ch))
@@ -3635,15 +3625,13 @@ bool can_see_room(CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex) {
     if (IS_SET(pRoomIndex->room_flags, ROOM_HEROES_ONLY) && !IS_IMMORTAL(ch))
         return false;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_NEWBIES_ONLY) && ch->level > 5 &&
-        !IS_IMMORTAL(ch))
+    if (IS_SET(pRoomIndex->room_flags, ROOM_NEWBIES_ONLY) && ch->level > 5 && !IS_IMMORTAL(ch))
         return false;
 
-    if (IS_SET(pRoomIndex->room_flags, ROOM_NOCLAN) &&
-        (is_clan(ch) || IS_SET(ch->mhs, MHS_HIGHLANDER)) && !IS_IMMORTAL(ch))
-        return false;
-    if (IS_SET(pRoomIndex->room_flags, ROOM_CLANONLY) && (!is_clan(ch)) &&
+    if (IS_SET(pRoomIndex->room_flags, ROOM_NOCLAN) && (is_clan(ch) || IS_SET(ch->mhs, MHS_HIGHLANDER)) &&
         !IS_IMMORTAL(ch))
+        return false;
+    if (IS_SET(pRoomIndex->room_flags, ROOM_CLANONLY) && (!is_clan(ch)) && !IS_IMMORTAL(ch))
         return false;
 
     return true;
@@ -3660,8 +3648,7 @@ bool can_see(CHAR_DATA *ch, CHAR_DATA *victim, bool ooc) {
         return true;
     }
 
-    if (ooc && victim->level < 52 &&
-        (!IS_NPC(victim) || is_same_group(ch, victim))) {
+    if (ooc && victim->level < 52 && (!IS_NPC(victim) || is_same_group(ch, victim))) {
         return true;
     }
 
@@ -3673,29 +3660,22 @@ bool can_see(CHAR_DATA *ch, CHAR_DATA *victim, bool ooc) {
         return false;
     }
 
-    if ((!IS_NPC(ch) && IS_SET(ch->act, PLR_HOLYLIGHT)) ||
-        (IS_NPC(ch) && IS_IMMORTAL(ch))) {
+    if ((!IS_NPC(ch) && IS_SET(ch->act, PLR_HOLYLIGHT)) || (IS_NPC(ch) && IS_IMMORTAL(ch))) {
         return true;
     }
 
     if (victim->in_room && ch->in_room) {
-        if ((IS_SET(victim->in_room->room_affects, RAFF_SHADED) ||
-             IS_SET(ch->in_room->room_affects, RAFF_SHADED)) &&
+        if ((IS_SET(victim->in_room->room_affects, RAFF_SHADED) || IS_SET(ch->in_room->room_affects, RAFF_SHADED)) &&
             !IS_SET(ch->affected_by_ext,
                     AFF_EXT_SHADED)) // && !IS_SET(ch->act, PLR_HOLYLIGHT))
             return false;
     }
 
-    if (IS_AFFECTED(ch, AFF_BLIND) ||
-        (room_is_dark(ch->in_room) && (!IS_AFFECTED(ch, AFF_INFRARED)))) {
+    if (IS_AFFECTED(ch, AFF_BLIND) || (room_is_dark(ch->in_room) && (!IS_AFFECTED(ch, AFF_INFRARED)))) {
         if (!IS_NPC(ch) && !IS_NPC(victim) &&
-            ch->pcdata
-                ->bypass_blind) { /* Special exception - you can kill a player while blind */
-            if (victim->fighting ==
-                    NULL && // If they're fighting you can "see" them
-                (IS_AFFECTED(victim, AFF_HIDE) ||
-                 IS_SET(victim->mhs, MHS_FADE) ||
-                 IS_AFFECTED(victim, AFF_SNEAK) ||
+            ch->pcdata->bypass_blind) {     /* Special exception - you can kill a player while blind */
+            if (victim->fighting == NULL && // If they're fighting you can "see" them
+                (IS_AFFECTED(victim, AFF_HIDE) || IS_SET(victim->mhs, MHS_FADE) || IS_AFFECTED(victim, AFF_SNEAK) ||
                  IS_AFFECTED(victim, AFF_INVISIBLE)))
                 return false;
             return true;
@@ -3735,8 +3715,7 @@ bool can_see(CHAR_DATA *ch, CHAR_DATA *victim, bool ooc) {
     //    if ( room_is_dark( ch->in_room ) && (!IS_AFFECTED(ch, AFF_INFRARED) ) )
     //       return false;
 
-    if (IS_AFFECTED(victim, AFF_INVISIBLE) &&
-        !IS_AFFECTED(ch, AFF_DETECT_INVIS))
+    if (IS_AFFECTED(victim, AFF_INVISIBLE) && !IS_AFFECTED(ch, AFF_DETECT_INVIS))
         return false;
 
     /* sneaking */
@@ -3773,8 +3752,7 @@ bool can_see(CHAR_DATA *ch, CHAR_DATA *victim, bool ooc) {
             chance += get_curr_stat(victim, STAT_DEX);
         }
 
-        if (number_percent() <= chance ||
-            number_percent() < get_skill(victim, gsn_ninjitsu)) {
+        if (number_percent() <= chance || number_percent() < get_skill(victim, gsn_ninjitsu)) {
             return false;
         }
     }
@@ -3792,8 +3770,7 @@ bool can_see_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
     int i = 0;
     bool foundSN = false;
 
-    if (IS_SET(ch->in_room->room_affects, RAFF_SHADED) &&
-        !IS_SET(ch->affected_by_ext, AFF_EXT_SHADED) &&
+    if (IS_SET(ch->in_room->room_affects, RAFF_SHADED) && !IS_SET(ch->affected_by_ext, AFF_EXT_SHADED) &&
         !IS_SET(ch->act, PLR_HOLYLIGHT)) {
         if (is_name("shadow", obj->material))
             return true; // You can see shadow things here! WHAT A TWIST!
@@ -3806,8 +3783,7 @@ bool can_see_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
             if (get_trust(ch) < victim->invis_level)
                 return false;
 
-            if (get_trust(ch) < victim->incog_level &&
-                ch->in_room != victim->in_room)
+            if (get_trust(ch) < victim->incog_level && ch->in_room != victim->in_room)
                 return false;
         }
     }
@@ -3818,18 +3794,15 @@ bool can_see_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
     if (IS_SET(obj->extra_flags, ITEM_VIS_DEATH))
         return false;
 
-    if (IS_OBJ_STAT(obj, ITEM_MAGIC) && IS_OBJ_STAT(obj, ITEM_HUM) &&
-        IS_OBJ_STAT(obj, ITEM_GLOW))
+    if (IS_OBJ_STAT(obj, ITEM_MAGIC) && IS_OBJ_STAT(obj, ITEM_HUM) && IS_OBJ_STAT(obj, ITEM_GLOW))
         return true;
 
-    if (IS_AFFECTED(ch, AFF_BLIND) &&
-        ((obj->item_type != ITEM_POTION) && (obj->item_type != ITEM_PILL))) {
+    if (IS_AFFECTED(ch, AFF_BLIND) && ((obj->item_type != ITEM_POTION) && (obj->item_type != ITEM_PILL))) {
         /* blind and item is not a pill or potion, can't see it */
         return false;
     }
 
-    if (IS_AFFECTED(ch, AFF_BLIND) &&
-        ((obj->item_type == ITEM_POTION) || (obj->item_type == ITEM_PILL))) {
+    if (IS_AFFECTED(ch, AFF_BLIND) && ((obj->item_type == ITEM_POTION) || (obj->item_type == ITEM_PILL))) {
         /* blind and item is pill or potion, check if cure
 	   blind or cancel on it */
         cancelSN = skill_lookup("cure blindness");
@@ -3841,13 +3814,11 @@ bool can_see_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
         return foundSN;
     }
 
-    if ((IS_OBJ_STAT(obj, ITEM_MAGIC) && IS_OBJ_STAT(obj, ITEM_HUM)) ||
-        IS_OBJ_STAT(obj, ITEM_GLOW))
+    if ((IS_OBJ_STAT(obj, ITEM_MAGIC) && IS_OBJ_STAT(obj, ITEM_HUM)) || IS_OBJ_STAT(obj, ITEM_GLOW))
         return true;
 
     if (!IS_NPC(ch) && ch->clan != nonclan_lookup("smurf")) {
-        if (IS_SET(obj->extra_flags, ITEM_INVIS) &&
-            !IS_AFFECTED(ch, AFF_DETECT_INVIS))
+        if (IS_SET(obj->extra_flags, ITEM_INVIS) && !IS_AFFECTED(ch, AFF_DETECT_INVIS))
             return false;
 
         if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
@@ -3890,8 +3861,7 @@ bool can_drop_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
         return false;
     }
 
-    if (!IS_SET(obj->extra_flags, ITEM_NODROP) ||
-        IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED)) {
+    if (!IS_SET(obj->extra_flags, ITEM_NODROP) || IS_SET(obj->extra_flags2, ITEM2_TEMP_UNCURSED)) {
         return true;
     }
 
@@ -3905,9 +3875,7 @@ bool can_drop_obj(CHAR_DATA *ch, OBJ_DATA *obj) {
 /*
  * Return ascii name of an item type.
  */
-char *item_type_name(OBJ_DATA *obj) {
-    return item_type_name_num(obj->item_type);
-}
+char *item_type_name(OBJ_DATA *obj) { return item_type_name_num(obj->item_type); }
 
 char *item_type_name_num(int num) {
     switch (num) {
@@ -4746,8 +4714,7 @@ char *off_bit_name(int off_flags) {
 bool check_hai_ruki(CHAR_DATA *ch) {
     OBJ_DATA *sword;
 
-    if ((sword = get_eq_char(ch, WEAR_WIELD)) != NULL &&
-        sword->value[0] == WEAPON_SWORD &&
+    if ((sword = get_eq_char(ch, WEAR_WIELD)) != NULL && sword->value[0] == WEAPON_SWORD &&
         number_percent() > get_skill(ch, skill_lookup("hai-ruki")))
         return true;
 
@@ -4783,8 +4750,7 @@ int smurf_group_count(CHAR_DATA *ch) {
     int count = 0;
 
     for (v = ch->in_room->people; v != NULL; v = v->next_in_room)
-        if (v->race == race_lookup("smurf") &&
-            (is_same_group(ch, v) || v == ch))
+        if (v->race == race_lookup("smurf") && (is_same_group(ch, v) || v == ch))
             ++count;
 
     return count;

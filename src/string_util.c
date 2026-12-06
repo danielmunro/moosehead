@@ -33,8 +33,7 @@ extern char *string_space;
 extern char *top_string;
 
 static bool shared_string(const char *str) {
-    return string_space != NULL && (uintptr_t)str >= (uintptr_t)string_space &&
-           (uintptr_t)str < (uintptr_t)top_string;
+    return string_space != NULL && (uintptr_t)str >= (uintptr_t)string_space && (uintptr_t)str < (uintptr_t)top_string;
 }
 
 char *str_dup(const char *str) {
@@ -94,17 +93,14 @@ bool str_prefix(const char *astr, const char *bstr) {
 }
 
 /* Return true if astr occurs in bstr, ignoring case. */
-bool str_infix(const char *astr, const char *bstr) {
-    return strcasestr(bstr, astr) != NULL;
-}
+bool str_infix(const char *astr, const char *bstr) { return strcasestr(bstr, astr) != NULL; }
 
 /* Return true if astr is a case-insensitive suffix of bstr. */
 bool str_suffix(const char *astr, const char *bstr) {
     size_t astr_len = strlen(astr);
     size_t bstr_len = strlen(bstr);
 
-    return astr_len <= bstr_len &&
-           strcasecmp(astr, bstr + bstr_len - astr_len) == 0;
+    return astr_len <= bstr_len && strcasecmp(astr, bstr + bstr_len - astr_len) == 0;
 }
 
 /*

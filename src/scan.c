@@ -27,11 +27,9 @@
 #include "db.h"
 #include "string_util.h"
 
-char *const distance[4] = {"right here.", "nearby to the %s.", "not far %s.",
-                           "off in the distance %s."};
+char *const distance[4] = {"right here.", "nearby to the %s.", "not far %s.", "off in the distance %s."};
 
-void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth,
-               sh_int door);
+void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth, sh_int door);
 void scan_char(CHAR_DATA *victim, CHAR_DATA *ch, sh_int depth, sh_int door);
 
 void do_scan(CHAR_DATA *ch, char *argument) {
@@ -44,7 +42,12 @@ void do_scan(CHAR_DATA *ch, char *argument) {
     argument = one_argument(argument, arg1);
 
     if (arg1[0] == '\0') {
-        act("$n looks all around.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n looks all around.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("Looking around you see:\n\r", ch);
         scan_list(ch->in_room, ch, 0, -1);
 
@@ -70,8 +73,18 @@ void do_scan(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("You peer intently $T.", ch, NULL, dir_name[door], TO_CHAR, false);
-    act("$n peers intently $T.", ch, NULL, dir_name[door], TO_ROOM, false);
+    act("You peer intently $T.",
+        ch,
+        NULL,
+        dir_name[door],
+        TO_CHAR,
+        false);
+    act("$n peers intently $T.",
+        ch,
+        NULL,
+        dir_name[door],
+        TO_ROOM,
+        false);
     sprintf(buf, "Looking %s you see:\n\r", dir_name[door]);
 
     scan_room = ch->in_room;
@@ -85,8 +98,7 @@ void do_scan(CHAR_DATA *ch, char *argument) {
     return;
 }
 
-void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth,
-               sh_int door) {
+void scan_list(ROOM_INDEX_DATA *scan_room, CHAR_DATA *ch, sh_int depth, sh_int door) {
     CHAR_DATA *rch;
 
     if (scan_room == NULL)
