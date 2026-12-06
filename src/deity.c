@@ -62,8 +62,7 @@ void give_gift(CHAR_DATA *ch, int gift);
 void reanimation(CHAR_DATA *ch);
 
 void do_pledg(CHAR_DATA *ch, char *argument) {
-    send_to_char("You must type the full command to change your pledge.\n\r",
-                 ch);
+    send_to_char("You must type the full command to change your pledge.\n\r", ch);
     return;
 }
 
@@ -76,8 +75,7 @@ void do_pledge(CHAR_DATA *ch, char *argument) {
 
     if (arg1[0] == '\0') {
         if (ch->pcdata->deity_timer > 0) {
-            sprintf(buf, "You will change deities in %d ticks.",
-                    ch->pcdata->deity_timer);
+            sprintf(buf, "You will change deities in %d ticks.", ch->pcdata->deity_timer);
             send_to_char(buf, ch);
         } else
             send_to_char("Syntax: pledge <deity>\n\r", ch);
@@ -90,12 +88,10 @@ void do_pledge(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
-        send_to_char("Wait until you're done gladiating to change deities.\n\r",
-                     ch);
+        send_to_char("Wait until you're done gladiating to change deities.\n\r", ch);
         return;
     }
-    if (ch->pcdata->clan_info &&
-        ch->pcdata->clan_info->clan->type == CLAN_TYPE_FAITH) {
+    if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->type == CLAN_TYPE_FAITH) {
         send_to_char("Your deity is determined by your clan because it is a "
                      "Clan of Faith.\n\r",
                      ch);
@@ -128,20 +124,13 @@ void do_pledge(CHAR_DATA *ch, char *argument) {
     }
 
     if (!is_clan(ch) && deity_table[deity].clan) {
-        sprintf(buf,
-                "%s can only be worshiped by those in the clan system.\n\r",
-                deity_table[deity].pname);
+        sprintf(buf, "%s can only be worshiped by those in the clan system.\n\r", deity_table[deity].pname);
         send_to_char(buf, ch);
         return;
     }
 
-    if (((ch->played + (int)(current_time - ch->logon)) -
-         ch->pcdata->switched) /
-                3600 <
-            1 &&
-        !IS_IMMORTAL(ch)) {
-        sprintf(buf, "%s doubts the tenacity of your pledge.\n\r",
-                deity_table[deity].pname);
+    if (((ch->played + (int)(current_time - ch->logon)) - ch->pcdata->switched) / 3600 < 1 && !IS_IMMORTAL(ch)) {
+        sprintf(buf, "%s doubts the tenacity of your pledge.\n\r", deity_table[deity].pname);
         return;
     }
 
@@ -169,8 +158,7 @@ void do_pledge(CHAR_DATA *ch, char *argument) {
     }
 
     ch->pcdata->deity = deity;
-    if (ch->clan == nonclan_lookup("zealot") &&
-        ch->pcdata->deity != deity_lookup("almighty")) {
+    if (ch->clan == nonclan_lookup("zealot") && ch->pcdata->deity != deity_lookup("almighty")) {
         send_to_char("Unbeliever!  Taste the Wrath of the Almighty!\n\r", ch);
         ch->clan = nonclan_lookup("outcast");
         ch->pcdata->learned[skill_lookup("annointment")] = 0;
@@ -197,8 +185,7 @@ bool has_gift(CHAR_DATA *ch, int gift) {
     for (gn = 0; gn < MAX_GIFT; gn++) {
         if (deity_table[ch->pcdata->deity].gifts[gn] == NULL)
             return found;
-        if (str_cmp(gift_table[gift].name,
-                    deity_table[ch->pcdata->deity].gifts[gn]))
+        if (str_cmp(gift_table[gift].name, deity_table[ch->pcdata->deity].gifts[gn]))
             found = true;
     }
 
@@ -246,8 +233,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
     argument = one_argument(argument, arg);
 
     if (arg[0] == '\0') {
-        sprintf(buf, "%s appreciates your prayer for nothing.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "%s appreciates your prayer for nothing.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         return;
     }
@@ -279,8 +265,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
 */
 #ifdef DEITY_TRIAL_DEBUG_CODE
     if (is_number(arg) && IS_IMMORTAL(ch) &&
-        ch->level ==
-            60) { // Minimize the damage if this ever goes live accidentally
+        ch->level == 60) { // Minimize the damage if this ever goes live accidentally
         int val = atoi(arg);
         if (val < 0) {
             deity_msg_override = abs(val); // 0 is no override
@@ -328,16 +313,13 @@ void do_pray(CHAR_DATA *ch, char *argument) {
     }
 
     if (is_affected(ch, skill_lookup("holy silence"))) {
-        sprintf(buf, "%s does not hear you.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "%s does not hear you.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         return;
     }
 
     if (!is_clan(ch) && deity_table[ch->pcdata->deity].clan) {
-        sprintf(buf,
-                "%s can only be worshiped by those in the clan system.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "%s can only be worshiped by those in the clan system.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         return;
     }
@@ -351,8 +333,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
             return;
         }
         if (!str_cmp(deity_table[ch->pcdata->deity].pname, "matook")) {
-            sprintf(buf, "%s can not {Wintervene{x for you.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "%s can not {Wintervene{x for you.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             return;
         }
@@ -365,8 +346,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
             return;
         }
         victim = get_char_world(ch, arg);
-        if (victim != NULL && !IS_NPC(victim) && !IS_IMMORTAL(victim) &&
-            !is_clan(victim) &&
+        if (victim != NULL && !IS_NPC(victim) && !IS_IMMORTAL(victim) && !is_clan(victim) &&
             (victim->position == POS_INCAP || victim->position == POS_MORTAL)) {
             CHAR_DATA *in_room;
             bool calmed = false;
@@ -382,11 +362,9 @@ void do_pray(CHAR_DATA *ch, char *argument) {
                 victim->hit = victim->max_hit;
             update_pos(victim);
             // Prevent a followup kill from aggressive enemies - 2 tick calm
-            for (in_room = victim->in_room->people; in_room != NULL;
-                 in_room = in_room->next_in_room) {
+            for (in_room = victim->in_room->people; in_room != NULL; in_room = in_room->next_in_room) {
                 // Don't calm enemies that are fighting someone else
-                if (IS_NPC(in_room) && IS_SET(in_room->act, ACT_AGGRESSIVE) &&
-                    in_room->position != POS_FIGHTING) {
+                if (IS_NPC(in_room) && IS_SET(in_room->act, ACT_AGGRESSIVE) && in_room->position != POS_FIGHTING) {
                     AFFECT_DATA af;
                     af.where = TO_AFFECTS;
                     af.type = TAR_IGNORE;
@@ -402,9 +380,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
             }
 
             do_look(victim, "auto");
-            send_to_char(
-                "\n\rYou feel a warm glow as Matook intervenes for you.\n\r",
-                victim);
+            send_to_char("\n\rYou feel a warm glow as Matook intervenes for you.\n\r", victim);
             if (calmed)
                 send_to_char("Matook calms your foes so that you may return to "
                              "safety.\n\r",
@@ -418,8 +394,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
 
     if (str_prefix(arg, "immortal")) {
         if (IS_SET(ch->comm, COMM_NOCHANNELS)) {
-            send_to_char("The gods have revoked your channel priviliges.\n\r",
-                         ch);
+            send_to_char("The gods have revoked your channel priviliges.\n\r", ch);
             return;
         }
 
@@ -438,14 +413,12 @@ void do_pray(CHAR_DATA *ch, char *argument) {
 
         for (d = descriptor_list; d != NULL; d = d->next) {
             if ((d->connected == CON_PLAYING) && (IS_IMMORTAL(d->character)) &&
-                (!IS_SET(d->character->comm, COMM_NOWIZ)) &&
-                (!IS_SET(d->character->comm, COMM_QUIET)) &&
+                (!IS_SET(d->character->comm, COMM_NOWIZ)) && (!IS_SET(d->character->comm, COMM_QUIET)) &&
                 (d->character->ignoring != ch)) {
                 channel_vis_status(ch, d->character);
                 if (IS_SET(d->character->display, DISP_COLOR))
                     send_to_char(BOLD, d->character);
-                act_new("$n prays '$t'", ch, argument, d->character, TO_VICT,
-                        POS_DEAD, false);
+                act_new("$n prays '$t'", ch, argument, d->character, TO_VICT, POS_DEAD, false);
                 if (IS_SET(d->character->display, DISP_COLOR))
                     send_to_char(NORMAL, d->character);
             }
@@ -462,26 +435,19 @@ void do_pray(CHAR_DATA *ch, char *argument) {
     gift = gift_lookup(arg);
 
     if (!has_gift(ch, gift)) {
-        sprintf(buf, "%s can not grant you %s.\n\r",
-                deity_table[ch->pcdata->deity].pname, arg);
+        sprintf(buf, "%s can not grant you %s.\n\r", deity_table[ch->pcdata->deity].pname, arg);
         send_to_char(buf, ch);
         return;
     }
 
     if (!is_aligned(ch)) {
-        sprintf(buf, "%s frowns upon those of your alignment.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "%s frowns upon those of your alignment.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         return;
     }
 
-    if (((ch->played + (int)(current_time - ch->logon)) -
-         ch->pcdata->switched) /
-                3600 <
-            1 &&
-        !IS_IMMORTAL(ch)) {
-        sprintf(buf, "%s is weary of your faith.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+    if (((ch->played + (int)(current_time - ch->logon)) - ch->pcdata->switched) / 3600 < 1 && !IS_IMMORTAL(ch)) {
+        sprintf(buf, "%s is weary of your faith.\n\r", deity_table[ch->pcdata->deity].pname);
         return;
     }
 
@@ -503,8 +469,7 @@ void do_pray(CHAR_DATA *ch, char *argument) {
     if (ch->daze > 0 && number_percent() < 33)
         send_to_char("You lost your concentration.\n\r", ch);
     else {
-        sprintf(buf, "%s grants your request for %s.\n\r",
-                deity_table[ch->pcdata->deity].pname, gift_table[gift].name);
+        sprintf(buf, "%s grants your request for %s.\n\r", deity_table[ch->pcdata->deity].pname, gift_table[gift].name);
         send_to_char(buf, ch);
         give_gift(ch, gift);
     }
@@ -550,37 +515,20 @@ void give_gift(CHAR_DATA *ch, int gift) {
 
         for (d = descriptor_list; d != NULL; d = d->next) {
             if (d->character != NULL) {
-                if (d->character->clan &&
-                    d->character->clan != nonclan_lookup("matook") &&
-                    d->character->clan != nonclan_lookup("newbie") &&
-                    !IS_IMMORTAL(d->character)) {
+                if (d->character->clan && d->character->clan != nonclan_lookup("matook") &&
+                    d->character->clan != nonclan_lookup("newbie") && !IS_IMMORTAL(d->character)) {
                     if (first) {
-                        if (d->character->pcdata->deity !=
-                            deity_lookup("almighty"))
-                            sprintf(
-                                buf,
-                                RED
-                                "%s is not a follower of the Almighty." NORMAL
-                                "\n\r",
-                                d->character->name);
+                        if (d->character->pcdata->deity != deity_lookup("almighty"))
+                            sprintf(buf, RED "%s is not a follower of the Almighty." NORMAL "\n\r", d->character->name);
                         else
-                            sprintf(buf,
-                                    "%s is a follower of the Almighty.\n\r",
-                                    d->character->name);
+                            sprintf(buf, "%s is a follower of the Almighty.\n\r", d->character->name);
                         first = false;
                     } else {
-                        if (d->character->pcdata->deity !=
-                            deity_lookup("almighty"))
-                            sprintf(
-                                buf2,
-                                RED
-                                "%s is not a follower of the Almighty." NORMAL
-                                "\n\r",
-                                d->character->name);
-                        else
-                            sprintf(buf2,
-                                    "%s is a follower of the Almighty.\n\r",
+                        if (d->character->pcdata->deity != deity_lookup("almighty"))
+                            sprintf(buf2, RED "%s is not a follower of the Almighty." NORMAL "\n\r",
                                     d->character->name);
+                        else
+                            sprintf(buf2, "%s is a follower of the Almighty.\n\r", d->character->name);
                         strcat(buf, buf2);
                     }
                 }
@@ -616,8 +564,7 @@ void give_gift(CHAR_DATA *ch, int gift) {
 
     case 'o': /* opiate */
         if (ch->pcdata->condition[COND_DRUNK] <= 15) {
-            ch->pcdata->condition[COND_DRUNK] =
-                UMIN(48, ch->pcdata->condition[COND_DRUNK] + 15);
+            ch->pcdata->condition[COND_DRUNK] = UMIN(48, ch->pcdata->condition[COND_DRUNK] + 15);
             DAZE_STATE(ch, 5 * PULSE_VIOLENCE);
             af.where = TO_AFFECTS;
             af.type = skill_lookup("opiate");
@@ -633,10 +580,8 @@ void give_gift(CHAR_DATA *ch, int gift) {
 
     case 'b': /* bravery */
         if (str_prefix(name, "bravery"))
-            for (gch = ch->in_room->people; gch != NULL;
-                 gch = gch->next_in_room) {
-                if (gch != ch && is_same_group(gch, ch) &&
-                    gch->fighting != NULL) {
+            for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
+                if (gch != ch && is_same_group(gch, ch) && gch->fighting != NULL) {
                     strcpy(arg, gch->name);
                     //	     strcat(arg," xvx2");
                     strcat(arg, " ~");
@@ -645,13 +590,10 @@ void give_gift(CHAR_DATA *ch, int gift) {
             }
 
         if (str_prefix(name, "banishment")) {
-            for (gch = ch->in_room->people; gch != NULL;
-                 gch = gch->next_in_room) {
+            for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
                 if (!IS_NPC(gch))
-                    if (!IS_SET(gch->mhs, MHS_BANISH) &&
-                        gch->pcdata->deity != deity_lookup("almighty") &&
-                        number_percent() <
-                            (ch->clan == nonclan_lookup("zealot") ? 40 : 5)) {
+                    if (!IS_SET(gch->mhs, MHS_BANISH) && gch->pcdata->deity != deity_lookup("almighty") &&
+                        number_percent() < (ch->clan == nonclan_lookup("zealot") ? 40 : 5)) {
                         SET_BIT(gch->mhs, MHS_BANISH);
                     }
             }
@@ -660,15 +602,13 @@ void give_gift(CHAR_DATA *ch, int gift) {
 
     case 's': /* 2 find out which one */
         if (str_prefix(name, "speed")) {
-            if (!IS_SET(ch->res_flags, RES_DELAY) &&
-                !is_affected(ch, skill_lookup("arcantic alacrity"))) {
+            if (!IS_SET(ch->res_flags, RES_DELAY) && !is_affected(ch, skill_lookup("arcantic alacrity"))) {
                 SET_BIT(ch->res_flags, RES_DELAY);
             }
             break;
         }
 
-        if (str_prefix(name, "stature") &&
-            ch->size == pc_race_table[ch->race].size) {
+        if (str_prefix(name, "stature") && ch->size == pc_race_table[ch->race].size) {
             af.where = TO_AFFECTS;
             af.type = -1;
             af.level = ch->level;
@@ -683,8 +623,7 @@ void give_gift(CHAR_DATA *ch, int gift) {
 
     case 'd': /* distraction */
         for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
-            if (gch != ch && (IS_NPC(gch) || is_clan(gch)) &&
-                !IS_SET(ch->vuln_flags, VULN_DISTRACTION)) {
+            if (gch != ch && (IS_NPC(gch) || is_clan(gch)) && !IS_SET(ch->vuln_flags, VULN_DISTRACTION)) {
                 af.where = TO_VULN;
                 af.type = -1;
                 af.level = ch->level;
@@ -701,11 +640,9 @@ void give_gift(CHAR_DATA *ch, int gift) {
         for (gch = ch->in_room->people; gch != NULL; gch = nextvictim) {
             nextvictim = gch->next_in_room;
             if (gch != ch && ((is_clan(gch) && is_clan(ch)) || IS_NPC(gch))) {
-                if (IS_NPC(gch) && (IS_SET(gch->act, ACT_TRAIN) ||
-                                    IS_SET(gch->act, ACT_PRACTICE) ||
-                                    IS_SET(gch->act, ACT_IS_HEALER) ||
-                                    IS_SET(gch->act, ACT_NOPURGE) ||
-                                    IS_SET(gch->act, ACT_IS_CHANGER)))
+                if (IS_NPC(gch) &&
+                    (IS_SET(gch->act, ACT_TRAIN) || IS_SET(gch->act, ACT_PRACTICE) || IS_SET(gch->act, ACT_IS_HEALER) ||
+                     IS_SET(gch->act, ACT_NOPURGE) || IS_SET(gch->act, ACT_IS_CHANGER)))
                     continue;
 
                 if (saves_spell(ch->level, gch, DAM_MENTAL))
@@ -717,12 +654,9 @@ void give_gift(CHAR_DATA *ch, int gift) {
                 for (attempt = 0; attempt < 6; attempt++) {
                     door = number_door();
                     was_in = gch->in_room;
-                    if ((pexit = was_in->exit[door]) == 0 ||
-                        pexit->u1.to_room == NULL ||
-                        IS_SET(pexit->exit_info, EX_CLOSED) ||
-                        number_range(0, gch->daze) != 0 ||
-                        (IS_NPC(gch) &&
-                         IS_SET(pexit->u1.to_room->room_flags, ROOM_NO_MOB)))
+                    if ((pexit = was_in->exit[door]) == 0 || pexit->u1.to_room == NULL ||
+                        IS_SET(pexit->exit_info, EX_CLOSED) || number_range(0, gch->daze) != 0 ||
+                        (IS_NPC(gch) && IS_SET(pexit->u1.to_room->room_flags, ROOM_NO_MOB)))
                         continue;
 
                     move_char(gch, door, false);
@@ -739,10 +673,8 @@ void give_gift(CHAR_DATA *ch, int gift) {
         break;
 
     case 't': /* transport */
-        if (!((IS_AFFECTED(ch, AFF_CURSE) || (IS_AFFECTED(ch, AFF_CURSE))) &&
-              number_percent() < 50) &&
-            !IS_SET(ch->in_room->room_flags, ROOM_NO_RECALL) &&
-            !(ch->fighting != NULL && number_percent() < 75)) {
+        if (!((IS_AFFECTED(ch, AFF_CURSE) || (IS_AFFECTED(ch, AFF_CURSE))) && number_percent() < 50) &&
+            !IS_SET(ch->in_room->room_flags, ROOM_NO_RECALL) && !(ch->fighting != NULL && number_percent() < 75)) {
             room = get_random_room(ch);
             send_to_char("You have been transported!\n\r", ch);
             act("$n vanishes!", ch, NULL, NULL, TO_ROOM, false);
@@ -751,8 +683,7 @@ void give_gift(CHAR_DATA *ch, int gift) {
             char_from_room(ch);
             char_to_room(ch, room);
             clear_mount(ch);
-            act("$n slowly fades into existence.", ch, NULL, NULL, TO_ROOM,
-                false);
+            act("$n slowly fades into existence.", ch, NULL, NULL, TO_ROOM, false);
             do_look(ch, "auto");
         }
         break;
@@ -789,8 +720,7 @@ void reanimation(CHAR_DATA *ch) {
             if (obj->carried_by != NULL) {
                 obj_from_char(obj);
                 obj_to_room(obj, ch->in_room);
-                act("$p springs to life.", obj->carried_by, obj, NULL, TO_CHAR,
-                    false);
+                act("$p springs to life.", obj->carried_by, obj, NULL, TO_CHAR, false);
                 act("$n drops $p.", obj->carried_by, obj, NULL, TO_ROOM, false);
             }
             for (cobj = obj->contains; cobj != NULL; cobj = cobj_next) {
@@ -809,23 +739,17 @@ void reanimation(CHAR_DATA *ch) {
                         if (ch->pcdata->linked[i]->damaged == 1000)
                             act("$p is {Rshattered{x and will cost extra to "
                                 "repair.",
-                                ch, ch->pcdata->linked[i], NULL, TO_CHAR,
-                                false);
+                                ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                         else if (ch->pcdata->linked[i]->damaged == 100) {
                             if (!ch->pcdata || !ch->pcdata->clan_info ||
-                                ch->pcdata->clan_info->clan->type !=
-                                    CLAN_TYPE_PEACE ||
+                                ch->pcdata->clan_info->clan->type != CLAN_TYPE_PEACE ||
                                 ch->pcdata->clan_info->clan->tribute < 0 ||
-                                ch->pcdata->clan_info->clan->max_tribute <
-                                    20000)
+                                ch->pcdata->clan_info->clan->max_tribute < 20000)
                                 act("$p is {Rbroken{x and will shatter if you "
                                     "die again.",
-                                    ch, ch->pcdata->linked[i], NULL, TO_CHAR,
-                                    false);
+                                    ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                             else
-                                act("$p is {Rbroken{x.", ch,
-                                    ch->pcdata->linked[i], NULL, TO_CHAR,
-                                    false);
+                                act("$p is {Rbroken{x.", ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                         }
                     }
                 }
@@ -841,9 +765,8 @@ void reanimation(CHAR_DATA *ch) {
 
 void do_deity_msg(
     char *msg,
-    CHAR_DATA *
-        ch) { // Inserts a deity name into buf and sends it, saves a long line of code being repeated frequently
-              /*Inserts new line for you*/
+    CHAR_DATA *ch) { // Inserts a deity name into buf and sends it, saves a long line of code being repeated frequently
+                     /*Inserts new line for you*/
     char buf[255];
     sprintf(buf, msg, deity_table[ch->pcdata->deity].pname);
     strcat(buf, "\n\r");
@@ -905,11 +828,10 @@ void log_deity_favor(CHAR_DATA *ch, CHAR_DATA *alt, int type) {
     }
     fill_trial_name(trial, ch);
     if (alt != NULL)
-        sprintf(names, "%s (%d Lvl, %d favor) vs %s (%d Lvl):", ch->name,
-                ch->level, ch->pcdata->deity_favor, alt->name, alt->level);
+        sprintf(names, "%s (%d Lvl, %d favor) vs %s (%d Lvl):", ch->name, ch->level, ch->pcdata->deity_favor, alt->name,
+                alt->level);
     else
-        sprintf(names, "%s (%d Lvl, %d favor):", ch->name, ch->level,
-                ch->pcdata->deity_favor);
+        sprintf(names, "%s (%d Lvl, %d favor):", ch->name, ch->level, ch->pcdata->deity_favor);
     switch (type) {
     case DEITY_FAVOR_ACTIVATE:
         switch (ch->pcdata->deity_favor) {
@@ -967,23 +889,19 @@ void log_deity_favor(CHAR_DATA *ch, CHAR_DATA *alt, int type) {
     }
 }
 
-bool deity_enchant_armor(
-    CHAR_DATA *ch,
-    int amount) { // Moved to its own function to reduce clutter - this one gets messy
+bool deity_enchant_armor(CHAR_DATA *ch,
+                         int amount) { // Moved to its own function to reduce clutter - this one gets messy
     OBJ_DATA *obj;
     AFFECT_DATA *paf;
     int armors = 0;
     bool ac_found = false;
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc != -1 &&
-            obj->item_type ==
-                ITEM_ARMOR) { // Check if it has room to be enchanted
+        if (obj->wear_loc != -1 && obj->item_type == ITEM_ARMOR) { // Check if it has room to be enchanted
             if (obj->level + 1 > ch->level && obj->level < LEVEL_HERO - 1)
                 continue; // Don't enchant it above their level
             armors++;     // Armor found
             if (!obj->enchanted) {
-                for (paf = obj->pIndexData->affected; paf != NULL;
-                     paf = paf->next) {
+                for (paf = obj->pIndexData->affected; paf != NULL; paf = paf->next) {
                     if (paf->location == APPLY_AC) {
                         if (paf->modifier < 0)
                             armors--; // Not valid, can't be -ac at all
@@ -1007,15 +925,12 @@ bool deity_enchant_armor(
     /* The real fun: randomly select a valid armor piece, find it, then enchant it */
     armors = number_range(1, armors);
     for (obj = ch->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc != -1 &&
-            obj->item_type ==
-                ITEM_ARMOR) { // Check if it has room to be enchanted
+        if (obj->wear_loc != -1 && obj->item_type == ITEM_ARMOR) { // Check if it has room to be enchanted
             if (obj->level + 1 > ch->level && obj->level < LEVEL_HERO - 1)
                 continue; // Don't enchant it above their level
             armors--;     // Armor found
             if (!obj->enchanted) {
-                for (paf = obj->pIndexData->affected; paf != NULL;
-                     paf = paf->next) {
+                for (paf = obj->pIndexData->affected; paf != NULL; paf = paf->next) {
                     if (paf->location == APPLY_AC) {
                         if (paf->modifier < 0)
                             armors++; // Not valid, can't be -ac at all
@@ -1035,8 +950,7 @@ bool deity_enchant_armor(
         if (!armors)
             break;
     }
-    if (obj ==
-        NULL) { // Send back a failure message - This one shouldn't happen
+    if (obj == NULL) { // Send back a failure message - This one shouldn't happen
         bug("Expected armor missing", 0);
         return false;
     }
@@ -1076,10 +990,8 @@ bool deity_enchant_armor(
     }
 
     else { // This one's safety is here in case someone accidentally does
-        act("$p glows with a {YBLINDING gold{x aura!!", ch, obj, NULL, TO_CHAR,
-            false);
-        act("$p glows with a {YBLINDING gold{x aura!!", ch, obj, NULL, TO_ROOM,
-            false);
+        act("$p glows with a {YBLINDING gold{x aura!!", ch, obj, NULL, TO_CHAR, false);
+        act("$p glows with a {YBLINDING gold{x aura!!", ch, obj, NULL, TO_ROOM, false);
         SET_BIT(obj->extra_flags, ITEM_MAGIC);
         SET_BIT(obj->extra_flags, ITEM_GLOW);
         amount = 4;
@@ -1193,10 +1105,8 @@ bool deity_enchant_weapon(CHAR_DATA *ch, OBJ_DATA *obj, int amount) {
         act("$p glows blue.", ch, obj, NULL, TO_ROOM, false);
         SET_BIT(obj->extra_flags, ITEM_MAGIC);
     } else if (amount == 3) {
-        act("$p glows with a {BBLINDING blue{x aura!!", ch, obj, NULL, TO_CHAR,
-            false);
-        act("$p glows with a {BBLINDING blue{x aura!!", ch, obj, NULL, TO_ROOM,
-            false);
+        act("$p glows with a {BBLINDING blue{x aura!!", ch, obj, NULL, TO_CHAR, false);
+        act("$p glows with a {BBLINDING blue{x aura!!", ch, obj, NULL, TO_ROOM, false);
         SET_BIT(obj->extra_flags, ITEM_MAGIC);
         SET_BIT(obj->extra_flags, ITEM_GLOW);
     } else {
@@ -1263,9 +1173,8 @@ bool deity_enchant_weapon(CHAR_DATA *ch, OBJ_DATA *obj, int amount) {
     return true;
 }
 
-int do_favor_error(
-    CHAR_DATA *ch, int rarity, int index, int xp,
-    int favor_strength) { // There was a problem, let's reward them with a nice message but log a bug
+int do_favor_error(CHAR_DATA *ch, int rarity, int index, int xp,
+                   int favor_strength) { // There was a problem, let's reward them with a nice message but log a bug
     char buf[250];
     do_deity_msg("%s adores you.", ch);
     xp = xp * (90 + 25 * favor_strength) / 100;
@@ -1278,15 +1187,13 @@ int do_favor_error(
 }
 
 /* Return the xp bonus for a deity favor message */
-int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
-                    int xp, int favor_strength) {
+int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index, int xp, int favor_strength) {
     AFFECT_DATA af;
     char buf[255];
     int xp_level = -1; // Not set, used to catch bad cases
     switch (rarity) {
     case 3: {
-        act("$n {yglows{x with a dim holy aura.", ch, NULL, NULL, TO_ROOM,
-            false);
+        act("$n {yglows{x with a dim holy aura.", ch, NULL, NULL, TO_ROOM, false);
         switch (index) {
         case 0:
             do_deity_msg("%s favors you.", ch);
@@ -1331,8 +1238,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             af.bitvector = 0;
             affect_to_char(ch, &af);
             send_to_char("Your muscles surge with heightened power!\n\r", ch);
-            act("$n's muscles surge with heightened power.", ch, NULL, NULL,
-                TO_ROOM, false);
+            act("$n's muscles surge with heightened power.", ch, NULL, NULL, TO_ROOM, false);
             break; // Giant Strength
         case 5:
             do_deity_msg("%s places magical barriers around you.", ch);
@@ -1357,8 +1263,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             af.modifier = -20;
             af.bitvector = 0;
             affect_to_char(ch, &af);
-            act("$n is surrounded by a force shield.", ch, NULL, NULL, TO_ROOM,
-                false);
+            act("$n is surrounded by a force shield.", ch, NULL, NULL, TO_ROOM, false);
             send_to_char("You are surrounded by a force shield.\n\r", ch);
             break; // Armor and Shield
         }
@@ -1367,12 +1272,10 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
         act("$n {yglows{x with a holy aura.", ch, NULL, NULL, TO_ROOM, false);
         switch (index) {
         case 0:
-            if ((IS_AFFECTED(ch, AFF_BERSERK) &&
-                 ch->race != race_lookup("dwarf")) ||
+            if ((IS_AFFECTED(ch, AFF_BERSERK) && ch->race != race_lookup("dwarf")) ||
                 is_affected(ch, skill_lookup("calm"))) {
                 xp_level = 2; // Slightly more xp to make up for no bonus spell
-                do_deity_msg("%s is pleased with your enthusiasm for combat.",
-                             ch);
+                do_deity_msg("%s is pleased with your enthusiasm for combat.", ch);
             } else {
                 xp_level = 1;
                 do_deity_msg("%s fills you with zeal!", ch);
@@ -1394,8 +1297,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
                 af.location = APPLY_AC;
                 affect_to_char(ch, &af);
                 send_to_char("You are filled with holy wrath!\n\r", ch);
-                act("$n gets a wild look in $s eyes!", ch, NULL, NULL, TO_ROOM,
-                    false);
+                act("$n gets a wild look in $s eyes!", ch, NULL, NULL, TO_ROOM, false);
             }
             break; // Frenzy
         case 1:
@@ -1409,8 +1311,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
         case 2:
             if (is_affected(ch, gsn_hamstring) || IS_AFFECTED(ch, AFF_SLOW)) {
                 xp_level = 2; // Slightly more xp to make up for no bonus spell
-                do_deity_msg("%s is pleased with your enthusiasm for combat.",
-                             ch);
+                do_deity_msg("%s is pleased with your enthusiasm for combat.", ch);
             } else {
                 do_deity_msg("%s accelerates your actions!", ch);
                 xp_level = 1;
@@ -1425,8 +1326,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
                 af.bitvector = AFF_HASTE;
                 affect_to_char(ch, &af);
                 send_to_char("You feel yourself moving more quickly.\n\r", ch);
-                act("$n is moving more quickly.", ch, NULL, NULL, TO_ROOM,
-                    false);
+                act("$n is moving more quickly.", ch, NULL, NULL, TO_ROOM, false);
             }
             break; // Haste
         case 3:
@@ -1434,8 +1334,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             xp_level = 1;
             affect_strip(ch, gsn_sanctuary);
             REMOVE_BIT(ch->affected_by, AFF_SANCTUARY);
-            act("$n is surrounded by a white aura.", ch, NULL, NULL, TO_ROOM,
-                false);
+            act("$n is surrounded by a white aura.", ch, NULL, NULL, TO_ROOM, false);
             send_to_char("You are surrounded by a white aura.\n\r", ch);
             af.where = TO_AFFECTS;
             af.type = gsn_sanctuary;
@@ -1454,9 +1353,8 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
         case 5:
             if (deity_enchant_armor(ch, favor_strength + 1) == true)
                 xp_level = 1; // If armor is enchanted, only level 1 xp
-            else { // No message is sent on failure, same as for weapon enchant function
-                do_deity_msg(
-                    "%s is pleased with the care you take of your armor.", ch);
+            else {            // No message is sent on failure, same as for weapon enchant function
+                do_deity_msg("%s is pleased with the care you take of your armor.", ch);
                 xp_level = 2;
             }
             break; // Enchant armor
@@ -1478,8 +1376,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
 
             affect_to_char(ch, &af);
             send_to_char("You are surrounded by a shield of blades.\n\r", ch);
-            act("$n is surrounded by a shield of blades.", ch, NULL, NULL,
-                TO_ROOM, false);
+            act("$n is surrounded by a shield of blades.", ch, NULL, NULL, TO_ROOM, false);
             break; // Shield of Blades
         case 7:
             do_deity_msg("%s clouds your foe's minds.", ch);
@@ -1514,15 +1411,12 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
         case 9:
             if (is_affected(ch, skill_lookup("calm"))) {
                 xp_level = 2; // Slightly more xp to make up for no bonus spell
-                do_deity_msg("%s is pleased with your enthusiasm for combat.",
-                             ch);
+                do_deity_msg("%s is pleased with your enthusiasm for combat.", ch);
             } else {
                 do_deity_msg("%s fills you with holy fury!", ch);
                 xp_level = 1;
-                send_to_char(
-                    "Your pulse races as you are consumed by rage!\n\r", ch);
-                act("$n gets a wild look in $s eyes.", ch, NULL, NULL, TO_ROOM,
-                    false);
+                send_to_char("Your pulse races as you are consumed by rage!\n\r", ch);
+                act("$n gets a wild look in $s eyes.", ch, NULL, NULL, TO_ROOM, false);
 
                 affect_strip(ch, skill_lookup("frenzy"));
                 affect_strip(ch, gsn_berserk);
@@ -1563,13 +1457,11 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             OBJ_DATA *obj;
             xp_level = 1; // Success level, failure will boost it
             if ((obj = get_eq_char(ch, WEAR_WIELD)) != NULL) {
-                if (!deity_enchant_weapon(
-                        ch, obj,
-                        favor_strength +
-                            1)) { // It handles success in the function, so do failure - check offhand
+                if (!deity_enchant_weapon(ch, obj,
+                                          favor_strength +
+                                              1)) { // It handles success in the function, so do failure - check offhand
                     if ((obj = get_eq_char(ch, WEAR_SECOND)) != NULL) {
-                        if (!deity_enchant_weapon(ch, obj,
-                                                  favor_strength + 1)) {
+                        if (!deity_enchant_weapon(ch, obj, favor_strength + 1)) {
                             do_deity_msg("%s is pleased by the care you take "
                                          "of your weaponry.",
                                          ch);
@@ -1582,21 +1474,15 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
                         xp_level = 2; // Bonus xp for no item to enchant
                     }
                 }
-            } else if (
-                (obj = get_eq_char(ch, WEAR_SECOND)) !=
-                NULL) { // This shouldn't be possible, but may as well catch it in case it happens
-                if (deity_enchant_weapon(ch, obj, favor_strength + 1) ==
-                    false) {
-                    do_deity_msg(
-                        "%s is pleased by the care you take of your weaponry.",
-                        ch);
+            } else if ((obj = get_eq_char(ch, WEAR_SECOND)) !=
+                       NULL) { // This shouldn't be possible, but may as well catch it in case it happens
+                if (deity_enchant_weapon(ch, obj, favor_strength + 1) == false) {
+                    do_deity_msg("%s is pleased by the care you take of your weaponry.", ch);
                     xp_level = 2; // Bonus xp for no item to enchant
                 }
             } else {
-                do_deity_msg(
-                    "%s is impressed that you fight with your bare hands.", ch);
-                xp_level =
-                    2; // Same bonus as for other gear that can't be enchanted
+                do_deity_msg("%s is impressed that you fight with your bare hands.", ch);
+                xp_level = 2; // Same bonus as for other gear that can't be enchanted
             }
         } break; // Enchant weapon. Go ahead and check offhand if primary doesn't qualify
         case 2:
@@ -1606,17 +1492,15 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             break; // +1 skill point
         case 3:
             af.type = skill_lookup("acclimate");
-            if (is_affected(
-                    ch,
-                    af.type)) { // Be very surprised if it gets here since they just got experience
+            if (is_affected(ch,
+                            af.type)) { // Be very surprised if it gets here since they just got experience
                 do_deity_msg("%s is disappointed that you were not "
                              "participating with your allies.",
                              ch);
                 xp_level = 1; // Don't acclimate while your friends are fighting
                 break;
             }
-            do_deity_msg(
-                "{YDon't move!{x %s has greatly accelerated your healing!", ch);
+            do_deity_msg("{YDon't move!{x %s has greatly accelerated your healing!", ch);
             xp_level = 2;
             af.where = DAMAGE_OVER_TIME;
             af.level = ch->level;
@@ -1627,14 +1511,12 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
 
             affect_to_char(ch, &af);
             send_to_char("You are more attuned to your environment.\n\r", ch);
-            act("$n is more attuned to $s environment.", ch, NULL, NULL,
-                TO_ROOM, false);
+            act("$n is more attuned to $s environment.", ch, NULL, NULL, TO_ROOM, false);
             break; // Acclimate
         case 4:
             do_deity_msg("%s finds you a {Wdiamond{x in the rough", ch);
             xp_level = 2;
-            obj_to_char(
-                create_object(get_obj_index(OBJ_VNUM_DIAMOND), 0, false), ch);
+            obj_to_char(create_object(get_obj_index(OBJ_VNUM_DIAMOND), 0, false), ch);
             break; // Gives you a diamond
         }
     } break; // END RARITY 1
@@ -1647,8 +1529,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
         case 0:
             do_deity_msg("%s renews your mind.", ch);
             xp_level = 1;
-            ch->pcdata->skill_point_tracker = UMAX(
-                0, ch->pcdata->skill_point_tracker - 2 + 2 * favor_strength);
+            ch->pcdata->skill_point_tracker = UMAX(0, ch->pcdata->skill_point_tracker - 2 + 2 * favor_strength);
             break; // Reset stat point pool 2/4/6 (6 is rarer but can happen, usually is 5)
         case 1:
             do_deity_msg("%s is thrilled with you!", ch);
@@ -1666,49 +1547,38 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
                 for (sn = 0; sn < MAX_SKILL; sn++) {
                     if (skill_table[sn].name == NULL)
                         break;
-                    if (ch->level < skill_level(ch, sn) ||
-                        ch->pcdata->learned[sn] < 2 ||
-                        ch->pcdata->learned[sn] > 99 || sn == gsn_recall ||
-                        sn == gsn_swim)
+                    if (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] < 2 ||
+                        ch->pcdata->learned[sn] > 99 || sn == gsn_recall || sn == gsn_swim)
                         continue;
                     count++;
                 }
-                count = number_range(
-                    1, count); // Select one of the available skills to improve
+                count = number_range(1, count); // Select one of the available skills to improve
                 for (sn = 0; sn < MAX_SKILL; sn++) {
                     if (skill_table[sn].name == NULL)
                         break;
-                    if (ch->level < skill_level(ch, sn) ||
-                        ch->pcdata->learned[sn] < 2 ||
-                        ch->pcdata->learned[sn] > 99 || sn == gsn_recall ||
-                        sn == gsn_swim)
+                    if (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] < 2 ||
+                        ch->pcdata->learned[sn] > 99 || sn == gsn_recall || sn == gsn_swim)
                         continue;
                     count--;
                     if (!count)
                         break;
                 }
                 if (sn >= 0) { // found a skill to improve
-                    sprintf(buf, "You have become better at %s!\n\r",
-                            skill_table[sn].name);
+                    sprintf(buf, "You have become better at %s!\n\r", skill_table[sn].name);
                     send_to_char(buf, ch);
                     ch->pcdata->learned[sn]++; // 1% better
-                } else { // Check swimming, then check recall - everything else is done
+                } else {                       // Check swimming, then check recall - everything else is done
                     if (ch->pcdata->learned[gsn_swim] < 100) {
-                        sprintf(buf, "You have become better at %s!\n\r",
-                                skill_table[gsn_swim].name);
+                        sprintf(buf, "You have become better at %s!\n\r", skill_table[gsn_swim].name);
                         send_to_char(buf, ch);
                         ch->pcdata->learned[gsn_swim]++; // 1% better
-                        xp_level =
-                            2; // Better xp for having all other skills maxed
-                    } else if (
-                        ch->pcdata->learned[gsn_recall] <
-                        100) { // Since characters above 10 can't use this, it's mostly a just because
-                        sprintf(buf, "You have become better at %s!\n\r",
-                                skill_table[gsn_recall].name);
+                        xp_level = 2;                    // Better xp for having all other skills maxed
+                    } else if (ch->pcdata->learned[gsn_recall] <
+                               100) { // Since characters above 10 can't use this, it's mostly a just because
+                        sprintf(buf, "You have become better at %s!\n\r", skill_table[gsn_recall].name);
                         send_to_char(buf, ch);
                         ch->pcdata->learned[gsn_recall]++; // 1% better
-                        xp_level =
-                            2; // Better xp for having all other skills maxed
+                        xp_level = 2;                      // Better xp for having all other skills maxed
                     } else {
                         do_deity_msg("%s is {Wvery impressed{x with your "
                                      "mastery of your skills!",
@@ -1730,11 +1600,9 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             clone->mana = clone->max_mana;
             clone->move = clone->max_move;
             update_pos(clone);
-            do_deity_msg(
-                "%s tests you with a trial of courage! {YDo not flee!{x", ch);
+            do_deity_msg("%s tests you with a trial of courage! {YDo not flee!{x", ch);
             char_to_room(clone, ch->in_room);
-            act("$n appears with a {yBLINDING{x flash and screams and attacks!",
-                clone, NULL, NULL, TO_ROOM, false);
+            act("$n appears with a {yBLINDING{x flash and screams and attacks!", clone, NULL, NULL, TO_ROOM, false);
             multi_hit(clone, ch, TYPE_UNDEFINED);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 0;
@@ -1760,40 +1628,32 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             }
             break; // Trial - kill aligned mob, neutral: 1 skill point, good/evil: 2 skill points
         case 6:
-            do_deity_msg(
-                "%s tests you with a trial of resistance. {RBe careful!{x", ch);
+            do_deity_msg("%s tests you with a trial of resistance. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 4;
             break; // Trial - enemy resists your attack damage. 1 skill point.
         case 7:
-            do_deity_msg("%s tests you with a trial of sloth. {RBe careful!{x",
-                         ch);
+            do_deity_msg("%s tests you with a trial of sloth. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 5;
             break; // Trial - bonus attacks reduced, even haste. 2 skill points.
         case 8:
-            do_deity_msg(
-                "%s tests you with a trial of weakness. {RBe careful!{x", ch);
+            do_deity_msg("%s tests you with a trial of weakness. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 6;
             break; // Trial - damage and casting level reduced 50%. 2 skill points.
         case 9:
-            do_deity_msg(
-                "%s tests you with a trial of vulnerability. {RBe careful!{x",
-                ch);
+            do_deity_msg("%s tests you with a trial of vulnerability. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 7;
             break; // Trial - you take 33% increased damage from enemy attacks. 2 skill points.
         case 10:
-            do_deity_msg(
-                "%s tests you with a trial of forgetfulness. {RBe careful!{x",
-                ch);
+            do_deity_msg("%s tests you with a trial of forgetfulness. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 8;
             break; // Trial - all skills at 1/2 skill level. 3 skill points.
         case 11:
-            do_deity_msg("%s tests you with a trial of pain. {RBe careful!{x",
-                         ch);
+            do_deity_msg("%s tests you with a trial of pain. {RBe careful!{x", ch);
             ch->pcdata->deity_trial_timer = 10;
             ch->pcdata->deity_trial = 9;
             break; // Trial - no dodge/parry/shield block/kailindo. 3 skill points.
@@ -1805,12 +1665,10 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
                     "abandon' to end early.\n\r",
                     ch->pcdata->deity_trial_timer);
             send_to_char(buf, ch);
-            act("$n {Yglows{x with a {YBLINDING{x holy aura.", ch, NULL, NULL,
-                TO_ROOM, false);
+            act("$n {Yglows{x with a {YBLINDING{x holy aura.", ch, NULL, NULL, TO_ROOM, false);
             log_deity_favor(ch, NULL, DEITY_TRIAL_ACTIVATE);
         } else { // Rare
-            act("$n {Yglows{x with a {Ybright{x holy aura.", ch, NULL, NULL,
-                TO_ROOM, false);
+            act("$n {Yglows{x with a {Ybright{x holy aura.", ch, NULL, NULL, TO_ROOM, false);
         }
     } break; // END RARITY 0 (Least common)
     }
@@ -1818,8 +1676,7 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
     {
         int old_xp = xp;
 #endif
-        switch (
-            xp_level) { // Three xp levels, leave at 0 if it's set elsewhere. Higher is more.
+        switch (xp_level) { // Three xp levels, leave at 0 if it's set elsewhere. Higher is more.
         case 0:
             xp = 0;
             break;
@@ -1836,9 +1693,8 @@ int do_favor_reward(CHAR_DATA *ch, CHAR_DATA *victim, int rarity, int index,
             return do_favor_error(ch, rarity, index, xp, favor_strength);
         }
 #ifdef DEITY_TRIAL_DEBUG_CODE
-        sprintf(buf, "Old xp: %d New xp: %d Boost: %f%% (Level %d)\n\r", old_xp,
-                old_xp + xp, ((old_xp + xp) / (float)old_xp) * 100.0f,
-                xp_level);
+        sprintf(buf, "Old xp: %d New xp: %d Boost: %f%% (Level %d)\n\r", old_xp, old_xp + xp,
+                ((old_xp + xp) / (float)old_xp) * 100.0f, xp_level);
         send_to_char(buf, ch);
     } // Close the braces opened in earlier ifdef
 #endif
@@ -1908,13 +1764,12 @@ int deity_favor_message(CHAR_DATA *ch, CHAR_DATA *victim, int xp) {
 #ifdef DEITY_TRIAL_DEBUG_CODE
             if (deity_msg_override > 0) {
                 char buf[255];
-                sprintf(buf, "%d override: %d rarity, %d index\n\r",
-                        deity_msg_override, i, (count - total[i]) / (i + 1));
+                sprintf(buf, "%d override: %d rarity, %d index\n\r", deity_msg_override, i,
+                        (count - total[i]) / (i + 1));
                 send_to_char(buf, ch);
             }
 #endif
-            xp = do_favor_reward(ch, victim, i, (count - total[i]) / (i + 1),
-                                 xp, strength);
+            xp = do_favor_reward(ch, victim, i, (count - total[i]) / (i + 1), xp, strength);
             break;
         }
     }
@@ -1935,9 +1790,7 @@ int deity_trial_kill(CHAR_DATA *ch, CHAR_DATA *victim,
         if (IS_GOOD(victim))
             skillVal = 2;
         else { // Failure for killing the wrong alignment enemy
-            sprintf(buf,
-                    "You have {Rfailed{x the trial given to you by %s.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "You have {Rfailed{x the trial given to you by %s.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             ch->pcdata->deity_trial_timer = 0;
             log_deity_favor(ch, victim, DEITY_TRIAL_FAIL_REQS);
@@ -1947,9 +1800,7 @@ int deity_trial_kill(CHAR_DATA *ch, CHAR_DATA *victim,
         if (!IS_GOOD(victim) && !IS_EVIL(victim))
             skillVal = 1;
         else { // Failure for killing the wrong alignment enemy
-            sprintf(buf,
-                    "You have {Rfailed{x the trial given to you by %s.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "You have {Rfailed{x the trial given to you by %s.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             ch->pcdata->deity_trial_timer = 0;
             log_deity_favor(ch, victim, DEITY_TRIAL_FAIL_REQS);
@@ -1959,9 +1810,7 @@ int deity_trial_kill(CHAR_DATA *ch, CHAR_DATA *victim,
         if (IS_EVIL(victim))
             skillVal = 2;
         else { // Failure for killing the wrong alignment enemy
-            sprintf(buf,
-                    "You have {Rfailed{x the trial given to you by %s.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "You have {Rfailed{x the trial given to you by %s.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             ch->pcdata->deity_trial_timer = 0;
             log_deity_favor(ch, victim, DEITY_TRIAL_FAIL_REQS);
@@ -1987,8 +1836,7 @@ int deity_trial_kill(CHAR_DATA *ch, CHAR_DATA *victim,
         break;
     }
     if (skillVal) { // Right now, skill points are always part of trial rewards.
-        sprintf(buf, "You have completed the trial given to you by %s!\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "You have completed the trial given to you by %s!\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         send_to_char("You are rewarded with some skill!\n\r", ch);
         act("$n is surrounded by a holy glow.", ch, NULL, NULL, TO_ROOM, false);

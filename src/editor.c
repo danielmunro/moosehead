@@ -125,8 +125,7 @@ void do_line_editor(CHAR_DATA *ch, char *arg, DO_FUN *call_back) {
         ch->pcdata->no_out = true;
         SET_BIT(editor->flags, FLA_LINE_NUM);
         ch->pcdata->line_edit = editor;
-        insert_line(ch, "Type '/help' for a list of commands.", count_lines(ch),
-                    true);
+        insert_line(ch, "Type '/help' for a list of commands.", count_lines(ch), true);
     } else {
         return;
     }
@@ -267,8 +266,7 @@ void get_delete_line_2(CHAR_DATA *ch, char *arg, char *arg2) {
     else
         num2 = num1;
     if (num2 < num1) {
-        send_to_char("Second line number must be greater than the first.\n\r",
-                     ch);
+        send_to_char("Second line number must be greater than the first.\n\r", ch);
         insert_info(ch, NULL, false);
         return;
     }
@@ -337,8 +335,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             send_to_char("  /back        - deletes the previous line\n\r", ch);
             send_to_char("  /clear       - clears the current buffer\n\r", ch);
             send_to_char("  /insert #    - insert before line #\n\r", ch);
-            send_to_char("  /delete # #  - deletes the specified line #'s\n\r",
-                         ch);
+            send_to_char("  /delete # #  - deletes the specified line #'s\n\r", ch);
             send_to_char("  /linenum     - toggles line numbers\n\r", ch);
             send_to_char("  /show        - shows current buffer\n\r", ch);
             send_to_char("  /cancel      - cancels editing\n\r", ch);
@@ -354,8 +351,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             char_list = ch;
             ch->desc->connected = CON_PLAYING;
             char_to_room(ch, ch->was_in_room);
-            act("$n comes back from the line editor.", ch, NULL, NULL, TO_ROOM,
-                true);
+            act("$n comes back from the line editor.", ch, NULL, NULL, TO_ROOM, true);
 
             line = ch->pcdata->line_edit->line;
             bigbuf[0] = '\0';
@@ -418,8 +414,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             char_list = ch;
             ch->desc->connected = CON_PLAYING;
             char_to_room(ch, ch->was_in_room);
-            act("$N comes back from the line editor.", ch, NULL, NULL, TO_ROOM,
-                true);
+            act("$N comes back from the line editor.", ch, NULL, NULL, TO_ROOM, true);
 
             ch->pcdata->menu = ch->pcdata->line_edit->prev_menu;
             clear_buffer(ch);
@@ -465,8 +460,7 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
                 return;
             }
         }
-        send_to_char(
-            "Invalid option.  Type '/help' for a list of commands.\n\r", ch);
+        send_to_char("Invalid option.  Type '/help' for a list of commands.\n\r", ch);
         insert_info(ch, NULL, false);
         return;
     } else {

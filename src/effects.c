@@ -54,8 +54,7 @@ void acid_effect(void *vo, int level, int dam, int target) {
         OBJ_DATA *obj, *obj_next;
 
         /* let's toast some gear */
-        if (!IS_SET(victim->mhs, MHS_GLADIATOR) &&
-            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_SET(victim->mhs, MHS_GLADIATOR) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             for (obj = victim->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
                 acid_effect(obj, level, dam, TARGET_OBJ);
@@ -76,8 +75,7 @@ void acid_effect(void *vo, int level, int dam, int target) {
         if (obj->damaged >= 100)
             return; // Can't destroy an already destroyed object
 
-        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) ||
-            IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
+        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
             return;
 
         chance = level / 4 + dam / 10;
@@ -216,10 +214,8 @@ void cold_effect(void *vo, int level, int dam, int target) {
         if (!saves_spell(level / 4 + dam / 20, victim, DAM_COLD)) {
             AFFECT_DATA af;
 
-            act("$n turns blue and shivers.", victim, NULL, NULL, TO_ROOM,
-                false);
-            act("A chill sinks deep into your bones.", victim, NULL, NULL,
-                TO_CHAR, false);
+            act("$n turns blue and shivers.", victim, NULL, NULL, TO_ROOM, false);
+            act("A chill sinks deep into your bones.", victim, NULL, NULL, TO_CHAR, false);
             af.where = TO_AFFECTS;
             af.type = skill_lookup("chill touch");
             af.level = level;
@@ -235,8 +231,7 @@ void cold_effect(void *vo, int level, int dam, int target) {
             gain_condition(victim, COND_HUNGER, dam / 20);
 
         /* let's toast some gear */
-        if (!IS_SET(victim->mhs, MHS_GLADIATOR) &&
-            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_SET(victim->mhs, MHS_GLADIATOR) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             for (obj = victim->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
                 if (is_affected(victim, skill_lookup("frost shield")))
@@ -257,8 +252,7 @@ void cold_effect(void *vo, int level, int dam, int target) {
         if (obj->damaged >= 100)
             return; // Can't destroy an already destroyed object
 
-        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) ||
-            IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
+        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
             return;
 
         chance = level / 4 + dam / 10;
@@ -402,11 +396,8 @@ void trap_effect(CHAR_DATA *ch, AFFECT_DATA *paf) {
                     continue;
                 if (victim == ch)
                     continue;
-                if (victim->in_room->area == ch->in_room->area &&
-                    IS_AWAKE(victim))
-                    send_to_char(
-                        "You hear a noisy clatter in the distance.\n\r",
-                        victim);
+                if (victim->in_room->area == ch->in_room->area && IS_AWAKE(victim))
+                    send_to_char("You hear a noisy clatter in the distance.\n\r", victim);
             }
         }
 
@@ -421,18 +412,13 @@ void trap_effect(CHAR_DATA *ch, AFFECT_DATA *paf) {
 void holy_effect(CHAR_DATA *victim, int level, int align, CHAR_DATA *ch) {
     AFFECT_DATA af;
 
-    if (!IS_AFFECTED(victim, AFF_BLIND) &&
-        !saves_spell(level / 5, victim, DAM_OTHER)) {
+    if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 5, victim, DAM_OTHER)) {
         if (align >= 350) {
-            act("$n is blinded by the light.", victim, NULL, NULL, TO_ROOM,
-                false);
-            act("You are blinded by the light.", victim, NULL, NULL, TO_CHAR,
-                false);
+            act("$n is blinded by the light.", victim, NULL, NULL, TO_ROOM, false);
+            act("You are blinded by the light.", victim, NULL, NULL, TO_CHAR, false);
         } else {
-            act("$n is surrounded by unholy darkness.", victim, NULL, NULL,
-                TO_ROOM, false);
-            act("You are surrouned by unholy darkness.", victim, NULL, NULL,
-                TO_CHAR, false);
+            act("$n is surrounded by unholy darkness.", victim, NULL, NULL, TO_ROOM, false);
+            act("You are surrouned by unholy darkness.", victim, NULL, NULL, TO_CHAR, false);
         }
 
         af.where = TO_AFFECTS;
@@ -477,13 +463,10 @@ void fire_effect(void *vo, int level, int dam, int target) {
 
         if (!is_affected(victim, skill_lookup("flame shield"))) {
             /* chance of blindness */
-            if (!IS_AFFECTED(victim, AFF_BLIND) &&
-                !saves_spell(level / 4 + dam / 20, victim, DAM_FIRE)) {
+            if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 4 + dam / 20, victim, DAM_FIRE)) {
                 AFFECT_DATA af;
-                act("$n is blinded by smoke!", victim, NULL, NULL, TO_ROOM,
-                    false);
-                act("Your eyes tear up from smoke...you can't see a thing!",
-                    victim, NULL, NULL, TO_CHAR, false);
+                act("$n is blinded by smoke!", victim, NULL, NULL, TO_ROOM, false);
+                act("Your eyes tear up from smoke...you can't see a thing!", victim, NULL, NULL, TO_CHAR, false);
 
                 af.where = TO_AFFECTS;
                 af.type = skill_lookup("fire breath");
@@ -502,8 +485,7 @@ void fire_effect(void *vo, int level, int dam, int target) {
         }
 
         /* let's toast some gear! */
-        if (!IS_SET(victim->mhs, MHS_GLADIATOR) &&
-            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_SET(victim->mhs, MHS_GLADIATOR) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             for (obj = victim->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
 
@@ -525,8 +507,7 @@ void fire_effect(void *vo, int level, int dam, int target) {
 
         if (obj->damaged >= 100)
             return; // Can't destroy an already destroyed object
-        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) ||
-            IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
+        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
             return;
 
         chance = level / 4 + dam / 10;
@@ -674,8 +655,7 @@ void poison_effect(void *vo, int level, int dam, int target) {
         if (!saves_spell(level / 4 + dam / 20, victim, DAM_POISON)) {
             AFFECT_DATA af;
 
-            send_to_char("You feel poison coursing through your veins.\n\r",
-                         victim);
+            send_to_char("You feel poison coursing through your veins.\n\r", victim);
             act("$n looks very ill.", victim, NULL, NULL, TO_ROOM, false);
 
             af.where = TO_AFFECTS;
@@ -701,8 +681,7 @@ void poison_effect(void *vo, int level, int dam, int target) {
         OBJ_DATA *obj = (OBJ_DATA *)vo;
         int chance;
 
-        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_BLESS) ||
-            number_range(0, 4) == 0)
+        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_BLESS) || number_range(0, 4) == 0)
             return;
 
         chance = level / 4 + dam / 10;
@@ -759,8 +738,7 @@ void shock_effect(void *vo, int level, int dam, int target) {
         }
 
         /* toast some gear */
-        if (!IS_SET(victim->mhs, MHS_GLADIATOR) &&
-            !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+        if (!IS_SET(victim->mhs, MHS_GLADIATOR) && !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
             for (obj = victim->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
                 if (is_affected(victim, skill_lookup("electric shield")))
@@ -779,8 +757,7 @@ void shock_effect(void *vo, int level, int dam, int target) {
         if (obj->damaged >= 100)
             return; // Can't destroy an already destroyed object
 
-        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) ||
-            IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
+        if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF) || IS_OBJ_STAT(obj, ITEM_NOPURGE) || number_range(0, 4) == 0)
             return;
 
         chance = level / 4 + dam / 10;

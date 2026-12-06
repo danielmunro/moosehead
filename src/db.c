@@ -330,8 +330,7 @@ long perm_mem_count = 0;
 #define MAX_MEM_LIST 12
 
 void *rgFreeList[MAX_MEM_LIST];
-const long rgSizeList[MAX_MEM_LIST] = {
-    16, 32, 64, 128, 256, 1024, 2048, 4096, 8192, 16384, 32768, 65536 - 64};
+const long rgSizeList[MAX_MEM_LIST] = {16, 32, 64, 128, 256, 1024, 2048, 4096, 8192, 16384, 32768, 65536 - 64};
 
 int nAllocString;
 int sAllocString;
@@ -395,9 +394,7 @@ void delete_helps(HELP_DATA **list_file) {
 
 void do_synchelps(CHAR_DATA *ch, char *argument) {
 #ifdef OLC_VERSION
-    send_to_char(
-        "synchelps pulls from OLC to where you are, you can't use it here.\n\r",
-        ch);
+    send_to_char("synchelps pulls from OLC to where you are, you can't use it here.\n\r", ch);
     return;
 #else
     int i;
@@ -408,8 +405,7 @@ void do_synchelps(CHAR_DATA *ch, char *argument) {
     HELP_DATA *first_new = NULL, *last_new = NULL;
     oldfp = fopen(HELP_FILE_OLC, "r");
     if (!oldfp) {
-        send_to_char("There is no new helpfile saved on OLC to sync with.\n\r",
-                     ch);
+        send_to_char("There is no new helpfile saved on OLC to sync with.\n\r", ch);
         return;
     }
 
@@ -420,9 +416,7 @@ void do_synchelps(CHAR_DATA *ch, char *argument) {
         if (feof(oldfp) || feof(newfp)) {
             fclose(oldfp);
             fclose(newfp);
-            send_to_char(
-                "The two files are identical, there is no need to sync.\n\r",
-                ch);
+            send_to_char("The two files are identical, there is no need to sync.\n\r", ch);
             return;
         }
         fclose(newfp); // Done with current file
@@ -435,15 +429,12 @@ void do_synchelps(CHAR_DATA *ch, char *argument) {
         char transfer = fgetc(oldfp);
         while (!feof(oldfp)) {
             fputc(transfer, newfp);
-            transfer = fgetc(
-                oldfp); /* trigger eof without a duplicate last-char write */
+            transfer = fgetc(oldfp); /* trigger eof without a duplicate last-char write */
         }
         fclose(oldfp);
         fclose(newfp);
     } else {
-        send_to_char(
-            "Failed to open new file for writing.  Sync did not occur.\n\r",
-            ch);
+        send_to_char("Failed to open new file for writing.  Sync did not occur.\n\r", ch);
         fclose(oldfp);
         return;
     }
@@ -479,19 +470,15 @@ void do_synchelps(CHAR_DATA *ch, char *argument) {
     top_help = top_new;
     create_help_tracks(); // Link the tracks for the new ones
 
-    send_to_char(
-        "Helps have been updated and reloaded, no reboot is needed.\n\r", ch);
-    sprintf(bak_name, "Backup file name is new_helps_%ld.bak\n\r",
-            current_time);
+    send_to_char("Helps have been updated and reloaded, no reboot is needed.\n\r", ch);
+    sprintf(bak_name, "Backup file name is new_helps_%ld.bak\n\r", current_time);
     send_to_char(bak_name, ch);
 #endif
 }
 
 void do_syncarea(CHAR_DATA *ch, char *argument) {
 #ifdef OLC_VERSION
-    send_to_char(
-        "syncarea pulls from OLC to where you are, you can't use it here.\n\r",
-        ch);
+    send_to_char("syncarea pulls from OLC to where you are, you can't use it here.\n\r", ch);
     return;
 #else
     FILE *oldfp, *newfp;
@@ -518,9 +505,7 @@ void do_syncarea(CHAR_DATA *ch, char *argument) {
         if (feof(oldfp) || feof(newfp)) {
             fclose(oldfp);
             fclose(newfp);
-            send_to_char(
-                "The two files are identical, there is no need to sync.\n\r",
-                ch);
+            send_to_char("The two files are identical, there is no need to sync.\n\r", ch);
             return;
         }
         fseek(oldfp, 0, SEEK_SET); // Reset the OLC file to beginning
@@ -531,8 +516,7 @@ void do_syncarea(CHAR_DATA *ch, char *argument) {
             char transfer = fgetc(oldfp);
             while (!feof(oldfp)) {
                 fputc(transfer, newfp);
-                transfer = fgetc(
-                    oldfp); /* trigger eof without a duplicate last-char write */
+                transfer = fgetc(oldfp); /* trigger eof without a duplicate last-char write */
             }
             fclose(oldfp);
             fclose(newfp);
@@ -548,18 +532,14 @@ void do_syncarea(CHAR_DATA *ch, char *argument) {
         send_to_char("Failed to locate area file in olc's directory.\n\r", ch);
         return;
     }
-    send_to_char(
-        "Area has been updated, you must reboot to bring the changes live.\n\r",
-        ch);
-    sprintf(bak_name, "Backup file name is %s_%ld.bak\n\r", argument,
-            current_time);
+    send_to_char("Area has been updated, you must reboot to bring the changes live.\n\r", ch);
+    sprintf(bak_name, "Backup file name is %s_%ld.bak\n\r", argument, current_time);
     send_to_char(bak_name, ch);
 #endif
 }
 
 void rename_area(char *strArea) {
-    char buf2[MAX_STRING_LENGTH], strBak[MAX_STRING_LENGTH],
-        sbuf[MAX_STRING_LENGTH];
+    char buf2[MAX_STRING_LENGTH], strBak[MAX_STRING_LENGTH], sbuf[MAX_STRING_LENGTH];
     char *pstr, *pstr2;
     FILE *fp;
     char *strtime;
@@ -570,8 +550,7 @@ void rename_area(char *strArea) {
     else
         snprintf(filename, sizeof(filename), "%s/area/%s", DATA_DIR, strArea);
 
-    sprintf(log_buf, "rename_area: attempting to load area file :: %s",
-            filename);
+    sprintf(log_buf, "rename_area: attempting to load area file :: %s", filename);
     log_info(log_buf);
 
     fp = fopen(filename, "r");
@@ -597,8 +576,7 @@ void rename_area(char *strArea) {
         sprintf(sbuf, "Renaming '%s' as '%s'.", filename, buf2);
         log_info(sbuf);
     } else {
-        sprintf(log_buf, "rename_area: failed to load area file :: %s",
-                filename);
+        sprintf(log_buf, "rename_area: failed to load area file :: %s", filename);
         log_info(log_buf);
     }
 
@@ -614,8 +592,7 @@ void rename_area(char *strArea) {
     }
     strcat(strBak, "bak");
 
-    sprintf(log_buf, "rename_area: attempting to delete area file :: %s",
-            filename);
+    sprintf(log_buf, "rename_area: attempting to delete area file :: %s", filename);
     log_info(log_buf);
 
     fp = fopen(filename, "r");
@@ -626,9 +603,7 @@ void rename_area(char *strArea) {
         log_info(sbuf);
     }
 
-    sprintf(log_buf,
-            "rename_area: attempting to restore area file from backup :: %s %s",
-            filename, strBak);
+    sprintf(log_buf, "rename_area: attempting to restore area file from backup :: %s %s", filename, strBak);
     log_info(log_buf);
 
     fp = fopen(strBak, "r");
@@ -677,10 +652,8 @@ void select_bounty(int qualifier) {
     int level = 1;
     bounty_downgrade = false;
     bounty_timer = 0;
-    bounty_desc =
-        number_range(4, 102); // Below 4 gets too many of the same type
-    if (qualifier >
-        0) { // If qualifier is 0 just go with the minimum level of 0
+    bounty_desc = number_range(4, 102); // Below 4 gets too many of the same type
+    if (qualifier > 0) {                // If qualifier is 0 just go with the minimum level of 0
         int selection_mod = 0;
         int type_mod = number_range(0, UMIN(number_range(5, 10), qualifier));
         // 0-1: mob name. 2,4: room name. 3,5: item name.
@@ -716,8 +689,7 @@ void select_bounty(int qualifier) {
             if (selection_mod < 70)
                 qualifier = 0;
             else
-                qualifier =
-                    number_range(1, UMIN(MAX_BOUNTY_LEVEL - 1, qualifier));
+                qualifier = number_range(1, UMIN(MAX_BOUNTY_LEVEL - 1, qualifier));
         }
         level = UMIN(MAX_BOUNTY_LEVEL, qualifier + 1);
     } else // Easiest
@@ -746,8 +718,7 @@ void select_bounty(int qualifier) {
             i++;
             if (i >= MAX_KEY_HASH) {
                 bounty_vnum = bounty_type = bounty_desc = -2;
-                bug("Error: Failed to find an expected mob index for a bounty.",
-                    0);
+                bug("Error: Failed to find an expected mob index for a bounty.", 0);
                 return;
             }
             pMobIndex = mob_index_hash[i];
@@ -765,31 +736,23 @@ void select_bounty(int qualifier) {
                 if (!mob_found)
                     mob_found = mob;
                 if (bounty_type == BOUNTY_ITEM_NAME ||
-                    bounty_type ==
-                        BOUNTY_ITEM_DESC) { // See if they've got any original items on them
+                    bounty_type == BOUNTY_ITEM_DESC) { // See if they've got any original items on them
                     OBJ_DATA *obj;
-                    for (obj = mob->carrying; obj != NULL;
-                         obj = obj->next_content) {
-                        if (obj->original &&
-                            !IS_SET(obj->extra_flags, ITEM_VIS_DEATH)) {
+                    for (obj = mob->carrying; obj != NULL; obj = obj->next_content) {
+                        if (obj->original && !IS_SET(obj->extra_flags, ITEM_VIS_DEATH)) {
                             int num_objects = 0;
                             bounty_item = obj->pIndexData->vnum;
                             bounty_vnum = pMobIndex->vnum;
                             bounty_room = mob->in_room->vnum;
-                            for (obj = mob->carrying; obj != NULL;
-                                 obj = obj->next_content) {
-                                if (obj->original &&
-                                    !IS_SET(obj->extra_flags, ITEM_VIS_DEATH))
+                            for (obj = mob->carrying; obj != NULL; obj = obj->next_content) {
+                                if (obj->original && !IS_SET(obj->extra_flags, ITEM_VIS_DEATH))
                                     num_objects++;
                             }
                             num_objects = number_range(1, num_objects);
-                            for (obj = mob->carrying; obj != NULL;
-                                 obj = obj->next_content) {
-                                if (obj->original &&
-                                    !IS_SET(obj->extra_flags, ITEM_VIS_DEATH)) {
+                            for (obj = mob->carrying; obj != NULL; obj = obj->next_content) {
+                                if (obj->original && !IS_SET(obj->extra_flags, ITEM_VIS_DEATH)) {
                                     num_objects--;
-                                    if (num_objects <=
-                                        0) { // This is the bounty item
+                                    if (num_objects <= 0) { // This is the bounty item
                                         bounty_item = obj->pIndexData->vnum;
                                     }
                                 }
@@ -841,15 +804,11 @@ void mark_mob_bounties(void) {
                 continue;
             if (pMobIndex->pShop)
                 continue;
-            if (IS_SET(pMobIndex->act, ACT_TRAIN) ||
-                IS_SET(pMobIndex->act, ACT_PRACTICE) ||
-                IS_SET(pMobIndex->act, ACT_IS_HEALER) ||
-                IS_SET(pMobIndex->act, ACT_IS_CHANGER) ||
-                IS_SET(pMobIndex->act, ACT_IS_ARMOURER) ||
-                IS_SET(pMobIndex->act, ACT_IS_WEAPONSMITH))
+            if (IS_SET(pMobIndex->act, ACT_TRAIN) || IS_SET(pMobIndex->act, ACT_PRACTICE) ||
+                IS_SET(pMobIndex->act, ACT_IS_HEALER) || IS_SET(pMobIndex->act, ACT_IS_CHANGER) ||
+                IS_SET(pMobIndex->act, ACT_IS_ARMOURER) || IS_SET(pMobIndex->act, ACT_IS_WEAPONSMITH))
                 continue;
-            if (pMobIndex->vnum >= VNUM_SINS_START &&
-                pMobIndex->vnum <= VNUM_SINS_END)
+            if (pMobIndex->vnum >= VNUM_SINS_START && pMobIndex->vnum <= VNUM_SINS_END)
                 continue;
             for (mob = char_list; mob != NULL; mob = mob->next) {
                 if (IS_NPC(mob) && mob->pIndexData == pMobIndex) {
@@ -859,15 +818,12 @@ void mark_mob_bounties(void) {
                     if (room_is_private(mob, mob->in_room))
                         continue;
                     if (IS_SET(mob->in_room->room_flags,
-                               (ROOM_GODS_ONLY | ROOM_HEROES_ONLY |
-                                ROOM_IMP_ONLY | ROOM_NEWBIES_ONLY |
-                                ROOM_NOCLAN | ROOM_CLANONLY | ROOM_SAFE |
-                                ROOM_NODIE | ROOM_NOCOMBAT)))
+                               (ROOM_GODS_ONLY | ROOM_HEROES_ONLY | ROOM_IMP_ONLY | ROOM_NEWBIES_ONLY | ROOM_NOCLAN |
+                                ROOM_CLANONLY | ROOM_SAFE | ROOM_NODIE | ROOM_NOCOMBAT)))
                         continue; // No mobs in rooms with special flags
                     for (iClass = 0; iClass < MAX_CLASS; iClass++) {
                         for (iGuild = 0; iGuild < MAX_GUILD; iGuild++) {
-                            if (mob->in_room->vnum ==
-                                class_table[iClass].guild[iGuild])
+                            if (mob->in_room->vnum == class_table[iClass].guild[iGuild])
                                 break;
                         }
                         if (iGuild != MAX_GUILD)
@@ -884,8 +840,7 @@ void mark_mob_bounties(void) {
                 for (j = 0; spec_table[j].name != NULL; j++) {
                     if (spec_table[j].function == pMobIndex->spec_fun) {
                         if (spec_table[j].bounty_difficulty > 0)
-                            pMobIndex->bounty_level =
-                                spec_table[j].bounty_difficulty;
+                            pMobIndex->bounty_level = spec_table[j].bounty_difficulty;
                         break;
                     }
                 }
@@ -899,8 +854,7 @@ void mark_mob_bounties(void) {
                 pMobIndex->bounty_level++;
             if (IS_SET(pMobIndex->off_flags, OFF_BANE_TOUCH))
                 pMobIndex->bounty_level++;
-            pMobIndex->bounty_level =
-                UMIN(pMobIndex->bounty_level, MAX_BOUNTY_LEVEL);
+            pMobIndex->bounty_level = UMIN(pMobIndex->bounty_level, MAX_BOUNTY_LEVEL);
             bounty_available[pMobIndex->bounty_level - 1]++;
         }
     }
@@ -1037,9 +991,7 @@ void boot_db(void) {
             } else {
                 if ((fpArea = fopen(strArea, "r")) == NULL) {
                     perror(strArea);
-                    sprintf(log_buf,
-                            "boot_db: error reading area file, skipping :: %s",
-                            strArea);
+                    sprintf(log_buf, "boot_db: error reading area file, skipping :: %s", strArea);
                     log_error(log_buf);
                     continue;
                 }
@@ -1186,8 +1138,8 @@ void load_area(FILE *fp, char *file_name) {
     pArea->age = 100;
     pArea->nplayer = 0;
     pArea->empty = false;
-    pArea->min_vnum_room = pArea->max_vnum_room = pArea->min_vnum_obj =
-        pArea->max_vnum_obj = pArea->min_vnum_mob = pArea->max_vnum_mob = 0;
+    pArea->min_vnum_room = pArea->max_vnum_room = pArea->min_vnum_obj = pArea->max_vnum_obj = pArea->min_vnum_mob =
+        pArea->max_vnum_mob = 0;
     pArea->freeze = false;
     pArea->new_area = false;
     pArea->under_develop = (strstr(file_name, "newareas") != NULL);
@@ -1275,10 +1227,8 @@ void load_recipes(FILE *fp) {
 
 // New help code
 //Note: mishandles high # symbols "{|}~" but these shouldn't be showing up
-bool alphabet_before(
-    char *first,
-    char *
-        second) { // Returns true if first is before second alphabetically. Numbers are early.
+bool alphabet_before(char *first,
+                     char *second) { // Returns true if first is before second alphabetically. Numbers are early.
     int i = 0;
     while (first[i] && second[i]) {
         if (UPPER(first[i]) == UPPER(second[i]))
@@ -1308,9 +1258,8 @@ void create_help_tracks(void) {
             phTracker = GC_MALLOC(sizeof(*phTracker));
             phTracker->help = pHelp;
             clear_string(&phTracker->keyword, part);
-            if (!help_track_first ||
-                !alphabet_before(help_track_first->keyword,
-                                 phTracker->keyword)) { // First in the list
+            if (!help_track_first || !alphabet_before(help_track_first->keyword,
+                                                      phTracker->keyword)) { // First in the list
                 if (!help_track_first)
                     help_track_first = phTracker;
                 else {
@@ -1320,9 +1269,7 @@ void create_help_tracks(void) {
                 }
             } else { // Find where in the list it goes
                 phWalker = help_track_first;
-                while (phWalker->next &&
-                       alphabet_before(phWalker->next->keyword,
-                                       phTracker->keyword))
+                while (phWalker->next && alphabet_before(phWalker->next->keyword, phTracker->keyword))
                     phWalker = phWalker->next;
                 if (phWalker->next)
                     phWalker->next->prev = phTracker;
@@ -1339,8 +1286,7 @@ void create_help_tracks(void) {
         help_tracks[i] = NULL;
     }
     for (phWalker = help_track_first; phWalker; phWalker = phWalker->next) {
-        if (UPPER(phWalker->keyword[0]) >= 'A' &&
-            UPPER(phWalker->keyword[0]) <= 'Z') {
+        if (UPPER(phWalker->keyword[0]) >= 'A' && UPPER(phWalker->keyword[0]) <= 'Z') {
             if (!help_tracks[UPPER(phWalker->keyword[0]) - 'A' + 1])
                 help_tracks[UPPER(phWalker->keyword[0]) - 'A' + 1] = phWalker;
         } else if (!help_tracks[0]) // Anything not A-Z goes into 0
@@ -1377,11 +1323,9 @@ int load_new_helps(HELP_DATA **first, HELP_DATA **last) {
             }
         }
 
-        int count =
-            fscanf(fp, "%ld %d %s", &pHelp->modified, &pHelp->status, buf);
+        int count = fscanf(fp, "%ld %d %s", &pHelp->modified, &pHelp->status, buf);
         if (count < 3) {
-            sprintf(log_buf, "load_new_helps: fscanf returned %d (less than 3)",
-                    count);
+            sprintf(log_buf, "load_new_helps: fscanf returned %d (less than 3)", count);
             log_error(log_buf);
         }
 
@@ -1552,19 +1496,15 @@ void load_old_mob(FILE *fp) {
         if (name[0] == '\0' || (race = race_lookup(name)) == 0) {
             /* fill in with blanks */
             pMobIndex->race = race_lookup("human");
-            pMobIndex->off_flags =
-                OFF_DODGE | OFF_DISARM | OFF_TRIP | ASSIST_VNUM;
+            pMobIndex->off_flags = OFF_DODGE | OFF_DISARM | OFF_TRIP | ASSIST_VNUM;
             pMobIndex->imm_flags = 0;
             pMobIndex->res_flags = 0;
             pMobIndex->vuln_flags = 0;
-            pMobIndex->form =
-                FORM_EDIBLE | FORM_SENTIENT | FORM_BIPED | FORM_MAMMAL;
-            pMobIndex->parts = PART_HEAD | PART_ARMS | PART_LEGS | PART_HEART |
-                               PART_BRAINS | PART_GUTS;
+            pMobIndex->form = FORM_EDIBLE | FORM_SENTIENT | FORM_BIPED | FORM_MAMMAL;
+            pMobIndex->parts = PART_HEAD | PART_ARMS | PART_LEGS | PART_HEART | PART_BRAINS | PART_GUTS;
         } else {
             pMobIndex->race = race;
-            pMobIndex->off_flags = OFF_DODGE | OFF_DISARM | OFF_TRIP |
-                                   ASSIST_RACE | race_table[race].off;
+            pMobIndex->off_flags = OFF_DODGE | OFF_DISARM | OFF_TRIP | ASSIST_RACE | race_table[race].off;
             pMobIndex->imm_flags = race_table[race].imm;
             pMobIndex->res_flags = race_table[race].res;
             pMobIndex->vuln_flags = race_table[race].vuln;
@@ -1668,8 +1608,7 @@ void load_old_obj(FILE *fp) {
         /* Cost per day */ fread_number(fp);
 
         if (pObjIndex->item_type == ITEM_WEAPON) {
-            if (is_name("two", pObjIndex->name) ||
-                is_name("two-handed", pObjIndex->name) ||
+            if (is_name("two", pObjIndex->name) || is_name("two-handed", pObjIndex->name) ||
                 is_name("claymore", pObjIndex->name))
                 SET_BIT(pObjIndex->value[4], WEAPON_TWO_HANDS);
         }
@@ -2093,15 +2032,13 @@ void fix_exits(void) {
     int door;
 
     for (iHash = 0; iHash < MAX_KEY_HASH; iHash++) {
-        for (pRoomIndex = room_index_hash[iHash]; pRoomIndex != NULL;
-             pRoomIndex = pRoomIndex->next) {
+        for (pRoomIndex = room_index_hash[iHash]; pRoomIndex != NULL; pRoomIndex = pRoomIndex->next) {
             bool fexit;
 
             fexit = false;
             for (door = 0; door <= 5; door++) {
                 if ((pexit = pRoomIndex->exit[door]) != NULL) {
-                    if (pexit->u1.vnum <= 0 ||
-                        get_room_index(pexit->u1.vnum) == NULL) {
+                    if (pexit->u1.vnum <= 0 || get_room_index(pexit->u1.vnum) == NULL) {
                         pexit->u1.to_room = NULL;
                         pRoomIndex->exit[door] = NULL;
                     } else {
@@ -2161,9 +2098,7 @@ void area_update(void) {
    * Note: Mud School resets every 3 minutes (not 15).
    */
 
-        if (((!pArea->empty && (pArea->nplayer == 0 || pArea->age >= 15)) ||
-             pArea->age >= 31) &&
-            !pArea->freeze) {
+        if (((!pArea->empty && (pArea->nplayer == 0 || pArea->age >= 15)) || pArea->age >= 31) && !pArea->freeze) {
             ROOM_INDEX_DATA *pRoomIndex;
             ROOM_INDEX_DATA *honorIndex;
             ROOM_INDEX_DATA *posseIndex;
@@ -2266,8 +2201,7 @@ void reset_area(AREA_DATA *pArea) {
             {
                 ROOM_INDEX_DATA *pRoomIndexPrev;
                 pRoomIndexPrev = get_room_index(pRoomIndex->vnum - 1);
-                if (pRoomIndexPrev != NULL &&
-                    IS_SET(pRoomIndexPrev->room_flags, ROOM_PET_SHOP))
+                if (pRoomIndexPrev != NULL && IS_SET(pRoomIndexPrev->room_flags, ROOM_PET_SHOP))
                     SET_BIT(mob->act, ACT_PET);
             }
 
@@ -2290,8 +2224,7 @@ void reset_area(AREA_DATA *pArea) {
                 continue;
             }
 
-            if ((pArea->nplayer > 0 && !pArea->freeze) ||
-                count_obj_list(pObjIndex, pRoomIndex->contents) > 0) {
+            if ((pArea->nplayer > 0 && !pArea->freeze) || count_obj_list(pObjIndex, pRoomIndex->contents) > 0) {
                 last = false;
                 break;
             }
@@ -2307,8 +2240,7 @@ void reset_area(AREA_DATA *pArea) {
                 break;
             }
 
-            obj = create_object(
-                pObjIndex, UMIN(number_fuzzy(level), LEVEL_HERO - 1), true);
+            obj = create_object(pObjIndex, UMIN(number_fuzzy(level), LEVEL_HERO - 1), true);
             obj->cost = 0;
             obj_to_room(obj, pRoomIndex);
             last = true;
@@ -2332,20 +2264,16 @@ void reset_area(AREA_DATA *pArea) {
             else
                 limit = pReset->arg2;
 
-            if ((pArea->nplayer > 0 && !pArea->freeze) ||
-                (obj_to = get_obj_type(pObjToIndex)) == NULL ||
+            if ((pArea->nplayer > 0 && !pArea->freeze) || (obj_to = get_obj_type(pObjToIndex)) == NULL ||
                 (obj_to->in_room == NULL && !last) ||
-                (pObjIndex->count >= limit &&
-                 (number_range(0, 2) != 0 && !pArea->freeze)) ||
-                (count = count_obj_list(pObjIndex, obj_to->contains)) >
-                    pReset->arg4) {
+                (pObjIndex->count >= limit && (number_range(0, 2) != 0 && !pArea->freeze)) ||
+                (count = count_obj_list(pObjIndex, obj_to->contains)) > pReset->arg4) {
                 last = false;
                 break;
             }
 
             while (count < pReset->arg4) {
-                obj =
-                    create_object(pObjIndex, number_fuzzy(obj_to->level), true);
+                obj = create_object(pObjIndex, number_fuzzy(obj_to->level), true);
                 obj_to_obj(obj, obj_to);
                 count++;
                 if (pObjIndex->count >= limit)
@@ -2367,8 +2295,7 @@ void reset_area(AREA_DATA *pArea) {
                 break;
 
             if (mob == NULL) {
-                bug("Reset_area: 'E' or 'G': null mob for vnum %d.",
-                    pReset->arg1);
+                bug("Reset_area: 'E' or 'G': null mob for vnum %d.", pReset->arg1);
                 last = false;
                 break;
             }
@@ -2385,9 +2312,7 @@ void reset_area(AREA_DATA *pArea) {
                         for (i = 1; i < 5; i++) {
                             if (pObjIndex->value[i] > 0) {
                                 for (j = 0; j < MAX_CLASS; j++) {
-                                    olevel = UMIN(
-                                        olevel, skill_table[pObjIndex->value[i]]
-                                                    .skill_level[j]);
+                                    olevel = UMIN(olevel, skill_table[pObjIndex->value[i]].skill_level[j]);
                                 }
                             }
                         }
@@ -2424,11 +2349,8 @@ void reset_area(AREA_DATA *pArea) {
                 else
                     limit = pReset->arg2;
 
-                if (pObjIndex->count < limit || number_range(0, 2) == 0 ||
-                    pArea->freeze) {
-                    obj = create_object(
-                        pObjIndex, UMIN(number_fuzzy(level), LEVEL_HERO - 1),
-                        true);
+                if (pObjIndex->count < limit || number_range(0, 2) == 0 || pArea->freeze) {
+                    obj = create_object(pObjIndex, UMIN(number_fuzzy(level), LEVEL_HERO - 1), true);
                     /* error message if it is too high */
                     /*        if (obj->level > mob->level + 3
         ||  (obj->item_type == ITEM_WEAPON 
@@ -2548,13 +2470,9 @@ void MobIndexToInstance(CHAR_DATA *mob, MOB_INDEX_DATA *pMobIndex) {
         mob->level = pMobIndex->level;
         mob->hitroll = pMobIndex->hitroll;
         mob->damroll = pMobIndex->damage[DICE_BONUS];
-        mob->max_hit =
-            dice(pMobIndex->hit[DICE_NUMBER], pMobIndex->hit[DICE_TYPE]) +
-            pMobIndex->hit[DICE_BONUS];
+        mob->max_hit = dice(pMobIndex->hit[DICE_NUMBER], pMobIndex->hit[DICE_TYPE]) + pMobIndex->hit[DICE_BONUS];
         mob->hit = mob->max_hit;
-        mob->max_mana =
-            dice(pMobIndex->mana[DICE_NUMBER], pMobIndex->mana[DICE_TYPE]) +
-            pMobIndex->mana[DICE_BONUS];
+        mob->max_mana = dice(pMobIndex->mana[DICE_NUMBER], pMobIndex->mana[DICE_TYPE]) + pMobIndex->mana[DICE_BONUS];
         mob->mana = mob->max_mana;
         mob->damage[DICE_NUMBER] = pMobIndex->damage[DICE_NUMBER];
         mob->damage[DICE_TYPE] = pMobIndex->damage[DICE_TYPE];
@@ -2641,8 +2559,7 @@ void MobIndexToInstance(CHAR_DATA *mob, MOB_INDEX_DATA *pMobIndex) {
             af.level = mob->level;
             af.duration = -1;
             af.location = APPLY_DEX;
-            af.modifier = 1 + (mob->level >= 18) + (mob->level >= 25) +
-                          (mob->level >= 32);
+            af.modifier = 1 + (mob->level >= 18) + (mob->level >= 25) + (mob->level >= 32);
             af.bitvector = AFF_HASTE;
             affect_to_char(mob, &af);
         }
@@ -2676,9 +2593,7 @@ void MobIndexToInstance(CHAR_DATA *mob, MOB_INDEX_DATA *pMobIndex) {
         mob->level = pMobIndex->level;
         mob->hitroll = pMobIndex->hitroll;
         mob->damroll = 0;
-        mob->max_hit =
-            mob->level * 8 +
-            number_range(mob->level * mob->level / 4, mob->level * mob->level);
+        mob->max_hit = mob->level * 8 + number_range(mob->level * mob->level / 4, mob->level * mob->level);
         mob->max_hit *= .9;
         mob->hit = mob->max_hit;
         mob->max_mana = 100 + dice(mob->level, 10);
@@ -2812,8 +2727,7 @@ void clone_mobile(CHAR_DATA *parent, CHAR_DATA *clone) {
         affect_to_char(clone, paf);
 }
 
-void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level,
-                        bool favored) {
+void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level, bool favored) {
     int i;
     AFFECT_DATA *paf;
 
@@ -2847,17 +2761,15 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level,
     if (level == -1 || pObjIndex->new_format)
         obj->cost = pObjIndex->cost;
     else
-        obj->cost =
-            number_fuzzy(10) * number_fuzzy(level) * number_fuzzy(level);
+        obj->cost = number_fuzzy(10) * number_fuzzy(level) * number_fuzzy(level);
 
     /*
      * Mess with object properties.
      */
     switch (obj->item_type) {
     default:
-        sprintf(log_buf,
-                "bad object item_type :: name %s, vnum %d, item_type %d",
-                pObjIndex->name, pObjIndex->vnum, obj->item_type);
+        sprintf(log_buf, "bad object item_type :: name %s, vnum %d, item_type %d", pObjIndex->name, pObjIndex->vnum,
+                obj->item_type);
         log_error(log_buf);
         break;
 
@@ -2930,12 +2842,10 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level,
             case 1:
             case 2:
             case 3:
-                if (obj->value[4] == 0 &&
-                    (obj->value[1] > 1 && obj->value[2] > 1)) {
+                if (obj->value[4] == 0 && (obj->value[1] > 1 && obj->value[2] > 1)) {
                     SET_BIT(obj->value[4], WEAPON_VORPAL);
                 }
-                sprintf(log_buf, "Vorpal: %s vnum %d after %d", obj->name,
-                        obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf, "Vorpal: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
                 break;
             case 4:
             case 5:
@@ -2943,13 +2853,11 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level,
             case 7:
             case 8:
                 SET_BIT(obj->value[4], WEAPON_HOLY);
-                sprintf(log_buf, "Holy: %s vnum %d after %d", obj->name,
-                        obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf, "Holy: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
                 break;
             default:
                 SET_BIT(obj->value[4], WEAPON_FAVORED);
-                sprintf(log_buf, "Favored: %s vnum %d after %d", obj->name,
-                        obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf, "Favored: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
             }
             log_debug(log_buf);
             weapons_popped = 0;
@@ -3109,8 +3017,7 @@ MOB_INDEX_DATA *get_mob_index(int vnum) {
     if (vnum <= 0)
         return NULL;
 
-    for (pMobIndex = mob_index_hash[vnum % MAX_KEY_HASH]; pMobIndex != NULL;
-         pMobIndex = pMobIndex->next) {
+    for (pMobIndex = mob_index_hash[vnum % MAX_KEY_HASH]; pMobIndex != NULL; pMobIndex = pMobIndex->next) {
         if (pMobIndex->vnum == vnum)
             return pMobIndex;
     }
@@ -3142,8 +3049,7 @@ OBJ_INDEX_DATA *get_obj_index(int vnum) {
     if (vnum <= 0)
         return NULL;
 
-    for (pObjIndex = obj_index_hash[vnum % MAX_KEY_HASH]; pObjIndex != NULL;
-         pObjIndex = pObjIndex->next) {
+    for (pObjIndex = obj_index_hash[vnum % MAX_KEY_HASH]; pObjIndex != NULL; pObjIndex = pObjIndex->next) {
         if (pObjIndex->vnum == vnum)
             return pObjIndex;
     }
@@ -3173,8 +3079,7 @@ ROOM_INDEX_DATA *get_room_index(int vnum) {
         if (clan) {
             for (obj = clan->planned; obj != NULL; obj = obj->next) {
                 if (IS_SET(obj->type, PLAN_ROOM) && obj->plan_index == vnum) {
-                    if (IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
-                        obj->to_place)
+                    if (IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) && obj->to_place)
                         return (ROOM_INDEX_DATA *)obj->to_place;
                     return NULL;
                 }
@@ -3183,8 +3088,7 @@ ROOM_INDEX_DATA *get_room_index(int vnum) {
         return NULL;
     }
 
-    for (pRoomIndex = room_index_hash[vnum % MAX_KEY_HASH]; pRoomIndex != NULL;
-         pRoomIndex = pRoomIndex->next) {
+    for (pRoomIndex = room_index_hash[vnum % MAX_KEY_HASH]; pRoomIndex != NULL; pRoomIndex = pRoomIndex->next) {
         if (pRoomIndex->vnum == vnum)
             return pRoomIndex;
     }
@@ -3432,8 +3336,7 @@ char *fread_string(FILE *fp) {
                     pHashPrev = u1.pc;
                     pHash += sizeof(char *);
 
-                    if (top_string[sizeof(char *)] == pHash[0] &&
-                        !strcmp(top_string + sizeof(char *) + 1, pHash + 1))
+                    if (top_string[sizeof(char *)] == pHash[0] && !strcmp(top_string + sizeof(char *) + 1, pHash + 1))
                         return pHash;
                 }
 
@@ -3517,8 +3420,7 @@ char *fread_string_eol(FILE *fp) {
                 pHashPrev = u1.pc;
                 pHash += sizeof(char *);
 
-                if (top_string[sizeof(char *)] == pHash[0] &&
-                    !strcmp(top_string + sizeof(char *) + 1, pHash + 1))
+                if (top_string[sizeof(char *)] == pHash[0] && !strcmp(top_string + sizeof(char *) + 1, pHash + 1))
                     return pHash;
             }
 
@@ -3612,13 +3514,11 @@ void do_areas(CHAR_DATA *ch, char *argument) {
         area = area_first;
         odd = false;
         if (IS_IMMORTAL(ch))
-            send_to_char("* denotes areas under development - IMM only.\n\r",
-                         ch);
+            send_to_char("* denotes areas under development - IMM only.\n\r", ch);
 
         while (area) {
             if (!area->under_develop || IS_IMMORTAL(ch)) {
-                sprintf(buf, "{%s%-38s", area->under_develop ? "*" : "",
-                        area->credits);
+                sprintf(buf, "{%s%-38s", area->under_develop ? "*" : "", area->credits);
                 strcat(bigbuf, buf);
                 if (odd)
                     strcat(bigbuf, "\n\r");
@@ -3662,13 +3562,11 @@ void do_memory(CHAR_DATA *ch, char *argument) {
     sprintf(buf, "Shops   %5d\n\r", top_shop);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Strings %5d strings of %7d bytes (max %d).\n\r", nAllocString,
-            sAllocString, MAX_STRING);
+    sprintf(buf, "Strings %5d strings of %7d bytes (max %d).\n\r", nAllocString, sAllocString, MAX_STRING);
     send_to_char(buf, ch);
 
 #ifdef OLC_VERSION
-    sprintf(buf, "Perms   %5d blocks  of %7d bytes.\n\r", nAllocPerm,
-            sAllocPerm);
+    sprintf(buf, "Perms   %5d blocks  of %7d bytes.\n\r", nAllocPerm, sAllocPerm);
     send_to_char(buf, ch);
 #endif
 }
@@ -3706,17 +3604,14 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
     /* open file */
     fp = fopen(fname, "w");
 
-    if (eq_list_to_generate == EQ_LIST_ARMOR ||
-        eq_list_to_generate == EQ_LIST_ALL) {
+    if (eq_list_to_generate == EQ_LIST_ARMOR || eq_list_to_generate == EQ_LIST_ALL) {
         nMatch = 0;
         for (vnum = 0; nMatch < top_obj_index; vnum++)
             if ((pObjIndex = get_obj_index(vnum)) != NULL) {
                 nMatch++;
                 if (!IS_OBJ_STAT(pObjIndex, ITEM_NOIDENTIFY)) {
-                    if ((pObjIndex->item_type == ITEM_ARMOR ||
-                         pObjIndex->item_type == ITEM_LIGHT ||
-                         pObjIndex->item_type == ITEM_CLOTHING ||
-                         pObjIndex->item_type == ITEM_JEWELRY) &&
+                    if ((pObjIndex->item_type == ITEM_ARMOR || pObjIndex->item_type == ITEM_LIGHT ||
+                         pObjIndex->item_type == ITEM_CLOTHING || pObjIndex->item_type == ITEM_JEWELRY) &&
                         pObjIndex->level < 52) {
 
                         if (pObjIndex->wear_flags & ITEM_WEAR_FINGER)
@@ -3753,8 +3648,7 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                             strcpy(wtype, "light");
 
                         strcpy(buf, " ");
-                        for (paf = pObjIndex->affected; paf != NULL;
-                             paf = paf->next) {
+                        for (paf = pObjIndex->affected; paf != NULL; paf = paf->next) {
                             if (paf->modifier > 0)
                                 strcat(buf, "+");
                             sprintf(buf2, "%s%d", buf, paf->modifier);
@@ -3783,19 +3677,15 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                         fprintf(fp,
                                 "%d %d \"%s\" wear=%s w=%d v=%d EF(%s) "
                                 "%d/%d/%d/%d AF(%s) a=\"%s\"\n",
-                                pObjIndex->vnum, pObjIndex->level,
-                                pObjIndex->short_descr, wtype,
-                                pObjIndex->weight, pObjIndex->cost,
-                                extra_bit_name(pObjIndex->extra_flags),
-                                pObjIndex->value[0], pObjIndex->value[1],
-                                pObjIndex->value[2], pObjIndex->value[3], buf,
+                                pObjIndex->vnum, pObjIndex->level, pObjIndex->short_descr, wtype, pObjIndex->weight,
+                                pObjIndex->cost, extra_bit_name(pObjIndex->extra_flags), pObjIndex->value[0],
+                                pObjIndex->value[1], pObjIndex->value[2], pObjIndex->value[3], buf,
                                 pObjIndex->area->name);
                     }
                 }
             }
 
-        if (eq_list_to_generate == EQ_LIST_WEAPON ||
-            eq_list_to_generate == EQ_LIST_ALL) {
+        if (eq_list_to_generate == EQ_LIST_WEAPON || eq_list_to_generate == EQ_LIST_ALL) {
             for (wcount = 0; wcount < 10; wcount++) {
                 switch (wcount) {
                 case (WEAPON_EXOTIC):
@@ -3835,12 +3725,10 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                 for (vnum = 0; nMatch < top_obj_index; vnum++)
                     if ((pObjIndex = get_obj_index(vnum)) != NULL) {
                         nMatch++;
-                        if (pObjIndex->item_type == ITEM_WEAPON &&
-                            pObjIndex->value[0] == wcount &&
+                        if (pObjIndex->item_type == ITEM_WEAPON && pObjIndex->value[0] == wcount &&
                             pObjIndex->level < 52) {
                             strcpy(buf, " ");
-                            for (paf = pObjIndex->affected; paf != NULL;
-                                 paf = paf->next) {
+                            for (paf = pObjIndex->affected; paf != NULL; paf = paf->next) {
                                 if (paf->modifier > 0)
                                     strcat(buf, "+");
                                 sprintf(buf2, "%s%d", buf, paf->modifier);
@@ -3870,16 +3758,11 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                                     "%d %d \"%s\" w=%d v=%d madeof=\"%s\" "
                                     "damtype=%d EF(%s) AF(%s) WF(%s) %dD%d(%d) "
                                     "a=\"%s\"\n",
-                                    pObjIndex->vnum, pObjIndex->level,
-                                    pObjIndex->short_descr, pObjIndex->weight,
-                                    pObjIndex->cost, pObjIndex->material,
-                                    pObjIndex->value[3],
-                                    extra_bit_name(pObjIndex->extra_flags), buf,
-                                    weapon_bit_name(pObjIndex->value[4]),
+                                    pObjIndex->vnum, pObjIndex->level, pObjIndex->short_descr, pObjIndex->weight,
+                                    pObjIndex->cost, pObjIndex->material, pObjIndex->value[3],
+                                    extra_bit_name(pObjIndex->extra_flags), buf, weapon_bit_name(pObjIndex->value[4]),
                                     pObjIndex->value[1], pObjIndex->value[2],
-                                    ((1 + pObjIndex->value[2]) *
-                                     pObjIndex->value[1] / 2),
-                                    pObjIndex->area->name);
+                                    ((1 + pObjIndex->value[2]) * pObjIndex->value[1] / 2), pObjIndex->area->name);
                         }
                     }
             } /* IF NO_INDENT */
@@ -3914,8 +3797,7 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     aff_count = 0;
 
     /* mobile prototypes */
-    fprintf(fp, "MobProt %4d (%8ld bytes)\n", top_mob_index,
-            top_mob_index * (sizeof(*pMobIndex)));
+    fprintf(fp, "MobProt %4d (%8ld bytes)\n", top_mob_index, top_mob_index * (sizeof(*pMobIndex)));
 
     /* mobs */
     count = 0;
@@ -3930,16 +3812,16 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (fch = char_free; fch != NULL; fch = fch->next)
         count2++;
 
-    fprintf(fp, "Mobs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count,
-            count * (sizeof(*fch)), count2, count2 * (sizeof(*fch)));
+    fprintf(fp, "Mobs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*fch)), count2,
+            count2 * (sizeof(*fch)));
 
     /* pcdata */
     count = 0;
     for (pc = pcdata_free; pc != NULL; pc = pc->next)
         count++;
 
-    fprintf(fp, "Pcdata  %4d (%8ld bytes), %2d free (%ld bytes)\n", num_pcs,
-            num_pcs * (sizeof(*pc)), count, count * (sizeof(*pc)));
+    fprintf(fp, "Pcdata  %4d (%8ld bytes), %2d free (%ld bytes)\n", num_pcs, num_pcs * (sizeof(*pc)), count,
+            count * (sizeof(*pc)));
 
     /* descriptors */
     count = 0;
@@ -3949,8 +3831,8 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (d = descriptor_free; d != NULL; d = d->next)
         count2++;
 
-    fprintf(fp, "Descs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count,
-            count * (sizeof(*d)), count2, count2 * (sizeof(*d)));
+    fprintf(fp, "Descs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*d)), count2,
+            count2 * (sizeof(*d)));
 
     /* object prototypes */
     for (vnum = 0; nMatch < top_obj_index; vnum++)
@@ -3960,8 +3842,7 @@ void do_dump(CHAR_DATA *ch, char *argument) {
             nMatch++;
         }
 
-    fprintf(fp, "ObjProt %4d (%8ld bytes)\n", top_obj_index,
-            top_obj_index * (sizeof(*pObjIndex)));
+    fprintf(fp, "ObjProt %4d (%8ld bytes)\n", top_obj_index, top_obj_index * (sizeof(*pObjIndex)));
 
     /* objects */
     count = 0;
@@ -3974,24 +3855,22 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (obj = obj_free; obj != NULL; obj = obj->next)
         count2++;
 
-    fprintf(fp, "Objs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count,
-            count * (sizeof(*obj)), count2, count2 * (sizeof(*obj)));
+    fprintf(fp, "Objs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*obj)), count2,
+            count2 * (sizeof(*obj)));
 
     /* affects */
     count = 0;
     for (af = affect_free; af != NULL; af = af->next)
         count++;
 
-    fprintf(fp, "Affects %4d (%8ld bytes), %2d free (%ld bytes)\n", aff_count,
-            aff_count * (sizeof(*af)), count, count * (sizeof(*af)));
+    fprintf(fp, "Affects %4d (%8ld bytes), %2d free (%ld bytes)\n", aff_count, aff_count * (sizeof(*af)), count,
+            count * (sizeof(*af)));
 
     /* rooms */
-    fprintf(fp, "Rooms %4d (%8ld bytes)\n", top_room,
-            top_room * (sizeof(*room)));
+    fprintf(fp, "Rooms %4d (%8ld bytes)\n", top_room, top_room * (sizeof(*room)));
 
     /* exits */
-    fprintf(fp, "Exits %4d (%8ld bytes)\n", top_exit,
-            top_exit * (sizeof(*exit)));
+    fprintf(fp, "Exits %4d (%8ld bytes)\n", top_exit, top_exit * (sizeof(*exit)));
 
     fclose(fp);
 
@@ -4004,8 +3883,7 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (vnum = 0; nMatch < top_mob_index; vnum++)
         if ((pMobIndex = get_mob_index(vnum)) != NULL) {
             nMatch++;
-            fprintf(fp, "#%-4d %3d active %3d killed     %s\n", pMobIndex->vnum,
-                    pMobIndex->count, pMobIndex->killed,
+            fprintf(fp, "#%-4d %3d active %3d killed     %s\n", pMobIndex->vnum, pMobIndex->count, pMobIndex->killed,
                     pMobIndex->short_descr);
         }
     fclose(fp);
@@ -4019,8 +3897,7 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (vnum = 0; nMatch < top_obj_index; vnum++)
         if ((pObjIndex = get_obj_index(vnum)) != NULL) {
             nMatch++;
-            fprintf(fp, "#%-4d %3d active %3d reset      %s\n", pObjIndex->vnum,
-                    pObjIndex->count, pObjIndex->reset_num,
+            fprintf(fp, "#%-4d %3d active %3d reset      %s\n", pObjIndex->vnum, pObjIndex->count, pObjIndex->reset_num,
                     pObjIndex->short_descr);
         }
 
@@ -4131,9 +4008,7 @@ int dice(int number, int size) {
 /*
  * Simple linear interpolation.
  */
-int interpolate(int level, int value_00, int value_32) {
-    return value_00 + level * (value_32 - value_00) / 32;
-}
+int interpolate(int level, int value_00, int value_32) { return value_00 + level * (value_32 - value_00) / 32; }
 
 /*
  * Removes the tildes from a string.
@@ -4162,8 +4037,7 @@ void append_file(CHAR_DATA *ch, char *file, char *str) {
         perror(file);
         send_to_char("Could not open the file!\n\r", ch);
     } else {
-        fprintf(fp, "[%5d] %s: %s\n", ch->in_room ? ch->in_room->vnum : 0,
-                ch->name, str);
+        fprintf(fp, "[%5d] %s: %s\n", ch->in_room ? ch->in_room->vnum : 0, ch->name, str);
         fclose(fp);
     }
 

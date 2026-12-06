@@ -104,12 +104,10 @@ int set_rarity(OBJ_DATA *obj) {
     if (obj->enchanted) {
         for (paf = obj->affected; paf != NULL; paf = paf->next) {
             if (paf->duration >= 0)
-                continue; /* Temporary effects are okay and don't need checking */
-            if (!check_affect_match(obj,
-                                    paf)) { /* No match, let's see what it is */
+                continue;                        /* Temporary effects are okay and don't need checking */
+            if (!check_affect_match(obj, paf)) { /* No match, let's see what it is */
                 if (obj->item_type == ITEM_WEAPON) {
-                    if (paf->location == APPLY_HITROLL ||
-                        paf->location == APPLY_DAMROLL) {
+                    if (paf->location == APPLY_HITROLL || paf->location == APPLY_DAMROLL) {
                         if (paf->modifier <= 6)
                             obj->rarity = UMAX(obj->rarity, RARITY_COMMON);
                         else if (paf->modifier <= 12)
@@ -118,11 +116,9 @@ int set_rarity(OBJ_DATA *obj) {
                             obj->rarity = UMAX(obj->rarity, RARITY_RARE);
                         continue;
                     }
-                    if (paf->where == TO_WEAPON &&
-                        paf->bitvector == WEAPON_HOLY)
+                    if (paf->where == TO_WEAPON && paf->bitvector == WEAPON_HOLY)
                         continue;
-                    if (paf->where == TO_WEAPON &&
-                        paf->bitvector == WEAPON_SHARP)
+                    if (paf->where == TO_WEAPON && paf->bitvector == WEAPON_SHARP)
                         continue;
                     /* Sharp, vorpal, holy, vampiric, legendary and nether are all allowed */
                 } else if (obj->item_type == ITEM_ARMOR) {
@@ -144,13 +140,11 @@ int set_rarity(OBJ_DATA *obj) {
     /* Check some of the values */
     switch (obj->item_type) {
     case ITEM_WEAPON:
-        if (obj->value[1] != obj->pIndexData->value[1] ||
-            obj->value[2] != obj->pIndexData->value[2])
+        if (obj->value[1] != obj->pIndexData->value[1] || obj->value[2] != obj->pIndexData->value[2])
             return obj->rarity = RARITY_IMPOSSIBLE; /* That's a problem */
         break;
     case ITEM_ARMOR:
-        if (obj->value[0] != obj->pIndexData->value[0] ||
-            obj->value[1] != obj->pIndexData->value[1] ||
+        if (obj->value[0] != obj->pIndexData->value[0] || obj->value[1] != obj->pIndexData->value[1] ||
             obj->value[2] != obj->pIndexData->value[2])
             return obj->rarity = RARITY_IMPOSSIBLE;
         break;
@@ -167,8 +161,7 @@ int set_rarity(OBJ_DATA *obj) {
 bool is_repairable(OBJ_DATA *obj) {
     if (obj->item_type == ITEM_WEAPON)
         return true;
-    else if (obj->item_type == ITEM_ARMOR || obj->item_type == ITEM_CLOTHING ||
-             obj->item_type == ITEM_DRINK_CON ||
+    else if (obj->item_type == ITEM_ARMOR || obj->item_type == ITEM_CLOTHING || obj->item_type == ITEM_DRINK_CON ||
              obj->item_type == ITEM_JEWELRY || obj->item_type == ITEM_LIGHT ||
              (obj->wear_flags && obj->wear_flags != ITEM_HOLD))
         return true;
@@ -176,8 +169,7 @@ bool is_repairable(OBJ_DATA *obj) {
     return false;
 }
 
-int check_repair_obj(OBJ_DATA *obj, CHAR_DATA *ch, CHAR_DATA *weapon,
-                     CHAR_DATA *armor, bool verbose) {
+int check_repair_obj(OBJ_DATA *obj, CHAR_DATA *ch, CHAR_DATA *weapon, CHAR_DATA *armor, bool verbose) {
     int cost = 0;
     CHAR_DATA *victim = NULL;
 
@@ -194,8 +186,7 @@ int check_repair_obj(OBJ_DATA *obj, CHAR_DATA *ch, CHAR_DATA *weapon,
 
     if (victim == NULL) {
         if (verbose)
-            send_to_char("There is nobody here who can repair that item.\n\r",
-                         ch);
+            send_to_char("There is nobody here who can repair that item.\n\r", ch);
         return cost;
     }
 
@@ -232,8 +223,7 @@ void do_repair(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    for (victim = ch->in_room->people; victim != NULL;
-         victim = victim->next_in_room) {
+    for (victim = ch->in_room->people; victim != NULL; victim = victim->next_in_room) {
         if (IS_NPC(victim)) {
             if (armor == NULL && IS_SET(victim->act, ACT_IS_ARMOURER)) {
                 armor = victim;
@@ -264,10 +254,8 @@ void do_repair(CHAR_DATA *ch, char *argument) {
             if (can_see_obj(ch, obj)) {
                 if (check_cost) {
                     cost += check_repair_obj(obj, ch, weapon, armor, false);
-                } else if ((cost = check_repair_obj(obj, ch, weapon, armor,
-                                                    false)) != 0) {
-                    if (cost >
-                        ch->gold * 100 + ch->silver) { // Leaving weird indent
+                } else if ((cost = check_repair_obj(obj, ch, weapon, armor, false)) != 0) {
+                    if (cost > ch->gold * 100 + ch->silver) { // Leaving weird indent
                         sprintf(buf,
                                 "It costs %d silver to repair %s, you don't "
                                 "have enough.\n\r",
@@ -276,12 +264,9 @@ void do_repair(CHAR_DATA *ch, char *argument) {
                         return;
                     }
                     deduct_cost(ch, cost);
-                    sprintf(buf, "%s has been repaired for %d silver.\n\r",
-                            obj->short_descr, cost);
+                    sprintf(buf, "%s has been repaired for %d silver.\n\r", obj->short_descr, cost);
                     send_to_char(buf, ch);
-                    if (obj->wear_loc != -1 &&
-                        obj->damaged >=
-                            100) { /* Add bonuses won't add a damaged item */
+                    if (obj->wear_loc != -1 && obj->damaged >= 100) { /* Add bonuses won't add a damaged item */
                         obj->damaged = 0;
                         add_bonuses(ch, obj);
                     } else
@@ -293,8 +278,7 @@ void do_repair(CHAR_DATA *ch, char *argument) {
         if (!gear_found && (!check_cost || cost == 0))
             send_to_char("You have no gear that is in need of repair.\n\r", ch);
         else if (check_cost) {
-            sprintf(buf, "It costs %d silver to repair all of your gear.\n\r",
-                    cost);
+            sprintf(buf, "It costs %d silver to repair all of your gear.\n\r", cost);
             send_to_char(buf, ch);
         }
         return;
@@ -311,8 +295,7 @@ void do_repair(CHAR_DATA *ch, char *argument) {
         return;
 
     if (arg[0] == 'c') {
-        sprintf(buf, "It costs %d silver to repair %s.\n\r", cost,
-                obj->short_descr);
+        sprintf(buf, "It costs %d silver to repair %s.\n\r", cost, obj->short_descr);
         send_to_char(buf, ch);
         return;
     } else if (arg[0] != '\0') {
@@ -321,18 +304,14 @@ void do_repair(CHAR_DATA *ch, char *argument) {
     }
 
     if (cost > ch->gold * 100 + ch->silver) {
-        sprintf(buf,
-                "It costs %d silver to repair %s, you don't have enough.\n\r",
-                cost, obj->short_descr);
+        sprintf(buf, "It costs %d silver to repair %s, you don't have enough.\n\r", cost, obj->short_descr);
         send_to_char(buf, ch);
         return;
     }
     deduct_cost(ch, cost);
-    sprintf(buf, "%s has been repaired for %d silver.\n\r", obj->short_descr,
-            cost);
+    sprintf(buf, "%s has been repaired for %d silver.\n\r", obj->short_descr, cost);
     send_to_char(buf, ch);
-    if (obj->wear_loc != -1 &&
-        obj->damaged >= 100) { /* Add bonuses won't add a damaged item */
+    if (obj->wear_loc != -1 && obj->damaged >= 100) { /* Add bonuses won't add a damaged item */
         obj->damaged = 0;
         add_bonuses(ch, obj);
     } else
@@ -347,12 +326,10 @@ void do_brew(CHAR_DATA *ch, char *argument) {
     int attack[11] = {6, 12, 18, 19, 20, 35, 36, 38, 39, 40, 41};
     char arg[MAX_INPUT_LENGTH];
     char buf[MAX_STRING_LENGTH];
-    char colour[11][20] = {"red",    "black",   "gold",       "silver",
-                           "blue",   "green",   "yellow",     "pink",
-                           "bronze", "magenta", "transparent"};
+    char colour[11][20] = {"red",    "black", "gold",   "silver",  "blue",       "green",
+                           "yellow", "pink",  "bronze", "magenta", "transparent"};
 
-    if ((chance = get_skill(ch, gsn_alchemy)) < 5 ||
-        (!IS_IMMORTAL(ch) && !HAS_KIT(ch, "alchemist"))) {
+    if ((chance = get_skill(ch, gsn_alchemy)) < 5 || (!IS_IMMORTAL(ch) && !HAS_KIT(ch, "alchemist"))) {
         send_to_char("H2O, NaCl, augh this is too hard!\n\r", ch);
         return;
     }
@@ -412,8 +389,7 @@ void do_brew(CHAR_DATA *ch, char *argument) {
 
     if (number_percent() >= chance) {
         send_to_char("You failed.\n\r", ch);
-        act("$n mixes ingredients together.......and nothing happens. ", ch,
-            NULL, NULL, TO_ROOM, false);
+        act("$n mixes ingredients together.......and nothing happens. ", ch, NULL, NULL, TO_ROOM, false);
         check_improve(ch, gsn_alchemy, false, 4);
         return;
     }
@@ -483,8 +459,7 @@ void do_endow(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (arg1[0] == '\0' || arg2[0] == '\0') {
-        send_to_char("Syntax for endow is:  endow spellname staffname \n\r",
-                     ch);
+        send_to_char("Syntax for endow is:  endow spellname staffname \n\r", ch);
         return;
     }
     switch (ch->in_room->sector_type) {
@@ -497,13 +472,11 @@ void do_endow(CHAR_DATA *ch, char *argument) {
     case SECT_ALTAR_HOLY_GROUND:
         break;
     default:
-        send_to_char("You must be on consecrated ground to endow a staff.\n\r",
-                     ch);
+        send_to_char("You must be on consecrated ground to endow a staff.\n\r", ch);
         return;
     }
     if ((sn = find_spell(ch, arg1)) < 0 ||
-        (!IS_NPC(ch) &&
-         (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
+        (!IS_NPC(ch) && (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
         send_to_char("You don't know any spells of that name.\n\r", ch);
         return;
     }
@@ -526,8 +499,7 @@ void do_endow(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (ch->pcdata->sac < number_range(175, 225)) {
-        send_to_char("You have not given enough sacrifice to your god.\n\r",
-                     ch);
+        send_to_char("You have not given enough sacrifice to your god.\n\r", ch);
         return;
     }
     percent = ((get_skill(ch, gsn_endow) * 8) / 10);
@@ -576,16 +548,13 @@ void do_endow(CHAR_DATA *ch, char *argument) {
         staff->value[4] = -1;
         SET_BIT(staff->extra_flags, ITEM_NOIDENTIFY);
         SET_BIT(staff->extra_flags, ITEM_GLOW);
-        send_to_char(
-            "{YCRACK{x!  You endow the staff with your god's mojo!\n\r", ch);
-        act("$n looks rather pios as the staff glows with a holy aura.\n\r", ch,
-            NULL, NULL, TO_ROOM, false);
+        send_to_char("{YCRACK{x!  You endow the staff with your god's mojo!\n\r", ch);
+        act("$n looks rather pios as the staff glows with a holy aura.\n\r", ch, NULL, NULL, TO_ROOM, false);
     } else {
         //they fail
         check_improve(ch, gsn_endow, false, 4);
         send_to_char("{YCRACK{x!  You snap the staff in two!\n\r", ch);
-        act("$n curses the gods as the staff breaks in two.\n\r", ch, NULL,
-            NULL, TO_ROOM, false);
+        act("$n curses the gods as the staff breaks in two.\n\r", ch, NULL, NULL, TO_ROOM, false);
         extract_obj(staff);
         return;
     }
@@ -610,8 +579,7 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
         return;
     }
     if ((arg1[0] == '\0') || (arg2[0] == '\0')) {
-        send_to_char("Syntax for infuse is: infuse spellname wandname \n\r",
-                     ch);
+        send_to_char("Syntax for infuse is: infuse spellname wandname \n\r", ch);
         return;
     }
 
@@ -630,8 +598,7 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
         return;
     }
     if ((sn = find_spell(ch, arg1)) < 0 ||
-        (!IS_NPC(ch) &&
-         (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
+        (!IS_NPC(ch) && (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
         send_to_char("You don't know any spells of that name.\n\r", ch);
         return;
     }
@@ -750,8 +717,7 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
             wand->value[4] = -1;
             SET_BIT(wand->extra_flags, ITEM_NOIDENTIFY);
             SET_BIT(wand->extra_flags, ITEM_GLOW);
-            send_to_char("{YCRACK{x!  You infuse the wand with your mojo!\n\r",
-                         ch);
+            send_to_char("{YCRACK{x!  You infuse the wand with your mojo!\n\r", ch);
             act("$n grins evily as the piece of wood glows with a magical "
                 "aura.\n\r",
                 ch, NULL, NULL, TO_ROOM, false);
@@ -760,8 +726,7 @@ void do_infuse(CHAR_DATA *ch, char *argument) { //start do_wmake
         //they fail
         check_improve(ch, gsn_infuse, false, 4);
         send_to_char("{YCRACK{x!  You snap the wand in two!\n\r", ch);
-        act("$n curses as the wand breaks in two.\n\r", ch, NULL, NULL, TO_ROOM,
-            false);
+        act("$n curses as the wand breaks in two.\n\r", ch, NULL, NULL, TO_ROOM, false);
         extract_obj(wand);
         return;
     }
@@ -791,9 +756,7 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
     argument = one_argument(argument, arg3);
 
     if ((arg1[0] == '\0') || (arg3[0] == '\0') || (arg2[0] == '\0')) {
-        send_to_char(
-            "Syntax for scribe is: scribe spellname scrollname inkname\n\r",
-            ch);
+        send_to_char("Syntax for scribe is: scribe spellname scrollname inkname\n\r", ch);
         return;
     }
 
@@ -813,8 +776,7 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
     }
 
     if ((sn = find_spell(ch, arg1)) < 0 ||
-        (!IS_NPC(ch) &&
-         (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
+        (!IS_NPC(ch) && (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] == 0))) {
         send_to_char("You don't know any spells of that name.\n\r", ch);
         return;
     }
@@ -849,39 +811,29 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
     }
     spell_level1 = skill_level(ch, sn);
 
-    if (spell_level1 >= 50 &&
-        scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_PARCHMENT) {
-        send_to_char(
-            "You need to use a parchment scroll to scribe this spell.\n\r", ch);
+    if (spell_level1 >= 50 && scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_PARCHMENT) {
+        send_to_char("You need to use a parchment scroll to scribe this spell.\n\r", ch);
         return;
     }
 
-    if ((spell_level1 >= 39 && spell_level1 <= 49) &&
-        (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_VELLUM)) {
-        send_to_char(
-            "You need to use a vellum scroll to scribe this spell.\n\r", ch);
+    if ((spell_level1 >= 39 && spell_level1 <= 49) && (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_VELLUM)) {
+        send_to_char("You need to use a vellum scroll to scribe this spell.\n\r", ch);
         return;
     }
 
-    if ((spell_level1 >= 25 && spell_level1 <= 38) &&
-        (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_RICEPAPER)) {
-        send_to_char("You need to put that spell on a rice paper scroll.\n\r",
-                     ch);
+    if ((spell_level1 >= 25 && spell_level1 <= 38) && (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_RICEPAPER)) {
+        send_to_char("You need to put that spell on a rice paper scroll.\n\r", ch);
         return;
     }
 
-    if ((spell_level1 >= 11 && spell_level1 <= 24) &&
-        (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_KOZO))
+    if ((spell_level1 >= 11 && spell_level1 <= 24) && (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_KOZO))
 
     {
-        send_to_char("You need to scribe that spell on to a kozo scroll. \n\r",
-                     ch);
+        send_to_char("You need to scribe that spell on to a kozo scroll. \n\r", ch);
         return;
     }
-    if ((spell_level1 >= 1 && spell_level1 <= 10) &&
-        (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_PAPYRUS)) {
-        send_to_char(
-            "You need to scribe that spell on to a papyrus scroll.\n\r", ch);
+    if ((spell_level1 >= 1 && spell_level1 <= 10) && (scroll->pIndexData->vnum != OBJ_VNUM_SCRIBE_PAPYRUS)) {
+        send_to_char("You need to scribe that spell on to a papyrus scroll.\n\r", ch);
         return;
     }
 
@@ -994,8 +946,7 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
             }
         }
 
-        act("$n begins scribbling furiously on a piece of paper.\n\r", ch, NULL,
-            NULL, TO_ROOM, false);
+        act("$n begins scribbling furiously on a piece of paper.\n\r", ch, NULL, NULL, TO_ROOM, false);
         send_to_char("You have created a new scroll.\n\r", ch);
         extract_obj(ink);
 
@@ -1003,10 +954,8 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
     } else {
         /*they fail*/
         check_improve(ch, gsn_scribe, false, 4);
-        send_to_char(
-            "Whoops!  This isn't the scroll you were trying to write.\n\r", ch);
-        act("$n spills his ink all over the page.  What a mess.\n\r", ch, NULL,
-            NULL, TO_ROOM, false);
+        send_to_char("Whoops!  This isn't the scroll you were trying to write.\n\r", ch);
+        act("$n spills his ink all over the page.  What a mess.\n\r", ch, NULL, NULL, TO_ROOM, false);
         extract_obj(scroll);
         extract_obj(ink);
         return;
@@ -1029,8 +978,7 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
     }
     argument = one_argument(argument, arg);
 
-    for (banker = ch->in_room->people; banker != NULL;
-         banker = banker->next_in_room) {
+    for (banker = ch->in_room->people; banker != NULL; banker = banker->next_in_room) {
         if (IS_NPC(banker) && IS_SET(banker->act, ACT_IS_CHANGER))
             break;
     }
@@ -1079,8 +1027,7 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
     }
 
     /* count how many eggs and bricks there are in inventory */
-    for (money_next = ch->carrying; money_next != NULL;
-         money_next = money_next->next_content) {
+    for (money_next = ch->carrying; money_next != NULL; money_next = money_next->next_content) {
         if (can_see_obj(ch, money_next) && money_next->wear_loc == WEAR_NONE) {
             if (money_next->pIndexData->vnum == OBJ_VNUM_EGG)
                 egg_has++;
@@ -1090,8 +1037,7 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
     }
 
     if ((egg_deposit < 0 || !egg_has) && (brick_deposit < 0 || !brick_has)) {
-        send_to_char("Eggs or bricks must be in your inventory to deposit.\n\r",
-                     ch);
+        send_to_char("Eggs or bricks must be in your inventory to deposit.\n\r", ch);
         return;
     }
 
@@ -1101,40 +1047,31 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
         brick_deposit = brick_has;
 
     if (egg_deposit > 0 && brick_deposit > 0) {
-        sprintf(buf, "You deposit %d egg%s and %d platinum brick%s.",
-                egg_deposit, egg_deposit == 1 ? "" : "s", brick_deposit,
-                brick_deposit == 1 ? "" : "s");
-        sprintf(buf2, "$n deposits %d egg%s and %d platinum brick%s.",
-                egg_deposit, egg_deposit == 1 ? "" : "s", brick_deposit,
-                brick_deposit == 1 ? "" : "s");
+        sprintf(buf, "You deposit %d egg%s and %d platinum brick%s.", egg_deposit, egg_deposit == 1 ? "" : "s",
+                brick_deposit, brick_deposit == 1 ? "" : "s");
+        sprintf(buf2, "$n deposits %d egg%s and %d platinum brick%s.", egg_deposit, egg_deposit == 1 ? "" : "s",
+                brick_deposit, brick_deposit == 1 ? "" : "s");
     } else if (egg_deposit > 0) {
-        sprintf(buf, "You deposit %d egg%s.", egg_deposit,
-                egg_deposit == 1 ? "" : "s");
-        sprintf(buf2, "$n deposits %d egg%s.", egg_deposit,
-                egg_deposit == 1 ? "" : "s");
+        sprintf(buf, "You deposit %d egg%s.", egg_deposit, egg_deposit == 1 ? "" : "s");
+        sprintf(buf2, "$n deposits %d egg%s.", egg_deposit, egg_deposit == 1 ? "" : "s");
     } else {
-        sprintf(buf, "You deposit %d platinum brick%s.", brick_deposit,
-                brick_deposit == 1 ? "" : "s");
-        sprintf(buf2, "$n deposits %d platinum brick%s.", brick_deposit,
-                brick_deposit == 1 ? "" : "s");
+        sprintf(buf, "You deposit %d platinum brick%s.", brick_deposit, brick_deposit == 1 ? "" : "s");
+        sprintf(buf2, "$n deposits %d platinum brick%s.", brick_deposit, brick_deposit == 1 ? "" : "s");
     }
     act(buf, ch, NULL, NULL, TO_CHAR, false);
     act(buf2, ch, NULL, NULL, TO_ROOM, false);
 
-    for (money_lose = ch->carrying; money_lose != NULL;
-         money_lose = money_next) {
+    for (money_lose = ch->carrying; money_lose != NULL; money_lose = money_next) {
         money_next = money_lose->next_content;
 
         if (can_see_obj(ch, money_lose) && money_lose->wear_loc == WEAR_NONE) {
-            if (egg_deposit > 0 &&
-                money_lose->pIndexData->vnum == OBJ_VNUM_EGG) {
+            if (egg_deposit > 0 && money_lose->pIndexData->vnum == OBJ_VNUM_EGG) {
                 obj_from_char(money_lose);
                 extract_obj(money_lose);
                 ch->pcdata->bank_eggs++;
                 egg_deposit--;
             }
-            if (brick_deposit > 0 &&
-                money_lose->pIndexData->vnum == OBJ_VNUM_BRICK) {
+            if (brick_deposit > 0 && money_lose->pIndexData->vnum == OBJ_VNUM_BRICK) {
                 obj_from_char(money_lose);
                 extract_obj(money_lose);
                 ch->pcdata->bank_bricks++;
@@ -1146,13 +1083,11 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "%s deposited %d eggs %d bricks for a new balance of %d eggs %d "
             "bricks.",
-            ch->name, egg_deposit, brick_deposit, ch->pcdata->bank_eggs,
-            ch->pcdata->bank_bricks);
+            ch->name, egg_deposit, brick_deposit, ch->pcdata->bank_eggs, ch->pcdata->bank_bricks);
     log_info(buf);
 
-    sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r",
-            ch->pcdata->bank_eggs, ch->pcdata->bank_eggs == 1 ? "" : "s",
-            ch->pcdata->bank_bricks, ch->pcdata->bank_bricks == 1 ? "" : "s");
+    sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r", ch->pcdata->bank_eggs,
+            ch->pcdata->bank_eggs == 1 ? "" : "s", ch->pcdata->bank_bricks, ch->pcdata->bank_bricks == 1 ? "" : "s");
     send_to_char(buf, ch);
 
     save_char_obj(ch);
@@ -1174,8 +1109,7 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
 
     argument = one_argument(argument, arg);
 
-    for (banker = ch->in_room->people; banker != NULL;
-         banker = banker->next_in_room) {
+    for (banker = ch->in_room->people; banker != NULL; banker = banker->next_in_room) {
         if (IS_NPC(banker) && IS_SET(banker->act, ACT_IS_CHANGER))
             break;
     }
@@ -1233,43 +1167,32 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
     if (!brick_withdraw)
         brick_withdraw = ch->pcdata->bank_bricks;
 
-    if (ch->pcdata->bank_eggs < egg_withdraw ||
-        ch->pcdata->bank_bricks < brick_withdraw) {
+    if (ch->pcdata->bank_eggs < egg_withdraw || ch->pcdata->bank_bricks < brick_withdraw) {
         send_to_char("You don't have that much to withdraw.\n\r", ch);
-        sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r",
-                ch->pcdata->bank_eggs, ch->pcdata->bank_eggs == 1 ? "" : "s",
-                ch->pcdata->bank_bricks,
+        sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r", ch->pcdata->bank_eggs,
+                ch->pcdata->bank_eggs == 1 ? "" : "s", ch->pcdata->bank_bricks,
                 ch->pcdata->bank_bricks == 1 ? "" : "s");
         send_to_char(buf, ch);
         return;
     }
 
     if (egg_withdraw > 0 && brick_withdraw > 0) {
-        sprintf(buf, "You withdraw %d egg%s and %d platinum brick%s.",
-                egg_withdraw, egg_withdraw == 1 ? "" : "s", brick_withdraw,
-                brick_withdraw == 1 ? "" : "s");
-        sprintf(buf2, "$n withdraws %d egg%s and %d platinum brick%s.",
-                egg_withdraw, egg_withdraw == 1 ? "" : "s", brick_withdraw,
-                brick_withdraw == 1 ? "" : "s");
+        sprintf(buf, "You withdraw %d egg%s and %d platinum brick%s.", egg_withdraw, egg_withdraw == 1 ? "" : "s",
+                brick_withdraw, brick_withdraw == 1 ? "" : "s");
+        sprintf(buf2, "$n withdraws %d egg%s and %d platinum brick%s.", egg_withdraw, egg_withdraw == 1 ? "" : "s",
+                brick_withdraw, brick_withdraw == 1 ? "" : "s");
     } else if (egg_withdraw > 0) {
-        sprintf(buf, "You withdraw %d egg%s.", egg_withdraw,
-                egg_withdraw == 1 ? "" : "s");
-        sprintf(buf2, "$n withdraws %d egg%s.", egg_withdraw,
-                egg_withdraw == 1 ? "" : "s");
+        sprintf(buf, "You withdraw %d egg%s.", egg_withdraw, egg_withdraw == 1 ? "" : "s");
+        sprintf(buf2, "$n withdraws %d egg%s.", egg_withdraw, egg_withdraw == 1 ? "" : "s");
     } else {
-        sprintf(buf, "You withdraw %d platinum brick%s.", brick_withdraw,
-                brick_withdraw == 1 ? "" : "s");
-        sprintf(buf2, "$n withdraws %d platinum brick%s.", brick_withdraw,
-                brick_withdraw == 1 ? "" : "s");
+        sprintf(buf, "You withdraw %d platinum brick%s.", brick_withdraw, brick_withdraw == 1 ? "" : "s");
+        sprintf(buf2, "$n withdraws %d platinum brick%s.", brick_withdraw, brick_withdraw == 1 ? "" : "s");
     }
     act(buf, ch, NULL, NULL, TO_CHAR, false);
     act(buf2, ch, NULL, NULL, TO_ROOM, false);
 
-    sprintf(
-        buf,
-        "%s withdrew %d eggs %d bricks for a new balance of %d eggs %d bricks.",
-        ch->name, egg_withdraw, brick_withdraw, ch->pcdata->bank_eggs,
-        ch->pcdata->bank_bricks);
+    sprintf(buf, "%s withdrew %d eggs %d bricks for a new balance of %d eggs %d bricks.", ch->name, egg_withdraw,
+            brick_withdraw, ch->pcdata->bank_eggs, ch->pcdata->bank_bricks);
     log_info(buf);
 
     for (; egg_withdraw > 0; egg_withdraw--) {
@@ -1284,9 +1207,8 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
         ch->pcdata->bank_bricks--;
     }
 
-    sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r",
-            ch->pcdata->bank_eggs, ch->pcdata->bank_eggs == 1 ? "" : "s",
-            ch->pcdata->bank_bricks, ch->pcdata->bank_bricks == 1 ? "" : "s");
+    sprintf(buf, "Your balance is %d egg%s and %d platinum brick%s.\n\r", ch->pcdata->bank_eggs,
+            ch->pcdata->bank_eggs == 1 ? "" : "s", ch->pcdata->bank_bricks, ch->pcdata->bank_bricks == 1 ? "" : "s");
     send_to_char(buf, ch);
 
     save_char_obj(ch);
@@ -1319,8 +1241,7 @@ bool can_loot(CHAR_DATA *ch, OBJ_DATA *obj, bool loot_check) {
 
         /* Seperate Clan and Nonclan corpses at this point */
         if (is_clan(owner)) {
-            if ((is_same_group(ch, owner) && !is_affected(owner, AFF_CHARM)) ||
-                is_same_clan(ch, owner))
+            if ((is_same_group(ch, owner) && !is_affected(owner, AFF_CHARM)) || is_same_clan(ch, owner))
                 return true;
         } else {
             if (is_same_group(ch, owner))
@@ -1328,8 +1249,7 @@ bool can_loot(CHAR_DATA *ch, OBJ_DATA *obj, bool loot_check) {
                     return true;
         }
 
-        if (IS_SET(obj->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) &&
-            loot_check)
+        if (IS_SET(obj->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) && loot_check)
             return true;
     }
 
@@ -1347,14 +1267,12 @@ void get_obj(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container) {
     }
 
     if (ch->carry_number + get_obj_number(obj) > can_carry_n(ch)) {
-        act("$d: you can't carry that many items.", ch, NULL, obj->name,
-            TO_CHAR, false);
+        act("$d: you can't carry that many items.", ch, NULL, obj->name, TO_CHAR, false);
         return;
     }
 
     if (get_carry_weight(ch) + get_obj_weight(obj) > can_carry_w(ch)) {
-        act("$d: you can't carry that much weight.", ch, NULL, obj->name,
-            TO_CHAR, false);
+        act("$d: you can't carry that much weight.", ch, NULL, obj->name, TO_CHAR, false);
         return;
     }
 
@@ -1372,24 +1290,18 @@ void get_obj(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container) {
     }
 
     if (container != NULL) {
-        if (container->pIndexData->vnum == OBJ_VNUM_PIT &&
-            get_trust(ch) < obj->level) {
+        if (container->pIndexData->vnum == OBJ_VNUM_PIT && get_trust(ch) < obj->level) {
             send_to_char("You are not powerful enough to use it.\n\r", ch);
             return;
         }
 
-        if (!CAN_WEAR(container, ITEM_TAKE) &&
-            !IS_OBJ_STAT(obj, ITEM_HAD_TIMER) &&
-            (container->pIndexData->vnum == OBJ_VNUM_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_MATOOK_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_DEMISE_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_HONOR_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_POSSE_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_ZEALOT_PIT ||
+        if (!CAN_WEAR(container, ITEM_TAKE) && !IS_OBJ_STAT(obj, ITEM_HAD_TIMER) &&
+            (container->pIndexData->vnum == OBJ_VNUM_PIT || container->pIndexData->vnum == OBJ_VNUM_MATOOK_PIT ||
+             container->pIndexData->vnum == OBJ_VNUM_DEMISE_PIT || container->pIndexData->vnum == OBJ_VNUM_HONOR_PIT ||
+             container->pIndexData->vnum == OBJ_VNUM_POSSE_PIT || container->pIndexData->vnum == OBJ_VNUM_ZEALOT_PIT ||
              container->pIndexData->vnum == OBJ_VNUM_WARLOCK_PIT ||
              container->pIndexData->vnum == OBJ_VNUM_FLUZEL_PIT ||
-             (container->pIndexData->vnum < 0 &&
-              container->pIndexData->item_type == ITEM_CONTAINER))) {
+             (container->pIndexData->vnum < 0 && container->pIndexData->item_type == ITEM_CONTAINER))) {
             if (obj->timer)
                 obj->timer = 0;
             else { /* Check if any other item in this pit has a timer and yank it */
@@ -1397,9 +1309,7 @@ void get_obj(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container) {
                 OBJ_DATA *obj_check = obj;
                 for (; obj_check; obj_check = obj_check->next_content) {
                     if (obj_check->timer &&
-                        !IS_OBJ_STAT(
-                            obj,
-                            ITEM_HAD_TIMER)) { /* One item removed, one timer removed */
+                        !IS_OBJ_STAT(obj, ITEM_HAD_TIMER)) { /* One item removed, one timer removed */
                         obj_check->timer = 0;
                         break;
                     }
@@ -1418,10 +1328,8 @@ void get_obj(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container) {
     }
 
     if (obj->item_type == ITEM_MONEY) {
-        if ((get_carry_weight(ch) + obj->value[0] / 10 +
-             obj->value[1] * 2 / 5) > can_carry_w(ch)) {
-            act("$N can't carry that much weight.", ch, NULL, ch, TO_CHAR,
-                false);
+        if ((get_carry_weight(ch) + obj->value[0] / 10 + obj->value[1] * 2 / 5) > can_carry_w(ch)) {
+            act("$N can't carry that much weight.", ch, NULL, ch, TO_CHAR, false);
             obj_to_room(obj, ch->in_room);
             return;
         }
@@ -1429,8 +1337,7 @@ void get_obj(CHAR_DATA *ch, OBJ_DATA *obj, OBJ_DATA *container) {
         ch->gold += obj->value[1];
         if (IS_SET(ch->act, PLR_AUTOSPLIT)) { /* AUTOSPLIT code */
             members = 0;
-            for (gch = ch->in_room->people; gch != NULL;
-                 gch = gch->next_in_room) {
+            for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
                 if (!IS_AFFECTED(gch, AFF_CHARM) && is_same_group(gch, ch))
                     members++;
             }
@@ -1486,8 +1393,7 @@ void do_specialize(CHAR_DATA *ch, char *argument) {
                      " depeding on your class)\n\r",
                      ch);
         for (i = skill_lookup("axe"); i <= skill_lookup("whip"); i++) {
-            sprintf(buf, " * %-12s %d\n\r", skill_table[i].name,
-                    (10 * skill_table[i].rating[ch->class]));
+            sprintf(buf, " * %-12s %d\n\r", skill_table[i].name, (10 * skill_table[i].rating[ch->class]));
             send_to_char(buf, ch);
         }
 
@@ -1518,8 +1424,7 @@ void do_specialize(CHAR_DATA *ch, char *argument) {
     /*
         ch->train < skill_table[weapon].rating[ch->class] )
 */
-    if (!HAS_KIT(ch, "myrmidon") &&
-        ch->practice < skill_table[weapon].rating[ch->class] * 10) {
+    if (!HAS_KIT(ch, "myrmidon") && ch->practice < skill_table[weapon].rating[ch->class] * 10) {
         send_to_char("You don't have enough practices to specialize.\n\r", ch);
         return;
     }
@@ -1534,22 +1439,15 @@ void do_specialize(CHAR_DATA *ch, char *argument) {
         int fCan = true;
 
         if (ch->class == class_lookup("samurai")) {
-            if (weapon != skill_lookup("sword") &&
-                weapon != skill_lookup("polearm") &&
-                weapon != skill_lookup("dagger") &&
-                (ch->race != race_lookup("dwarf") ||
-                 weapon != skill_lookup("axe")))
+            if (weapon != skill_lookup("sword") && weapon != skill_lookup("polearm") &&
+                weapon != skill_lookup("dagger") && (ch->race != race_lookup("dwarf") || weapon != skill_lookup("axe")))
                 fCan = false;
         } else if (ch->class == class_lookup("paladin")) {
-            if (weapon != skill_lookup("sword") &&
-                weapon != skill_lookup("flail") &&
-                weapon != skill_lookup("mace") &&
-                (ch->race != race_lookup("dwarf") ||
-                 weapon != skill_lookup("axe")))
+            if (weapon != skill_lookup("sword") && weapon != skill_lookup("flail") && weapon != skill_lookup("mace") &&
+                (ch->race != race_lookup("dwarf") || weapon != skill_lookup("axe")))
                 fCan = false;
         } else if (ch->class == class_lookup("berzerker")) {
-            if (weapon != skill_lookup("sword") &&
-                weapon != skill_lookup("mace") && weapon != skill_lookup("axe"))
+            if (weapon != skill_lookup("sword") && weapon != skill_lookup("mace") && weapon != skill_lookup("axe"))
                 fCan = false;
         }
 
@@ -1574,15 +1472,11 @@ void return_clan_gear(CHAR_DATA *ch, OBJ_DATA *corpse) {
         if (item->wear_loc == WEAR_HIDDEN) {
             item->wear_loc = WEAR_NONE;
             if (item->damaged == 1000)
-                act("$p is {Rshattered{x and will cost extra to repair.", ch,
-                    item, NULL, TO_CHAR, false);
+                act("$p is {Rshattered{x and will cost extra to repair.", ch, item, NULL, TO_CHAR, false);
             else if (item->damaged == 100) {
-                if (!ch->pcdata || !ch->pcdata->clan_info ||
-                    ch->pcdata->clan_info->clan->type != CLAN_TYPE_PEACE ||
-                    ch->pcdata->clan_info->clan->tribute < 0 ||
-                    ch->pcdata->clan_info->clan->max_tribute < 20000)
-                    act("$p is {Rbroken{x and will shatter if you die again.",
-                        ch, item, NULL, TO_CHAR, false);
+                if (!ch->pcdata || !ch->pcdata->clan_info || ch->pcdata->clan_info->clan->type != CLAN_TYPE_PEACE ||
+                    ch->pcdata->clan_info->clan->tribute < 0 || ch->pcdata->clan_info->clan->max_tribute < 20000)
+                    act("$p is {Rbroken{x and will shatter if you die again.", ch, item, NULL, TO_CHAR, false);
                 else
                     act("$p is {Rbroken{x.", ch, item, NULL, TO_CHAR, false);
             }
@@ -1613,8 +1507,7 @@ int get_link_limit(CHAR_DATA *ch) {
     if (!is_clan(ch) || IS_SET(ch->act, PLR_DWEEB))
         return 0;
     int amount = LINK_NORMAL;
-    if (ch->pcdata
-            ->clan_info) { /* Only can get bonuses from new clan system stuff */
+    if (ch->pcdata->clan_info) { /* Only can get bonuses from new clan system stuff */
         if (ch->pcdata->clan_info->clan->type == CLAN_TYPE_PEACE)
             amount++;
     }
@@ -1645,20 +1538,17 @@ void do_link(CHAR_DATA *ch, char *argument) {
                 act(buf, ch, ch->pcdata->linked[curlink], NULL, TO_CHAR, false);
             }
         }
-        sprintf(buf, "You are allowed to link up to %d items.\n\r",
-                get_link_limit(ch));
+        sprintf(buf, "You are allowed to link up to %d items.\n\r", get_link_limit(ch));
         send_to_char(buf, ch);
         return;
     }
-    if (((obj = get_eq_char(ch, WEAR_HOLD)) == NULL) ||
-        obj->pIndexData->vnum != OBJ_VNUM_SPIRIT_LINK) {
-        send_to_char("You must hold a spirit focus in order to link items.\n\r",
-                     ch);
+    if (((obj = get_eq_char(ch, WEAR_HOLD)) == NULL) || obj->pIndexData->vnum != OBJ_VNUM_SPIRIT_LINK) {
+        send_to_char("You must hold a spirit focus in order to link items.\n\r", ch);
         return;
     }
 
-    if (ch->pcdata->quit_time > 0 && !IS_IMMORTAL(ch) && ch->in_room &&
-        ch->in_room->clan != ch->clan && ch->in_room->vnum >= 0) {
+    if (ch->pcdata->quit_time > 0 && !IS_IMMORTAL(ch) && ch->in_room && ch->in_room->clan != ch->clan &&
+        ch->in_room->vnum >= 0) {
         send_to_char("Things are getting interesting, wait a few ticks or get "
                      "to your hall.\n\r",
                      ch);
@@ -1672,15 +1562,12 @@ void do_link(CHAR_DATA *ch, char *argument) {
         if (!curlink)
             send_to_char("You are not allowed to link items.\n\r", ch);
         else
-            send_to_char(
-                "You can't link any more items, unlink some first.\n\r", ch);
+            send_to_char("You can't link any more items, unlink some first.\n\r", ch);
         return;
     }
     /* Find the object, make sure it's a linkable type (Use repair code + floats) and not already linked */
     if ((obj = get_obj_here(ch, argument)) == NULL || obj->carried_by != ch) {
-        send_to_char(
-            "You must be carrying or wearing the object you wish to link.\n\r",
-            ch);
+        send_to_char("You must be carrying or wearing the object you wish to link.\n\r", ch);
         return;
     }
 
@@ -1699,12 +1586,10 @@ void do_link(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (obj->item_type != ITEM_WEAPON && obj->item_type != ITEM_CONTAINER &&
-        obj->item_type != ITEM_ARMOR && obj->item_type != ITEM_CLOTHING &&
-        obj->item_type != ITEM_DRINK_CON && obj->item_type != ITEM_JEWELRY &&
+    if (obj->item_type != ITEM_WEAPON && obj->item_type != ITEM_CONTAINER && obj->item_type != ITEM_ARMOR &&
+        obj->item_type != ITEM_CLOTHING && obj->item_type != ITEM_DRINK_CON && obj->item_type != ITEM_JEWELRY &&
         obj->item_type != ITEM_LIGHT && obj->rarity == RARITY_GEM) {
-        if (!obj->wear_flags || obj->wear_flags == ITEM_TAKE ||
-            obj->wear_flags == (ITEM_TAKE | ITEM_HOLD)) {
+        if (!obj->wear_flags || obj->wear_flags == ITEM_TAKE || obj->wear_flags == (ITEM_TAKE | ITEM_HOLD)) {
             send_to_char("You may not link that type of object.\n\r", ch);
             return;
         }
@@ -1713,8 +1598,7 @@ void do_link(CHAR_DATA *ch, char *argument) {
     if (obj->rarity == RARITY_IMPOSSIBLE) {
         //    send_to_char("That item is too powerful for you to link.\n\r", ch);
         //    return;
-        send_to_char(
-            "That item is so powerful it will shatter on every death.\n\r", ch);
+        send_to_char("That item is so powerful it will shatter on every death.\n\r", ch);
     }
     /* Link it */
     clear_string(&obj->link_name, ch->name);
@@ -1768,10 +1652,8 @@ void do_unlink(CHAR_DATA *ch, char *argument) {
         send_to_char("You have no items linked to unlink.\n\r", ch);
         return;
     }
-    if (((obj = get_eq_char(ch, WEAR_HOLD)) == NULL) ||
-        obj->pIndexData->vnum != OBJ_VNUM_SPIRIT_LINK) {
-        send_to_char(
-            "You must hold a spirit focus in order to unlink items.\n\r", ch);
+    if (((obj = get_eq_char(ch, WEAR_HOLD)) == NULL) || obj->pIndexData->vnum != OBJ_VNUM_SPIRIT_LINK) {
+        send_to_char("You must hold a spirit focus in order to unlink items.\n\r", ch);
         return;
     }
 
@@ -1825,17 +1707,14 @@ void do_unlink(CHAR_DATA *ch, char *argument) {
     }
     if (obj->damaged == 100) {
         obj->damaged = 1000;
-        act("$p has been unlinked but shattered from the strain.", ch, obj,
-            NULL, TO_CHAR, false);
+        act("$p has been unlinked but shattered from the strain.", ch, obj, NULL, TO_CHAR, false);
     } else {
         if (obj->damaged <= 100)
             obj->damaged = UMIN(100, obj->damaged + dam_amount);
         if (obj->damaged == 100)
-            act("$p has been unlinked but broke from the strain.", ch, obj,
-                NULL, TO_CHAR, false);
+            act("$p has been unlinked but broke from the strain.", ch, obj, NULL, TO_CHAR, false);
         else if (obj->damaged < 100)
-            act("$p has been unlinked but was damaged by the strain.", ch, obj,
-                NULL, TO_CHAR, false);
+            act("$p has been unlinked but was damaged by the strain.", ch, obj, NULL, TO_CHAR, false);
         else /* Already shattered, doesn't take further damage */
             act("$p has been unlinked.", ch, obj, NULL, TO_CHAR, false);
     }
@@ -1851,9 +1730,7 @@ void do_linksafe(CHAR_DATA *ch, char *argument) {
                      "destruction.\n\r",
                      ch);
     else
-        send_to_char(
-            "You may now risk permanent destruction of your linked items.\n\r",
-            ch);
+        send_to_char("You may now risk permanent destruction of your linked items.\n\r", ch);
 }
 
 void do_offer(CHAR_DATA *ch, char *argument) {
@@ -1868,8 +1745,7 @@ void do_offer(CHAR_DATA *ch, char *argument) {
     }
 
     if (is_affected(ch, skill_lookup("wraithform"))) {
-        send_to_char(
-            "The gods ignore your offer because you're in wraithform.\n\r", ch);
+        send_to_char("The gods ignore your offer because you're in wraithform.\n\r", ch);
         return;
     }
 
@@ -1922,21 +1798,18 @@ void do_offer(CHAR_DATA *ch, char *argument) {
                 for (d = descriptor_list; d != NULL; d = d->next) {
                     owner = d->original ? d->original : d->character;
 
-                    if (d->connected == CON_PLAYING && owner && owner->pcdata &&
-                        owner != ch && str_cmp(owner->name, container->owner))
+                    if (d->connected == CON_PLAYING && owner && owner->pcdata && owner != ch &&
+                        str_cmp(owner->name, container->owner))
                         break;
                 }
                 if (is_clan_friendly(owner, ch)) {
-                    act("$N is an ally, you can't offer $S corpse.", ch, NULL,
-                        owner, TO_CHAR, false);
+                    act("$N is an ally, you can't offer $S corpse.", ch, NULL, owner, TO_CHAR, false);
                     return;
                 }
             }
 
-            for (
-                loot = container->loot_track; loot;
-                loot =
-                    loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
+            for (loot = container->loot_track; loot;
+                 loot = loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
                 if (str_cmp(loot->source, ch->name))
                     break;
                 loot_prev = loot;
@@ -1953,14 +1826,10 @@ void do_offer(CHAR_DATA *ch, char *argument) {
             }
             /* Offer the corpse */
             amount = (owner->level * owner->level) / 20;
-            amount =
-                (amount * number_range(95, 105)) / 100; /* A little variance */
+            amount = (amount * number_range(95, 105)) / 100; /* A little variance */
             /* Reduce for frequent dying - one hour to full bonus */
             if (current_time - owner->pcdata->last_death_date < 3600)
-                amount = UMAX(
-                    1, amount *
-                           (current_time - owner->pcdata->last_death_date) /
-                           3600);
+                amount = UMAX(1, amount * (current_time - owner->pcdata->last_death_date) / 3600);
             /* NOTE: Bonus merit is not being included at this time, but the framework is left in
          to make it easier to add later if desired */
             if (!loot->type &&
@@ -1970,16 +1839,11 @@ void do_offer(CHAR_DATA *ch, char *argument) {
                 /* CALCULATE BONUS MERIT HERE */
                 if (!ch->pcdata->clan_info->clan->default_clan) {
                     ch->pcdata->clan_info->donated += amount + bonus_merit;
-                    ch->pcdata->clan_info->clan->tribute +=
-                        amount + bonus_merit;
-                    sprintf(buf,
-                            "%d merit has been donated for your offering.\n\r",
-                            amount);
+                    ch->pcdata->clan_info->clan->tribute += amount + bonus_merit;
+                    sprintf(buf, "%d merit has been donated for your offering.\n\r", amount);
                 } else {
                     ch->pcdata->clan_info->banked_merit += amount + bonus_merit;
-                    sprintf(buf,
-                            "%d merit has been stored for your offering.\n\r",
-                            amount);
+                    sprintf(buf, "%d merit has been stored for your offering.\n\r", amount);
                 }
                 send_to_char(buf, ch);
                 /* TELL THEM ABOUT THEIR BONUS MERIT HERE */
@@ -1987,8 +1851,7 @@ void do_offer(CHAR_DATA *ch, char *argument) {
                 int bonus_merit = 0;
                 /* CALCULATE BONUS MERIT HERE */
                 ch->pcdata->clan_info->merit += amount + bonus_merit;
-                sprintf(buf, "You receive %d merit for your offering.\n\r",
-                        amount);
+                sprintf(buf, "You receive %d merit for your offering.\n\r", amount);
                 send_to_char(buf, ch);
                 /* TELL THEM ABOUT THEIR BONUS MERIT HERE */
             }
@@ -2011,12 +1874,10 @@ void do_search(CHAR_DATA *ch, char *argument) {
     char arg2[MAX_INPUT_LENGTH];
     OBJ_DATA *container;
     /* Default search */
-    int search_type =
-        RARITY_UNCOMMON | RARITY_RARE | RARITY_GEM | RARITY_IMPOSSIBLE;
+    int search_type = RARITY_UNCOMMON | RARITY_RARE | RARITY_GEM | RARITY_IMPOSSIBLE;
 
     if (is_affected(ch, skill_lookup("wraithform"))) {
-        send_to_char(
-            "You can't rummage around the corpse while in wraithform.\n\r", ch);
+        send_to_char("You can't rummage around the corpse while in wraithform.\n\r", ch);
         return;
     }
 
@@ -2054,8 +1915,7 @@ void do_search(CHAR_DATA *ch, char *argument) {
                          ch);
             return;
         }
-        if (basic_type != lore_type && get_skill(ch, gsn_lore) > 1 &&
-            number_percent() < get_skill(ch, gsn_lore)) {
+        if (basic_type != lore_type && get_skill(ch, gsn_lore) > 1 && number_percent() < get_skill(ch, gsn_lore)) {
             search_type = lore_type;
             send_to_char("Your knowledge of lore provides insight into the "
                          "value of the items.\n\r",
@@ -2088,8 +1948,7 @@ void do_search(CHAR_DATA *ch, char *argument) {
         }
     }
 
-        if (IS_SET(container->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) &&
-            !IS_IMMORTAL(ch)) {
+        if (IS_SET(container->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) && !IS_IMMORTAL(ch)) {
             CHAR_DATA *owner = NULL;
             DESCRIPTOR_DATA *d;
             OBJ_DATA *looting;
@@ -2110,8 +1969,8 @@ void do_search(CHAR_DATA *ch, char *argument) {
                 for (d = descriptor_list; d != NULL; d = d->next) {
                     owner = d->original ? d->original : d->character;
 
-                    if (d->connected == CON_PLAYING && owner && owner->pcdata &&
-                        owner != ch && str_cmp(owner->name, container->owner))
+                    if (d->connected == CON_PLAYING && owner && owner->pcdata && owner != ch &&
+                        str_cmp(owner->name, container->owner))
                         break;
                 }
                 if (owner && is_clan_friendly(owner, ch)) {
@@ -2122,18 +1981,13 @@ void do_search(CHAR_DATA *ch, char *argument) {
                 }
             }
 
-            for (
-                loot = container->loot_track; loot;
-                loot =
-                    loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
-                if (str_cmp(loot->source, ch->name) ||
-                    str_cmp(loot->source, "~"))
+            for (loot = container->loot_track; loot;
+                 loot = loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
+                if (str_cmp(loot->source, ch->name) || str_cmp(loot->source, "~"))
                     break;
             }
             if (!loot) {
-                send_to_char(
-                    "There are no items available for you in that corpse.\n\r",
-                    ch);
+                send_to_char("There are no items available for you in that corpse.\n\r", ch);
                 return;
             } else {
                 char buf[MAX_STRING_LENGTH];
@@ -2154,10 +2008,8 @@ void do_search(CHAR_DATA *ch, char *argument) {
                 output = new_buf();
 
                 count = 0;
-                for (looting = container->loot_next; looting;
-                     looting = looting->loot_next) {
-                    if ((IS_SET(looting->rarity, search_type) ||
-                         looting->item_type == ITEM_MONEY) &&
+                for (looting = container->loot_next; looting; looting = looting->loot_next) {
+                    if ((IS_SET(looting->rarity, search_type) || looting->item_type == ITEM_MONEY) &&
                         can_see_obj(ch, looting))
                         count++;
                 }
@@ -2168,10 +2020,8 @@ void do_search(CHAR_DATA *ch, char *argument) {
                 /*
           * Format the list of objects.
           */
-                for (looting = container->loot_next; looting;
-                     looting = looting->loot_next) {
-                    if ((IS_SET(looting->rarity, search_type) ||
-                         looting->item_type == ITEM_MONEY) &&
+                for (looting = container->loot_next; looting; looting = looting->loot_next) {
+                    if ((IS_SET(looting->rarity, search_type) || looting->item_type == ITEM_MONEY) &&
                         can_see_obj(ch, looting)) {
                         pstrShow = format_obj_to_char(looting, ch, true);
 
@@ -2230,8 +2080,7 @@ void do_search(CHAR_DATA *ch, char *argument) {
                     send_to_char("Nothing.\n\r", ch);
                 }
                 /* 32000 is the actual limit, this provides a little buffer for prompt, etc. */
-                if (strlen(buf_string(output)) >=
-                    30000) /* Only page it if it would disconnect them otherwise */
+                if (strlen(buf_string(output)) >= 30000) /* Only page it if it would disconnect them otherwise */
                     page_to_char(buf_string(output), ch);
                 else
                     send_to_char(buf_string(output), ch);
@@ -2306,8 +2155,7 @@ void do_loot(CHAR_DATA *ch, char *argument) {
         }
     }
 
-        if (IS_SET(container->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) &&
-            !IS_IMMORTAL(ch)) {
+        if (IS_SET(container->extra_flags, ITEM_CLAN_CORPSE) && is_clan(ch) && !IS_IMMORTAL(ch)) {
             CHAR_DATA *owner = NULL;
             DESCRIPTOR_DATA *d;
             OBJ_DATA *looting, *prev;
@@ -2319,39 +2167,33 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             }
             if (container->owner) { /* Check for a friendly return attempt */
                 if (str_cmp(container->owner, ch->name)) {
-                    do_get(
-                        ch,
-                        orig); /* Do get handles this because it doesn't do the unusual search */
+                    do_get(ch, orig); /* Do get handles this because it doesn't do the unusual search */
                     return;
                 }
                 for (d = descriptor_list; d != NULL; d = d->next) {
                     owner = d->original ? d->original : d->character;
 
-                    if (d->connected == CON_PLAYING && owner->pcdata &&
-                        owner != ch && str_cmp(owner->name, container->owner))
+                    if (d->connected == CON_PLAYING && owner->pcdata && owner != ch &&
+                        str_cmp(owner->name, container->owner))
                         break;
                 }
                 if (is_clan_friendly(owner, ch)) {
-                    if (!container->value
-                             [4]) { /* An ally can send the corpse back to you */
+                    if (!container->value[4]) { /* An ally can send the corpse back to you */
                         container->value[4] = -2;
                     } else {
                         if (container->value[4] > 0)
                             container->value[4]--;
-                        else if (container->value[4] <
-                                 0) /* Less than 0 doesn't auto-decrement */
+                        else if (container->value[4] < 0) /* Less than 0 doesn't auto-decrement */
                             container->value[4]++;
                     }
                     WAIT_STATE(ch, PULSE_VIOLENCE * 2);
                     if (!container->value[4]) {
-                        act("You have returned the gear to $N.", ch, NULL,
-                            owner, TO_CHAR, false);
+                        act("You have returned the gear to $N.", ch, NULL, owner, TO_CHAR, false);
                         return_clan_gear(owner, container);
                         return;
                     }
                     if (container->value[4] > 0) /* Auto decrementing */
-                        act("You accelerate the gear return to $N.", ch, NULL,
-                            owner, TO_CHAR, false);
+                        act("You accelerate the gear return to $N.", ch, NULL, owner, TO_CHAR, false);
                     else /* Manual only */
                         act("You try to return the gear to $N, but it's not "
                             "ready yet.",
@@ -2360,19 +2202,14 @@ void do_loot(CHAR_DATA *ch, char *argument) {
                 }
             }
 
-            for (
-                loot = container->loot_track; loot;
-                loot =
-                    loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
-                if (str_cmp(loot->source, ch->name) ||
-                    str_cmp(loot->source, "~"))
+            for (loot = container->loot_track; loot;
+                 loot = loot->next) { /* ~ means it was a mob kill - illegal name, can't be accidentally created */
+                if (str_cmp(loot->source, ch->name) || str_cmp(loot->source, "~"))
                     break;
                 loot_prev = loot;
             }
             if (!loot) {
-                send_to_char(
-                    "There are no items available for you in that corpse.\n\r",
-                    ch);
+                send_to_char("There are no items available for you in that corpse.\n\r", ch);
                 return;
             }
             if (str_cmp(arg1, "all")) {
@@ -2384,18 +2221,15 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             { /* Not just taking coins, there must be a search type */
                 int found = 0;
                 if (!loot->type) {
-                    send_to_char(
-                        "You must search the victim's corpse before you may "
-                        "loot anything besides '{Ycoin{x'.\n\r",
-                        ch);
+                    send_to_char("You must search the victim's corpse before you may "
+                                 "loot anything besides '{Ycoin{x'.\n\r",
+                                 ch);
                     return;
                 }
                 prev = NULL;
-                for (looting = container->loot_next; looting;
-                     looting = looting->loot_next) {
+                for (looting = container->loot_next; looting; looting = looting->loot_next) {
                     /* Check if rarity matches, then check if name matches, then check if count is equal */
-                    if (IS_SET(looting->rarity, loot->type) &&
-                        can_see_obj(ch, looting) &&
+                    if (IS_SET(looting->rarity, loot->type) && can_see_obj(ch, looting) &&
                         is_name(arg1, looting->name)) {
                         found++;
                         if (found == index) {
@@ -2407,9 +2241,7 @@ void do_loot(CHAR_DATA *ch, char *argument) {
                             if (!prev)
                                 container->loot_next = looting->loot_next;
                             else
-                                prev->loot_next =
-                                    looting
-                                        ->loot_next; /* Drop it from the loot list */
+                                prev->loot_next = looting->loot_next; /* Drop it from the loot list */
 
                             while (looting->contains) {
                                 OBJ_DATA *moving = looting->contains;
@@ -2417,15 +2249,13 @@ void do_loot(CHAR_DATA *ch, char *argument) {
                                 obj_to_obj(moving, prev_in);
                             }
 
-                            looting->stolen_timer =
-                                UMAX(looting->stolen_timer, 45);
+                            looting->stolen_timer = UMAX(looting->stolen_timer, 45);
 
                             /* Decrement the available items to take if it's not a gem */
                             if (looting->rarity != RARITY_GEM) {
                                 if (loot->duration > 0) {
                                     loot->duration--; /* From one of the unique ones for this character */
-                                    if (!loot->duration &&
-                                        !loot->damage) { /* Drop an empty one */
+                                    if (!loot->duration && !loot->damage) { /* Drop an empty one */
                                         if (!loot_prev)
                                             container->loot_track = loot->next;
                                         else
@@ -2435,16 +2265,13 @@ void do_loot(CHAR_DATA *ch, char *argument) {
                                 } else { /* Decrement everyone's damage */
                                     DAMAGE_DATA *loot_next;
                                     loot_prev = NULL;
-                                    for (loot = container->loot_track; loot;
-                                         loot = loot_next) {
+                                    for (loot = container->loot_track; loot; loot = loot_next) {
                                         loot_next = loot->next;
-                                        loot->damage =
-                                            UMAX(loot->damage - 1, 0);
+                                        loot->damage = UMAX(loot->damage - 1, 0);
                                         /* Drop empty ones */
                                         if (!loot->damage && !loot->duration) {
                                             if (!loot_prev)
-                                                container->loot_track =
-                                                    loot->next;
+                                                container->loot_track = loot->next;
                                             else
                                                 loot_prev->next = loot->next;
                                             free_damage(loot);
@@ -2453,9 +2280,7 @@ void do_loot(CHAR_DATA *ch, char *argument) {
                                         loot_prev = loot;
                                     }
                                 }
-                                if ((!container->loot_track ||
-                                     !container->contains) &&
-                                    owner) {
+                                if ((!container->loot_track || !container->contains) && owner) {
                                     send_to_char("The corpse has no items left "
                                                  "for you to loot.\n\r",
                                                  ch);
@@ -2471,13 +2296,10 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             } else { /* Just taking coins */
                 obj = get_obj_list(ch, arg1, container->contains);
                 if (obj == NULL || obj->item_type != ITEM_MONEY)
-                    send_to_char(
-                        "There are no coins in the corpse for you to take.\n\r",
-                        ch);
+                    send_to_char("There are no coins in the corpse for you to take.\n\r", ch);
                 else { /* Remove the coins from the loot list */
                     prev = NULL;
-                    for (looting = container->loot_next; looting;
-                         looting = looting->loot_next) {
+                    for (looting = container->loot_next; looting; looting = looting->loot_next) {
                         if (looting == obj) {
                             if (!prev)
                                 container->loot_next = looting->loot_next;
@@ -2506,8 +2328,7 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {
-                act("I see nothing like that in the $T.", ch, NULL, arg2,
-                    TO_CHAR, false);
+                act("I see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 return;
             }
             /* Loot counter DISABLED by Nightdagger on 04/07/03
@@ -2542,11 +2363,9 @@ void do_loot(CHAR_DATA *ch, char *argument) {
             found = false;
             for (obj = container->contains; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
-                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) &&
-                    can_see_obj(ch, obj)) {
+                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) && can_see_obj(ch, obj)) {
                     found = true;
-                    if ((container->pIndexData->vnum == OBJ_VNUM_PIT &&
-                         !IS_IMMORTAL(ch)) ||
+                    if ((container->pIndexData->vnum == OBJ_VNUM_PIT && !IS_IMMORTAL(ch)) ||
                         (!can_loot(ch, container, false) && !IS_IMMORTAL(ch))) {
                         send_to_char("Don't be so greedy!\n\r", ch);
                         return;
@@ -2558,11 +2377,9 @@ void do_loot(CHAR_DATA *ch, char *argument) {
 
             if (!found) {
                 if (arg1[3] == '\0')
-                    act("You see nothing in the $T.", ch, NULL, arg2, TO_CHAR,
-                        false);
+                    act("You see nothing in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 else
-                    act("You see nothing like that in the $T.", ch, NULL, arg2,
-                        TO_CHAR, false);
+                    act("You see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
             }
         }
     }
@@ -2606,15 +2423,13 @@ void do_get(CHAR_DATA *ch, char *argument) {
                 act("I see no $T here.", ch, NULL, arg1, TO_CHAR, false);
                 return;
             } /* help hide items with no long description */
-            else if ((strlen(obj->description) < 1 || strlen(arg1) < 2) &&
-                     !IS_SET(obj->wear_flags, ITEM_TAKE)) {
+            else if ((strlen(obj->description) < 1 || strlen(arg1) < 2) && !IS_SET(obj->wear_flags, ITEM_TAKE)) {
                 act("I see no $T here.", ch, NULL, arg1, TO_CHAR, false);
                 return;
             }
 
             /* Only Clanmates and Groupmates or Yourself can get your corpse */
-            if (obj->item_type == ITEM_CORPSE_PC && obj->owner != NULL &&
-                !IS_IMMORTAL(ch)) {
+            if (obj->item_type == ITEM_CORPSE_PC && obj->owner != NULL && !IS_IMMORTAL(ch)) {
                 found = false;
                 for (victim = char_list; victim != NULL; victim = victim_next) {
                     victim_next = victim->next;
@@ -2628,11 +2443,8 @@ void do_get(CHAR_DATA *ch, char *argument) {
                     if (!is_same_group(victim, ch)) {
                         if (!is_clan_friendly(victim, ch) ||
                             (ch->clan == victim->clan &&
-                             (ch->level > victim->level + 8 ||
-                              ch->level + 8 < victim->level))) {
-                            send_to_char(
-                                "You are not allowed to get the corpse.\n\r",
-                                ch);
+                             (ch->level > victim->level + 8 || ch->level + 8 < victim->level))) {
+                            send_to_char("You are not allowed to get the corpse.\n\r", ch);
                             return;
                         }
                     }
@@ -2646,11 +2458,9 @@ void do_get(CHAR_DATA *ch, char *argument) {
             for (obj = ch->in_room->contents; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
                 if (strlen(obj->description) < 1 &&
-                    !IS_SET(obj->wear_flags,
-                            ITEM_TAKE)) /* hide items with no long descr */
+                    !IS_SET(obj->wear_flags, ITEM_TAKE)) /* hide items with no long descr */
                     continue;
-                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) &&
-                    can_see_obj(ch, obj)) {
+                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) && can_see_obj(ch, obj)) {
                     /* Only immortals can get your corpse */
                     corpsefound = false;
                     if (obj->item_type == ITEM_CORPSE_PC && !IS_IMMORTAL(ch)) {
@@ -2685,8 +2495,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
 
                     found = true;
                     if (corpsefound)
-                        send_to_char(
-                            "You are not allowed to get the corpse.\n\r", ch);
+                        send_to_char("You are not allowed to get the corpse.\n\r", ch);
                     else
                         get_obj(ch, obj, NULL);
                 }
@@ -2696,8 +2505,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
                 if (arg1[3] == '\0')
                     send_to_char("I see nothing here.\n\r", ch);
                 else
-                    act("I see no $T here.", ch, NULL, &arg1[4], TO_CHAR,
-                        false);
+                    act("I see no $T here.", ch, NULL, &arg1[4], TO_CHAR, false);
             }
         }
     } else {
@@ -2728,8 +2536,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
                     send_to_char("Use 'loot'.\n\r", ch);
                     return;
                 }
-                if (ch->pcdata && ch->pcdata->linked[0] &&
-                    container->value[4]) {
+                if (ch->pcdata && ch->pcdata->linked[0] && container->value[4]) {
                     bool found = false;
                     int i;
                     for (i = 0; i < LINK_MAX; i++) {
@@ -2741,51 +2548,38 @@ void do_get(CHAR_DATA *ch, char *argument) {
                             if (ch->pcdata->linked[i]->damaged == 1000)
                                 act("$p is {Rshattered{x and will cost extra "
                                     "to repair.",
-                                    ch, ch->pcdata->linked[i], NULL, TO_CHAR,
-                                    false);
+                                    ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                             else if (ch->pcdata->linked[i]->damaged == 100) {
                                 if (!ch->pcdata || !ch->pcdata->clan_info ||
-                                    ch->pcdata->clan_info->clan->type !=
-                                        CLAN_TYPE_PEACE ||
+                                    ch->pcdata->clan_info->clan->type != CLAN_TYPE_PEACE ||
                                     ch->pcdata->clan_info->clan->tribute < 0 ||
-                                    ch->pcdata->clan_info->clan->max_tribute <
-                                        20000)
+                                    ch->pcdata->clan_info->clan->max_tribute < 20000)
                                     act("$p is {Rbroken{x and will shatter if "
                                         "you die again.",
-                                        ch, ch->pcdata->linked[i], NULL,
-                                        TO_CHAR, false);
+                                        ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                                 else
-                                    act("$p is {Rbroken{x.", ch,
-                                        ch->pcdata->linked[i], NULL, TO_CHAR,
-                                        false);
+                                    act("$p is {Rbroken{x.", ch, ch->pcdata->linked[i], NULL, TO_CHAR, false);
                             }
                         }
                     }
                     if (found) {
-                        send_to_char(
-                            "{WYour {Ylinked{W gear has returned to you.{x\n\r",
-                            ch);
-                        ch->pcdata->corpse_timer =
-                            0; /* You can quit whenever now */
+                        send_to_char("{WYour {Ylinked{W gear has returned to you.{x\n\r", ch);
+                        ch->pcdata->corpse_timer = 0; /* You can quit whenever now */
                     }
                 }
-                container->value[4] =
-                    -3; /* Interacted with - automatic timer is disabled (Same as a mob kill now) */
+                container->value[4] = -3; /* Interacted with - automatic timer is disabled (Same as a mob kill now) */
             }
             break;
         }
         }
 
-        if ((IS_SET(container->value[1], CONT_CLOSED)) &&
-            container->item_type == ITEM_CONTAINER) {
+        if ((IS_SET(container->value[1], CONT_CLOSED)) && container->item_type == ITEM_CONTAINER) {
             act("The $d is closed.", ch, NULL, container->name, TO_CHAR, false);
             return;
         }
 
-        if (container->item_type == ITEM_CONTAINER &&
-            container->damaged >= 100) {
-            act("The $d is too damaged to get items out of.", ch, NULL,
-                container->name, TO_CHAR, false);
+        if (container->item_type == ITEM_CONTAINER && container->damaged >= 100) {
+            act("The $d is too damaged to get items out of.", ch, NULL, container->name, TO_CHAR, false);
             return;
         }
 
@@ -2793,8 +2587,7 @@ void do_get(CHAR_DATA *ch, char *argument) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {
-                act("I see nothing like that in the $T.", ch, NULL, arg2,
-                    TO_CHAR, false);
+                act("I see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 return;
             }
             get_obj(ch, obj, container);
@@ -2803,11 +2596,9 @@ void do_get(CHAR_DATA *ch, char *argument) {
             found = false;
             for (obj = container->contains; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
-                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) &&
-                    can_see_obj(ch, obj)) {
+                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) && can_see_obj(ch, obj)) {
                     found = true;
-                    if (container->pIndexData->vnum == OBJ_VNUM_PIT &&
-                        !IS_IMMORTAL(ch)) {
+                    if (container->pIndexData->vnum == OBJ_VNUM_PIT && !IS_IMMORTAL(ch)) {
                         send_to_char("Don't be so greedy!\n\r", ch);
                         return;
                     }
@@ -2817,18 +2608,15 @@ void do_get(CHAR_DATA *ch, char *argument) {
 
             if (!found) {
                 if (arg1[3] == '\0')
-                    act("I see nothing in the $T.", ch, NULL, arg2, TO_CHAR,
-                        false);
+                    act("I see nothing in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 else
-                    act("I see nothing like that in the $T.", ch, NULL, arg2,
-                        TO_CHAR, false);
+                    act("I see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
             }
         }
         if (container->item_type == ITEM_CORPSE_PC && container->contains &&
             container->loot_track) { /* Must be this owner */
             container->loot_next = NULL;
-            sort_clanner_items(ch, container->contains, &container->loot_next,
-                               false);
+            sort_clanner_items(ch, container->contains, &container->loot_next, false);
             return;
         }
     }
@@ -2867,21 +2655,18 @@ void do_put(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (container->item_type != ITEM_CONTAINER &&
-        container->item_type != ITEM_FORGE) {
+    if (container->item_type != ITEM_CONTAINER && container->item_type != ITEM_FORGE) {
         send_to_char("That's not a container.\n\r", ch);
         return;
     }
 
-    if (IS_SET(container->value[1], CONT_CLOSED) &&
-        container->item_type == ITEM_CONTAINER) {
+    if (IS_SET(container->value[1], CONT_CLOSED) && container->item_type == ITEM_CONTAINER) {
         act("The $d is closed.", ch, NULL, container->name, TO_CHAR, false);
         return;
     }
 
     if (container->item_type == ITEM_CONTAINER && container->damaged >= 100) {
-        act("The $d is too damaged to put items into.", ch, NULL,
-            container->name, TO_CHAR, false);
+        act("The $d is too damaged to put items into.", ch, NULL, container->name, TO_CHAR, false);
         return;
     }
 
@@ -2903,13 +2688,11 @@ void do_put(CHAR_DATA *ch, char *argument) {
         }
 
         if (WEIGHT_MULT(obj) != 100) {
-            send_to_char("You have a feeling that would be a bad idea.\n\r",
-                         ch);
+            send_to_char("You have a feeling that would be a bad idea.\n\r", ch);
             return;
         }
 
-        if ((get_obj_weight(obj) + get_true_weight(container) >
-                 (container->value[0] * 10) ||
+        if ((get_obj_weight(obj) + get_true_weight(container) > (container->value[0] * 10) ||
              get_obj_weight(obj) > (container->value[3] * 10)) &&
             container->item_type == ITEM_CONTAINER) {
             send_to_char("It won't fit.\n\r", ch);
@@ -2917,16 +2700,12 @@ void do_put(CHAR_DATA *ch, char *argument) {
         }
 
         if (!CAN_WEAR(container, ITEM_TAKE) &&
-            (container->pIndexData->vnum == OBJ_VNUM_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_MATOOK_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_DEMISE_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_HONOR_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_POSSE_PIT ||
-             container->pIndexData->vnum == OBJ_VNUM_ZEALOT_PIT ||
+            (container->pIndexData->vnum == OBJ_VNUM_PIT || container->pIndexData->vnum == OBJ_VNUM_MATOOK_PIT ||
+             container->pIndexData->vnum == OBJ_VNUM_DEMISE_PIT || container->pIndexData->vnum == OBJ_VNUM_HONOR_PIT ||
+             container->pIndexData->vnum == OBJ_VNUM_POSSE_PIT || container->pIndexData->vnum == OBJ_VNUM_ZEALOT_PIT ||
              container->pIndexData->vnum == OBJ_VNUM_WARLOCK_PIT ||
              container->pIndexData->vnum == OBJ_VNUM_FLUZEL_PIT ||
-             (container->pIndexData->vnum < 0 &&
-              container->pIndexData->item_type == ITEM_CONTAINER))) {
+             (container->pIndexData->vnum < 0 && container->pIndexData->item_type == ITEM_CONTAINER))) {
             int obj_count = 0;
             OBJ_DATA *obj_check = container->contains;
             OBJ_DATA *last_obj = NULL;
@@ -2947,8 +2726,7 @@ void do_put(CHAR_DATA *ch, char *argument) {
         obj_from_char(obj);
         obj_to_obj(obj, container);
 
-        if (IS_SET(container->value[1], CONT_PUT_ON) &&
-            container->item_type == ITEM_CONTAINER) {
+        if (IS_SET(container->value[1], CONT_PUT_ON) && container->item_type == ITEM_CONTAINER) {
             act("$n puts $p on $P.", ch, obj, container, TO_ROOM, false);
             act("You put $p on $P.", ch, obj, container, TO_CHAR, false);
         } else {
@@ -2962,12 +2740,9 @@ void do_put(CHAR_DATA *ch, char *argument) {
         for (obj = ch->carrying; obj != NULL; obj = obj_next) {
             obj_next = obj->next_content;
 
-            if (((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) &&
-                 can_see_obj(ch, obj) && WEIGHT_MULT(obj) == 100 &&
-                 obj->wear_loc == WEAR_NONE && obj != container &&
-                 can_drop_obj(ch, obj) &&
-                 get_obj_weight(obj) + get_true_weight(container) <=
-                     (container->value[0] * 10) &&
+            if (((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) && can_see_obj(ch, obj) && WEIGHT_MULT(obj) == 100 &&
+                 obj->wear_loc == WEAR_NONE && obj != container && can_drop_obj(ch, obj) &&
+                 get_obj_weight(obj) + get_true_weight(container) <= (container->value[0] * 10) &&
                  get_obj_weight(obj) <= (container->value[3] * 10)) &&
                 container->item_type == ITEM_CONTAINER) {
                 if (!CAN_WEAR(container, ITEM_TAKE) &&
@@ -2979,8 +2754,7 @@ void do_put(CHAR_DATA *ch, char *argument) {
                      container->pIndexData->vnum == OBJ_VNUM_ZEALOT_PIT ||
                      container->pIndexData->vnum == OBJ_VNUM_WARLOCK_PIT ||
                      container->pIndexData->vnum == OBJ_VNUM_FLUZEL_PIT ||
-                     (container->pIndexData->vnum < 0 &&
-                      container->pIndexData->item_type == ITEM_CONTAINER))) {
+                     (container->pIndexData->vnum < 0 && container->pIndexData->item_type == ITEM_CONTAINER))) {
                     if (obj->timer)
                         SET_BIT(obj->extra_flags, ITEM_HAD_TIMER);
                     else
@@ -2994,20 +2768,15 @@ void do_put(CHAR_DATA *ch, char *argument) {
                 obj_to_obj(obj, container);
 
                 if (IS_SET(container->value[1], CONT_PUT_ON)) {
-                    act("$n puts $p on $P.", ch, obj, container, TO_ROOM,
-                        false);
-                    act("You put $p on $P.", ch, obj, container, TO_CHAR,
-                        false);
+                    act("$n puts $p on $P.", ch, obj, container, TO_ROOM, false);
+                    act("You put $p on $P.", ch, obj, container, TO_CHAR, false);
                 } else {
-                    act("$n puts $p in $P.", ch, obj, container, TO_ROOM,
-                        false);
-                    act("You put $p in $P.", ch, obj, container, TO_CHAR,
-                        false);
+                    act("$n puts $p in $P.", ch, obj, container, TO_ROOM, false);
+                    act("You put $p in $P.", ch, obj, container, TO_CHAR, false);
                 }
             }
         }
-        if (num_added >
-            0) { /* It's a pit and multiple items were added to it */
+        if (num_added > 0) { /* It's a pit and multiple items were added to it */
             int obj_count = 0;
             OBJ_DATA *obj_check = container->contains;
             for (; obj_check; obj_check = obj_check->next_content) {
@@ -3016,8 +2785,7 @@ void do_put(CHAR_DATA *ch, char *argument) {
             }
             if (obj_count > 50) {
                 obj_count = 50;
-                for (obj_check = container->contains; obj_check;
-                     obj_check = obj_check->next_content) {
+                for (obj_check = container->contains; obj_check; obj_check = obj_check->next_content) {
                     if (!obj_check->timer) {
                         if (obj_count <= 0)
                             obj_check->timer = 2200;
@@ -3056,14 +2824,13 @@ void do_drop(CHAR_DATA *ch, char *argument) {
 
         amount = atoi(arg);
         argument = one_argument(argument, arg);
-        if (amount <= 0 || (!str_cmp(arg, "coins") && !str_cmp(arg, "coin") &&
-                            !str_cmp(arg, "gold") && !str_cmp(arg, "silver"))) {
+        if (amount <= 0 ||
+            (!str_cmp(arg, "coins") && !str_cmp(arg, "coin") && !str_cmp(arg, "gold") && !str_cmp(arg, "silver"))) {
             send_to_char("Sorry, you can't do that.\n\r", ch);
             return;
         }
 
-        if (str_cmp(arg, "coins") || str_cmp(arg, "coin") ||
-            str_cmp(arg, "silver")) {
+        if (str_cmp(arg, "coins") || str_cmp(arg, "coin") || str_cmp(arg, "silver")) {
             if (ch->silver < amount) {
                 send_to_char("You don't have that much silver.\n\r", ch);
                 return;
@@ -3148,8 +2915,7 @@ void do_drop(CHAR_DATA *ch, char *argument) {
         for (obj = ch->carrying; obj != NULL; obj = obj_next) {
             obj_next = obj->next_content;
 
-            if ((arg[3] == '\0' || is_name(&arg[4], obj->name)) &&
-                can_see_obj(ch, obj) && obj->wear_loc == WEAR_NONE &&
+            if ((arg[3] == '\0' || is_name(&arg[4], obj->name)) && can_see_obj(ch, obj) && obj->wear_loc == WEAR_NONE &&
                 can_drop_obj(ch, obj)) {
                 found = true;
                 obj_from_char(obj);
@@ -3157,10 +2923,8 @@ void do_drop(CHAR_DATA *ch, char *argument) {
                 act("$n drops $p.", ch, obj, NULL, TO_ROOM, false);
                 act("You drop $p.", ch, obj, NULL, TO_CHAR, false);
                 if (IS_OBJ_STAT(obj, ITEM_MELT_DROP)) {
-                    act("$p dissolves into smoke.", ch, obj, NULL, TO_ROOM,
-                        false);
-                    act("$p dissolves into smoke.", ch, obj, NULL, TO_CHAR,
-                        false);
+                    act("$p dissolves into smoke.", ch, obj, NULL, TO_ROOM, false);
+                    act("$p dissolves into smoke.", ch, obj, NULL, TO_CHAR, false);
                     extract_obj(obj);
                 }
             }
@@ -3168,11 +2932,9 @@ void do_drop(CHAR_DATA *ch, char *argument) {
 
         if (!found) {
             if (arg[3] == '\0')
-                act("You are not carrying anything.", ch, NULL, arg, TO_CHAR,
-                    false);
+                act("You are not carrying anything.", ch, NULL, arg, TO_CHAR, false);
             else
-                act("You are not carrying any $T.", ch, NULL, &arg[4], TO_CHAR,
-                    false);
+                act("You are not carrying any $T.", ch, NULL, &arg[4], TO_CHAR, false);
         }
     }
 
@@ -3206,8 +2968,7 @@ void do_give(CHAR_DATA *ch, char *argument) {
 
         amount = atoi(arg1);
         if (amount <= 0 ||
-            (!str_cmp(arg2, "coins") && !str_cmp(arg2, "coin") &&
-             !str_cmp(arg2, "gold") && !str_cmp(arg2, "silver"))) {
+            (!str_cmp(arg2, "coins") && !str_cmp(arg2, "coin") && !str_cmp(arg2, "gold") && !str_cmp(arg2, "silver"))) {
             send_to_char("Sorry, you can't do that.\n\r", ch);
             return;
         }
@@ -3226,8 +2987,7 @@ void do_give(CHAR_DATA *ch, char *argument) {
         }
 
         if (is_affected(victim, skill_lookup("wraithform"))) {
-            send_to_char("They are made of mist, how can they hold it.\n\r",
-                         ch);
+            send_to_char("They are made of mist, how can they hold it.\n\r", ch);
             return;
         }
 
@@ -3242,19 +3002,15 @@ void do_give(CHAR_DATA *ch, char *argument) {
         }
 
         if (silver) {
-            if (!IS_NPC(victim) &&
-                get_carry_weight(victim) + amount / 10 > can_carry_w(victim)) {
-                act("$N can't carry that much weight.", ch, NULL, victim,
-                    TO_CHAR, false);
+            if (!IS_NPC(victim) && get_carry_weight(victim) + amount / 10 > can_carry_w(victim)) {
+                act("$N can't carry that much weight.", ch, NULL, victim, TO_CHAR, false);
                 return;
             }
             ch->silver -= amount;
             victim->silver += amount;
         } else {
-            if (!IS_NPC(victim) && get_carry_weight(victim) + amount * 2 / 5 >
-                                       can_carry_w(victim)) {
-                act("$N can't carry that much weight.", ch, NULL, victim,
-                    TO_CHAR, false);
+            if (!IS_NPC(victim) && get_carry_weight(victim) + amount * 2 / 5 > can_carry_w(victim)) {
+                act("$N can't carry that much weight.", ch, NULL, victim, TO_CHAR, false);
                 return;
             }
             ch->gold -= amount;
@@ -3283,20 +3039,16 @@ void do_give(CHAR_DATA *ch, char *argument) {
                     "change.'",
                     victim, NULL, ch, TO_VICT, false);
                 //    ch->reply = victim;
-                sprintf(buf, "%d %s %s", amount, silver ? "silver" : "gold",
-                        ch->name);
+                sprintf(buf, "%d %s %s", amount, silver ? "silver" : "gold", ch->name);
                 do_give(victim, buf);
             } else if (can_see(victim, ch, false)) {
-                sprintf(buf, "%d %s %s", change, silver ? "gold" : "silver",
-                        ch->name);
+                sprintf(buf, "%d %s %s", change, silver ? "gold" : "silver", ch->name);
                 do_give(victim, buf);
                 if (silver) {
-                    sprintf(buf, "%d silver %s",
-                            (95 * amount / 100 - change * 100), ch->name);
+                    sprintf(buf, "%d silver %s", (95 * amount / 100 - change * 100), ch->name);
                     do_give(victim, buf);
                 }
-                act("$n tells you 'Thank you, come again.'", victim, NULL, ch,
-                    TO_VICT, false);
+                act("$n tells you 'Thank you, come again.'", victim, NULL, ch, TO_VICT, false);
                 //    ch->reply = victim;
             }
         }
@@ -3333,15 +3085,12 @@ void do_give(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_NPC(victim)) {
-        if (victim->pIndexData->pShop != NULL && victim->spec_fun == 0 &&
-            !IS_IMMORTAL(ch)) {
-            act("$N tells you 'Sorry, you'll have to sell that.'", ch, NULL,
-                victim, TO_CHAR, false);
+        if (victim->pIndexData->pShop != NULL && victim->spec_fun == 0 && !IS_IMMORTAL(ch)) {
+            act("$N tells you 'Sorry, you'll have to sell that.'", ch, NULL, victim, TO_CHAR, false);
             //  ch->reply = victim;
             return;
         } else if (IS_SET(victim->act, ACT_IS_CHANGER)) {
-            act("$N is only interested in your coins.", ch, NULL, victim,
-                TO_CHAR, false);
+            act("$N is only interested in your coins.", ch, NULL, victim, TO_CHAR, false);
             return;
         }
     }
@@ -3357,8 +3106,7 @@ void do_give(CHAR_DATA *ch, char *argument) {
     }
 
     if (get_carry_weight(victim) + get_obj_weight(obj) > can_carry_w(victim)) {
-        act("$N can't carry that much weight.", ch, NULL, victim, TO_CHAR,
-            false);
+        act("$N can't carry that much weight.", ch, NULL, victim, TO_CHAR, false);
         return;
     }
 
@@ -3367,8 +3115,7 @@ void do_give(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_NPC(victim) && IS_SET(victim->act, ACT_IS_WEAPONSMITH) &&
-        (obj->item_type == ITEM_WEAPON)) {
+    if (IS_NPC(victim) && IS_SET(victim->act, ACT_IS_WEAPONSMITH) && (obj->item_type == ITEM_WEAPON)) {
         int condition, original, i, cost;
         condition = 0;
         original = 0;
@@ -3379,14 +3126,12 @@ void do_give(CHAR_DATA *ch, char *argument) {
             original += obj->pIndexData->value[i];
         }
         if ((cost = (original - condition) * 2000) == 0) {
-            act("$n tells you 'I'm sorry, I would only damage this weapon.'",
-                victim, NULL, ch, TO_VICT, false);
+            act("$n tells you 'I'm sorry, I would only damage this weapon.'", victim, NULL, ch, TO_VICT, false);
             //    ch->reply = victim;
             return;
         }
         if ((ch->silver + 100 * ch->gold) < cost) {
-            act("$n tells you 'I'm sorry, you can't afford my services.'",
-                victim, NULL, ch, TO_VICT, false);
+            act("$n tells you 'I'm sorry, you can't afford my services.'", victim, NULL, ch, TO_VICT, false);
             //    ch->reply = victim;
             return;
         }
@@ -3394,14 +3139,12 @@ void do_give(CHAR_DATA *ch, char *argument) {
         for (i = 1; i < 3; i++) {
             obj->value[i] = obj->pIndexData->value[i];
         }
-        act("$n tells you 'Thank you, come again.'", victim, NULL, ch, TO_VICT,
-            false);
+        act("$n tells you 'Thank you, come again.'", victim, NULL, ch, TO_VICT, false);
         //    ch->reply = victim;
         return;
     }
 
-    if (IS_NPC(victim) && IS_SET(victim->act, ACT_IS_ARMOURER) &&
-        (obj->item_type == ITEM_ARMOR)) {
+    if (IS_NPC(victim) && IS_SET(victim->act, ACT_IS_ARMOURER) && (obj->item_type == ITEM_ARMOR)) {
         int condition, original, i, cost;
         condition = 0;
         original = 0;
@@ -3419,8 +3162,7 @@ void do_give(CHAR_DATA *ch, char *argument) {
             return;
         }
         if ((ch->silver + 100 * ch->gold) < cost) {
-            act("$n tells you 'I'm sorry, you can't afford my services.'",
-                victim, NULL, ch, TO_VICT, false);
+            act("$n tells you 'I'm sorry, you can't afford my services.'", victim, NULL, ch, TO_VICT, false);
             //    ch->reply = victim;
             return;
         }
@@ -3428,13 +3170,11 @@ void do_give(CHAR_DATA *ch, char *argument) {
         for (i = 0; i < 4; i++) {
             obj->value[i] = obj->pIndexData->value[i];
         }
-        act("$n tells you 'Thank you, come again.'", victim, NULL, ch, TO_VICT,
-            false);
+        act("$n tells you 'Thank you, come again.'", victim, NULL, ch, TO_VICT, false);
         //    ch->reply = victim;
         return;
     }
-    if (IS_NPC(victim) &&
-        victim->spec_fun != NULL) { // Need a way to not get the item at all
+    if (IS_NPC(victim) && victim->spec_fun != NULL) { // Need a way to not get the item at all
         if (victim->pIndexData->vnum == MOB_VNUM_BOUNTY_ADMIN) {
             bounty_admin_claim(ch, victim, obj);
             return;
@@ -3447,11 +3187,9 @@ void do_give(CHAR_DATA *ch, char *argument) {
     act("You give $p to $N.", ch, obj, victim, TO_CHAR, false);
 
     if (IS_NPC(victim) &&
-        victim->spec_fun !=
-            NULL) { // There may be many quests later that involve giving NPCs items, handle it here
+        victim->spec_fun != NULL) { // There may be many quests later that involve giving NPCs items, handle it here
         // For now, they have to have a spec_fun
-        if (victim->pIndexData->vnum ==
-            MOB_VNUM_POISON_EATER) // Neutral quest update, unknown result
+        if (victim->pIndexData->vnum == MOB_VNUM_POISON_EATER) // Neutral quest update, unknown result
             quest_handler(victim, ch, obj, TASK_POISON_EATER, QSTEP_DRAW);
     }
 
@@ -3489,8 +3227,7 @@ void do_lick(CHAR_DATA *ch, char *argument) {
 
     /* bladed weapons only */
     /* since some exotscs could have blades, we'll just use damage type */
-    if (attack_table[obj->value[3]].damage <= 0 ||
-        attack_table[obj->value[3]].damage == DAM_BASH) {
+    if (attack_table[obj->value[3]].damage <= 0 || attack_table[obj->value[3]].damage == DAM_BASH) {
         send_to_char("Bladed weapons only.\n\r", ch);
         return;
     }
@@ -3553,10 +3290,8 @@ void do_envenom(CHAR_DATA *ch, char *argument) {
 
         if (number_percent() < skill) /* success! */
         {
-            act("$n treats $p with deadly poison.", ch, obj, NULL, TO_ROOM,
-                false);
-            act("You treat $p with deadly poison.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("$n treats $p with deadly poison.", ch, obj, NULL, TO_ROOM, false);
+            act("You treat $p with deadly poison.", ch, obj, NULL, TO_CHAR, false);
             if (!obj->value[3]) {
                 obj->value[3] = 1;
                 check_improve(ch, gsn_envenom, true, 4);
@@ -3573,19 +3308,15 @@ void do_envenom(CHAR_DATA *ch, char *argument) {
     }
 
     if (obj->item_type == ITEM_WEAPON) {
-        if (IS_WEAPON_STAT(obj, WEAPON_FLAMING) ||
-            IS_WEAPON_STAT(obj, WEAPON_FROST) ||
-            IS_WEAPON_STAT(obj, WEAPON_VAMPIRIC) ||
-            IS_WEAPON_STAT(obj, WEAPON_SHARP) ||
-            IS_WEAPON_STAT(obj, WEAPON_VORPAL) ||
-            IS_WEAPON_STAT(obj, WEAPON_SHOCKING) ||
+        if (IS_WEAPON_STAT(obj, WEAPON_FLAMING) || IS_WEAPON_STAT(obj, WEAPON_FROST) ||
+            IS_WEAPON_STAT(obj, WEAPON_VAMPIRIC) || IS_WEAPON_STAT(obj, WEAPON_SHARP) ||
+            IS_WEAPON_STAT(obj, WEAPON_VORPAL) || IS_WEAPON_STAT(obj, WEAPON_SHOCKING) ||
             IS_OBJ_STAT(obj, ITEM_BLESS) || IS_OBJ_STAT(obj, ITEM_BURN_PROOF)) {
             act("You can't seem to envenom $p.", ch, obj, NULL, TO_CHAR, false);
             return;
         }
 
-        if (obj->value[3] < 0 ||
-            attack_table[obj->value[3]].damage == DAM_BASH) {
+        if (obj->value[3] < 0 || attack_table[obj->value[3]].damage == DAM_BASH) {
             send_to_char("You can only envenom edged weapons.\n\r", ch);
             return;
         }
@@ -3606,8 +3337,7 @@ void do_envenom(CHAR_DATA *ch, char *argument) {
             af.bitvector = WEAPON_POISON;
             affect_to_obj(obj, &af);
 
-            act("$n coats $p with deadly venom.", ch, obj, NULL, TO_ROOM,
-                false);
+            act("$n coats $p with deadly venom.", ch, obj, NULL, TO_ROOM, false);
             act("You coat $p with venom.", ch, obj, NULL, TO_CHAR, false);
             check_improve(ch, gsn_envenom, true, 3);
             WAIT_STATE(ch, skill_table[gsn_envenom].beats);
@@ -3659,8 +3389,7 @@ void do_fill(CHAR_DATA *ch, char *argument) {
     }
 
     found = false;
-    for (fountain = ch->in_room->contents; fountain != NULL;
-         fountain = fountain->next_content) {
+    for (fountain = ch->in_room->contents; fountain != NULL; fountain = fountain->next_content) {
         if (arg2[0] == '\0') {
             if (fountain->item_type == ITEM_FOUNTAIN) {
                 found = true;
@@ -3681,8 +3410,7 @@ void do_fill(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (obj->item_type != ITEM_DRINK_CON ||
-        obj->pIndexData->vnum == OBJ_VNUM_GRAIL) {
+    if (obj->item_type != ITEM_DRINK_CON || obj->pIndexData->vnum == OBJ_VNUM_GRAIL) {
         send_to_char("You can't fill that.\n\r", ch);
         return;
     }
@@ -3697,11 +3425,9 @@ void do_fill(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    sprintf(buf, "You fill $p with %s from $P.",
-            liq_table[fountain->value[2]].liq_name);
+    sprintf(buf, "You fill $p with %s from $P.", liq_table[fountain->value[2]].liq_name);
     act(buf, ch, obj, fountain, TO_CHAR, false);
-    sprintf(buf, "$n fills $p with %s from $P.",
-            liq_table[fountain->value[2]].liq_name);
+    sprintf(buf, "$n fills $p with %s from $P.", liq_table[fountain->value[2]].liq_name);
     act(buf, ch, obj, fountain, TO_ROOM, false);
     obj->value[2] = fountain->value[2];
     obj->value[1] = obj->value[0];
@@ -3744,12 +3470,10 @@ void do_pour(CHAR_DATA *ch, char *argument) {
 
         out->value[1] = 0;
         out->value[3] = 0;
-        sprintf(buf, "You invert $p, spilling %s all over the ground.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "You invert $p, spilling %s all over the ground.", liq_table[out->value[2]].liq_name);
         act(buf, ch, out, NULL, TO_CHAR, false);
 
-        sprintf(buf, "$n inverts $p, spilling %s all over the ground.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "$n inverts $p, spilling %s all over the ground.", liq_table[out->value[2]].liq_name);
         act(buf, ch, out, NULL, TO_ROOM, false);
         return;
     }
@@ -3808,23 +3532,18 @@ void do_pour(CHAR_DATA *ch, char *argument) {
     in->value[2] = out->value[2];
 
     if (vch == NULL) {
-        sprintf(buf, "You pour %s from $p into $P.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "You pour %s from $p into $P.", liq_table[out->value[2]].liq_name);
         act(buf, ch, out, in, TO_CHAR, false);
-        sprintf(buf, "$n pours %s from $p into $P.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "$n pours %s from $p into $P.", liq_table[out->value[2]].liq_name);
         act(buf, ch, out, in, TO_ROOM, false);
     } else {
-        sprintf(buf, "You pour some %s for $N.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "You pour some %s for $N.", liq_table[out->value[2]].liq_name);
         act(buf, ch, NULL, vch, TO_CHAR, false);
         if (!IS_NPC(vch)) {
-            sprintf(buf, "$n pours you some %s.",
-                    liq_table[out->value[2]].liq_name);
+            sprintf(buf, "$n pours you some %s.", liq_table[out->value[2]].liq_name);
             act(buf, ch, NULL, vch, TO_VICT, false);
         }
-        sprintf(buf, "$n pours some %s for $N.",
-                liq_table[out->value[2]].liq_name);
+        sprintf(buf, "$n pours some %s for $N.", liq_table[out->value[2]].liq_name);
         act(buf, ch, NULL, vch, TO_NOTVICT, false);
     }
 }
@@ -3892,14 +3611,12 @@ void do_drink(CHAR_DATA *ch, char *argument) {
         amount = UMIN(amount, obj->value[1]);
         break;
     }
-    if (!IS_NPC(ch) && !IS_IMMORTAL(ch) &&
-        ch->pcdata->condition[COND_FULL] > 45) {
+    if (!IS_NPC(ch) && !IS_IMMORTAL(ch) && ch->pcdata->condition[COND_FULL] > 45) {
         send_to_char("You're too full to drink more.\n\r", ch);
         return;
     }
 
-    if (IS_SET(ch->act, PLR_VAMP) && !IS_NPC(ch) &&
-        liquid != liq_lookup("blood")) {
+    if (IS_SET(ch->act, PLR_VAMP) && !IS_NPC(ch) && liquid != liq_lookup("blood")) {
         send_to_char("But you desire blood...\n\r", ch);
         return;
     }
@@ -3914,20 +3631,14 @@ void do_drink(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("$n drinks $T from $p.", ch, obj, liq_table[liquid].liq_name, TO_ROOM,
-        false);
-    act("You drink $T from $p.", ch, obj, liq_table[liquid].liq_name, TO_CHAR,
-        false);
+    act("$n drinks $T from $p.", ch, obj, liq_table[liquid].liq_name, TO_ROOM, false);
+    act("You drink $T from $p.", ch, obj, liq_table[liquid].liq_name, TO_CHAR, false);
 
     if (!IS_SET(ch->act, PLR_VAMP)) {
-        gain_condition(ch, COND_DRUNK,
-                       amount * liq_table[liquid].liq_affect[COND_DRUNK] / 36);
-        gain_condition(ch, COND_FULL,
-                       amount * liq_table[liquid].liq_affect[COND_FULL] / 4);
-        gain_condition(ch, COND_THIRST,
-                       amount * liq_table[liquid].liq_affect[COND_THIRST] / 10);
-        gain_condition(ch, COND_HUNGER,
-                       amount * liq_table[liquid].liq_affect[COND_HUNGER] / 2);
+        gain_condition(ch, COND_DRUNK, amount * liq_table[liquid].liq_affect[COND_DRUNK] / 36);
+        gain_condition(ch, COND_FULL, amount * liq_table[liquid].liq_affect[COND_FULL] / 4);
+        gain_condition(ch, COND_THIRST, amount * liq_table[liquid].liq_affect[COND_THIRST] / 10);
+        gain_condition(ch, COND_HUNGER, amount * liq_table[liquid].liq_affect[COND_HUNGER] / 2);
     } else {
         gain_condition(ch, COND_FULL, 10);
         gain_condition(ch, COND_HUNGER, 10);
@@ -3946,8 +3657,7 @@ void do_drink(CHAR_DATA *ch, char *argument) {
 
     if (obj->pIndexData->vnum == OBJ_VNUM_GRAIL) {
         ch->hit = UMIN(ch->max_hit, ch->hit + 75);
-        send_to_char("Your wounds are healed by the power of the grail!\n\r",
-                     ch);
+        send_to_char("Your wounds are healed by the power of the grail!\n\r", ch);
     }
 
     switch (check_immune(ch, DAM_POISON)) {
@@ -4016,9 +3726,7 @@ void do_eat(CHAR_DATA *ch, char *argument) {
             return;
         }
         if (obj->item_type == ITEM_PILL) {
-            if (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                gladiator_info.started == true &&
-                gladiator_info.bet_counter < 1) {
+            if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true && gladiator_info.bet_counter < 1) {
                 send_to_char("You can not eat pills in the arena.\n\r", ch);
                 return;
             }
@@ -4031,21 +3739,18 @@ void do_eat(CHAR_DATA *ch, char *argument) {
 
     amount = obj->value[0];
 
-    if ((obj->item_type == ITEM_FOOD) && IS_SET(ch->act, PLR_VAMP) &&
-        !IS_NPC(ch)) {
+    if ((obj->item_type == ITEM_FOOD) && IS_SET(ch->act, PLR_VAMP) && !IS_NPC(ch)) {
         send_to_char("But you want blood... \n\r", ch);
         return;
     }
 
     /* Corpse vnums are less then 100, Were's eat those */
-    if ((obj->item_type == ITEM_FOOD) && obj->pIndexData->vnum > 100 &&
-        IS_SET(ch->act, PLR_WERE) && !IS_NPC(ch)) {
+    if ((obj->item_type == ITEM_FOOD) && obj->pIndexData->vnum > 100 && IS_SET(ch->act, PLR_WERE) && !IS_NPC(ch)) {
         send_to_char("The smell of rotting flesh is more inviting... \n\r", ch);
         return;
     }
 
-    if ((obj->item_type == ITEM_FOOD) && IS_SET(ch->act, PLR_MUMMY) &&
-        !IS_NPC(ch)) {
+    if ((obj->item_type == ITEM_FOOD) && IS_SET(ch->act, PLR_MUMMY) && !IS_NPC(ch)) {
         send_to_char("Fear is all the sustenance you need... \n\r", ch);
         return;
     }
@@ -4175,8 +3880,7 @@ void remove_all_objs(CHAR_DATA *ch, bool verbose) {
 
     if (verbose) {
         act("$n removes all of $s equipment.", ch, NULL, NULL, TO_ROOM, false);
-        act("You remove all of your equipment.", ch, NULL, NULL, TO_CHAR,
-            false);
+        act("You remove all of your equipment.", ch, NULL, NULL, TO_CHAR, false);
     }
 }
 
@@ -4260,8 +3964,7 @@ void add_bonuses(CHAR_DATA *ch, OBJ_DATA *obj) {
         else
             affect_modify(ch, paf, true, AppType);
 
-    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
-        ch->in_room != NULL)
+    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 && ch->in_room != NULL)
         ++ch->in_room->light;
 }
 
@@ -4281,8 +3984,7 @@ void remove_bonuses(CHAR_DATA *ch, OBJ_DATA *obj) {
     if (obj->wear_loc == WEAR_WIELD)
         AppType = APPLY_PRIMARY;
 
-    if (obj->wear_loc ==
-        WEAR_NONE) { /* Not a bug for this one, means it's a destroyed object on the ground */
+    if (obj->wear_loc == WEAR_NONE) { /* Not a bug for this one, means it's a destroyed object on the ground */
         return;
     }
 
@@ -4299,8 +4001,7 @@ void remove_bonuses(CHAR_DATA *ch, OBJ_DATA *obj) {
             if (paf->location == APPLY_SPELL_AFFECT) {
                 for (lpaf = ch->affected; lpaf != NULL; lpaf = lpaf_next) {
                     lpaf_next = lpaf->next;
-                    if ((lpaf->type == paf->type) &&
-                        (lpaf->level == paf->level) &&
+                    if ((lpaf->type == paf->type) && (lpaf->level == paf->level) &&
                         (lpaf->location == APPLY_SPELL_AFFECT)) {
                         affect_remove(ch, lpaf, AppType);
                         lpaf_next = NULL;
@@ -4331,8 +4032,7 @@ void remove_bonuses(CHAR_DATA *ch, OBJ_DATA *obj) {
             affect_check(ch, paf->where, paf->bitvector);
         }
 
-    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 &&
-        ch->in_room != NULL && ch->in_room->light > 0)
+    if (obj->item_type == ITEM_LIGHT && obj->value[2] != 0 && ch->in_room != NULL && ch->in_room->light > 0)
         --ch->in_room->light;
 
     /* readd racial affects to restore incase lost on item remove */
@@ -4354,35 +4054,27 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
         return;
     }
 
-    if (!IS_NPC(ch) && HAS_KIT(ch, "nethermancer") &&
-        obj->item_type == ITEM_ARMOR) {
-        act("$n tries to wear $p and shudders in pain.", ch, obj, NULL, TO_ROOM,
-            false);
-        act("Your pact with the Netherworld forbids it.", ch, obj, NULL,
-            TO_CHAR, false);
+    if (!IS_NPC(ch) && HAS_KIT(ch, "nethermancer") && obj->item_type == ITEM_ARMOR) {
+        act("$n tries to wear $p and shudders in pain.", ch, obj, NULL, TO_ROOM, false);
+        act("Your pact with the Netherworld forbids it.", ch, obj, NULL, TO_CHAR, false);
         return;
     }
 
     if (obj->pIndexData->vnum == 4436) {
-        send_to_char("That promise ring is no longer allowed in the game.\n\r",
-                     ch);
+        send_to_char("That promise ring is no longer allowed in the game.\n\r", ch);
         return;
     }
 
     if (ch->level < obj->level) {
-        sprintf(buf, "You must be level %d to use this object.\n\r",
-                obj->level);
+        sprintf(buf, "You must be level %d to use this object.\n\r", obj->level);
         send_to_char(buf, ch);
-        act("$n tries to use $p, but is too inexperienced.", ch, obj, NULL,
-            TO_ROOM, false);
+        act("$n tries to use $p, but is too inexperienced.", ch, obj, NULL, TO_ROOM, false);
         return;
     }
 
     if (!can_wear_obj(ch, obj)) {
-        act("$n tries to wear $p and it doesn't fit.", ch, obj, NULL, TO_ROOM,
-            false);
-        act("You try to wear $p and it doesn't fit.", ch, obj, NULL, TO_CHAR,
-            false);
+        act("$n tries to wear $p and it doesn't fit.", ch, obj, NULL, TO_ROOM, false);
+        act("You try to wear $p and it doesn't fit.", ch, obj, NULL, TO_CHAR, false);
         return;
     }
 
@@ -4396,26 +4088,20 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
     }
 
     if (CAN_WEAR(obj, ITEM_WEAR_FINGER)) {
-        if (get_eq_char(ch, WEAR_FINGER_L) != NULL &&
-            get_eq_char(ch, WEAR_FINGER_R) != NULL &&
-            !remove_obj(ch, WEAR_FINGER_L, fReplace) &&
-            !remove_obj(ch, WEAR_FINGER_R, fReplace))
+        if (get_eq_char(ch, WEAR_FINGER_L) != NULL && get_eq_char(ch, WEAR_FINGER_R) != NULL &&
+            !remove_obj(ch, WEAR_FINGER_L, fReplace) && !remove_obj(ch, WEAR_FINGER_R, fReplace))
             return;
 
         if (get_eq_char(ch, WEAR_FINGER_L) == NULL) {
-            act("$n wears $p on $s left finger.", ch, obj, NULL, TO_ROOM,
-                false);
-            act("You wear $p on your left finger.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("$n wears $p on $s left finger.", ch, obj, NULL, TO_ROOM, false);
+            act("You wear $p on your left finger.", ch, obj, NULL, TO_CHAR, false);
             equip_char(ch, obj, WEAR_FINGER_L);
             return;
         }
 
         if (get_eq_char(ch, WEAR_FINGER_R) == NULL) {
-            act("$n wears $p on $s right finger.", ch, obj, NULL, TO_ROOM,
-                false);
-            act("You wear $p on your right finger.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("$n wears $p on $s right finger.", ch, obj, NULL, TO_ROOM, false);
+            act("You wear $p on your right finger.", ch, obj, NULL, TO_CHAR, false);
             equip_char(ch, obj, WEAR_FINGER_R);
             return;
         }
@@ -4426,10 +4112,8 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
     }
 
     if (CAN_WEAR(obj, ITEM_WEAR_NECK)) {
-        if (get_eq_char(ch, WEAR_NECK_1) != NULL &&
-            get_eq_char(ch, WEAR_NECK_2) != NULL &&
-            !remove_obj(ch, WEAR_NECK_1, fReplace) &&
-            !remove_obj(ch, WEAR_NECK_2, fReplace))
+        if (get_eq_char(ch, WEAR_NECK_1) != NULL && get_eq_char(ch, WEAR_NECK_2) != NULL &&
+            !remove_obj(ch, WEAR_NECK_1, fReplace) && !remove_obj(ch, WEAR_NECK_2, fReplace))
             return;
 
         if (get_eq_char(ch, WEAR_NECK_1) == NULL) {
@@ -4524,26 +4208,20 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
     }
 
     if (CAN_WEAR(obj, ITEM_WEAR_WRIST)) {
-        if (get_eq_char(ch, WEAR_WRIST_L) != NULL &&
-            get_eq_char(ch, WEAR_WRIST_R) != NULL &&
-            !remove_obj(ch, WEAR_WRIST_L, fReplace) &&
-            !remove_obj(ch, WEAR_WRIST_R, fReplace))
+        if (get_eq_char(ch, WEAR_WRIST_L) != NULL && get_eq_char(ch, WEAR_WRIST_R) != NULL &&
+            !remove_obj(ch, WEAR_WRIST_L, fReplace) && !remove_obj(ch, WEAR_WRIST_R, fReplace))
             return;
 
         if (get_eq_char(ch, WEAR_WRIST_L) == NULL) {
-            act("$n wears $p around $s left wrist.", ch, obj, NULL, TO_ROOM,
-                false);
-            act("You wear $p around your left wrist.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("$n wears $p around $s left wrist.", ch, obj, NULL, TO_ROOM, false);
+            act("You wear $p around your left wrist.", ch, obj, NULL, TO_CHAR, false);
             equip_char(ch, obj, WEAR_WRIST_L);
             return;
         }
 
         if (get_eq_char(ch, WEAR_WRIST_R) == NULL) {
-            act("$n wears $p around $s right wrist.", ch, obj, NULL, TO_ROOM,
-                false);
-            act("You wear $p around your right wrist.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("$n wears $p around $s right wrist.", ch, obj, NULL, TO_ROOM, false);
+            act("You wear $p around your right wrist.", ch, obj, NULL, TO_CHAR, false);
             equip_char(ch, obj, WEAR_WRIST_R);
             return;
         }
@@ -4560,16 +4238,13 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
             return;
 
         weapon = get_eq_char(ch, WEAR_WIELD);
-        if (weapon != NULL && ch->size < SIZE_LARGE &&
-            IS_WEAPON_STAT(weapon, WEAPON_TWO_HANDS)) {
+        if (weapon != NULL && ch->size < SIZE_LARGE && IS_WEAPON_STAT(weapon, WEAPON_TWO_HANDS)) {
             send_to_char("Your hands are tied up with your weapon!\n\r", ch);
             return;
         }
 
         if (is_affected(ch, gsn_bladesong)) {
-            send_to_char(
-                "You can not wear a shield while performing the bladesong.\n\r",
-                ch);
+            send_to_char("You can not wear a shield while performing the bladesong.\n\r", ch);
             return;
         }
 
@@ -4587,15 +4262,12 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
             if (!remove_obj(ch, WEAR_WIELD, fReplace))
                 return;
 
-        if (!IS_NPC(ch) &&
-            get_obj_weight(obj) >
-                (str_app[get_curr_stat(ch, STAT_STR)].wield * 10)) {
+        if (!IS_NPC(ch) && get_obj_weight(obj) > (str_app[get_curr_stat(ch, STAT_STR)].wield * 10)) {
             send_to_char("It is too heavy for you to wield.\n\r", ch);
             return;
         }
 
-        if (is_affected(ch, gsn_bladesong) && obj->value[0] != WEAPON_SWORD &&
-            obj->value[0] != WEAPON_DAGGER) {
+        if (is_affected(ch, gsn_bladesong) && obj->value[0] != WEAPON_SWORD && obj->value[0] != WEAPON_DAGGER) {
             send_to_char("You can only wear a sword or dagger while performing "
                          "the bladesong.\n\r",
                          ch);
@@ -4607,8 +4279,7 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
             return;
         }
 
-        if (!IS_NPC(ch) && ch->size < SIZE_LARGE &&
-            IS_WEAPON_STAT(obj, WEAPON_TWO_HANDS) &&
+        if (!IS_NPC(ch) && ch->size < SIZE_LARGE && IS_WEAPON_STAT(obj, WEAPON_TWO_HANDS) &&
             get_eq_char(ch, WEAR_SHIELD) != NULL) {
             send_to_char("You need two hands free for that weapon.\n\r", ch);
             return;
@@ -4619,17 +4290,14 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
      as a secondary weapon, if THAT fails, replace the primary
      */
 
-        if (get_skill(ch, gsn_dual_wield) &&
-            get_eq_char(ch, WEAR_WIELD) != NULL) {
+        if (get_skill(ch, gsn_dual_wield) && get_eq_char(ch, WEAR_WIELD) != NULL) {
             OBJ_DATA *primary = get_eq_char(ch, WEAR_WIELD);
             OBJ_DATA *secondary = get_eq_char(ch, WEAR_SECOND);
             if (!IS_IMMORTAL(ch)) {
                 if (IS_SET(primary->extra_flags, ITEM_NOREMOVE)) {
                     /* Primary can't be removed, so end state has to still be wearing it */
-                    if (secondary != NULL &&
-                        IS_SET(secondary->extra_flags, ITEM_NOREMOVE)) {
-                        send_to_char(
-                            "You can't remove either of your weapons!\n\r", ch);
+                    if (secondary != NULL && IS_SET(secondary->extra_flags, ITEM_NOREMOVE)) {
+                        send_to_char("You can't remove either of your weapons!\n\r", ch);
                         return;
                     }
 
@@ -4638,10 +4306,8 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
                             return;
                         if (!remove_obj(ch, WEAR_SECOND, fReplace))
                             return;
-                        act("$n transfer $p to $s off hand.", ch, primary, NULL,
-                            TO_ROOM, false);
-                        act("You transfer $p to your off hand.", ch, primary,
-                            NULL, TO_CHAR, false);
+                        act("$n transfer $p to $s off hand.", ch, primary, NULL, TO_ROOM, false);
+                        act("You transfer $p to your off hand.", ch, primary, NULL, TO_CHAR, false);
                         unequip_char(ch, primary);
                         equip_char(ch, primary, WEAR_SECOND);
 
@@ -4653,16 +4319,13 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
                             return;
                         if (!remove_obj(ch, WEAR_SECOND, fReplace))
                             return;
-                        act("$n wields $p in $s off hand.", ch, obj, NULL,
-                            TO_ROOM, false);
-                        act("You wield $p in your off hand.", ch, obj, NULL,
-                            TO_CHAR, false);
+                        act("$n wields $p in $s off hand.", ch, obj, NULL, TO_ROOM, false);
+                        act("You wield $p in your off hand.", ch, obj, NULL, TO_CHAR, false);
                         equip_char(ch, obj, WEAR_SECOND);
                     }
 
                     return;
-                } else if (secondary != NULL &&
-                           IS_SET(secondary->extra_flags, ITEM_NOREMOVE)) {
+                } else if (secondary != NULL && IS_SET(secondary->extra_flags, ITEM_NOREMOVE)) {
                     /* Secondary can't be removed, check compatibility */
                     if (obj->weight > secondary->weight) {
                         if (!can_wear_secondary(ch, obj, secondary))
@@ -4679,15 +4342,11 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
                             return;
                         if (!remove_obj(ch, WEAR_WIELD, fReplace))
                             return;
-                        act("$n transfers $p to $s main hand.", ch, secondary,
-                            NULL, TO_ROOM, false);
-                        act("You transfer $p to your main hand.", ch, secondary,
-                            NULL, TO_CHAR, false);
+                        act("$n transfers $p to $s main hand.", ch, secondary, NULL, TO_ROOM, false);
+                        act("You transfer $p to your main hand.", ch, secondary, NULL, TO_CHAR, false);
 
-                        act("$n wields $p in $s off hand.", ch, obj, NULL,
-                            TO_ROOM, false);
-                        act("You wield $p in your off hand.", ch, obj, NULL,
-                            TO_CHAR, false);
+                        act("$n wields $p in $s off hand.", ch, obj, NULL, TO_ROOM, false);
+                        act("You wield $p in your off hand.", ch, obj, NULL, TO_CHAR, false);
                         equip_char(ch, obj, WEAR_SECOND);
                     }
                     return;
@@ -4710,10 +4369,8 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
                         equip_char(ch, obj, WEAR_WIELD);
                         return;
                     }
-                    act("$n transfers $p to $s off hand.", ch, primary, NULL,
-                        TO_ROOM, false);
-                    act("You transfer $p to your off hand.", ch, primary, NULL,
-                        TO_CHAR, false);
+                    act("$n transfers $p to $s off hand.", ch, primary, NULL, TO_ROOM, false);
+                    act("You transfer $p to your off hand.", ch, primary, NULL, TO_CHAR, false);
                     unequip_char(ch, primary);
                     equip_char(ch, primary, WEAR_SECOND);
 
@@ -4731,10 +4388,8 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
                         equip_char(ch, obj, WEAR_WIELD);
                         return;
                     }
-                    act("$n wields $p in $s off hand.", ch, obj, NULL, TO_ROOM,
-                        false);
-                    act("You wield $p in your off hand.", ch, obj, NULL,
-                        TO_CHAR, false);
+                    act("$n wields $p in $s off hand.", ch, obj, NULL, TO_ROOM, false);
+                    act("You wield $p in your off hand.", ch, obj, NULL, TO_CHAR, false);
                     equip_char(ch, obj, WEAR_SECOND);
                 }
                 return;
@@ -4758,8 +4413,7 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
             if (!remove_obj(ch, WEAR_SECOND, fReplace))
                 return;
             act("$n wields $p in $s off hand.", ch, obj, NULL, TO_ROOM, false);
-            act("You wield $p in your off hand.", ch, obj, NULL, TO_CHAR,
-                false);
+            act("You wield $p in your off hand.", ch, obj, NULL, TO_CHAR, false);
             equip_char(ch, obj, WEAR_SECOND);
             return;
         } else /*  Wield as primary */
@@ -4812,10 +4466,8 @@ void wear_obj(CHAR_DATA *ch, OBJ_DATA *obj, bool fReplace) {
     if (CAN_WEAR(obj, ITEM_WEAR_FLOAT)) {
         if (!remove_obj(ch, WEAR_FLOAT, fReplace))
             return;
-        act("$n releases $p to float next to $m.", ch, obj, NULL, TO_ROOM,
-            false);
-        act("You release $p and it floats next to you.", ch, obj, NULL, TO_CHAR,
-            false);
+        act("$n releases $p to float next to $m.", ch, obj, NULL, TO_ROOM, false);
+        act("You release $p and it floats next to you.", ch, obj, NULL, TO_CHAR, false);
         equip_char(ch, obj, WEAR_FLOAT);
         return;
     }
@@ -4887,8 +4539,7 @@ void do_remove(CHAR_DATA *ch, char *argument) {
     remove_obj(ch, obj->wear_loc, true);
 
     /* Primary has been removed, move Secondary to Primary */
-    if (get_eq_char(ch, WEAR_SECOND) != NULL &&
-        get_eq_char(ch, WEAR_WIELD) == NULL) {
+    if (get_eq_char(ch, WEAR_SECOND) != NULL && get_eq_char(ch, WEAR_WIELD) == NULL) {
         obj = get_eq_char(ch, WEAR_SECOND);
         obj_from_char(obj);
         obj_to_char(obj, ch);
@@ -4917,16 +4568,13 @@ void do_sacrifice(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_NPC(ch)) {
-        send_to_char("You are unable to sacrifice anything, silly MOB.\n\r",
-                     ch);
+        send_to_char("You are unable to sacrifice anything, silly MOB.\n\r", ch);
         return;
     }
 
     if (arg[0] == '\0' || str_cmp(arg, ch->name)) {
-        act("$n offers $mself to $s deity, who graciously declines.", ch, NULL,
-            NULL, TO_ROOM, false);
-        sprintf(buf, "%s appreciates your offer and may accept it later.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        act("$n offers $mself to $s deity, who graciously declines.", ch, NULL, NULL, TO_ROOM, false);
+        sprintf(buf, "%s appreciates your offer and may accept it later.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         return;
     }
@@ -4939,15 +4587,13 @@ void do_sacrifice(CHAR_DATA *ch, char *argument) {
 
     if (obj->item_type == ITEM_CORPSE_PC) {
         if (obj->contains) {
-            sprintf(buf, "%s wouldn't like that.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "%s wouldn't like that.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
             return;
         }
     }
 
-    if (!CAN_WEAR(obj, ITEM_TAKE) || CAN_WEAR(obj, ITEM_NO_SAC) ||
-        obj->item_type == ITEM_FURNITURE) {
+    if (!CAN_WEAR(obj, ITEM_TAKE) || CAN_WEAR(obj, ITEM_NO_SAC) || obj->item_type == ITEM_FURNITURE) {
         act("$p is not an acceptable sacrifice.", ch, obj, 0, TO_CHAR, false);
         return;
     }
@@ -4958,33 +4604,29 @@ void do_sacrifice(CHAR_DATA *ch, char *argument) {
         silver = UMIN(silver, obj->cost);
 
     if (obj->item_type == ITEM_CORPSE_NPC || obj->item_type == ITEM_CORPSE_PC) {
-        sprintf(buf, "%s finds your offering pleasing and rewards you.\n\r",
-                deity_table[ch->pcdata->deity].pname);
+        sprintf(buf, "%s finds your offering pleasing and rewards you.\n\r", deity_table[ch->pcdata->deity].pname);
         send_to_char(buf, ch);
         ch->pcdata->sac += get_sac_points(ch, silver);
     } else {
         if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
-            send_to_char("Sorry you are not permitted to sacrific things.\n\r",
-                         ch);
+            send_to_char("Sorry you are not permitted to sacrific things.\n\r", ch);
             return;
         }
 
         if (obj->item_type == ITEM_CONTAINER) {
             if (!IS_SET(ch->mhs, MHS_FULL_SAC) && obj->contains) {
-                sprintf(buf,
-                        "You have full sacing off, read 'help fullsac'.\n\r");
+                sprintf(buf, "You have full sacing off, read 'help fullsac'.\n\r");
                 send_to_char(buf, ch);
                 return;
             }
         }
 
         if (silver == 1) {
-            sprintf(buf, "%s gives you one silver coin for your sacrifice.\n\r",
-                    deity_table[ch->pcdata->deity].pname);
+            sprintf(buf, "%s gives you one silver coin for your sacrifice.\n\r", deity_table[ch->pcdata->deity].pname);
             send_to_char(buf, ch);
         } else {
-            sprintf(buf, "%s gives you %d silver coins for your sacrifice.\n\r",
-                    deity_table[ch->pcdata->deity].pname, silver);
+            sprintf(buf, "%s gives you %d silver coins for your sacrifice.\n\r", deity_table[ch->pcdata->deity].pname,
+                    silver);
             send_to_char(buf, ch);
         }
 
@@ -4992,8 +4634,7 @@ void do_sacrifice(CHAR_DATA *ch, char *argument) {
 
         if (IS_SET(ch->act, PLR_AUTOSPLIT)) { /* AUTOSPLIT code */
             members = 0;
-            for (gch = ch->in_room->people; gch != NULL;
-                 gch = gch->next_in_room) {
+            for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
                 if (is_same_group(gch, ch))
                     members++;
             }
@@ -5046,8 +4687,7 @@ void do_quaff(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true &&
-        gladiator_info.bet_counter < 1) {
+    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true && gladiator_info.bet_counter < 1) {
         send_to_char("You can not quaff potions in the arena.\n\r", ch);
         return;
     }
@@ -5079,8 +4719,7 @@ void do_recite(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true &&
-        gladiator_info.bet_counter < 1) {
+    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true && gladiator_info.bet_counter < 1) {
         send_to_char("You can not recite scrolls in the arena.\n\r", ch);
         return;
     }
@@ -5096,8 +4735,7 @@ void do_recite(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->level < scroll->level) {
-        send_to_char("This scroll is too complex for you to comprehend.\n\r",
-                     ch);
+        send_to_char("This scroll is too complex for you to comprehend.\n\r", ch);
         return;
     }
 
@@ -5105,8 +4743,7 @@ void do_recite(CHAR_DATA *ch, char *argument) {
     if (arg2[0] == '\0') {
         victim = ch;
     } else {
-        if ((victim = get_char_room(ch, arg2)) == NULL &&
-            (obj = get_obj_here(ch, arg2)) == NULL) {
+        if ((victim = get_char_room(ch, arg2)) == NULL && (obj = get_obj_here(ch, arg2)) == NULL) {
             send_to_char("You can't find it.\n\r", ch);
             return;
         }
@@ -5115,10 +4752,8 @@ void do_recite(CHAR_DATA *ch, char *argument) {
     act("$n recites $p.", ch, scroll, NULL, TO_ROOM, false);
     act("You recite $p.", ch, scroll, NULL, TO_CHAR, false);
 
-    if (scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_PARCHMENT ||
-        scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_VELLUM ||
-        scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_RICEPAPER ||
-        scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_KOZO ||
+    if (scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_PARCHMENT || scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_VELLUM ||
+        scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_RICEPAPER || scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_KOZO ||
         scroll->pIndexData->vnum == OBJ_VNUM_SCRIBE_PAPYRUS) {
         smod = 5;
     } else {
@@ -5162,8 +4797,7 @@ void do_brandish(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true &&
-        gladiator_info.bet_counter < 1) {
+    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true && gladiator_info.bet_counter < 1) {
         send_to_char("You can not brandish staves in the arena.\n\r", ch);
         return;
     }
@@ -5178,8 +4812,7 @@ void do_brandish(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if ((sn = staff->value[3]) < 0 || sn >= MAX_SKILL ||
-        skill_table[sn].spell_fun == 0) {
+    if ((sn = staff->value[3]) < 0 || sn >= MAX_SKILL || skill_table[sn].spell_fun == 0) {
         bug("Do_brandish: bad sn %d.", sn);
         return;
     }
@@ -5189,9 +4822,7 @@ void do_brandish(CHAR_DATA *ch, char *argument) {
     if (staff->value[2] > 0) {
         act("$n brandishes $p.", ch, staff, NULL, TO_ROOM, false);
         act("You brandish $p.", ch, staff, NULL, TO_CHAR, false);
-        if (ch->level < staff->level ||
-            number_percent() >=
-                brandish_base + get_skill(ch, gsn_staves) * 4 / 5) {
+        if (ch->level < staff->level || number_percent() >= brandish_base + get_skill(ch, gsn_staves) * 4 / 5) {
             act("You fail to invoke $p.", ch, staff, NULL, TO_CHAR, false);
             act("...and nothing happens.", ch, NULL, NULL, TO_ROOM, false);
             check_improve(ch, gsn_staves, false, 2);
@@ -5233,10 +4864,8 @@ void do_brandish(CHAR_DATA *ch, char *argument) {
     }
 
     if (abs(--staff->value[2]) == 0) {
-        act("$n's $p blazes bright and is gone.", ch, staff, NULL, TO_ROOM,
-            false);
-        act("Your $p blazes bright and is gone.", ch, staff, NULL, TO_CHAR,
-            false);
+        act("$n's $p blazes bright and is gone.", ch, staff, NULL, TO_ROOM, false);
+        act("Your $p blazes bright and is gone.", ch, staff, NULL, TO_CHAR, false);
         extract_obj(staff);
     }
 
@@ -5260,8 +4889,7 @@ void do_zap(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true &&
-        gladiator_info.bet_counter < 1) {
+    if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.started == true && gladiator_info.bet_counter < 1) {
         send_to_char("You can not zap wands in the arena.\n\r", ch);
         return;
     }
@@ -5281,12 +4909,9 @@ void do_zap(CHAR_DATA *ch, char *argument) {
         send_to_char("You can zap only with a wand.\n\r", ch);
         return;
     }
-    if (wand->pIndexData->vnum == OBJ_VNUM_WAND_PINE ||
-        wand->pIndexData->vnum == OBJ_VNUM_WAND_PINE ||
-        wand->pIndexData->vnum == OBJ_VNUM_WAND_APPLE ||
-        wand->pIndexData->vnum == OBJ_VNUM_WAND_OAK ||
-        wand->pIndexData->vnum == OBJ_VNUM_WAND_WILLOW ||
-        wand->pIndexData->vnum == OBJ_VNUM_WAND_YEW) {
+    if (wand->pIndexData->vnum == OBJ_VNUM_WAND_PINE || wand->pIndexData->vnum == OBJ_VNUM_WAND_PINE ||
+        wand->pIndexData->vnum == OBJ_VNUM_WAND_APPLE || wand->pIndexData->vnum == OBJ_VNUM_WAND_OAK ||
+        wand->pIndexData->vnum == OBJ_VNUM_WAND_WILLOW || wand->pIndexData->vnum == OBJ_VNUM_WAND_YEW) {
         wand_base /= 2;
     }
 
@@ -5299,16 +4924,14 @@ void do_zap(CHAR_DATA *ch, char *argument) {
             return;
         }
     } else {
-        if ((victim = get_char_room(ch, arg)) == NULL &&
-            (obj = get_obj_here(ch, arg)) == NULL) {
+        if ((victim = get_char_room(ch, arg)) == NULL && (obj = get_obj_here(ch, arg)) == NULL) {
             send_to_char("You can't find it.\n\r", ch);
             return;
         }
     }
 
     if (victim != NULL) {
-        if (IS_NPC(victim) && victim->fighting != NULL &&
-            !is_same_group(ch, victim->fighting)) {
+        if (IS_NPC(victim) && victim->fighting != NULL && !is_same_group(ch, victim->fighting)) {
             send_to_char("Kill stealing is not permitted.\n\r", ch);
             return;
         }
@@ -5325,12 +4948,9 @@ void do_zap(CHAR_DATA *ch, char *argument) {
             act("You zap $P with $p.", ch, wand, obj, TO_CHAR, false);
         }
 
-        if (ch->level < wand->level ||
-            number_percent() >= wand_base + get_skill(ch, gsn_wands) * 4 / 5) {
-            act("Your efforts with $p produce only smoke and sparks.", ch, wand,
-                NULL, TO_CHAR, false);
-            act("$n's efforts with $p produce only smoke and sparks.", ch, wand,
-                NULL, TO_ROOM, false);
+        if (ch->level < wand->level || number_percent() >= wand_base + get_skill(ch, gsn_wands) * 4 / 5) {
+            act("Your efforts with $p produce only smoke and sparks.", ch, wand, NULL, TO_CHAR, false);
+            act("$n's efforts with $p produce only smoke and sparks.", ch, wand, NULL, TO_ROOM, false);
             check_improve(ch, gsn_wands, false, 2);
         } else {
             obj_cast_spell(wand->value[3], wand->value[0], ch, victim, obj);
@@ -5405,8 +5025,7 @@ void do_snatch(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (ch->clan && ch->in_room->clan) {
-        send_to_char("Snatching items from your clan mates is illegal.\n\r",
-                     ch);
+        send_to_char("Snatching items from your clan mates is illegal.\n\r", ch);
         return;
     }
     if (victim == ch) {
@@ -5444,15 +5063,13 @@ void do_snatch(CHAR_DATA *ch, char *argument) {
     sprintf(log_buf,
             "steal-bef:%s race %d cls %d lvl %d dex %d percent:%d victim %s "
             "lvl %d dex %d",
-            ch->name, ch->race, ch->class, ch->level,
-            get_curr_stat(ch, STAT_DEX), percent, victim->name, victim->level,
+            ch->name, ch->race, ch->class, ch->level, get_curr_stat(ch, STAT_DEX), percent, victim->name, victim->level,
             get_curr_stat(victim, STAT_DEX));
     log_info(log_buf);
     if (get_skill(ch, gsn_snatch) > 1) {
         percent += (IS_AWAKE(victim) ? 10 : -50);
         percent += (victim->level - ch->level) * 15;
-        percent +=
-            (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
+        percent += (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
         if (IS_SET(victim->vuln_flags, VULN_DISTRACTION))
             percent -= ch->level / 2;
         if (!IS_NPC(ch) && ch->pcdata->old_class != class_lookup("thief"))
@@ -5466,28 +5083,24 @@ void do_snatch(CHAR_DATA *ch, char *argument) {
         percent = 110;
     }
 
-    sprintf(log_buf, "snatch-aft:%s skill %d percent:%d victim %s ", ch->name,
-            (get_skill(ch, gsn_snatch) * 9 / 10), percent, victim->name);
+    sprintf(log_buf, "snatch-aft:%s skill %d percent:%d victim %s ", ch->name, (get_skill(ch, gsn_snatch) * 9 / 10),
+            percent, victim->name);
     log_info(log_buf);
     if (((ch->level - 7 > victim->level) && !IS_NPC(victim) && !IS_NPC(ch)) ||
-        (!IS_NPC(ch) && percent > get_skill(ch, gsn_snatch) * 9 / 10) ||
-        (!IS_NPC(victim) && !is_clan(ch))) {
+        (!IS_NPC(ch) && percent > get_skill(ch, gsn_snatch) * 9 / 10) || (!IS_NPC(victim) && !is_clan(ch))) {
         /*
    * Failure.
    */
         send_to_char("{RDOH!!!{x\n\r", ch);
-        act("{Y$n tried to snatch your floater!{x\n\r", ch, NULL, victim,
-            TO_VICT, false);
-        act("{Y$n tried to snatch a floater from $N{x.\n\r", ch, NULL, victim,
-            TO_NOTVICT, false);
+        act("{Y$n tried to snatch your floater!{x\n\r", ch, NULL, victim, TO_VICT, false);
+        act("{Y$n tried to snatch a floater from $N{x.\n\r", ch, NULL, victim, TO_NOTVICT, false);
         if (IS_AWAKE(victim)) {
             switch (number_range(0, 5)) {
             case 0:
                 sprintf(buf, "%s is a lousy thief!", ch->name);
                 break;
             case 1:
-                sprintf(buf, "%s couldn't rob %s way out of a paper bag!",
-                        ch->name, (ch->sex == 2) ? "her" : "his");
+                sprintf(buf, "%s couldn't rob %s way out of a paper bag!", ch->name, (ch->sex == 2) ? "her" : "his");
                 break;
             case 2:
                 sprintf(buf, "%s tried to grope me!", ch->name);
@@ -5496,8 +5109,7 @@ void do_snatch(CHAR_DATA *ch, char *argument) {
                 sprintf(buf, "Keep your hands out of there, %s!", ch->name);
                 break;
             case 4:
-                sprintf(buf, "%s touched me in my special place! Help!",
-                        ch->name);
+                sprintf(buf, "%s touched me in my special place! Help!", ch->name);
                 break;
             case 5:
                 sprintf(buf, "Don't touch me there %s!", ch->name);
@@ -5513,18 +5125,14 @@ void do_snatch(CHAR_DATA *ch, char *argument) {
                 ch->pcdata->quit_time = 5;
                 sprintf(buf, "$N tried to snatch from %s.", victim->name);
                 wiznet(buf, ch, NULL, WIZ_FLAGS, 0, 0);
-                if (((IS_SET(ch->act, PLR_THIEF) ||
-                      IS_SET(ch->act, PLR_KILLER)) &&
-                     ch->level + 12 < victim->level) ||
+                if (((IS_SET(ch->act, PLR_THIEF) || IS_SET(ch->act, PLR_KILLER)) && ch->level + 12 < victim->level) ||
                     (ch->trumps == 0 && ch->level + 8 < victim->level) ||
                     (ch->trumps > 0 && ch->level + 10 < victim->level))
                     victim->pcdata->last_attacked_by = str_dup(ch->name);
-                if (!IS_SET(ch->act, PLR_THIEF) &&
-                    !IS_SET(victim->act, PLR_THIEF)) {
+                if (!IS_SET(ch->act, PLR_THIEF) && !IS_SET(victim->act, PLR_THIEF)) {
                     SET_BIT(ch->act, PLR_THIEF);
                     send_to_char("***{Y You are now a THIEF!!{x ***\n\r", ch);
-                    sprintf(buf, "%s got THIEF on %s in room %d", ch->name,
-                            victim->name, ch->in_room->vnum);
+                    sprintf(buf, "%s got THIEF on %s in room %d", ch->name, victim->name, ch->in_room->vnum);
                     log_info(buf);
                     save_char_obj(ch);
                 }
@@ -5621,8 +5229,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
     switch (obj->pIndexData->vnum) {
     case OBJ_VNUM_CUTTING_1:
         if (ch->level > 30) {
-            send_to_char("That tool is too weak for you to slice with.\n\r",
-                         ch);
+            send_to_char("That tool is too weak for you to slice with.\n\r", ch);
             return;
         }
         item_bonus = 0;
@@ -5630,8 +5237,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
         break;
     case OBJ_VNUM_CUTTING_2:
         if (ch->level > 40) {
-            send_to_char("That tool is too weak for you to slice with.\n\r",
-                         ch);
+            send_to_char("That tool is too weak for you to slice with.\n\r", ch);
             return;
         }
         item_bonus = 0;
@@ -5646,8 +5252,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (victim->fighting != NULL ||
-        victim->alert > 0) // && !IS_AFFECTED(victim,AFF_BLIND) )
+    if (victim->fighting != NULL || victim->alert > 0) // && !IS_AFFECTED(victim,AFF_BLIND) )
     {
         send_to_char("You cannot get close enough to them.\n\r", ch);
         return;
@@ -5666,8 +5271,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (obj->item_type != ITEM_CONTAINER ||
-        obj->pIndexData->vnum == OBJ_VNUM_DISC) {
+    if (obj->item_type != ITEM_CONTAINER || obj->pIndexData->vnum == OBJ_VNUM_DISC) {
         send_to_char("That's not a container.\n\r", ch);
         return;
     }
@@ -5708,12 +5312,8 @@ void do_slice(CHAR_DATA *ch, char *argument) {
     percent -= (IS_AWAKE(victim) ? 10 : -50);
     percent -= (victim->level - ch->level) * 20;
     percent -=
-        ((get_curr_stat(victim, STAT_INT) + get_curr_stat(victim, STAT_WIS)) /
-             2 -
-         get_curr_stat(ch, STAT_INT)) *
-        5;
-    percent -=
-        (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
+        ((get_curr_stat(victim, STAT_INT) + get_curr_stat(victim, STAT_WIS)) / 2 - get_curr_stat(ch, STAT_INT)) * 5;
+    percent -= (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
     /*percent -= (obj->level - ch->level);*/
     percent += item_bonus;
     if (IS_OBJ_STAT(obj, ITEM_BURN_PROOF))
@@ -5724,12 +5324,10 @@ void do_slice(CHAR_DATA *ch, char *argument) {
         percent += ch->level / 2;
 
     if (((ch->level - 7 > victim->level) && !IS_NPC(victim) && !IS_NPC(ch)) ||
-        (!IS_NPC(ch) && percent < number_percent()) ||
-        (!IS_NPC(victim) && !is_clan(ch))) {
+        (!IS_NPC(ch) && percent < number_percent()) || (!IS_NPC(victim) && !is_clan(ch))) {
         send_to_char("Doh!\n\r", ch);
         check_improve(ch, gsn_slice, false, 2);
-        if (!IS_SET(ch->act, PLR_THIEF) && !IS_SET(victim->act, PLR_THIEF) &&
-            !IS_NPC(victim)) {
+        if (!IS_SET(ch->act, PLR_THIEF) && !IS_SET(victim->act, PLR_THIEF) && !IS_NPC(victim)) {
             SET_BIT(ch->act, PLR_THIEF);
             send_to_char("*****You are now a THIEF*****\n\r", ch);
             save_char_obj(ch);
@@ -5747,8 +5345,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
         if (obj->contains) /* dump contents */
         {
             int chance = 100;
-            for (t_obj = obj->contains; t_obj != NULL;
-                 t_obj = t_obj->next_content) {
+            for (t_obj = obj->contains; t_obj != NULL; t_obj = t_obj->next_content) {
                 count++;
                 /*n_obj = t_obj->next_content;
            if (number_percent() < item_chance)//((ch->level)*3/2))
@@ -5761,8 +5358,7 @@ void do_slice(CHAR_DATA *ch, char *argument) {
                 count--;
                 if (number_percent() < chance) {
                     int to_drop = number_range(1, count);
-                    for (t_obj = obj->contains; t_obj != NULL;
-                         t_obj = t_obj->next_content) {
+                    for (t_obj = obj->contains; t_obj != NULL; t_obj = t_obj->next_content) {
                         to_drop--;
                         if (!to_drop) {
                             obj_from_obj(t_obj);
@@ -5835,8 +5431,7 @@ void do_bump(CHAR_DATA *ch, char *argument) {
         return;
 
     if (ch->move < (ch->level / 7)) {
-        send_to_char("You're too exhausted to bump into them properly.\n\r",
-                     ch);
+        send_to_char("You're too exhausted to bump into them properly.\n\r", ch);
         return;
     }
     ch->move -= apply_chi(ch, (ch->level / 7));
@@ -5871,37 +5466,29 @@ void do_bump(CHAR_DATA *ch, char *argument) {
         chance /= 2;
 
     if (number_percent() < chance) {
-        act("$n bumps into you, knocking you off balance.", ch, NULL, victim,
-            TO_VICT, false);
-        act("You bump into $N, and knock $M off balance.", ch, NULL, victim,
-            TO_CHAR, false);
-        act("$n bumps into $N and knocks $M off balance.", ch, NULL, victim,
-            TO_NOTVICT, false);
+        act("$n bumps into you, knocking you off balance.", ch, NULL, victim, TO_VICT, false);
+        act("You bump into $N, and knock $M off balance.", ch, NULL, victim, TO_CHAR, false);
+        act("$n bumps into $N and knocks $M off balance.", ch, NULL, victim, TO_NOTVICT, false);
         check_improve(ch, gsn_bump, true, 1);
         DAZE_STATE(victim, PULSE_VIOLENCE);
     } else {
         act("$n bumps into you to knock you off balance, but you stagger $m "
             "instead.",
             ch, NULL, victim, TO_VICT, false);
-        act("You try to bump into $N but $e sends you staggering instead.", ch,
-            NULL, victim, TO_CHAR, false);
-        act("$n bumps into $N but can't knock $M off balance.", ch, NULL,
-            victim, TO_NOTVICT, false);
+        act("You try to bump into $N but $e sends you staggering instead.", ch, NULL, victim, TO_CHAR, false);
+        act("$n bumps into $N but can't knock $M off balance.", ch, NULL, victim, TO_NOTVICT, false);
         check_improve(ch, gsn_bump, false, 1);
         DAZE_STATE(ch, PULSE_VIOLENCE / 2);
     }
 
     if (stealing) {
         if (ch->move < (ch->level / 15)) {
-            send_to_char(
-                "You're too exhausted to steal after bumping into them.\n\r",
-                ch);
+            send_to_char("You're too exhausted to steal after bumping into them.\n\r", ch);
             return;
         }
         ch->move -= apply_chi(ch, (ch->level / 15));
         if (str_cmp(arg1, "merit")) {
-            send_to_char("You may not steal merit by bumping into someone.\n\r",
-                         ch);
+            send_to_char("You may not steal merit by bumping into someone.\n\r", ch);
             return;
         }
         steal(ch, arg1, victim);
@@ -5920,8 +5507,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         return;
     }
 
-    if (IS_NPC(victim) && victim->position == POS_FIGHTING &&
-        ch->fighting != victim) {
+    if (IS_NPC(victim) && victim->position == POS_FIGHTING && ch->fighting != victim) {
         send_to_char("You'd better not -- you might get hit.\n\r", ch);
         return;
     }
@@ -5950,8 +5536,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
     }
 
     if (victim->position == POS_FIGHTING &&
-        ch->fighting !=
-            victim) { /* The're moving around a lot and it's not a bump */
+        ch->fighting != victim) { /* The're moving around a lot and it's not a bump */
         if (number_percent() < get_curr_stat(victim, STAT_DEX) * 2) {
             act("While fighting, $N makes a sudden movement! You narrowly "
                 "avoid being caught.",
@@ -5964,45 +5549,36 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
    * Because those without the steal skill should NEVER succeed! -Rusty
    */
     if ((ch->level - 7 > victim->level) && !IS_NPC(victim) && !IS_NPC(ch)) {
-        send_to_char("They are too weak for you, pick on someone else.\n\r",
-                     ch);
+        send_to_char("They are too weak for you, pick on someone else.\n\r", ch);
         return;
     }
     sprintf(log_buf,
             "steal-bef:%s race %d cls %d lvl %d dex %d percent:%d victim %s "
             "lvl %d dex %d",
-            ch->name, ch->race, ch->class, ch->level,
-            get_curr_stat(ch, STAT_DEX), percent, victim->name, victim->level,
+            ch->name, ch->race, ch->class, ch->level, get_curr_stat(ch, STAT_DEX), percent, victim->name, victim->level,
             get_curr_stat(victim, STAT_DEX));
     log_info(log_buf);
     if (get_skill(ch, gsn_steal) > 1) {
-        if (IS_AWAKE(
-                victim)) { /* Check how many other people are in the room and seen by the victim */
+        if (IS_AWAKE(victim)) { /* Check how many other people are in the room and seen by the victim */
             if (IS_NPC(victim)) /* NPCs don't care how many people are around */
                 percent += 20;
             else {
                 int count = 0;
                 CHAR_DATA *in_room = ch->in_room->people;
                 for (; in_room; in_room = in_room->next_in_room) {
-                    if (in_room != ch && in_room != victim &&
-                        !IS_NPC(in_room) && can_see(victim, in_room, false))
+                    if (in_room != ch && in_room != victim && !IS_NPC(in_room) && can_see(victim, in_room, false))
                         count++;
                 }
                 if (!count) /* Blind offsets -30, so nets -15 */
                     percent += 15;
                 else
-                    percent -=
-                        count *
-                        5; /* The more people around, the more distracted the victim is */
+                    percent -= count * 5; /* The more people around, the more distracted the victim is */
             }
         } else
             percent -= 50;
         percent += (victim->level - ch->level) * 15;
-        percent +=
-            (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
-        percent += (get_curr_stat(victim, STAT_INT) +
-                    get_curr_stat(victim, STAT_WIS)) /
-                   2;
+        percent += (get_curr_stat(victim, STAT_DEX) - get_curr_stat(ch, STAT_DEX)) * 2;
+        percent += (get_curr_stat(victim, STAT_INT) + get_curr_stat(victim, STAT_WIS)) / 2;
         if (IS_SET(victim->vuln_flags, VULN_DISTRACTION))
             percent -= ch->level / 2; /* Negates alert AND provides bonus */
         else if (victim->alert)
@@ -6030,8 +5606,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         if (IS_AFFECTED(ch, AFF_INVISIBLE))
             percent -= 5; /* Small bonus */
         if (IS_AFFECTED(victim, AFF_BLIND))
-            percent -=
-                30; /* Blinded victims are easier to steal from - must offset not seeing anyone else, too*/
+            percent -= 30; /* Blinded victims are easier to steal from - must offset not seeing anyone else, too*/
         percent -= victim->daze;
         if (str_cmp(arg1, "merit")) {
             merit_steal = true;
@@ -6042,27 +5617,23 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         percent = 110;
     }
 
-    sprintf(log_buf, "steal-aft:%s skill %d percent:%d victim %s ", ch->name,
-            (get_skill(ch, gsn_steal) * 9 / 10), percent, victim->name);
+    sprintf(log_buf, "steal-aft:%s skill %d percent:%d victim %s ", ch->name, (get_skill(ch, gsn_steal) * 9 / 10),
+            percent, victim->name);
     log_info(log_buf);
-    if ((!IS_NPC(ch) && percent > get_skill(ch, gsn_steal) * 9 / 10) ||
-        (!IS_NPC(victim) && !is_clan(ch))) {
+    if ((!IS_NPC(ch) && percent > get_skill(ch, gsn_steal) * 9 / 10) || (!IS_NPC(victim) && !is_clan(ch))) {
         /*
  * Failure.
  */
         send_to_char("Oops.\n\r", ch);
-        act("$n tried to steal from you.\n\r", ch, NULL, victim, TO_VICT,
-            false);
-        act("$n tried to steal from $N.\n\r", ch, NULL, victim, TO_NOTVICT,
-            false);
+        act("$n tried to steal from you.\n\r", ch, NULL, victim, TO_VICT, false);
+        act("$n tried to steal from $N.\n\r", ch, NULL, victim, TO_NOTVICT, false);
         if (IS_AWAKE(victim)) {
             switch (number_range(0, 5)) {
             case 0:
                 sprintf(buf, "%s is a lousy thief!", ch->name);
                 break;
             case 1:
-                sprintf(buf, "%s couldn't rob %s way out of a paper bag!",
-                        ch->name, (ch->sex == 2) ? "her" : "his");
+                sprintf(buf, "%s couldn't rob %s way out of a paper bag!", ch->name, (ch->sex == 2) ? "her" : "his");
                 break;
             case 2:
                 sprintf(buf, "%s tried to grope me!", ch->name);
@@ -6071,8 +5642,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
                 sprintf(buf, "Keep your hands out of there, %s!", ch->name);
                 break;
             case 4:
-                sprintf(buf, "%s touched me in my special place! Help!",
-                        ch->name);
+                sprintf(buf, "%s touched me in my special place! Help!", ch->name);
                 break;
             case 5:
                 sprintf(buf, "Don't touch me there %s!", ch->name);
@@ -6090,19 +5660,15 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
                 sprintf(buf, "$N tried to steal from %s.", victim->name);
                 wiznet(buf, ch, NULL, WIZ_FLAGS, 0, 0);
 
-                if (((IS_SET(ch->act, PLR_THIEF) ||
-                      IS_SET(ch->act, PLR_KILLER)) &&
-                     ch->level + 12 < victim->level) ||
+                if (((IS_SET(ch->act, PLR_THIEF) || IS_SET(ch->act, PLR_KILLER)) && ch->level + 12 < victim->level) ||
                     (ch->trumps == 0 && ch->level + 8 < victim->level) ||
                     (ch->trumps > 0 && ch->level + 10 < victim->level))
                     victim->pcdata->last_attacked_by = str_dup(ch->name);
 
-                if ((!IS_SET(ch->act, PLR_THIEF) &&
-                     !IS_SET(victim->act, PLR_THIEF))) {
+                if ((!IS_SET(ch->act, PLR_THIEF) && !IS_SET(victim->act, PLR_THIEF))) {
                     SET_BIT(ch->act, PLR_THIEF);
                     send_to_char("*** You are now a THIEF!! ***\n\r", ch);
-                    sprintf(buf, "%s got THIEF on %s in room %d", ch->name,
-                            victim->name, ch->in_room->vnum);
+                    sprintf(buf, "%s got THIEF on %s in room %d", ch->name, victim->name, ch->in_room->vnum);
                     log_info(buf);
                     save_char_obj(ch);
                 }
@@ -6117,29 +5683,24 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         int min_percent, max_percent, bonus_percent;
         MERIT_TRACKER *mtrack;
         int tally = 0;
-        if (IS_NPC(victim) || IS_NPC(ch) || !victim->pcdata->clan_info ||
-            !ch->pcdata->clan_info)
-            return; /* Shouldn't have gotten here */
-        amount = UMAX(100, (ch->level - 1) * (ch->level - 1) *
-                               4); /* Turn in amount */
+        if (IS_NPC(victim) || IS_NPC(ch) || !victim->pcdata->clan_info || !ch->pcdata->clan_info)
+            return;                                                /* Shouldn't have gotten here */
+        amount = UMAX(100, (ch->level - 1) * (ch->level - 1) * 4); /* Turn in amount */
         /* Variable in case of future changes to it (From balance or from a clan skill) */
         limit_percent = 1500;
         min_percent = 500;
         max_percent = 800;
         bonus_percent = 200;
-        impress_percent = 900; /* The point where you get the impress message */
+        impress_percent = 900;                  /* The point where you get the impress message */
         limit = amount * limit_percent / 10000; /* Max of 15% */
-        amount =
-            amount * number_range(min_percent, max_percent) /
-            10000; /* 5-8% of turn in stolen per shot, big range for more variety */
+        amount = amount * number_range(min_percent, max_percent) /
+                 10000; /* 5-8% of turn in stolen per shot, big range for more variety */
         if (number_percent() <
-            get_curr_stat(ch, STAT_INT) *
-                2) { /* At 25 int this drives the average up to 5-10% range */
+            get_curr_stat(ch, STAT_INT) * 2) {       /* At 25 int this drives the average up to 5-10% range */
             amount += limit * bonus_percent / 10000; /* 2% more */
         }
         /* Delay merit stolen first */
-        while (victim->pcdata->clan_info
-                   ->delay_merit) { /* Oldest should be first */
+        while (victim->pcdata->clan_info->delay_merit) { /* Oldest should be first */
             mtrack = victim->pcdata->clan_info->delay_merit;
             if (mtrack->amount + tally > amount) {
                 mtrack->amount -= (amount - tally);
@@ -6154,15 +5715,10 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
                 break;
         }
         if (tally < amount) { /* Check if they have any "live" merit to steal */
-            if (victim->pcdata->clan_info->merit &&
-                victim->pcdata->clan_info->lost_merit < limit) {
-                int cur_limit =
-                    limit -
-                    victim->pcdata->clan_info->lost_merit; /* Max possible */
+            if (victim->pcdata->clan_info->merit && victim->pcdata->clan_info->lost_merit < limit) {
+                int cur_limit = limit - victim->pcdata->clan_info->lost_merit; /* Max possible */
                 if (victim->pcdata->clan_info->merit < cur_limit)
-                    cur_limit =
-                        victim->pcdata->clan_info
-                            ->merit; /* They don't have enough to hit their limit */
+                    cur_limit = victim->pcdata->clan_info->merit; /* They don't have enough to hit their limit */
                 if (cur_limit + tally > amount) {
                     victim->pcdata->clan_info->merit -= (amount - tally);
                     victim->pcdata->clan_info->lost_merit += (amount - tally);
@@ -6181,8 +5737,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
                     "from %s.\n\r",
                     tally, victim->name);
         else if (tally)
-            sprintf(buf, "You have stolen %d merit from %s!\n\r", tally,
-                    victim->name);
+            sprintf(buf, "You have stolen %d merit from %s!\n\r", tally, victim->name);
         else
             sprintf(buf,
                     "You successfully tried to steal merit, but %s had none "
@@ -6200,8 +5755,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         return;
     }
 
-    if (str_cmp(arg1, "coin") || str_cmp(arg1, "coins") ||
-        str_cmp(arg1, "gold") || str_cmp(arg1, "silver")) {
+    if (str_cmp(arg1, "coin") || str_cmp(arg1, "coins") || str_cmp(arg1, "gold") || str_cmp(arg1, "silver")) {
         int gold, silver;
 
         gold = victim->gold * number_range(1, ch->level) / MAX_LEVEL;
@@ -6220,13 +5774,11 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         else if (gold <= 0)
             sprintf(buf, "Bingo!  You got %d silver coins.\n\r", silver);
         else
-            sprintf(buf, "Bingo!  You got %d silver and %d gold coins.\n\r",
-                    silver, gold);
+            sprintf(buf, "Bingo!  You got %d silver and %d gold coins.\n\r", silver, gold);
 
         send_to_char(buf, ch);
         if (!IS_NPC(victim)) {
-            sprintf(buf, "$N stole %d gold and %d silver from %s.", gold,
-                    silver, victim->name);
+            sprintf(buf, "$N stole %d gold and %d silver from %s.", gold, silver, victim->name);
             wiznet(buf, ch, NULL, WIZ_FLAGS, 0, 0);
             ch->pcdata->steal_data[PC_STOLEN_GOLD] += gold;
             ch->pcdata->steal_data[PC_STOLEN_GOLD] += silver / 100;
@@ -6240,9 +5792,7 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
         return;
     }
 
-    if (!can_drop_obj(victim, obj) ||
-        IS_SET(obj->extra_flags, ITEM_INVENTORY) ||
-        (obj->level - 2) > ch->level) {
+    if (!can_drop_obj(victim, obj) || IS_SET(obj->extra_flags, ITEM_INVENTORY) || (obj->level - 2) > ch->level) {
         send_to_char("You can't pry it away.\n\r", ch);
         return;
     }
@@ -6290,8 +5840,7 @@ void do_steal(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->fighting != NULL)
-        victim =
-            ch->fighting; /* Bump safety override in case of two people with same name start */
+        victim = ch->fighting; /* Bump safety override in case of two people with same name start */
     else {
         if ((victim = get_char_room(ch, arg2)) == NULL) {
             send_to_char("They aren't here.\n\r", ch);
@@ -6320,9 +5869,7 @@ void do_steal(CHAR_DATA *ch, char *argument) {
     }
     ch->move -= apply_chi(ch, (ch->level / 15));
 
-    if (str_cmp(
-            arg1,
-            "merit")) { /* Special case, send them into the merit steal pulse check */
+    if (str_cmp(arg1, "merit")) { /* Special case, send them into the merit steal pulse check */
         if (IS_NPC(victim)) {
             send_to_char("NPCs don't have merit for you to steal.\n\r", ch);
             return;
@@ -6332,14 +5879,12 @@ void do_steal(CHAR_DATA *ch, char *argument) {
             return;
         }
         if (!ch->pcdata->clan_info) {
-            send_to_char(
-                "You can't steal merit yet, join a new clan first.\n\r", ch);
+            send_to_char("You can't steal merit yet, join a new clan first.\n\r", ch);
             return;
         }
         if (!victim->pcdata->clan_info) {
             char buf[256];
-            sprintf(buf, "%s is your target, %s is you.\n\r", victim->name,
-                    ch->name);
+            sprintf(buf, "%s is your target, %s is you.\n\r", victim->name, ch->name);
             send_to_char(buf, ch);
             send_to_char("They can't have merit for you to steal, they are in "
                          "an old clan.\n\r",
@@ -6432,8 +5977,7 @@ void obj_to_keeper(OBJ_DATA *obj, CHAR_DATA *ch) {
     for (t_obj = ch->carrying; t_obj != NULL; t_obj = t_obj_next) {
         t_obj_next = t_obj->next_content;
 
-        if (obj->pIndexData == t_obj->pIndexData &&
-            str_cmp(obj->short_descr, t_obj->short_descr)) {
+        if (obj->pIndexData == t_obj->pIndexData && str_cmp(obj->short_descr, t_obj->short_descr)) {
             /* if this is an unlimited item, destroy the new one */
             if (IS_OBJ_STAT(t_obj, ITEM_INVENTORY)) {
                 extract_obj(obj);
@@ -6469,14 +6013,12 @@ OBJ_DATA *get_obj_keeper(CHAR_DATA *ch, CHAR_DATA *keeper, char *argument) {
     number = number_argument(argument, arg);
     count = 0;
     for (obj = keeper->carrying; obj != NULL; obj = obj->next_content) {
-        if (obj->wear_loc == WEAR_NONE && can_see_obj(keeper, obj) &&
-            can_see_obj(ch, obj) && is_name(arg, obj->name)) {
+        if (obj->wear_loc == WEAR_NONE && can_see_obj(keeper, obj) && can_see_obj(ch, obj) && is_name(arg, obj->name)) {
             if (++count == number)
                 return obj;
 
             /* skip other objects of the same name */
-            while (obj->next_content != NULL &&
-                   obj->pIndexData == obj->next_content->pIndexData &&
+            while (obj->next_content != NULL && obj->pIndexData == obj->next_content->pIndexData &&
                    str_cmp(obj->short_descr, obj->next_content->short_descr))
                 obj = obj->next_content;
         }
@@ -6508,8 +6050,7 @@ int get_cost(CHAR_DATA *keeper, OBJ_DATA *obj, bool fBuy) {
 
         if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
             for (obj2 = keeper->carrying; obj2; obj2 = obj2->next_content) {
-                if (obj->pIndexData == obj2->pIndexData &&
-                    str_cmp(obj->short_descr, obj2->short_descr)) {
+                if (obj->pIndexData == obj2->pIndexData && str_cmp(obj->short_descr, obj2->short_descr)) {
                     if (IS_OBJ_STAT(obj2, ITEM_INVENTORY)) {
                         cost /= 2;
                     } else {
@@ -6522,8 +6063,7 @@ int get_cost(CHAR_DATA *keeper, OBJ_DATA *obj, bool fBuy) {
 
     if ((obj->item_type == ITEM_STAFF || obj->item_type == ITEM_WAND)) {
 
-        if (obj->pIndexData->vnum == 8147 || obj->pIndexData->vnum == 3141 ||
-            obj->pIndexData->vnum == 3128) {
+        if (obj->pIndexData->vnum == 8147 || obj->pIndexData->vnum == 3141 || obj->pIndexData->vnum == 3128) {
             cost = cost;
         } else {
 
@@ -6545,8 +6085,7 @@ void do_buy(CHAR_DATA *ch, char *argument) {
     int weight_change;
 
     if (is_affected(ch, skill_lookup("wraithform"))) {
-        send_to_char(
-            "You are pretty freaky looking, and scare the shopkeeper.\n\r", ch);
+        send_to_char("You are pretty freaky looking, and scare the shopkeeper.\n\r", ch);
         return;
     }
 
@@ -6555,8 +6094,7 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan &&
-        IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
+    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
         send_to_char("You have been forbidden to use the clan store.\n\r", ch);
         return;
     }
@@ -6602,15 +6140,13 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         cost = 10 * pet->level * pet->level;
 
         if ((ch->silver + 100 * ch->gold) < cost) {
-            sprintf(buf, "You can't afford it, you need %ld more silver.\n\r",
-                    cost - ch->silver - 100 * ch->gold);
+            sprintf(buf, "You can't afford it, you need %ld more silver.\n\r", cost - ch->silver - 100 * ch->gold);
             send_to_char(buf, ch);
             return;
         }
 
         if (ch->level < pet->level) {
-            send_to_char("You're not powerful enough to master this pet.\n\r",
-                         ch);
+            send_to_char("You're not powerful enough to master this pet.\n\r", ch);
             return;
         }
 
@@ -6620,9 +6156,7 @@ void do_buy(CHAR_DATA *ch, char *argument) {
             int orig = (int)cost;
             cost -= cost / 2 * roll / 100;
             //      sprintf(buf,"You haggle the price down to %d coins.\n\r",cost);
-            sprintf(buf,
-                    "You haggle the price down to %d coins from %d coins.\n\r",
-                    (int)cost, orig);
+            sprintf(buf, "You haggle the price down to %d coins from %d coins.\n\r", (int)cost, orig);
             send_to_char(buf, ch);
             check_improve(ch, gsn_haggle, true, 4);
         }
@@ -6646,8 +6180,7 @@ void do_buy(CHAR_DATA *ch, char *argument) {
   }
  */
 
-        sprintf(buf, "%sA neck tag says 'I belong to %s'.\n\r",
-                pet->description, ch->name);
+        sprintf(buf, "%sA neck tag says 'I belong to %s'.\n\r", pet->description, ch->name);
         str_free(pet->description);
         pet->description = str_dup(buf);
 
@@ -6692,24 +6225,19 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         if (IS_SET(ch->act, PLR_DWEEB))
             cost *= 2;
         if (cost <= 0 || !can_see_obj(ch, obj)) {
-            act("$n tells you 'I don't sell that -- try 'list''.", keeper, NULL,
-                ch, TO_VICT, false);
+            act("$n tells you 'I don't sell that -- try 'list''.", keeper, NULL, ch, TO_VICT, false);
             //      ch->reply = keeper;
             return;
         }
 
-        if (ch->pcdata && ch->pcdata->clan_info &&
-            ch->pcdata->clan_info->clan->default_clan == CLAN_OUTCAST) {
-            act("$n tells you 'I don't do business with Outcasts!'", keeper,
-                NULL, ch, TO_VICT, false);
+        if (ch->pcdata && ch->pcdata->clan_info && ch->pcdata->clan_info->clan->default_clan == CLAN_OUTCAST) {
+            act("$n tells you 'I don't do business with Outcasts!'", keeper, NULL, ch, TO_VICT, false);
             return;
         }
 
         if (!IS_OBJ_STAT(obj, ITEM_INVENTORY)) {
-            for (t_obj = obj->next_content; count < number && t_obj != NULL;
-                 t_obj = t_obj->next_content) {
-                if (t_obj->pIndexData == obj->pIndexData &&
-                    str_cmp(t_obj->short_descr, obj->short_descr))
+            for (t_obj = obj->next_content; count < number && t_obj != NULL; t_obj = t_obj->next_content) {
+                if (t_obj->pIndexData == obj->pIndexData && str_cmp(t_obj->short_descr, obj->short_descr))
                     count++;
                 else
                     break;
@@ -6740,24 +6268,21 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         }
 
         if (obj->level > ch->level + 2) {
-            sprintf(buf, "$n tells you 'You need %d more levels to buy $p.'",
-                    obj->level - 2 - ch->level);
+            sprintf(buf, "$n tells you 'You need %d more levels to buy $p.'", obj->level - 2 - ch->level);
             act(buf, keeper, obj, ch, TO_VICT, false);
             //      ch->reply = keeper;
             return;
         }
 
         if (ch->carry_number + number * get_obj_number(obj) > can_carry_n(ch)) {
-            if (number == 1 ||
-                ch->carry_number * get_obj_number(obj) > can_carry_n(ch))
+            if (number == 1 || ch->carry_number * get_obj_number(obj) > can_carry_n(ch))
                 sprintf(buf, "You can't carry that many items, even one more "
                              "is too many.\n\r");
             else
                 sprintf(buf,
                         "You can't carry that many items, you can only manage "
                         "%d of those.\n\r",
-                        (can_carry_n(ch) - ch->carry_number) /
-                            get_obj_number(obj));
+                        (can_carry_n(ch) - ch->carry_number) / get_obj_number(obj));
             send_to_char(buf, ch);
             return;
         }
@@ -6772,19 +6297,15 @@ void do_buy(CHAR_DATA *ch, char *argument) {
             weight_change = silver / 10 + gold * 2 / 5;
         }
 
-        if (get_carry_weight(ch) + number * get_obj_weight(obj) -
-                weight_change >
-            can_carry_w(ch)) {
-            if (number == 1 ||
-                get_carry_weight(ch) + get_obj_weight(obj) > can_carry_w(ch))
+        if (get_carry_weight(ch) + number * get_obj_weight(obj) - weight_change > can_carry_w(ch)) {
+            if (number == 1 || get_carry_weight(ch) + get_obj_weight(obj) > can_carry_w(ch))
                 sprintf(buf, "You can't carry that much weight, even one of "
                              "those is too much.\n\r");
             else
                 sprintf(buf,
                         "You can't carry that much weight, you can only manage "
                         "%ld of those.\n\r",
-                        (can_carry_w(ch) - get_carry_weight(ch)) /
-                            get_obj_weight(obj));
+                        (can_carry_w(ch) - get_carry_weight(ch)) / get_obj_weight(obj));
             send_to_char(buf, ch);
             return;
         }
@@ -6792,13 +6313,11 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         /* haggle */
         roll = number_range(30, 100);
         if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT) &&
-            ((roll - get_curr_stat(ch, STAT_SOC)) <
-             get_skill(ch, gsn_haggle))) {
+            ((roll - get_curr_stat(ch, STAT_SOC)) < get_skill(ch, gsn_haggle))) {
             int orig = (int)cost;
             cost -= obj->cost / 2 * roll / 100;
             //      act("You haggle with $N.",ch,NULL,keeper,TO_CHAR,false);
-            sprintf(buf, "You haggle with $N for a discount of %d silver.",
-                    orig - (int)cost);
+            sprintf(buf, "You haggle with $N for a discount of %d silver.", orig - (int)cost);
             act(buf, ch, NULL, keeper, TO_CHAR, false);
             check_improve(ch, gsn_haggle, true, 4);
         }
@@ -6806,8 +6325,7 @@ void do_buy(CHAR_DATA *ch, char *argument) {
         if (number > 1) {
             sprintf(buf, "$n buys $p[%d].", number);
             act(buf, ch, obj, NULL, TO_ROOM, false);
-            sprintf(buf, "You buy $p[%d] for %ld silver.", number,
-                    cost * number);
+            sprintf(buf, "You buy $p[%d] for %ld silver.", number, cost * number);
             act(buf, ch, obj, NULL, TO_CHAR, false);
         } else {
             act("$n buys $p.", ch, obj, NULL, TO_ROOM, false);
@@ -6842,13 +6360,11 @@ void do_list(CHAR_DATA *ch, char *argument) {
     char buf2[6 * MAX_STRING_LENGTH];
 
     if (is_affected(ch, skill_lookup("wraithform"))) {
-        send_to_char(
-            "You are pretty scary looking, the shopkeeper is scared.\n\r", ch);
+        send_to_char("You are pretty scary looking, the shopkeeper is scared.\n\r", ch);
         return;
     }
 
-    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan &&
-        IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
+    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
         send_to_char("You have been forbidden to use the clan store.\n\r", ch);
         return;
     }
@@ -6878,8 +6394,7 @@ void do_list(CHAR_DATA *ch, char *argument) {
                     found = true;
                     send_to_char("Pets for sale:\n\r", ch);
                 }
-                sprintf(buf, "[%2d] %8d - %s\n\r", pet->level,
-                        10 * pet->level * pet->level, pet->short_descr);
+                sprintf(buf, "[%2d] %8d - %s\n\r", pet->level, 10 * pet->level * pet->level, pet->short_descr);
                 strcat(buf2, buf);
             }
         }
@@ -6901,8 +6416,7 @@ void do_list(CHAR_DATA *ch, char *argument) {
         found = false;
         buf2[0] = '\0';
         for (obj = keeper->carrying; obj; obj = obj->next_content) {
-            if (obj->wear_loc == WEAR_NONE && can_see_obj(ch, obj) &&
-                (cost = get_cost(keeper, obj, true)) > 0 &&
+            if (obj->wear_loc == WEAR_NONE && can_see_obj(ch, obj) && (cost = get_cost(keeper, obj, true)) > 0 &&
                 (arg[0] == '\0' || is_name(arg, obj->name))) {
                 if (!found) {
                     found = true;
@@ -6910,20 +6424,16 @@ void do_list(CHAR_DATA *ch, char *argument) {
                 }
 
                 if (IS_OBJ_STAT(obj, ITEM_INVENTORY))
-                    sprintf(buf, "[%2d %5d -- ] %s\n\r", obj->level, cost,
-                            obj->short_descr);
+                    sprintf(buf, "[%2d %5d -- ] %s\n\r", obj->level, cost, obj->short_descr);
                 else {
                     count = 1;
 
-                    while (obj->next_content != NULL &&
-                           obj->pIndexData == obj->next_content->pIndexData &&
-                           str_cmp(obj->short_descr,
-                                   obj->next_content->short_descr)) {
+                    while (obj->next_content != NULL && obj->pIndexData == obj->next_content->pIndexData &&
+                           str_cmp(obj->short_descr, obj->next_content->short_descr)) {
                         obj = obj->next_content;
                         count++;
                     }
-                    sprintf(buf, "[%2d %5d %2d ] %s\n\r", obj->level, cost,
-                            count, obj->short_descr);
+                    sprintf(buf, "[%2d %5d %2d ] %s\n\r", obj->level, cost, count, obj->short_descr);
                 }
                 strcat(buf2, buf);
             }
@@ -6956,8 +6466,7 @@ void do_sell(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan &&
-        IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
+    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
         send_to_char("You have been forbidden to use the clan store.\n\r", ch);
         return;
     }
@@ -6966,8 +6475,7 @@ void do_sell(CHAR_DATA *ch, char *argument) {
         return;
 
     if ((obj = get_obj_carry(ch, arg)) == NULL) {
-        act("$n tells you 'You don't have that item'.", keeper, NULL, ch,
-            TO_VICT, false);
+        act("$n tells you 'You don't have that item'.", keeper, NULL, ch, TO_VICT, false);
         //  ch->reply = keeper;
         return;
     }
@@ -6978,8 +6486,7 @@ void do_sell(CHAR_DATA *ch, char *argument) {
     }
 
     if (!can_see_obj(keeper, obj)) {
-        act("$n doesn't see what you are offering.", keeper, NULL, ch, TO_VICT,
-            false);
+        act("$n doesn't see what you are offering.", keeper, NULL, ch, TO_VICT, false);
         return;
     }
 
@@ -6994,8 +6501,7 @@ void do_sell(CHAR_DATA *ch, char *argument) {
         else { /* Ding them for the repair cost as if it were fully broken (Whether it is or isn't) */
             cost -= obj->level * obj->level * 3;
             if (cost <= 0) {
-                act("$p is too damaged for $n to purchase from you.", keeper,
-                    obj, ch, TO_VICT, false);
+                act("$p is too damaged for $n to purchase from you.", keeper, obj, ch, TO_VICT, false);
                 return;
             }
         }
@@ -7004,43 +6510,37 @@ void do_sell(CHAR_DATA *ch, char *argument) {
     if (IS_SET(ch->act, PLR_DWEEB))
         cost /= 2;
     if (cost > (keeper->silver + 100 * keeper->gold)) {
-        act("$n tells you 'I'm afraid I don't have enough wealth to buy $p.",
-            keeper, obj, ch, TO_VICT, false);
+        act("$n tells you 'I'm afraid I don't have enough wealth to buy $p.", keeper, obj, ch, TO_VICT, false);
         return;
     }
 
     act("$n sells $p.", ch, obj, NULL, TO_ROOM, false);
     /* connive */
     roll = number_percent();
-    if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT) &&
-        roll < get_skill(ch, gsn_connive)) {
+    if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT) && roll < get_skill(ch, gsn_connive)) {
         int orig = (int)cost;
         //send_to_char("You are sooooooo smooth.\n\r",ch);
         cost += obj->cost / 4 * roll / 100;
         cost = UMIN(cost, 95 * get_cost(keeper, obj, true) / 100);
         cost = UMIN(cost, (keeper->silver + 100 * keeper->gold));
-        sprintf(buf,
-                "You are sooooooo smooth that $N is giving you %d more silver.",
-                (int)cost - orig);
+        sprintf(buf, "You are sooooooo smooth that $N is giving you %d more silver.", (int)cost - orig);
         act(buf, ch, NULL, keeper, TO_CHAR, false);
         check_improve(ch, gsn_connive, true, 4);
     }
     roll = number_range(30, 100);
     /* haggle*/
-    if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT) &&
-        (roll - get_curr_stat(ch, STAT_SOC) < get_skill(ch, gsn_haggle))) {
+    if (!IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT) && (roll - get_curr_stat(ch, STAT_SOC) < get_skill(ch, gsn_haggle))) {
         int orig = (int)cost;
         //        send_to_char("You haggle with the shopkeeper.\n\r",ch);
         cost += obj->cost / 2 * roll / 100;
         cost = UMIN(cost, 95 * get_cost(keeper, obj, true) / 100);
         cost = UMIN(cost, (keeper->silver + 100 * keeper->gold));
-        sprintf(buf, "You haggle with $N for an increase of %d silver.",
-                (int)cost - orig);
+        sprintf(buf, "You haggle with $N for an increase of %d silver.", (int)cost - orig);
         act(buf, ch, NULL, keeper, TO_CHAR, false);
         check_improve(ch, gsn_haggle, true, 4);
     }
-    sprintf(buf, "You sell $p for %ld silver and %ld gold piece%s.",
-            cost - (cost / 100) * 100, cost / 100, cost == 1 ? "" : "s");
+    sprintf(buf, "You sell $p for %ld silver and %ld gold piece%s.", cost - (cost / 100) * 100, cost / 100,
+            cost == 1 ? "" : "s");
     act(buf, ch, obj, NULL, TO_CHAR, false);
     ch->gold += cost / 100;
     ch->silver += cost - (cost / 100) * 100;
@@ -7085,8 +6585,7 @@ void do_value(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan &&
-        IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
+    if (!IS_NPC(ch) && ch->in_room->clan && ch->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_STORE)) {
         send_to_char("You have been forbidden to use the clan store.\n\r", ch);
         return;
     }
@@ -7095,15 +6594,13 @@ void do_value(CHAR_DATA *ch, char *argument) {
         return;
 
     if ((obj = get_obj_carry(ch, arg)) == NULL) {
-        act("$n tells you 'You don't have that item'.", keeper, NULL, ch,
-            TO_VICT, false);
+        act("$n tells you 'You don't have that item'.", keeper, NULL, ch, TO_VICT, false);
         //  ch->reply = keeper;
         return;
     }
 
     if (!can_see_obj(keeper, obj)) {
-        act("$n doesn't see what you are offering.", keeper, NULL, ch, TO_VICT,
-            false);
+        act("$n doesn't see what you are offering.", keeper, NULL, ch, TO_VICT, false);
         return;
     }
 
@@ -7123,16 +6620,14 @@ void do_value(CHAR_DATA *ch, char *argument) {
         else { /* Ding them for the repair cost as if it were fully broken (Whether it is or isn't) */
             cost -= obj->level * obj->level * 3;
             if (cost <= 0) {
-                act("$p is too damaged for $n to purchase from you.", keeper,
-                    obj, ch, TO_VICT, false);
+                act("$p is too damaged for $n to purchase from you.", keeper, obj, ch, TO_VICT, false);
                 return;
             }
         }
     }
 
-    sprintf(buf,
-            "$n tells you 'I'll give you %d silver and %d gold coins for $p'.",
-            cost - (cost / 100) * 100, cost / 100);
+    sprintf(buf, "$n tells you 'I'll give you %d silver and %d gold coins for $p'.", cost - (cost / 100) * 100,
+            cost / 100);
     act(buf, keeper, obj, ch, TO_VICT, false);
     //    ch->reply = keeper;
 
@@ -7157,8 +6652,7 @@ void do_assemble(CHAR_DATA *ch, char *argument) {
     }
 
     if (piece->item_type != ITEM_PART) {
-        act("$p is not part of a greater item.", ch, piece, NULL, TO_CHAR,
-            false);
+        act("$p is not part of a greater item.", ch, piece, NULL, TO_CHAR, false);
         return;
     }
 
@@ -7178,8 +6672,7 @@ void do_assemble(CHAR_DATA *ch, char *argument) {
     // now start checking to see if they have the items necessary
     for (i = 1; i <= count; i++)
         for (obj = ch->carrying; obj != NULL; obj = obj->next_content)
-            if (obj->pIndexData->vnum == piece->value[i] &&
-                obj->item_type == ITEM_PART)
+            if (obj->pIndexData->vnum == piece->value[i] && obj->item_type == ITEM_PART)
                 check_count++;
 
     //now we know if they have all the items if the count and check_count match
@@ -7187,8 +6680,7 @@ void do_assemble(CHAR_DATA *ch, char *argument) {
         whole = create_object(get_obj_index(piece->value[0]), 0, false);
         send_to_char("A blinding light engulfs you!\n\r", ch);
         act("You have created $p!", ch, whole, NULL, TO_CHAR, false);
-        act("$N creates $p in a blaze of magical light!", ch, whole, NULL,
-            TO_ROOM, false);
+        act("$N creates $p in a blaze of magical light!", ch, whole, NULL, TO_ROOM, false);
         obj_to_char(whole, ch);
 
         // now remove all the parts
@@ -7221,25 +6713,19 @@ void do_get_voucher(CHAR_DATA *ch, CHAR_DATA *argument) {
             brick_count++;
         }
     }
-    if ((ch->pcdata->rank < 4 && ch->clan == nonclan_lookup("zealot")) &&
-        !IS_IMMORTAL(ch)) {
+    if ((ch->pcdata->rank < 4 && ch->clan == nonclan_lookup("zealot")) && !IS_IMMORTAL(ch)) {
         if (brick_count >= 5) {
-            send_to_char(
-                "The Almighty bestows a vial of his Holy Oil upon you.\n\r",
-                ch);
-            act("$n is surrouned by a beautiful {Wwhite light.", ch, NULL, NULL,
-                TO_ROOM, false);
+            send_to_char("The Almighty bestows a vial of his Holy Oil upon you.\n\r", ch);
+            act("$n is surrouned by a beautiful {Wwhite light.", ch, NULL, NULL, TO_ROOM, false);
             for (obj = ch->carrying; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
 
-                if (obj->pIndexData->vnum == OBJ_VNUM_PLAT_BRICK &&
-                    taken_bricks < 5) {
+                if (obj->pIndexData->vnum == OBJ_VNUM_PLAT_BRICK && taken_bricks < 5) {
                     extract_obj(obj);
                     taken_bricks++;
                 }
             }
-            obj_to_char(
-                create_object(get_obj_index(OBJ_VNUM_HOLY_OIL), 0, false), ch);
+            obj_to_char(create_object(get_obj_index(OBJ_VNUM_HOLY_OIL), 0, false), ch);
         } else {
             send_to_char("You do not have enough beautiful platinum bricks.  "
                          "You must have a sacrifice of at least five. \n\r",
@@ -7270,8 +6756,7 @@ void do_forge(CHAR_DATA *ch, char *argument) {
     }
 
     if (forge->item_type != ITEM_FORGE) {
-        send_to_char("That item is not capable of transmuting objects.\n\r",
-                     ch);
+        send_to_char("That item is not capable of transmuting objects.\n\r", ch);
         return;
     }
 
@@ -7322,8 +6807,7 @@ void do_forge(CHAR_DATA *ch, char *argument) {
            match is false, tell the player, and return */
 
     if (!match) {
-        send_to_char(
-            "The forge does not have all the required ingredients.\n\r", ch);
+        send_to_char("The forge does not have all the required ingredients.\n\r", ch);
         return;
     } else {
         bool bFail = false;
@@ -7348,19 +6832,16 @@ void do_forge(CHAR_DATA *ch, char *argument) {
             send_to_char("You failed to create anything.\n\r", ch);
             return;
         }
-        complete =
-            (create_object(get_obj_index(recipe->vnum_complete), 0, false));
+        complete = (create_object(get_obj_index(recipe->vnum_complete), 0, false));
         if (complete == NULL) {
-            bug("ERROR in forge, completion object doesn't exit!  Vnum %d",
-                recipe->vnum_complete);
+            bug("ERROR in forge, completion object doesn't exit!  Vnum %d", recipe->vnum_complete);
             send_to_char("There is a game error with this recipe.\n\r", ch);
             return;
         }
 
         obj_to_obj(complete, forge);
         act("$p glows with a magical light!", ch, forge, NULL, TO_ROOM, false);
-        act("Your forging is successful.  $p glows with magical light!", ch,
-            forge, NULL, TO_CHAR, false);
+        act("Your forging is successful.  $p glows with magical light!", ch, forge, NULL, TO_CHAR, false);
     }
     return;
 }
@@ -7373,8 +6854,7 @@ void do_ritual(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
         return;
 
-    if (ch->pcdata->old_class != class_lookup("cleric") &&
-        ch->pcdata->old_class != class_lookup("elementalist")) {
+    if (ch->pcdata->old_class != class_lookup("cleric") && ch->pcdata->old_class != class_lookup("elementalist")) {
         send_to_char("You are not devoted enough.  Only oldclass clerics may "
                      "Ritual.\n\r",
                      ch);
@@ -7394,15 +6874,13 @@ void do_ritual(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if ((scroll = get_eq_char(ch, WEAR_HOLD)) == NULL ||
-        scroll->item_type != ITEM_SPELL_PAGE) {
+    if ((scroll = get_eq_char(ch, WEAR_HOLD)) == NULL || scroll->item_type != ITEM_SPELL_PAGE) {
         send_to_char("You must be holding a spell page.\n\r", ch);
         return;
     }
 
     if (scroll->value[3] < 1) {
-        send_to_char("This scroll has been worn out beyond readability.\n\r",
-                     ch);
+        send_to_char("This scroll has been worn out beyond readability.\n\r", ch);
         return;
     }
 
@@ -7446,25 +6924,19 @@ void do_ritual(CHAR_DATA *ch, char *argument) {
         ch->pcdata->learned[scroll->value[2]] = 1;
         scroll->value[3]--;
         scroll->cost = 0;
-        act("You have learned a new spell from $p!", ch, scroll, NULL, TO_CHAR,
-            false);
-        act("$n has learned a new spell from $p!", ch, scroll, NULL, TO_ROOM,
-            false);
+        act("You have learned a new spell from $p!", ch, scroll, NULL, TO_CHAR, false);
+        act("$n has learned a new spell from $p!", ch, scroll, NULL, TO_ROOM, false);
         gain_exp(ch, scroll->value[0] * 100);
     } else {
         scroll->value[3]--;
         scroll->cost = 0;
-        act("You attempt to learn from $p, but fail.", ch, scroll, NULL,
-            TO_CHAR, false);
-        act("$n attempts to learn from $p, but fails.", ch, scroll, NULL,
-            TO_ROOM, false);
+        act("You attempt to learn from $p, but fail.", ch, scroll, NULL, TO_CHAR, false);
+        act("$n attempts to learn from $p, but fails.", ch, scroll, NULL, TO_ROOM, false);
     }
 
     if (scroll->value[3] < 1) {
-        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_CHAR,
-            false);
-        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_ROOM,
-            false);
+        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_CHAR, false);
+        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_ROOM, false);
         extract_obj(scroll);
     }
 }
@@ -7497,15 +6969,13 @@ void do_copyspell(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if ((scroll = get_eq_char(ch, WEAR_HOLD)) == NULL ||
-        scroll->item_type != ITEM_SPELL_PAGE) {
+    if ((scroll = get_eq_char(ch, WEAR_HOLD)) == NULL || scroll->item_type != ITEM_SPELL_PAGE) {
         send_to_char("You must be holding a spell page.\n\r", ch);
         return;
     }
 
     if (scroll->value[3] < 1) {
-        send_to_char(
-            "This spell page has been worn out beyond readability.\n\r", ch);
+        send_to_char("This spell page has been worn out beyond readability.\n\r", ch);
         return;
     }
 
@@ -7553,25 +7023,19 @@ void do_copyspell(CHAR_DATA *ch, char *argument) {
         ch->pcdata->learned[scroll->value[2]] = 1;
         scroll->value[3]--;
         scroll->cost = 0;
-        act("You have learned a new spell from $p!", ch, scroll, NULL, TO_CHAR,
-            false);
-        act("$n has learned a new spell from $p!", ch, scroll, NULL, TO_ROOM,
-            false);
+        act("You have learned a new spell from $p!", ch, scroll, NULL, TO_CHAR, false);
+        act("$n has learned a new spell from $p!", ch, scroll, NULL, TO_ROOM, false);
         gain_exp(ch, scroll->value[0] * 100);
     } else {
         scroll->value[3]--;
         scroll->cost = 0;
-        act("You attempt to learn from $p, but fail.", ch, scroll, NULL,
-            TO_CHAR, false);
-        act("$n attempts to learn from $p, but fails.", ch, scroll, NULL,
-            TO_ROOM, false);
+        act("You attempt to learn from $p, but fail.", ch, scroll, NULL, TO_CHAR, false);
+        act("$n attempts to learn from $p, but fails.", ch, scroll, NULL, TO_ROOM, false);
     }
 
     if (scroll->value[3] < 1) {
-        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_CHAR,
-            false);
-        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_ROOM,
-            false);
+        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_CHAR, false);
+        act("$p wavers and then crumbles to ashes.", ch, scroll, NULL, TO_ROOM, false);
         extract_obj(scroll);
     }
 }
@@ -7631,8 +7095,7 @@ void do_newloot(CHAR_DATA *ch, char *argument) {
             /* 'get obj container' */
             obj = get_obj_list(ch, arg1, container->contains);
             if (obj == NULL) {
-                act("I see nothing like that in the $T.", ch, NULL, arg2,
-                    TO_CHAR, false);
+                act("I see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 return;
             }
             /*          if (  obj->item_type != ITEM_GEM
@@ -7671,11 +7134,9 @@ void do_newloot(CHAR_DATA *ch, char *argument) {
             found = false;
             for (obj = container->contains; obj != NULL; obj = obj_next) {
                 obj_next = obj->next_content;
-                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) &&
-                    can_see_obj(ch, obj)) {
+                if ((arg1[3] == '\0' || is_name(&arg1[4], obj->name)) && can_see_obj(ch, obj)) {
                     found = true;
-                    if ((container->pIndexData->vnum == OBJ_VNUM_PIT &&
-                         !IS_IMMORTAL(ch)) ||
+                    if ((container->pIndexData->vnum == OBJ_VNUM_PIT && !IS_IMMORTAL(ch)) ||
                         (!can_loot(ch, container, false) && !IS_IMMORTAL(ch))) {
                         send_to_char("Don't be so greedy!\n\r", ch);
                         return;
@@ -7685,11 +7146,9 @@ void do_newloot(CHAR_DATA *ch, char *argument) {
             }
             if (!found) {
                 if (arg1[3] == '\0')
-                    act("I see nothing in the $T.", ch, NULL, arg2, TO_CHAR,
-                        false);
+                    act("I see nothing in the $T.", ch, NULL, arg2, TO_CHAR, false);
                 else
-                    act("I see nothing like that in the $T.", ch, NULL, arg2,
-                        TO_CHAR, false);
+                    act("I see nothing like that in the $T.", ch, NULL, arg2, TO_CHAR, false);
             }
         }
     }
@@ -7729,8 +7188,7 @@ void do_sharpen(CHAR_DATA *ch, char *argument) { //start of do sharpen
         return;
     }
 
-    if (obj->link_name && ch->pcdata &&
-        !IS_SET(ch->pcdata->new_opt_flags, OPT_NOSAFELINK)) {
+    if (obj->link_name && ch->pcdata && !IS_SET(ch->pcdata->new_opt_flags, OPT_NOSAFELINK)) {
         send_to_char("Turn off safelink if you want to risk destroying your "
                      "linked weapon.\n\r",
                      ch);
@@ -7739,9 +7197,7 @@ void do_sharpen(CHAR_DATA *ch, char *argument) { //start of do sharpen
 
     stone = get_eq_char(ch, WEAR_HOLD);
     if (stone == NULL || stone->item_type != ITEM_WARP_STONE) {
-        send_to_char(
-            "You lack the proper type of stone to sharpen this weapon.\n\r",
-            ch);
+        send_to_char("You lack the proper type of stone to sharpen this weapon.\n\r", ch);
         return;
     }
 
@@ -7773,8 +7229,7 @@ void do_sharpen(CHAR_DATA *ch, char *argument) { //start of do sharpen
 
     if (stone != NULL && stone->item_type == ITEM_WARP_STONE) {
         act("You draw upon the power of $p.", ch, stone, NULL, TO_CHAR, false);
-        act("It flares brightly and vanishes!", ch, stone, NULL, TO_CHAR,
-            false);
+        act("It flares brightly and vanishes!", ch, stone, NULL, TO_CHAR, false);
         extract_obj(stone);
     }
     if (get_skill(ch, gsn_sharpen) * 9 / 10 > number_percent()) {
@@ -7784,9 +7239,7 @@ void do_sharpen(CHAR_DATA *ch, char *argument) { //start of do sharpen
         af.where = TO_WEAPON;
         af.type = gsn_sharpen;
         af.level = ch->level;
-        if ((number_percent() <
-             get_skill(ch, gsn_sharpen) / 10 + ch->level / 10) &&
-            ch->level >= 40) {
+        if ((number_percent() < get_skill(ch, gsn_sharpen) / 10 + ch->level / 10) && ch->level >= 40) {
             send_to_char("{YWHOA!{x Now {RTHAT'S{x a fine edge!!!\n\r", ch);
             af.duration = -1;
         } else {
@@ -7806,10 +7259,8 @@ void do_sharpen(CHAR_DATA *ch, char *argument) { //start of do sharpen
         if (number_percent() > ch->level + (get_skill(ch, gsn_sharpen) / 3)) {
             if (number_percent() < number_range(1, ch->level / 5)) {
                 SET_BIT(obj->value[4], WEAPON_VORPAL);
-                act("ACK!  What's happened to $p ??? ", ch, obj, NULL, TO_ROOM,
-                    false);
-                act("ACK!  What's happened to $p ??? ", ch, obj, NULL, TO_CHAR,
-                    false);
+                act("ACK!  What's happened to $p ??? ", ch, obj, NULL, TO_ROOM, false);
+                act("ACK!  What's happened to $p ??? ", ch, obj, NULL, TO_CHAR, false);
             } else {
                 act("Whoops! There's a horrible sound as $p shatters into many "
                     "many pieces!",

@@ -21,18 +21,15 @@ static int combat_iteration_case(bool actor_dies) {
     if (pid < 0)
         return -1;
     if (pid == 0) {
-        if (!freopen("/dev/null", "w", stdout) ||
-            !freopen("/dev/null", "w", stderr))
+        if (!freopen("/dev/null", "w", stdout) || !freopen("/dev/null", "w", stderr))
             _exit(3);
         alarm(5);
         srandom(1);
         ROOM_INDEX_DATA room = {0};
         AREA_DATA area = {0};
-        MOB_INDEX_DATA actor_index = {0}, target_index = {0},
-                       marker_index = {0};
+        MOB_INDEX_DATA actor_index = {0}, target_index = {0}, marker_index = {0};
         OBJ_INDEX_DATA weapon_index = {0};
-        CHAR_DATA *actor = new_char(), *target = new_char(),
-                  *marker = new_char();
+        CHAR_DATA *actor = new_char(), *target = new_char(), *marker = new_char();
         OBJ_DATA *weapon = new_obj();
         room.name = "test room";
         room.area = &area;
@@ -109,16 +106,14 @@ void test_combat_continues_after_actor_dies(void) {
 
 void test_combat_continues_after_next_character_dies(void) {
     int result = combat_iteration_case(false);
-    ok(result == 0,
-       "combat continues after the next character dies (result %d)", result);
+    ok(result == 0, "combat continues after the next character dies (result %d)", result);
 }
 
 /* These are internal combat functions exercised through their real effects. */
 void check_assist(CHAR_DATA *ch, CHAR_DATA *victim);
 void mob_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt);
 
-static void init_combat_mob(CHAR_DATA *mob, MOB_INDEX_DATA *index,
-                            ROOM_INDEX_DATA *room) {
+static void init_combat_mob(CHAR_DATA *mob, MOB_INDEX_DATA *index, ROOM_INDEX_DATA *room) {
     mob->pIndexData = index;
     mob->act = ACT_IS_NPC;
     mob->in_room = room;
@@ -140,18 +135,15 @@ static int room_traversal_case(bool area_attack) {
         return -1;
     }
     if (pid == 0) {
-        if (!freopen("/dev/null", "w", stdout) ||
-            !freopen("/dev/null", "w", stderr)) {
+        if (!freopen("/dev/null", "w", stdout) || !freopen("/dev/null", "w", stderr)) {
             _exit(3);
         }
         alarm(5);
         srandom(1);
         AREA_DATA area = {0};
         ROOM_INDEX_DATA room = {0}, elsewhere = {0};
-        MOB_INDEX_DATA actor_index = {0}, target_index = {0}, other_index = {0},
-                       remote_index = {0};
-        CHAR_DATA *actor = new_char(), *target = new_char(),
-                  *other = new_char(), *remote = new_char();
+        MOB_INDEX_DATA actor_index = {0}, target_index = {0}, other_index = {0}, remote_index = {0};
+        CHAR_DATA *actor = new_char(), *target = new_char(), *other = new_char(), *remote = new_char();
         room.area = elsewhere.area = &area;
         room.name = "test room";
         elsewhere.name = "other room";
@@ -181,8 +173,7 @@ static int room_traversal_case(bool area_attack) {
             actor->off_flags = OFF_AREA_ATTACK;
             other->fighting = actor;
             other->position = POS_FIGHTING;
-            for (int attempt = 0; attempt < 50 && other->hit == 30000;
-                 attempt++) {
+            for (int attempt = 0; attempt < 50 && other->hit == 30000; attempt++) {
                 mob_hit(actor, target, TYPE_UNDEFINED);
             }
             _exit(other->hit < 30000 ? 0 : 1);
@@ -204,14 +195,12 @@ static int room_traversal_case(bool area_attack) {
 
 static void test_assist_selects_local_group_target(void) {
     int result = room_traversal_case(false);
-    ok(result == 0, "assisting mobs select targets from their room (result %d)",
-       result);
+    ok(result == 0, "assisting mobs select targets from their room (result %d)", result);
 }
 
 static void test_area_attack_hits_local_combatant(void) {
     int result = room_traversal_case(true);
-    ok(result == 0,
-       "area attacks reach other combatants in the room (result %d)", result);
+    ok(result == 0, "area attacks reach other combatants in the room (result %d)", result);
 }
 
 void run_fight_tests(void) {

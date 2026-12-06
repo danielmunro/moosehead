@@ -101,10 +101,8 @@ void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
 void send_to_char(const char *txt, CHAR_DATA *ch);
 void send_to_room(const char *txt, ROOM_INDEX_DATA *room);
 void page_to_char(const char *txt, CHAR_DATA *ch);
-void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2,
-         int type, bool ooc);
-void act_new(const char *format, CHAR_DATA *ch, const void *arg1,
-             const void *arg2, int type, int min_pos, bool ooc);
+void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, bool ooc);
+void act_new(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, int min_pos, bool ooc);
 
 #define PAGELEN 22
 #define PNET_ON (A)

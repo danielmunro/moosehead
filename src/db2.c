@@ -204,15 +204,13 @@ void load_mobiles(FILE *fp) {
         pMobIndex->spec_words[1] = fread_string(fp);
         pMobIndex->spec_words[2] = fread_string(fp);
 
-        pMobIndex->act =
-            fread_flag(fp) | ACT_IS_NPC | race_table[pMobIndex->race].act;
+        pMobIndex->act = fread_flag(fp) | ACT_IS_NPC | race_table[pMobIndex->race].act;
 
         /* Speial handling, no trans areas */
         if (IS_SET(pMobIndex->act, ACT_NOTRANS))
             pMobIndex->area->no_transport = true;
 
-        pMobIndex->affected_by =
-            fread_flag(fp) | race_table[pMobIndex->race].aff;
+        pMobIndex->affected_by = fread_flag(fp) | race_table[pMobIndex->race].aff;
         pMobIndex->pShop = NULL;
         pMobIndex->alignment = fread_number(fp);
         pMobIndex->group = fread_number(fp);
@@ -252,8 +250,7 @@ void load_mobiles(FILE *fp) {
         pMobIndex->off_flags = fread_flag(fp) | race_table[pMobIndex->race].off;
         pMobIndex->imm_flags = fread_flag(fp) | race_table[pMobIndex->race].imm;
         pMobIndex->res_flags = fread_flag(fp) | race_table[pMobIndex->race].res;
-        pMobIndex->vuln_flags =
-            fread_flag(fp) | race_table[pMobIndex->race].vuln;
+        pMobIndex->vuln_flags = fread_flag(fp) | race_table[pMobIndex->race].vuln;
 
         /* vital statistics */
         pMobIndex->start_pos = position_lookup(fread_word(fp));

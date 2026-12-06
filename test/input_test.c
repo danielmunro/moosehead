@@ -7,14 +7,12 @@
 #include "../src/string_util.h"
 
 static void test_str_cmp_matches_case_insensitively(void) {
-    ok(str_cmp("HeLLo", "hEllO") && str_cmp("", "") &&
-           str_cmp("A\xC3\x89", "a\xC3\x89"),
+    ok(str_cmp("HeLLo", "hEllO") && str_cmp("", "") && str_cmp("A\xC3\x89", "a\xC3\x89"),
        "str_cmp matches equal strings regardless of ASCII case");
 }
 
 static void test_str_cmp_detects_differences(void) {
-    ok(!str_cmp("hello", "help") && !str_cmp("hello", "hell") &&
-           !str_cmp("", "x") && !str_cmp("x", "") &&
+    ok(!str_cmp("hello", "help") && !str_cmp("hello", "hell") && !str_cmp("", "x") && !str_cmp("x", "") &&
            !str_cmp("\xC3\x89", "\xC3\xA9"),
        "str_cmp detects different strings");
 }
@@ -45,13 +43,11 @@ static int str_cmp_null_case(int null_case) {
 }
 
 static void test_str_cmp_handles_null_first_argument(void) {
-    ok(str_cmp_null_case(0) == 0,
-       "str_cmp handles a null first argument and a long second argument");
+    ok(str_cmp_null_case(0) == 0, "str_cmp handles a null first argument and a long second argument");
 }
 
 static void test_str_cmp_handles_null_second_argument(void) {
-    ok(str_cmp_null_case(1) == 0,
-       "str_cmp handles a null second argument and a long first argument");
+    ok(str_cmp_null_case(1) == 0, "str_cmp handles a null second argument and a long first argument");
 }
 
 static void test_str_cmp_handles_two_null_arguments(void) {
@@ -59,14 +55,12 @@ static void test_str_cmp_handles_two_null_arguments(void) {
 }
 
 static void test_str_prefix_matches(void) {
-    ok(str_prefix("HeL", "hello") && str_prefix("", "hello") &&
-           str_prefix("hello", "HELLO") && str_prefix("", ""),
+    ok(str_prefix("HeL", "hello") && str_prefix("", "hello") && str_prefix("hello", "HELLO") && str_prefix("", ""),
        "str_prefix returns true for matching prefixes");
 }
 
 static void test_str_prefix_rejects_nonmatches(void) {
-    ok(!str_prefix("hellos", "hello") && !str_prefix("help", "hello") &&
-           !str_prefix("llo", "hello"),
+    ok(!str_prefix("hellos", "hello") && !str_prefix("help", "hello") && !str_prefix("llo", "hello"),
        "str_prefix returns false for nonmatching prefixes");
 }
 
@@ -77,20 +71,15 @@ static void test_str_prefix_rejects_null_arguments(void) {
         if (!freopen("/dev/null", "w", stderr)) {
             _exit(2);
         }
-        _exit(!str_prefix(NULL, "hello") && !str_prefix("hello", NULL) &&
-                      !str_prefix(NULL, NULL)
-                  ? 0
-                  : 1);
+        _exit(!str_prefix(NULL, "hello") && !str_prefix("hello", NULL) && !str_prefix(NULL, NULL) ? 0 : 1);
     }
     int status;
-    ok(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
-           WEXITSTATUS(status) == 0,
+    ok(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0,
        "str_prefix returns false for null arguments");
 }
 
 static void test_str_infix_matches(void) {
-    ok(str_infix("EL", "hello") && str_infix("", "hello") &&
-           str_infix("hello", "HELLO"),
+    ok(str_infix("EL", "hello") && str_infix("", "hello") && str_infix("hello", "HELLO"),
        "str_infix returns true for matching substrings");
 }
 
@@ -100,14 +89,12 @@ static void test_str_infix_rejects_nonmatches(void) {
 }
 
 static void test_str_suffix_matches(void) {
-    ok(str_suffix("LO", "hello") && str_suffix("", "hello") &&
-           str_suffix("hello", "HELLO") && str_suffix("", ""),
+    ok(str_suffix("LO", "hello") && str_suffix("", "hello") && str_suffix("hello", "HELLO") && str_suffix("", ""),
        "str_suffix returns true for matching suffixes");
 }
 
 static void test_str_suffix_rejects_nonmatches(void) {
-    ok(!str_suffix("hello!", "hello") && !str_suffix("help", "hello") &&
-           !str_suffix("hel", "hello"),
+    ok(!str_suffix("hello!", "hello") && !str_suffix("help", "hello") && !str_suffix("hel", "hello"),
        "str_suffix returns false for nonmatching suffixes");
 }
 
@@ -125,8 +112,7 @@ static void test_capitalize_truncates_long_input(void) {
     expected[0] = 'A';
     expected[sizeof(expected) - 1] = '\0';
 
-    ok(strcmp(capitalize(input), expected) == 0,
-       "capitalize safely truncates input to fit its buffer");
+    ok(strcmp(capitalize(input), expected) == 0, "capitalize safely truncates input to fit its buffer");
 }
 
 void test_str_to_lower_preserves_non_ascii_bytes() {

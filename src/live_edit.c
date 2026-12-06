@@ -46,8 +46,7 @@
 #include "string_util.h"
 
 /* local function */
-void modify_room_marker(CLAN_DATA *clan, ROOM_INDEX_DATA *room, int dir,
-                        bool place);
+void modify_room_marker(CLAN_DATA *clan, ROOM_INDEX_DATA *room, int dir, bool place);
 void load_plan_obj(PLAN_DATA *obj, bool strings);
 bool fread_plan_obj(FILE *fp, PLAN_DATA *obj);
 bool fread_plan_exit(FILE *fp, PLAN_DATA *first, CLAN_DATA *clan);
@@ -67,23 +66,16 @@ int get_price(int index, bool hedit) {
     return price_table[index].egg_cost;
 }
 
-#define PRICE_STR(index, type)                                                 \
-    get_price(index, type), type ? "points" : "shards"
+#define PRICE_STR(index, type) get_price(index, type), type ? "points" : "shards"
 //#define PRICE_STR(index, type)  index < 0 ? -2, "" : index >= PRICE_TOTAL ? -1, "" : type ? price_table[index].point_cost, "points" : price_table[index].egg_cost, "shards"
-#define GET_REGEN(start, bonus)                                                \
-    (start + bonus <= PRICE_R_REGEN_MID                                        \
-         ? 100 + (start + bonus) * 25                                          \
-         : 100 + PRICE_R_REGEN_MID * 25 + (start + bonus - 4) * 10)
+#define GET_REGEN(start, bonus)                                                                                        \
+    (start + bonus <= PRICE_R_REGEN_MID ? 100 + (start + bonus) * 25                                                   \
+                                        : 100 + PRICE_R_REGEN_MID * 25 + (start + bonus - 4) * 10)
 #define COST_STR(amount, type) amount, type ? "points" : "shards"
-#define GET_PRICE(index, type)                                                 \
-    (index < 0              ? -2                                               \
-     : index >= PRICE_TOTAL ? -1                                               \
-     : type                 ? price_table[index].point_cost                    \
-                            : price_table[index].egg_cost)
+#define GET_PRICE(index, type)                                                                                         \
+    (index < 0 ? -2 : index >= PRICE_TOTAL ? -1 : type ? price_table[index].point_cost : price_table[index].egg_cost)
 
-#define START_OBJ(ch, hedit)                                                   \
-    (hedit ? (ch)->pcdata->clan_info->clan->planned                            \
-           : (ch)->pcdata->clan_info->pers_plan)
+#define START_OBJ(ch, hedit) (hedit ? (ch)->pcdata->clan_info->clan->planned : (ch)->pcdata->clan_info->pers_plan)
 
 bool check_legal_hall(ROOM_INDEX_DATA *room) {
     RESET_DATA *pReset;
@@ -92,8 +84,7 @@ bool check_legal_hall(ROOM_INDEX_DATA *room) {
     if (!room || !room->area)
         return false;
     /* Check for resets */
-    for (pReset = room->area->reset_first; pReset != NULL;
-         pReset = pReset->next) {
+    for (pReset = room->area->reset_first; pReset != NULL; pReset = pReset->next) {
         if (get_room_index(pReset->arg3) == room)
             return false;
     }
@@ -131,11 +122,9 @@ bool check_legal_hall(ROOM_INDEX_DATA *room) {
     for (i = 0; i < 6; i++) {
         if (room->exit[i]) { /* Can't be right next to a noclan room */
             exitfound = true;
-            if (room->exit[i]->u1.to_room->vnum < 0 ||
-                IS_SET(room->exit[i]->u1.to_room->room_flags, ROOM_NOCLAN) ||
+            if (room->exit[i]->u1.to_room->vnum < 0 || IS_SET(room->exit[i]->u1.to_room->room_flags, ROOM_NOCLAN) ||
                 (!room->exit[i]->u1.to_room->exit[rev_dir[i]] ||
-                 room->exit[i]->u1.to_room->exit[rev_dir[i]]->u1.to_room !=
-                     room))
+                 room->exit[i]->u1.to_room->exit[rev_dir[i]]->u1.to_room != room))
                 return false; /* Clean exits only, can't lead into clan room */
         }
     }
@@ -166,29 +155,23 @@ void do_review(CHAR_DATA *ch, char *argument) {
    deleted */
         PLAN_DATA *to_rev;
         CLAN_DATA *rev_clan;
-        for (rev_clan = clan_first; rev_clan != NULL;
-             rev_clan = rev_clan->next) {
-            for (to_rev = rev_clan->planned; to_rev != NULL;
-                 to_rev = to_rev->next) {
+        for (rev_clan = clan_first; rev_clan != NULL; rev_clan = rev_clan->next) {
+            for (to_rev = rev_clan->planned; to_rev != NULL; to_rev = to_rev->next) {
                 if (IS_SET(to_rev->type, PLAN_PLANNED) &&
-                    !to_rev
-                         ->reviewed) { /* Show the imm the details, flag it reviewed */
+                    !to_rev->reviewed) { /* Show the imm the details, flag it reviewed */
                     char buf[256];
-                    sprintf(buf, "Label: %s\n\rName: %s\n\r", to_rev->label,
-                            to_rev->name);
+                    sprintf(buf, "Label: %s\n\rName: %s\n\r", to_rev->label, to_rev->name);
                     send_to_char(buf, ch);
                     switch (to_rev->type & PLAN_MASK_TYPE) {
                     case PLAN_ROOM:
                         send_to_char("Desc:\n\r", ch);
                         send_to_char(to_rev->desc, ch);
                         send_to_char("\n\r", ch);
-                        if (to_rev
-                                ->exits) { /* Only shows on placed objects, but you can stat a placed room */
+                        if (to_rev->exits) { /* Only shows on placed objects, but you can stat a placed room */
                             int i;
                             for (i = 0; i < 6; i++) {
                                 if (to_rev->exits[i].outside) {
-                                    sprintf(buf, "Exits outside to %s [%d]\n\r",
-                                            to_rev->exits[i].outside->name,
+                                    sprintf(buf, "Exits outside to %s [%d]\n\r", to_rev->exits[i].outside->name,
                                             to_rev->exits[i].outside->vnum);
                                     send_to_char(buf, ch);
                                 }
@@ -196,16 +179,14 @@ void do_review(CHAR_DATA *ch, char *argument) {
                         }
                         break;
                     case PLAN_MOB:
-                        sprintf(buf, "Short: %s\n\rLong: %s\n\r",
-                                to_rev->short_d, to_rev->long_d);
+                        sprintf(buf, "Short: %s\n\rLong: %s\n\r", to_rev->short_d, to_rev->long_d);
                         send_to_char(buf, ch);
                         send_to_char("Desc:\n\r", ch);
                         send_to_char(to_rev->desc, ch);
                         send_to_char("\n\r", ch);
                         break;
                     case PLAN_ITEM:
-                        sprintf(buf, "Short: %s\n\rLong: %s\n\r",
-                                to_rev->short_d, to_rev->long_d);
+                        sprintf(buf, "Short: %s\n\rLong: %s\n\r", to_rev->short_d, to_rev->long_d);
                         send_to_char(buf, ch);
                         break;
                     case PLAN_EXIT:
@@ -218,8 +199,7 @@ void do_review(CHAR_DATA *ch, char *argument) {
                 }
             }
         }
-        send_to_char("There are no unreviewed clan objects at this time.\n\r",
-                     ch);
+        send_to_char("There are no unreviewed clan objects at this time.\n\r", ch);
         return;
     }
     /* Blocked for morts for now */
@@ -228,8 +208,7 @@ void do_review(CHAR_DATA *ch, char *argument) {
     if (ch->pcdata->clan_info && ch->pcdata->clan_info->rank == MAX_RANK) {
         return;
     }
-    send_to_char(
-        "You are not the leader of a clan, you may not use review.\n\r", ch);
+    send_to_char("You are not the leader of a clan, you may not use review.\n\r", ch);
 }
 
 void verify_price_table(void) {
@@ -237,9 +216,7 @@ void verify_price_table(void) {
     for (i = 0; i <= PRICE_TOTAL; i++) {
         if (price_table[i].value !=
             i) { /* We don't know whether it could cause an overrun or just bad pricing, but it's a problem either way */
-            bug("Pricing table validation failure. CORRECT IMMEDIATELY, this "
-                "could cause a crash.",
-                0);
+            bug("Pricing table validation failure. CORRECT IMMEDIATELY, this could cause a crash.", 0);
             return;
         }
     }
@@ -249,15 +226,12 @@ void to_chars_in_room(char *msg, ROOM_INDEX_DATA *room) {
     CHAR_DATA *in_room;
     if (!room)
         return;
-    for (in_room = room->people; in_room != NULL;
-         in_room = in_room->next_in_room) {
+    for (in_room = room->people; in_room != NULL; in_room = in_room->next_in_room) {
         send_to_char(msg, in_room);
     }
 }
 
-void edit_stop(
-    CHAR_DATA *
-        ch) { /* Stops editing, in its own function so it can be easily used for if a player quits */
+void edit_stop(CHAR_DATA *ch) { /* Stops editing, in its own function so it can be easily used for if a player quits */
     if (ch->pcdata == NULL || !ch->pcdata->edit_flags)
         return;
     if (IS_SET(ch->pcdata->edit_flags, EDITMODE_RULES)) {
@@ -269,13 +243,10 @@ void edit_stop(
     if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER)) {
         REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_CHARTER);
         end_long_edit(ch, &ch->pcdata->clan_info->clan->charter);
-        send_to_char("Charter editing stopped, updates have been saved.\n\r",
-                     ch);
+        send_to_char("Charter editing stopped, updates have been saved.\n\r", ch);
         ch->pcdata->edits_made = true;
     }
-    if (IS_SET(
-            ch->pcdata->edit_flags,
-            EDITMODE_DESC)) { /* They're editing a description, wrap that up */
+    if (IS_SET(ch->pcdata->edit_flags, EDITMODE_DESC)) { /* They're editing a description, wrap that up */
         REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_DESC);
         if (ch->pcdata->edit_obj)
             end_long_edit(ch, &ch->pcdata->edit_obj->desc);
@@ -304,8 +275,7 @@ int count_edit_obj(CHAR_DATA *ch, int flag, bool verbose, bool hedit) {
     if (verbose)
         output = new_buf();
     for (; obj != NULL; obj = obj->next) {
-        if (IS_SET(obj->type, flag) ==
-            flag) { /* Matches all requested filters */
+        if (IS_SET(obj->type, flag) == flag) { /* Matches all requested filters */
             count++;
             if (verbose) {
                 char buf[256];
@@ -327,13 +297,10 @@ int count_edit_obj(CHAR_DATA *ch, int flag, bool verbose, bool hedit) {
                     strcpy(word, "Unknown");
                     break;
                 }
-                sprintf(buf, "%s: %s, %s, Cost: %d points.\n\r", word,
-                        obj->label,
+                sprintf(buf, "%s: %s, %s, Cost: %d points.\n\r", word, obj->label,
                         (obj->type & PLAN_PLACED) == PLAN_PLACED
                             ? "placed"
-                            : ((obj->type & PLAN_PREVIEWED) == PLAN_PREVIEWED
-                                   ? "previewed"
-                                   : "planned"),
+                            : ((obj->type & PLAN_PREVIEWED) == PLAN_PREVIEWED ? "previewed" : "planned"),
                         obj->cost);
                 add_buf(output, buf);
             }
@@ -367,9 +334,8 @@ PLAN_DATA *find_edit_obj_by_index(PLAN_DATA *start, int type, int plan_index) {
 PLAN_DATA *find_char_room_obj(CHAR_DATA *ch, bool hedit) {
     PLAN_DATA *obj = START_OBJ(ch, hedit);
     for (; obj != NULL; obj = obj->next) {
-        if (IS_SET(obj->type, PLAN_ROOM) &&
-            IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
-            obj->to_place && obj->to_place == ch->in_room)
+        if (IS_SET(obj->type, PLAN_ROOM) && IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) && obj->to_place &&
+            obj->to_place == ch->in_room)
             return obj;
     }
     return NULL;
@@ -496,13 +462,9 @@ void set_obj_cost(CHAR_DATA *ch, PLAN_DATA *obj, bool hedit, bool override) {
         break; /* end type mob */
     case PLAN_EXIT:
         obj->cost = GET_PRICE(PRICE_EXIT, hedit);
-        if (IS_SET(
-                obj->flags,
-                PLAN_EXIT_CLOSABLE)) { /* No other price set if it can't be closed */
+        if (IS_SET(obj->flags, PLAN_EXIT_CLOSABLE)) { /* No other price set if it can't be closed */
             obj->cost += GET_PRICE(PRICE_E_CLOSABLE, hedit);
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_LOCKABLE)) { /* No other costs for this if it can't be locked */
+            if (IS_SET(obj->flags, PLAN_EXIT_LOCKABLE)) { /* No other costs for this if it can't be locked */
                 obj->cost += GET_PRICE(PRICE_E_LOCKABLE, hedit);
                 if (IS_SET(obj->flags, PLAN_EXIT_NOPICK))
                     obj->cost += GET_PRICE(PRICE_E_NO_PICK, hedit);
@@ -539,9 +501,7 @@ bool check_can_edit(CHAR_DATA *ch, int action, bool hedit) {
         return true;
     room = ch->pcdata->clan_info->pers_plan;
     for (; room != NULL; room = room->next) {
-        if (IS_SET(room->type, (PLAN_ROOM | PLAN_PLACED)) ==
-                (PLAN_ROOM | PLAN_PLACED) &&
-            room->to_place == ch->in_room)
+        if (IS_SET(room->type, (PLAN_ROOM | PLAN_PLACED)) == (PLAN_ROOM | PLAN_PLACED) && room->to_place == ch->in_room)
             break; /* In their personal rooms, they can edit */
     }
     return room != NULL;
@@ -570,12 +530,10 @@ bool pay_hall_cost(CHAR_DATA *ch, int amount, bool do_buy, bool hedit) {
         if (do_buy) { /* Send a failure message */
             char buf[256];
             if (hedit)
-                sprintf(buf, "Cost is %d %s, you need %d %s more.\n\r",
-                        COST_STR((amount / 100), hedit),
+                sprintf(buf, "Cost is %d %s, you need %d %s more.\n\r", COST_STR((amount / 100), hedit),
                         COST_STR(((amount - *target + 99) / 100), hedit));
             else
-                sprintf(buf, "Cost is %d %s, you need %d %s more.\n\r",
-                        COST_STR((amount / 1000), hedit),
+                sprintf(buf, "Cost is %d %s, you need %d %s more.\n\r", COST_STR((amount / 1000), hedit),
                         COST_STR(((amount - *target + 999) / 1000), hedit));
             send_to_char(buf, ch);
         }
@@ -586,8 +544,7 @@ bool pay_hall_cost(CHAR_DATA *ch, int amount, bool do_buy, bool hedit) {
     return true;
 }
 
-void swap_rooms(CHAR_DATA *ch, PLAN_DATA *old_room, PLAN_DATA *new_room,
-                bool hedit) {
+void swap_rooms(CHAR_DATA *ch, PLAN_DATA *old_room, PLAN_DATA *new_room, bool hedit) {
     int i;
     PLAN_DATA *start;
     /* Need to change over the room pointers */
@@ -604,8 +561,7 @@ void swap_rooms(CHAR_DATA *ch, PLAN_DATA *old_room, PLAN_DATA *new_room,
     /* Need to move all PLAN_DATA spawns over to the new room */
     start = START_OBJ(ch, hedit);
     for (; start != NULL; start = start->next) {
-        if (IS_SET(start->type, PLAN_ITEM | PLAN_MOB) &&
-            IS_SET(start->type, PLAN_PLACED)) {
+        if (IS_SET(start->type, PLAN_ITEM | PLAN_MOB) && IS_SET(start->type, PLAN_PLACED)) {
             if (start->loc == old_room->plan_index)
                 start->loc = new_room->plan_index;
         }
@@ -646,28 +602,22 @@ void set_room_exits(PLAN_DATA *obj) {
           *pRoomIndex->exit[i] = *((EXIT_DATA*)(obj->exits[i].exit->to_place));*/
                 switch (i) {
                 case DIR_NORTH:
-                    to_chars_in_room("An exit appears leading north.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading north.\n\r", pRoomIndex);
                     break;
                 case DIR_SOUTH:
-                    to_chars_in_room("An exit appears leading south.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading south.\n\r", pRoomIndex);
                     break;
                 case DIR_EAST:
-                    to_chars_in_room("An exit appears leading east.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading east.\n\r", pRoomIndex);
                     break;
                 case DIR_WEST:
-                    to_chars_in_room("An exit appears leading west.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading west.\n\r", pRoomIndex);
                     break;
                 case DIR_UP:
-                    to_chars_in_room("An exit appears leading up.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading up.\n\r", pRoomIndex);
                     break;
                 case DIR_DOWN:
-                    to_chars_in_room("An exit appears leading down.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("An exit appears leading down.\n\r", pRoomIndex);
                     break;
                 }
 
@@ -677,36 +627,29 @@ void set_room_exits(PLAN_DATA *obj) {
                     if (target->vnum >= 0)
                         modify_room_marker(obj->clan, target, rev_dir[i], true);
 
-                    target->exit[rev_dir[i]] =
-                        GC_MALLOC(sizeof(*target->exit[rev_dir[i]]));
+                    target->exit[rev_dir[i]] = GC_MALLOC(sizeof(*target->exit[rev_dir[i]]));
                     /* Exits currently disabled */
                     /*          if(obj->exits[i].exit && obj->exits[i].exit->to_place)
             *target->exit[rev_dir[i]] = *((EXIT_DATA*)(obj->exits[i].exit->to_place));*/
                     target->exit[rev_dir[i]]->u1.to_room = obj->to_place;
                     switch (rev_dir[i]) {
                     case DIR_NORTH:
-                        to_chars_in_room("An exit appears leading north.\n\r",
-                                         target);
+                        to_chars_in_room("An exit appears leading north.\n\r", target);
                         break;
                     case DIR_SOUTH:
-                        to_chars_in_room("An exit appears leading south\n\r.",
-                                         target);
+                        to_chars_in_room("An exit appears leading south\n\r.", target);
                         break;
                     case DIR_EAST:
-                        to_chars_in_room("An exit appears leading east.\n\r",
-                                         target);
+                        to_chars_in_room("An exit appears leading east.\n\r", target);
                         break;
                     case DIR_WEST:
-                        to_chars_in_room("An exit appears leading west.\n\r",
-                                         target);
+                        to_chars_in_room("An exit appears leading west.\n\r", target);
                         break;
                     case DIR_UP:
-                        to_chars_in_room("An exit appears leading up.\n\r",
-                                         target);
+                        to_chars_in_room("An exit appears leading up.\n\r", target);
                         break;
                     case DIR_DOWN:
-                        to_chars_in_room("An exit appears leading down.\n\r",
-                                         target);
+                        to_chars_in_room("An exit appears leading down.\n\r", target);
                         break;
                     }
                 }
@@ -715,40 +658,30 @@ void set_room_exits(PLAN_DATA *obj) {
             if (pRoomIndex->exit[i]) {
 
                 if (pRoomIndex->exit[i]->u1.to_room->exit[rev_dir[i]] &&
-                    pRoomIndex->exit[i]
-                            ->u1.to_room->exit[rev_dir[i]]
-                            ->u1.to_room == pRoomIndex) {
+                    pRoomIndex->exit[i]->u1.to_room->exit[rev_dir[i]]->u1.to_room == pRoomIndex) {
                     if (pRoomIndex->exit[i]->u1.to_room->vnum >= 0)
-                        modify_room_marker(obj->clan,
-                                           pRoomIndex->exit[i]->u1.to_room, -1,
-                                           false);
+                        modify_room_marker(obj->clan, pRoomIndex->exit[i]->u1.to_room, -1, false);
                     ROOM_INDEX_DATA *target = pRoomIndex->exit[i]->u1.to_room;
                     GC_FREE(target->exit[rev_dir[i]]);
                     target->exit[rev_dir[i]] = NULL;
                     switch (rev_dir[i]) {
                     case DIR_NORTH:
-                        to_chars_in_room("The exit leading north vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading north vanishes.\n\r", target);
                         break;
                     case DIR_SOUTH:
-                        to_chars_in_room("The exit leading south vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading south vanishes.\n\r", target);
                         break;
                     case DIR_EAST:
-                        to_chars_in_room("The exit leading east vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading east vanishes.\n\r", target);
                         break;
                     case DIR_WEST:
-                        to_chars_in_room("The exit leading west vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading west vanishes.\n\r", target);
                         break;
                     case DIR_UP:
-                        to_chars_in_room("The exit leading up vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading up vanishes.\n\r", target);
                         break;
                     case DIR_DOWN:
-                        to_chars_in_room("The exit leading down vanishes.\n\r",
-                                         target);
+                        to_chars_in_room("The exit leading down vanishes.\n\r", target);
                         break;
                     }
                 }
@@ -756,28 +689,22 @@ void set_room_exits(PLAN_DATA *obj) {
                 ((ROOM_INDEX_DATA *)obj->to_place)->exit[i] = NULL;
                 switch (i) {
                 case DIR_NORTH:
-                    to_chars_in_room("The exit leading north vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading north vanishes.\n\r", pRoomIndex);
                     break;
                 case DIR_SOUTH:
-                    to_chars_in_room("The exit leading south vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading south vanishes.\n\r", pRoomIndex);
                     break;
                 case DIR_EAST:
-                    to_chars_in_room("The exit leading east vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading east vanishes.\n\r", pRoomIndex);
                     break;
                 case DIR_WEST:
-                    to_chars_in_room("The exit leading west vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading west vanishes.\n\r", pRoomIndex);
                     break;
                 case DIR_UP:
-                    to_chars_in_room("The exit leading up vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading up vanishes.\n\r", pRoomIndex);
                     break;
                 case DIR_DOWN:
-                    to_chars_in_room("The exit leading down vanishes.\n\r",
-                                     pRoomIndex);
+                    to_chars_in_room("The exit leading down vanishes.\n\r", pRoomIndex);
                     break;
                 }
             }
@@ -811,14 +738,12 @@ void load_room_obj(PLAN_DATA *obj, bool strings) {
     if (strings) {
         char extra[256];
         if (IS_SET(obj->type, PLAN_PREVIEWED))
-            sprintf(extra, "{D(Preview){x %s",
-                    obj->name ? obj->name : "default");
+            sprintf(extra, "{D(Preview){x %s", obj->name ? obj->name : "default");
         else
             sprintf(extra, "%s", obj->name ? obj->name : "default");
         clear_string(&pRoomIndex->name, extra);
         clear_string(&pRoomIndex->label, obj->label);
-        clear_string(&pRoomIndex->description,
-                     obj->desc ? obj->desc : "Default room desc.");
+        clear_string(&pRoomIndex->description, obj->desc ? obj->desc : "Default room desc.");
     }
     if (IS_SET(obj->type, PLAN_PLACED)) {
         if (IS_SET(obj->flags, PLAN_ROOM_LAB)) {
@@ -900,19 +825,14 @@ void load_mob_obj(PLAN_DATA *obj, bool strings) {
     if (strings) {
         char extra[256];
         if (IS_SET(obj->type, PLAN_PREVIEWED))
-            sprintf(extra, "{D(Preview){x %s\n\r",
-                    obj->long_d ? obj->long_d : "default is here");
+            sprintf(extra, "{D(Preview){x %s\n\r", obj->long_d ? obj->long_d : "default is here");
         else
-            sprintf(extra, "%s\n\r",
-                    obj->long_d ? obj->long_d : "default is here");
-        clear_string(&pMobIndex->player_name,
-                     obj->name ? obj->name : "default");
+            sprintf(extra, "%s\n\r", obj->long_d ? obj->long_d : "default is here");
+        clear_string(&pMobIndex->player_name, obj->name ? obj->name : "default");
         clear_string(&pMobIndex->label, obj->label);
-        clear_string(&pMobIndex->short_descr,
-                     obj->short_d ? obj->short_d : "default");
+        clear_string(&pMobIndex->short_descr, obj->short_d ? obj->short_d : "default");
         clear_string(&pMobIndex->long_descr, extra);
-        clear_string(&pMobIndex->description,
-                     obj->desc ? obj->desc : "Default mob desc");
+        clear_string(&pMobIndex->description, obj->desc ? obj->desc : "Default mob desc");
         pMobIndex->long_descr[0] = UPPER(pMobIndex->long_descr[0]);
         pMobIndex->description[0] = UPPER(pMobIndex->description[0]);
     }
@@ -920,8 +840,7 @@ void load_mob_obj(PLAN_DATA *obj, bool strings) {
     if (pMobIndex->race <= 0)
         pMobIndex->race = 2; /* Human */
 
-    pMobIndex->act = race_table[pMobIndex->race].act | ACT_IS_NPC |
-                     ACT_SENTINEL | ACT_NOTRANS | ACT_NOPURGE;
+    pMobIndex->act = race_table[pMobIndex->race].act | ACT_IS_NPC | ACT_SENTINEL | ACT_NOTRANS | ACT_NOPURGE;
     if (IS_SET(obj->type, PLAN_PLACED)) {
         if (IS_SET(obj->flags, PLAN_MOB_HEALER))
             SET_BIT(pMobIndex->act, ACT_IS_HEALER);
@@ -1007,10 +926,8 @@ void load_mob_obj(PLAN_DATA *obj, bool strings) {
     pMobIndex->material = str_dup("flesh");
 }
 
-void modify_room_marker(
-    CLAN_DATA *clan, ROOM_INDEX_DATA *room, int dir,
-    bool
-        place) { /* Remove any previous marker in this room, place a new one if place is true */
+void modify_room_marker(CLAN_DATA *clan, ROOM_INDEX_DATA *room, int dir,
+                        bool place) { /* Remove any previous marker in this room, place a new one if place is true */
     int sign_vnum;
     if (clan == NULL || room == NULL)
         return; /* Personal editing */
@@ -1059,8 +976,7 @@ void modify_room_marker(
             dirstr = "down";
             break;
         }
-        sprintf(buf, "A clan gate stone glows softly by a door leading %s.",
-                dirstr);
+        sprintf(buf, "A clan gate stone glows softly by a door leading %s.", dirstr);
         sign_base->description = str_dup(buf);
         sign_base->extra_flags = ITEM_NOLOCATE;
         object = create_object(sign_base, 1, false);
@@ -1089,10 +1005,8 @@ void update_room_sign(CLAN_DATA *clan, ROOM_INDEX_DATA *room) {
     }
 
     for (obj = clan->planned; obj != NULL; obj = obj->next) {
-        if (IS_SET(obj->type, (PLAN_PREVIEWED | PLAN_PLACED)) &&
-            IS_SET(obj->type, PLAN_ITEM) &&
-            IS_SET(obj->flags, PLAN_ITEM_PORTAL) &&
-            obj->loc == room->vnum * -1 &&
+        if (IS_SET(obj->type, (PLAN_PREVIEWED | PLAN_PLACED)) && IS_SET(obj->type, PLAN_ITEM) &&
+            IS_SET(obj->flags, PLAN_ITEM_PORTAL) && obj->loc == room->vnum * -1 &&
             !IS_SET(obj->flags, PLAN_ITEM_HIDDEN))
             break;
     }
@@ -1108,8 +1022,7 @@ void update_room_sign(CLAN_DATA *clan, ROOM_INDEX_DATA *room) {
         sign_base->reset_num = 0;
         sign_base->name = str_dup("sign");
         sign_base->label = str_dup("sign");
-        sign_base->description =
-            str_dup("A sign with the portal destinations available is here");
+        sign_base->description = str_dup("A sign with the portal destinations available is here");
         sign_base->extra_flags = ITEM_NOLOCATE;
         object = create_object(sign_base, 1, false);
         obj_to_room(object, room);
@@ -1131,15 +1044,12 @@ void load_item_obj(PLAN_DATA *obj, bool strings) {
     if (strings) {
         char extra[256];
         if (IS_SET(obj->type, PLAN_PREVIEWED))
-            sprintf(extra, "{D(Preview){x %s",
-                    obj->long_d ? obj->long_d : "default item is here");
+            sprintf(extra, "{D(Preview){x %s", obj->long_d ? obj->long_d : "default item is here");
         else
-            sprintf(extra, "%s",
-                    obj->long_d ? obj->long_d : "default item is here");
+            sprintf(extra, "%s", obj->long_d ? obj->long_d : "default item is here");
         clear_string(&pObjIndex->name, obj->name ? obj->name : "default");
         clear_string(&pObjIndex->label, obj->label);
-        clear_string(&pObjIndex->short_descr,
-                     obj->short_d ? obj->short_d : "Default item description");
+        clear_string(&pObjIndex->short_descr, obj->short_d ? obj->short_d : "Default item description");
         clear_string(&pObjIndex->description, extra);
     }
     clear_string(&pObjIndex->material, "something");
@@ -1369,8 +1279,7 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation) {
     PLAN_DATA *dest;
     if (IS_SET(obj->type, (PLAN_ROOM | PLAN_EXIT)))
         return;
-    if (!IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) ||
-        obj->to_place == NULL)
+    if (!IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)) || obj->to_place == NULL)
         return;
     // if(IS_SET(obj->type, PLAN_ITEM) && !IS_SET(obj->flags, PLAN_ITEM_DRINK))
     {
@@ -1389,8 +1298,7 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation) {
         CHAR_DATA *victim, *vic_next;
         for (victim = char_list; victim != NULL; victim = vic_next) {
             vic_next = victim->next;
-            if (IS_NPC(victim) &&
-                victim->pIndexData->vnum == obj->plan_index * -1)
+            if (IS_NPC(victim) && victim->pIndexData->vnum == obj->plan_index * -1)
                 extract_char(victim, true);
         }
         victim = create_mobile((MOB_INDEX_DATA *)obj->to_place);
@@ -1401,11 +1309,9 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation) {
         char_to_room(victim, (ROOM_INDEX_DATA *)dest->to_place);
         if (show_creation) {
             if (IS_SET(obj->type, PLAN_PREVIEWED))
-                act("$n forms from thin air.", victim, NULL, NULL, TO_ROOM,
-                    false);
+                act("$n forms from thin air.", victim, NULL, NULL, TO_ROOM, false);
             else
-                act("$n looks much more solid.", victim, NULL, NULL, TO_ROOM,
-                    false);
+                act("$n looks much more solid.", victim, NULL, NULL, TO_ROOM, false);
         }
     } else {
         char buf[256];
@@ -1429,11 +1335,9 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation) {
         obj_to_room(object, (ROOM_INDEX_DATA *)dest->to_place);
         if (show_creation) {
             if (IS_SET(obj->type, PLAN_PREVIEWED))
-                sprintf(buf, "%s forms from thin air.\n\r",
-                        object->short_descr);
+                sprintf(buf, "%s forms from thin air.\n\r", object->short_descr);
             else
-                sprintf(buf, "%s looks much more solid.\n\r",
-                        object->short_descr);
+                sprintf(buf, "%s looks much more solid.\n\r", object->short_descr);
             to_chars_in_room(buf, (ROOM_INDEX_DATA *)dest->to_place);
         }
     }
@@ -1460,9 +1364,8 @@ void place_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj, bool hedit) {
 }
 
 /* Per item refund amount */
-int get_refund_amount(
-    CHAR_DATA *ch, int amount,
-    bool hedit) { /* Can only undo previewed items currently, 100% refund */
+int get_refund_amount(CHAR_DATA *ch, int amount,
+                      bool hedit) { /* Can only undo previewed items currently, 100% refund */
     return amount;
     /*  if(hedit)
     return (amount * 7) / 10;
@@ -1470,19 +1373,17 @@ int get_refund_amount(
     return (amount * 8) / 10;*/
 }
 
-int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
-                    bool hedit) { /* Remove an object that is placed. */
+int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj, bool hedit) { /* Remove an object that is placed. */
     /* Remember: Imms get no refund. */
     /* Remember: Should be a message for the objects vanishing */
     int i, num_exits;
     PLAN_DATA *search = START_OBJ(ch, hedit);
     CHAR_DATA *in_room, *next_in_room;
     OBJ_DATA *on_ground, *next_on_ground;
-    if (IS_SET(
-            obj->type,
-            (PLAN_PREVIEWED |
-             PLAN_PLACED))) { /* Shouldn't be called on placed but if it is it should remove them anyway */
-        int extra = 0; /* Some items have extra refund than just their own */
+    if (IS_SET(obj->type,
+               (PLAN_PREVIEWED |
+                PLAN_PLACED))) { /* Shouldn't be called on placed but if it is it should remove them anyway */
+        int extra = 0;           /* Some items have extra refund than just their own */
         if (!obj->to_place) {
             REMOVE_BIT(obj->type, PLAN_PREVIEWED);
             REMOVE_BIT(obj->type, PLAN_PLACED);
@@ -1495,8 +1396,7 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
             while (search) {
                 if (IS_SET(search->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
                     if ((IS_SET(search->type, PLAN_MOB) ||
-                         (IS_SET(search->type, PLAN_ITEM) &&
-                          !IS_SET(search->flags, PLAN_ITEM_DRINK))) &&
+                         (IS_SET(search->type, PLAN_ITEM) && !IS_SET(search->flags, PLAN_ITEM_DRINK))) &&
                         search->loc == obj->plan_index) {
                         extra += remove_hall_obj(ch, search, hedit);
                     }
@@ -1504,8 +1404,7 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
                 search = search->next;
             }
             /* Now check for any mobs and items that are still in the room */
-            if ((in_room = ((ROOM_INDEX_DATA *)obj->to_place)->people) !=
-                NULL) {
+            if ((in_room = ((ROOM_INDEX_DATA *)obj->to_place)->people) != NULL) {
                 while (in_room != NULL) {
                     next_in_room = in_room->next_in_room;
                     if (in_room->pIndexData->vnum < 0)
@@ -1519,8 +1418,7 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
                     in_room = next_in_room;
                 }
             }
-            if ((on_ground = ((ROOM_INDEX_DATA *)obj->to_place)->contents) !=
-                NULL) {
+            if ((on_ground = ((ROOM_INDEX_DATA *)obj->to_place)->contents) != NULL) {
                 while (on_ground != NULL) {
                     next_on_ground = on_ground->next_content;
                     if (on_ground->pIndexData->vnum < 0)
@@ -1549,34 +1447,26 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
                 }
             }
             if (num_exits > 1)
-                extra +=
-                    get_refund_amount(ch, GET_PRICE(PRICE_EXIT, hedit), hedit) *
-                        num_exits -
-                    1;
+                extra += get_refund_amount(ch, GET_PRICE(PRICE_EXIT, hedit), hedit) * num_exits - 1;
             set_room_exits(obj);
             clear_string(&((ROOM_INDEX_DATA *)obj->to_place)->name, NULL);
-            clear_string(&((ROOM_INDEX_DATA *)obj->to_place)->description,
-                         NULL);
+            clear_string(&((ROOM_INDEX_DATA *)obj->to_place)->description, NULL);
             clear_string(&((ROOM_INDEX_DATA *)obj->to_place)->owner, NULL);
             clear_string(&((ROOM_INDEX_DATA *)obj->to_place)->label, NULL);
             break;
         case PLAN_ITEM: /* Search all rooms for instances of this item */
             /* If it's a drink item, check only on merchants */
             /* Pits should dump contents on the ground in the room that ch is in */
-            if (!IS_SET(
-                    obj->flags,
-                    PLAN_ITEM_DRINK)) { /* Drinks are handled differently - they only delete their plan */
+            if (!IS_SET(obj->flags,
+                        PLAN_ITEM_DRINK)) { /* Drinks are handled differently - they only delete their plan */
                 for (; search != NULL; search = search->next) {
                     if (IS_SET(search->type, PLAN_ROOM) && search->to_place) {
-                        if ((on_ground = ((ROOM_INDEX_DATA *)search->to_place)
-                                             ->contents) != NULL) {
+                        if ((on_ground = ((ROOM_INDEX_DATA *)search->to_place)->contents) != NULL) {
                             while (on_ground != NULL) {
                                 next_on_ground = on_ground->next_content;
                                 if (on_ground->pIndexData == obj->to_place) {
-                                    act("$p dissolves into thin air.", ch,
-                                        on_ground, NULL, TO_ROOM, false);
-                                    act("$p dissolves into thin air.", ch,
-                                        on_ground, NULL, TO_CHAR, false);
+                                    act("$p dissolves into thin air.", ch, on_ground, NULL, TO_ROOM, false);
+                                    act("$p dissolves into thin air.", ch, on_ground, NULL, TO_CHAR, false);
                                     extract_obj(on_ground);
                                 }
                                 on_ground = next_on_ground;
@@ -1594,14 +1484,11 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
         case PLAN_MOB: /* Search all rooms for instances of this mob */
             for (; search != NULL; search = search->next) {
                 if (IS_SET(search->type, PLAN_ROOM) && search->to_place) {
-                    if ((in_room =
-                             ((ROOM_INDEX_DATA *)search->to_place)->people) !=
-                        NULL) {
+                    if ((in_room = ((ROOM_INDEX_DATA *)search->to_place)->people) != NULL) {
                         while (in_room != NULL) {
                             next_in_room = in_room->next;
                             if (in_room->pIndexData == obj->to_place) {
-                                act("$n dissolves into the air.", in_room, NULL,
-                                    NULL, TO_ROOM, false);
+                                act("$n dissolves into the air.", in_room, NULL, NULL, TO_ROOM, false);
                                 extract_char(in_room, true);
                             }
                             in_room = next_in_room;
@@ -1610,12 +1497,9 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
                 }
             }
             if (IS_SET(obj->flags, PLAN_MOB_MERCHANT)) { /* Remove any drinks */
-                for (search = START_OBJ(ch, hedit); search != NULL;
-                     search = search->next) {
-                    if (IS_SET(search->type, (PLAN_ITEM | PLAN_PLACED)) ==
-                            (PLAN_ITEM | PLAN_PLACED) &&
-                        IS_SET(search->flags, PLAN_ITEM_DRINK) &&
-                        search->loc == obj->plan_index)
+                for (search = START_OBJ(ch, hedit); search != NULL; search = search->next) {
+                    if (IS_SET(search->type, (PLAN_ITEM | PLAN_PLACED)) == (PLAN_ITEM | PLAN_PLACED) &&
+                        IS_SET(search->flags, PLAN_ITEM_DRINK) && search->loc == obj->plan_index)
                         extra += remove_hall_obj(ch, search, hedit);
                 }
             }
@@ -1628,14 +1512,11 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj,
             break;
         case PLAN_EXIT: /* Search all rooms for this exit */
             for (; search != NULL; search = search->next) {
-                if (IS_SET(search->type, PLAN_ROOM) &&
-                    search->to_place) { /* Check its exits */
+                if (IS_SET(search->type, PLAN_ROOM) && search->to_place) { /* Check its exits */
                     for (i = 0; i < 6; i++) {
                         if (search->exits[i].exit == obj) { /* Remove */
                             search->exits[i].exit = NULL;
-                            ((ROOM_INDEX_DATA *)search->to_place)
-                                ->exit[i]
-                                ->exit_info = 0;
+                            ((ROOM_INDEX_DATA *)search->to_place)->exit[i]->exit_info = 0;
                         }
                     }
                 }
@@ -1696,28 +1577,23 @@ void fread_clan_hall(FILE *fp, PLAN_DATA **head, CLAN_DATA *clan) {
                 return; /* Bad object type */
             type = obj->type & PLAN_MASK_TYPE;
             /* Sort the object based on its type */
-            if (*head == NULL || type < ((*head)->type & PLAN_MASK_TYPE) ||
-                obj->plan_index < (*head)->plan_index) {
+            if (*head == NULL || type < ((*head)->type & PLAN_MASK_TYPE) || obj->plan_index < (*head)->plan_index) {
                 obj->next = (*head);
                 *head = obj;
             } else {
                 PLAN_DATA *prev = (*head);
                 while (prev->next &&
                        (type > (prev->type & PLAN_MASK_TYPE) ||
-                        (type == (prev->type & PLAN_MASK_TYPE) &&
-                         prev->next->plan_index < prev->plan_index)))
+                        (type == (prev->type & PLAN_MASK_TYPE) && prev->next->plan_index < prev->plan_index)))
                     prev = prev->next;
                 obj->next = prev->next;
                 prev->next = obj;
             }
-        } else if (
-            !strcmp(input,
-                    "Exit")) { /* Done with main loading, read all the exits */
+        } else if (!strcmp(input, "Exit")) { /* Done with main loading, read all the exits */
             for (obj = *head; obj != NULL; obj = obj->next) {
                 if (IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
                     load_plan_obj(obj, true);
-                    if (clan->hall_index && IS_SET(obj->type, PLAN_ROOM) &&
-                        obj->plan_index == clan->hall_index)
+                    if (clan->hall_index && IS_SET(obj->type, PLAN_ROOM) && obj->plan_index == clan->hall_index)
                         clan->hall = obj;
                 }
             }
@@ -1734,8 +1610,7 @@ void fread_clan_hall(FILE *fp, PLAN_DATA **head, CLAN_DATA *clan) {
             }
             /* Finalize */
             for (obj = *head; obj != NULL; obj = obj->next) {
-                if (IS_SET(obj->type, PLAN_ROOM) &&
-                    IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)))
+                if (IS_SET(obj->type, PLAN_ROOM) && IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED)))
                     set_room_exits(obj);
             }
             break;
@@ -1855,19 +1730,16 @@ bool fread_plan_obj(FILE *fp, PLAN_DATA *obj) {
 bool fread_plan_exit(FILE *fp, PLAN_DATA *first, CLAN_DATA *clan) {
     int dir, index, link_index, exit_index, outside_index;
     PLAN_DATA *room = NULL;
-    if (fscanf(fp, "%d %d %d %d %d", &dir, &index, &link_index, &exit_index,
-               &outside_index) < 5) {
+    if (fscanf(fp, "%d %d %d %d %d", &dir, &index, &link_index, &exit_index, &outside_index) < 5) {
         log_error("error reading exit information");
     }
     room = find_edit_obj_by_index(first, PLAN_ROOM, index);
     if (room == NULL || dir < 0 || dir > 6)
         return false;
     if (exit_index >= 0)
-        room->exits[dir].exit =
-            find_edit_obj_by_index(first, PLAN_EXIT, exit_index);
+        room->exits[dir].exit = find_edit_obj_by_index(first, PLAN_EXIT, exit_index);
     if (link_index >= 0)
-        room->exits[dir].link =
-            find_edit_obj_by_index(first, PLAN_ROOM, link_index);
+        room->exits[dir].link = find_edit_obj_by_index(first, PLAN_ROOM, link_index);
     if (outside_index >= 0) {
         room->exits[dir].outside = get_room_index(outside_index);
         if (clan && !clan->hall) {
@@ -1977,8 +1849,7 @@ void search_linked_rooms(PLAN_DATA *start) {
 int new_obj_index(CHAR_DATA *ch, int type, bool hedit) {
     bool use_high = false;
     int open_val = -1;
-    int low = ch->pcdata->clan_info->clan->vnum_min,
-        high = ch->pcdata->clan_info->clan->vnum_min - 1;
+    int low = ch->pcdata->clan_info->clan->vnum_min, high = ch->pcdata->clan_info->clan->vnum_min - 1;
     PLAN_DATA *obj = START_OBJ(ch, hedit);
     for (; obj != NULL; obj = obj->next) {
         if ((obj->type & PLAN_MASK_TYPE) == type) {
@@ -2019,8 +1890,7 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
     if (ch == NULL || ch->pcdata == NULL || obj == NULL)
         return; /* Can't do anything */
     /* fp takes precedent */
-    sprintf(buf, "Label: %s\n\rName: %s\n\rCost: %d\n\r", obj->label, obj->name,
-            obj->cost);
+    sprintf(buf, "Label: %s\n\rName: %s\n\rCost: %d\n\r", obj->label, obj->name, obj->cost);
     send_to_char(buf, ch);
     switch (obj->type & PLAN_MASK_TYPE) {
     case PLAN_ROOM:
@@ -2031,8 +1901,8 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
             send_to_char(ch->pcdata->edit_str, ch);
         send_to_char("\n\r", ch);
         if (!IS_SET(obj->flags, (PLAN_ROOM_LAB | PLAN_ROOM_ALTAR)))
-            sprintf(buf, "Hit regen: %d%%. Mana regen: %d%%.\n\r",
-                    GET_REGEN(obj->opt[0], 0), GET_REGEN(obj->opt[1], 0));
+            sprintf(buf, "Hit regen: %d%%. Mana regen: %d%%.\n\r", GET_REGEN(obj->opt[0], 0),
+                    GET_REGEN(obj->opt[1], 0));
         else if (IS_SET(obj->flags, PLAN_ROOM_LAB))
             sprintf(buf, "Mage lab level: %d.\n\r", obj->opt[0]);
         else
@@ -2074,10 +1944,8 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
                         strcpy(exit, "nowhere");
                         break;
                     }
-                    sprintf(buf, "Exit %s to %s with exit %s\n", exit,
-                            obj->exits[i].link->label,
-                            obj->exits[i].exit ? obj->exits[i].exit->label
-                                               : "default");
+                    sprintf(buf, "Exit %s to %s with exit %s\n", exit, obj->exits[i].link->label,
+                            obj->exits[i].exit ? obj->exits[i].exit->label : "default");
                     send_to_char(buf, ch);
                 }
             }
@@ -2093,8 +1961,7 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
             send_to_char(ch->pcdata->edit_str, ch);
         send_to_char("\n\r", ch);
         if (IS_SET(obj->flags, PLAN_MOB_MERCHANT)) {
-            sprintf(buf, "Type: Merchant.\n\r, Discount: %d%%.\n\r",
-                    obj->opt[0] * 10);
+            sprintf(buf, "Type: Merchant.\n\r, Discount: %d%%.\n\r", obj->opt[0] * 10);
             send_to_char(buf, ch);
         } else if (IS_SET(obj->flags, PLAN_MOB_HEALER)) {
             sprintf(buf, "Type: Healer.\n\r, Level: %d.\n\r", obj->opt[0] + 40);
@@ -2122,16 +1989,13 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
         if (IS_SET(obj->flags, PLAN_ITEM_PIT)) {
             send_to_char("Type: Pit.\n\r", ch);
         } else if (IS_SET(obj->flags, PLAN_ITEM_DRINK)) {
-            sprintf(buf, "Type: Drink.\n\rLiquid: %s.\n\r",
-                    liq_table[obj->opt[0]].liq_name);
+            sprintf(buf, "Type: Drink.\n\rLiquid: %s.\n\r", liq_table[obj->opt[0]].liq_name);
             send_to_char(buf, ch);
         } else if (IS_SET(obj->flags, PLAN_ITEM_FOUNTAIN)) {
-            sprintf(buf, "Type: Fountain.\n\rLiquid: %s.\n\r",
-                    liq_table[obj->opt[0]].liq_name);
+            sprintf(buf, "Type: Fountain.\n\rLiquid: %s.\n\r", liq_table[obj->opt[0]].liq_name);
             send_to_char(buf, ch);
         } else if (IS_SET(obj->flags, PLAN_ITEM_FURNITURE)) {
-            sprintf(buf, "Type: Furniture.\n\rRegen: %d%%.\n\r",
-                    obj->opt[0] * 5);
+            sprintf(buf, "Type: Furniture.\n\rRegen: %d%%.\n\r", obj->opt[0] * 5);
             send_to_char(buf, ch);
         } else if (IS_SET(obj->flags, PLAN_ITEM_DOODAD)) {
             send_to_char("Type: Doodad.\n\r", ch);
@@ -2151,11 +2015,9 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
                 send_to_char("The exit has a door that starts open.\n\r", ch);
             if (IS_SET(obj->flags, PLAN_EXIT_LOCKABLE)) {
                 if (IS_SET(obj->flags, PLAN_EXIT_LOCKED))
-                    send_to_char("The exit is lockable and starts locked.\n\r",
-                                 ch);
+                    send_to_char("The exit is lockable and starts locked.\n\r", ch);
                 else
-                    send_to_char(
-                        "The exit is lockable and starts unlocked.\n\r", ch);
+                    send_to_char("The exit is lockable and starts unlocked.\n\r", ch);
                 if (IS_SET(obj->flags, PLAN_EXIT_NOPICK))
                     send_to_char("The lock can not be picked.\n\r", ch);
             }
@@ -2174,8 +2036,7 @@ bool check_upgrade(CHAR_DATA *ch, PLAN_DATA *obj, char prefix) {
         if (obj->previewer == NULL) {
             sprintf(buf, "%c%s", prefix, ch->name);
             clear_string(&obj->previewer, buf);
-            send_to_char(
-                "Upgrade prepared, awaiting another leader to verify.\n\r", ch);
+            send_to_char("Upgrade prepared, awaiting another leader to verify.\n\r", ch);
             return false;
         }
         if (obj->previewer[0] != prefix) {
@@ -2203,8 +2064,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
     PLAN_DATA *obj = NULL;
     if (IS_IMMORTAL(ch)) {
         sprintf(buf, "Imm hall edit (%s clan): %s", argument,
-                ch->pcdata->clan_info ? ch->pcdata->clan_info->clan->name
-                                      : "None");
+                ch->pcdata->clan_info ? ch->pcdata->clan_info->clan->name : "None");
         log_info(buf);
     }
     /* Using nested ifs because switches get too cluttered for nesting */
@@ -2237,9 +2097,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                                      ch);
                         break;
                     case PLAN_EXIT:
-                        send_to_char(
-                            "Exits are not functional currently, sorry.\n\r",
-                            ch);
+                        send_to_char("Exits are not functional currently, sorry.\n\r", ch);
                         break;
                     }
                 }
@@ -2259,13 +2117,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("Personal edit mode activated.\n\r", ch);
         }
         return;
-    } else if (!IS_SET(ch->pcdata->edit_flags,
-                       (EDITMODE_PERSONAL | EDITMODE_HALL))) {
+    } else if (!IS_SET(ch->pcdata->edit_flags, (EDITMODE_PERSONAL | EDITMODE_HALL))) {
         send_to_char("You have not begun editing yet.\n\r", ch);
         return;
     }
-    if (ch->pcdata
-            ->edit_obj) { /* They're editing an object of some type, check the edit specific commands */
+    if (ch->pcdata->edit_obj) { /* They're editing an object of some type, check the edit specific commands */
         obj = ch->pcdata->edit_obj;
         if (obj == NULL) {
             send_to_char("Bad edit obj, please edit again.\n\r", ch);
@@ -2279,8 +2135,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
 
             if (ch->pcdata->edit_str == NULL) {
-                send_to_char("You must have a desc to edit to use desc.\n\r",
-                             ch);
+                send_to_char("You must have a desc to edit to use desc.\n\r", ch);
                 return;
             }
 
@@ -2353,14 +2208,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
 
             if (strlen(arg) > 20) {
-                send_to_char("Label too long, maximum is 20 characters.\n\r",
-                             ch);
+                send_to_char("Label too long, maximum is 20 characters.\n\r", ch);
                 return;
             }
 
             if (str_cmp(arg, "exit") || str_cmp(arg, "default")) {
-                send_to_char(
-                    "That is a reserved label, please choose another.\n\r", ch);
+                send_to_char("That is a reserved label, please choose another.\n\r", ch);
                 return;
             }
 
@@ -2375,9 +2228,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             ch->pcdata->edits_made = true;
             return;
         } /* end label */
-        if (str_prefix(
-                arg,
-                "name")) { /* Rooms can be anything, everything else is lowercase letters only. */
+        if (str_prefix(arg, "name")) { /* Rooms can be anything, everything else is lowercase letters only. */
             if (!IS_SET(obj->type, PLAN_ROOM)) {
                 lower_only(argument);
             }
@@ -2389,8 +2240,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (strlen(argument) > 50) {
-                send_to_char("Name too long, maximum is 50 characters.\n\r",
-                             ch);
+                send_to_char("Name too long, maximum is 50 characters.\n\r", ch);
                 return;
             }
             clear_string(&obj->name, argument);
@@ -2406,9 +2256,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (IS_SET(obj->flags, (PLAN_ROOM_LAB | PLAN_ROOM_ALTAR))) {
-                send_to_char(
-                    "You can't add hit regen to a magelab or altar room.\n\r",
-                    ch);
+                send_to_char("You can't add hit regen to a magelab or altar room.\n\r", ch);
                 return;
             }
             argument = one_argument(argument, arg);
@@ -2435,10 +2283,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             else
                 REMOVE_BIT(obj->flags, PLAN_ROOM_REGEN);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf,
-                    "Hit regen value set to %d (%d%% regen), cost set to %d %s",
-                    obj->opt[0], GET_REGEN(obj->opt[0], 0),
-                    COST_STR(obj->cost, hedit));
+            sprintf(buf, "Hit regen value set to %d (%d%% regen), cost set to %d %s", obj->opt[0],
+                    GET_REGEN(obj->opt[0], 0), COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -2450,9 +2296,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (IS_SET(obj->flags, (PLAN_ROOM_LAB | PLAN_ROOM_ALTAR))) {
-                send_to_char(
-                    "You can't add hit regen to a magelab or altar room.\n\r",
-                    ch);
+                send_to_char("You can't add hit regen to a magelab or altar room.\n\r", ch);
                 return;
             }
             argument = one_argument(argument, arg);
@@ -2479,11 +2323,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             else
                 REMOVE_BIT(obj->flags, PLAN_ROOM_REGEN);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(
-                buf,
-                "Mana regen value set to %d (%d%% regen), cost set to %d %s",
-                obj->opt[1], GET_REGEN(obj->opt[1], 0),
-                COST_STR(obj->cost, hedit));
+            sprintf(buf, "Mana regen value set to %d (%d%% regen), cost set to %d %s", obj->opt[1],
+                    GET_REGEN(obj->opt[1], 0), COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -2492,8 +2333,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             if (str_prefix(arg, "magelab")) {
                 int value;
                 if (!IS_SET(obj->type, PLAN_ROOM)) {
-                    send_to_char("You can only set a magelab for a room.\n\r",
-                                 ch);
+                    send_to_char("You can only set a magelab for a room.\n\r", ch);
                     return;
                 }
                 if (IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_ALTAR))) {
@@ -2507,10 +2347,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     send_to_char("Usage: hedit magelab <number>\n\r", ch);
                     return;
                 }
-                if (!is_number(arg) || (value = atoi(arg)) < 0 ||
-                    value > PRICE_LAB_COUNT) {
-                    sprintf(buf, "Magelab value must be from 0 to %d.\n\r",
-                            PRICE_LAB_COUNT);
+                if (!is_number(arg) || (value = atoi(arg)) < 0 || value > PRICE_LAB_COUNT) {
+                    sprintf(buf, "Magelab value must be from 0 to %d.\n\r", PRICE_LAB_COUNT);
                     send_to_char(buf, ch);
                     return;
                 }
@@ -2520,8 +2358,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 else
                     REMOVE_BIT(obj->flags, PLAN_ROOM_LAB);
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(buf, "Magelab value set to %d, cost set to %d %s",
-                        obj->opt[0], COST_STR(obj->cost, hedit));
+                sprintf(buf, "Magelab value set to %d, cost set to %d %s", obj->opt[0], COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
                 return;
@@ -2529,8 +2366,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             if (str_prefix(arg, "altar")) {
                 int value;
                 if (!IS_SET(obj->type, PLAN_ROOM)) {
-                    send_to_char("You can only set an altar for a room.\n\r",
-                                 ch);
+                    send_to_char("You can only set an altar for a room.\n\r", ch);
                     return;
                 }
                 if (IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_LAB))) {
@@ -2544,10 +2380,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     send_to_char("Usage: hedit altar <number>\n\r", ch);
                     return;
                 }
-                if (!is_number(arg) || (value = atoi(arg)) < 0 ||
-                    value > PRICE_ALTAR_COUNT) {
-                    sprintf(buf, "Altar value must be from 0 to %d.\n\r",
-                            PRICE_ALTAR_COUNT);
+                if (!is_number(arg) || (value = atoi(arg)) < 0 || value > PRICE_ALTAR_COUNT) {
+                    sprintf(buf, "Altar value must be from 0 to %d.\n\r", PRICE_ALTAR_COUNT);
                     send_to_char(buf, ch);
                     return;
                 }
@@ -2557,8 +2391,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 else
                     REMOVE_BIT(obj->flags, PLAN_ROOM_ALTAR);
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(buf, "Altar value set to %d, cost set to %d %s.\n\r",
-                        obj->opt[0], COST_STR(obj->cost, hedit));
+                sprintf(buf, "Altar value set to %d, cost set to %d %s.\n\r", obj->opt[0], COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
                 return;
@@ -2566,8 +2399,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end if hedit for rooms */
         if (str_prefix(arg, "outdoors") || str_prefix(arg, "indoors")) {
             if (!IS_SET(obj->type, PLAN_ROOM)) {
-                send_to_char("You can only toggle outdoors for a room.\n\r",
-                             ch);
+                send_to_char("You can only toggle outdoors for a room.\n\r", ch);
                 return;
             }
             TOGGLE_BIT(obj->flags, PLAN_ROOM_OUTDOORS);
@@ -2605,8 +2437,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end dark */
         if (str_prefix(arg, "short")) {
             if (!IS_SET(obj->type, (PLAN_MOB | PLAN_ITEM))) {
-                send_to_char(
-                    "You can only set the short for a mob or item.\n\r", ch);
+                send_to_char("You can only set the short for a mob or item.\n\r", ch);
                 return;
             }
             if (argument[0] == '\0') {
@@ -2617,8 +2448,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (strlen(argument) > 30) {
-                send_to_char("Short too long, maximum is 30 characters.\n\r",
-                             ch);
+                send_to_char("Short too long, maximum is 30 characters.\n\r", ch);
                 return;
             }
             clear_string(&obj->short_d, argument);
@@ -2629,8 +2459,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end short */
         if (str_prefix(arg, "long")) {
             if (!IS_SET(obj->type, PLAN_MOB | PLAN_ITEM)) {
-                send_to_char(
-                    "You can only set the long for a mob or an item.\n\r", ch);
+                send_to_char("You can only set the long for a mob or an item.\n\r", ch);
                 return;
             }
             if (argument[0] == '\0') {
@@ -2641,8 +2470,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (strlen(argument) > 80) {
-                send_to_char("Long too long, maximum is 80 characters.\n\r",
-                             ch);
+                send_to_char("Long too long, maximum is 80 characters.\n\r", ch);
                 return;
             }
             clear_string(&obj->long_d, argument);
@@ -2660,14 +2488,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     send_to_char("Usage: pedit type <type>\n\r", ch);
                 return;
             }
-            if ((hedit && !IS_SET(obj->type, (PLAN_MOB | PLAN_ITEM))) ||
-                (!hedit && !IS_SET(obj->type, PLAN_ITEM))) {
+            if ((hedit && !IS_SET(obj->type, (PLAN_MOB | PLAN_ITEM))) || (!hedit && !IS_SET(obj->type, PLAN_ITEM))) {
                 if (hedit)
-                    send_to_char("You can only set the type for an item.\n\r",
-                                 ch);
+                    send_to_char("You can only set the type for an item.\n\r", ch);
                 else
-                    send_to_char("You can only set the type for an item.\n\r",
-                                 ch);
+                    send_to_char("You can only set the type for an item.\n\r", ch);
                 return;
             }
             if (IS_SET(obj->type, PLAN_ITEM)) {
@@ -2704,30 +2529,22 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 set_obj_cost(ch, obj, hedit, false);
                 switch (obj->flags) {
                 case PLAN_ITEM_PIT:
-                    sprintf(buf, "The item is now a pit, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now a pit, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 case PLAN_ITEM_DRINK:
-                    sprintf(buf, "The item is now a drink, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now a drink, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 case PLAN_ITEM_FOUNTAIN:
-                    sprintf(buf,
-                            "The item is now a fountain, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now a fountain, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 case PLAN_ITEM_FURNITURE:
-                    sprintf(buf,
-                            "The item is now furniture, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now furniture, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 case PLAN_ITEM_DOODAD:
-                    sprintf(buf, "The item is now a doodad, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now a doodad, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 case PLAN_ITEM_PORTAL:
-                    sprintf(buf, "The item is now a portal, cost is %d %s.\n\r",
-                            COST_STR(obj->cost, hedit));
+                    sprintf(buf, "The item is now a portal, cost is %d %s.\n\r", COST_STR(obj->cost, hedit));
                     break;
                 }
                 send_to_char(buf, ch);
@@ -2741,14 +2558,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         send_to_char("That mob is already a merchant.\n\r", ch);
                         return;
                     }
-                    obj->flags =
-                        PLAN_MOB_MERCHANT; /* Remove anything previously set */
-                    obj->opt[0] = 0;       /* Clear values */
+                    obj->flags = PLAN_MOB_MERCHANT; /* Remove anything previously set */
+                    obj->opt[0] = 0;                /* Clear values */
                     obj->opt[1] = 0;
                     set_obj_cost(ch, obj, hedit, false);
-                    sprintf(buf,
-                            "%s set to type merchant, cost is now %d %s.\n\r",
-                            obj->label, COST_STR(obj->cost, hedit));
+                    sprintf(buf, "%s set to type merchant, cost is now %d %s.\n\r", obj->label,
+                            COST_STR(obj->cost, hedit));
                     send_to_char(buf, ch);
                     ch->pcdata->edits_made = true;
                     return;
@@ -2758,14 +2573,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         send_to_char("That mob is already a healer.\n\r", ch);
                         return;
                     }
-                    obj->flags =
-                        PLAN_MOB_HEALER; /* Remove anything previously set */
-                    obj->opt[0] = 0;     /* Clear values */
+                    obj->flags = PLAN_MOB_HEALER; /* Remove anything previously set */
+                    obj->opt[0] = 0;              /* Clear values */
                     obj->opt[1] = 0;
                     set_obj_cost(ch, obj, hedit, false);
-                    sprintf(buf,
-                            "%s set to type healer, cost is now %d %s.\n\r",
-                            obj->label, COST_STR(obj->cost, hedit));
+                    sprintf(buf, "%s set to type healer, cost is now %d %s.\n\r", obj->label,
+                            COST_STR(obj->cost, hedit));
                     send_to_char(buf, ch);
                     ch->pcdata->edits_made = true;
                     return;
@@ -2786,26 +2599,19 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         send_to_char("Usage: pedit discount <value>\n\r", ch);
                     return;
                 }
-                if (!IS_SET(obj->type, PLAN_MOB) ||
-                    !IS_SET(obj->flags, PLAN_MOB_MERCHANT)) {
-                    send_to_char(
-                        "You may only set a discount on a merchant mob.\n\r",
-                        ch);
+                if (!IS_SET(obj->type, PLAN_MOB) || !IS_SET(obj->flags, PLAN_MOB_MERCHANT)) {
+                    send_to_char("You may only set a discount on a merchant mob.\n\r", ch);
                     return;
                 }
-                if (!is_number(arg) || (value = atoi(arg)) < 0 ||
-                    value > PRICE_M_DISCOUNT_COUNT) {
-                    sprintf(buf, "Discount value must be from 0 to %d.\n\r",
-                            PRICE_M_DISCOUNT_COUNT);
+                if (!is_number(arg) || (value = atoi(arg)) < 0 || value > PRICE_M_DISCOUNT_COUNT) {
+                    sprintf(buf, "Discount value must be from 0 to %d.\n\r", PRICE_M_DISCOUNT_COUNT);
                     send_to_char(buf, ch);
                     return;
                 }
                 obj->opt[0] = value;
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(
-                    buf,
-                    "Discount value set to %d (%d%%), cost set to %d %s.\n\r",
-                    obj->opt[0], obj->opt[0] * 10, COST_STR(obj->cost, hedit));
+                sprintf(buf, "Discount value set to %d (%d%%), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] * 10,
+                        COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
                 return;
@@ -2820,24 +2626,19 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         send_to_char("Usage: pedit level <value>\n\r", ch);
                     return;
                 }
-                if (!IS_SET(obj->type, PLAN_MOB) ||
-                    !IS_SET(obj->flags, PLAN_MOB_HEALER)) {
-                    send_to_char(
-                        "You may only set a level on a healer mob.\n\r", ch);
+                if (!IS_SET(obj->type, PLAN_MOB) || !IS_SET(obj->flags, PLAN_MOB_HEALER)) {
+                    send_to_char("You may only set a level on a healer mob.\n\r", ch);
                     return;
                 }
-                if (!is_number(arg) || (value = atoi(arg)) < 0 ||
-                    value > PRICE_H_LEVEL_COUNT) {
-                    sprintf(buf, "Level must be from 0 to %d.\n\r",
-                            PRICE_H_LEVEL_COUNT);
+                if (!is_number(arg) || (value = atoi(arg)) < 0 || value > PRICE_H_LEVEL_COUNT) {
+                    sprintf(buf, "Level must be from 0 to %d.\n\r", PRICE_H_LEVEL_COUNT);
                     send_to_char(buf, ch);
                     return;
                 }
                 obj->opt[0] = value;
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(
-                    buf, "Level set to %d (Level %d), cost set to %d %s.\n\r",
-                    obj->opt[0], obj->opt[0] + 40, COST_STR(obj->cost, hedit));
+                sprintf(buf, "Level set to %d (Level %d), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] + 40,
+                        COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
                 return;
@@ -2854,13 +2655,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 race = race_lookup(arg);
                 if (race == 0) {
-                    send_to_char(
-                        "That is not a race, please select another.\n\r", ch);
+                    send_to_char("That is not a race, please select another.\n\r", ch);
                     return;
                 }
-                if (!race_table[race].pc_race ||
-                    race == race_lookup("mutant") ||
-                    race == race_lookup("smurf")) {
+                if (!race_table[race].pc_race || race == race_lookup("mutant") || race == race_lookup("smurf")) {
                     send_to_char("That race is not player selectable, please "
                                  "choose another.\n\r",
                                  ch);
@@ -2897,8 +2695,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     sprintf(buf, "%s is now neutral aligned.\n\r", obj->label);
                     send_to_char(buf, ch);
                 } else {
-                    send_to_char(
-                        "Valid alignments are good, neutral, or evil.\n\r", ch);
+                    send_to_char("Valid alignments are good, neutral, or evil.\n\r", ch);
                     return;
                 }
                 ch->pcdata->edits_made = true;
@@ -2923,15 +2720,13 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     REMOVE_BIT(obj->flags, PLAN_MOB_NEUTER);
                     sprintf(buf, "%s is now female.\n\r", obj->label);
                     send_to_char(buf, ch);
-                } else if (str_prefix(arg, "none") ||
-                           str_prefix(arg, "neuter")) {
+                } else if (str_prefix(arg, "none") || str_prefix(arg, "neuter")) {
                     REMOVE_BIT(obj->flags, PLAN_MOB_FEMALE);
                     SET_BIT(obj->flags, PLAN_MOB_NEUTER);
                     sprintf(buf, "%s now has no gender.\n\r", obj->label);
                     send_to_char(buf, ch);
                 } else {
-                    send_to_char("Valid genders are male, female, or none.\n\r",
-                                 ch);
+                    send_to_char("Valid genders are male, female, or none.\n\r", ch);
                     return;
                 }
                 ch->pcdata->edits_made = true;
@@ -2947,9 +2742,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     send_to_char("         Elemental Canyon, Pyramids, Emerald "
                                  "Forest, Atlantis.\n\r",
                                  ch);
-                    send_to_char(
-                        "         Camelot, City of Thieves, New Thalos.\n\r",
-                        ch);
+                    send_to_char("         Camelot, City of Thieves, New Thalos.\n\r", ch);
                     return;
                 }
                 if (str_prefix(argument, "hoan dor")) {
@@ -2986,19 +2779,16 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     new_target = VNUM_PORTAL_NEW_THALOS;
                     name = "New Thalos";
                 } else {
-                    send_to_char("That is not a valid portal destination.\n\r",
-                                 ch);
+                    send_to_char("That is not a valid portal destination.\n\r", ch);
                     return;
                 }
                 if (obj->opt[0] == new_target) {
-                    sprintf(buf, "%s is already the target for %s.\n\r", name,
-                            obj->label);
+                    sprintf(buf, "%s is already the target for %s.\n\r", name, obj->label);
                     send_to_char(buf, ch);
                     return;
                 }
                 obj->opt[0] = new_target;
-                sprintf(buf, "%s is now the target for %s.\n\r", name,
-                        obj->label);
+                sprintf(buf, "%s is now the target for %s.\n\r", name, obj->label);
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
                 return;
@@ -3014,22 +2804,19 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     send_to_char("Usage: pedit regen <value>\n\r", ch);
                 return;
             }
-            if (!IS_SET(obj->type, PLAN_ITEM) ||
-                !IS_SET(obj->flags, PLAN_ITEM_FURNITURE)) {
+            if (!IS_SET(obj->type, PLAN_ITEM) || !IS_SET(obj->flags, PLAN_ITEM_FURNITURE)) {
                 send_to_char("You may only set regen on furniture.\n\r", ch);
                 return;
             }
-            if (!is_number(arg) || (value = atoi(arg)) < 0 ||
-                value > PRICE_F_REGEN_COUNT) {
-                sprintf(buf, "Regen value must be from 0 to %d.\n\r",
-                        PRICE_F_REGEN_COUNT);
+            if (!is_number(arg) || (value = atoi(arg)) < 0 || value > PRICE_F_REGEN_COUNT) {
+                sprintf(buf, "Regen value must be from 0 to %d.\n\r", PRICE_F_REGEN_COUNT);
                 send_to_char(buf, ch);
                 return;
             }
             obj->opt[0] = value;
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "Regen value set to %d (%d%%), cost set to %d %s.\n\r",
-                    obj->opt[0], obj->opt[0] * 5, COST_STR(obj->cost, hedit));
+            sprintf(buf, "Regen value set to %d (%d%%), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] * 5,
+                    COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -3044,22 +2831,19 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 do_help(ch, "liquid");
                 return;
             }
-            if (!IS_SET(obj->type, PLAN_ITEM) ||
-                !IS_SET(obj->flags, (PLAN_ITEM_DRINK | PLAN_ITEM_FOUNTAIN))) {
+            if (!IS_SET(obj->type, PLAN_ITEM) || !IS_SET(obj->flags, (PLAN_ITEM_DRINK | PLAN_ITEM_FOUNTAIN))) {
                 if (hedit)
                     send_to_char("You may only set the liquid for fountains or "
                                  "drinks.\n\r",
                                  ch);
                 else
-                    send_to_char(
-                        "You may only set the liquid for fountains.\n\r", ch);
+                    send_to_char("You may only set the liquid for fountains.\n\r", ch);
                 return;
             }
             obj->opt[0] = liq_lookup(arg);
             if (obj->opt[0] < 0)
                 obj->opt[0] = 0;
-            sprintf(buf, "Liquid set to %s.\n\r",
-                    liq_table[obj->opt[0]].liq_name);
+            sprintf(buf, "Liquid set to %s.\n\r", liq_table[obj->opt[0]].liq_name);
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -3094,15 +2878,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             TOGGLE_BIT(obj->flags, PLAN_EXIT_CLOSABLE);
             set_obj_cost(ch, obj, hedit, false);
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_CLOSABLE)) { /* Remember, this is opposite of how it started */
-                sprintf(buf, "%s now has a door, its cost is %d %s.\n\r",
-                        obj->label, COST_STR(obj->cost, hedit));
+            if (IS_SET(obj->flags, PLAN_EXIT_CLOSABLE)) { /* Remember, this is opposite of how it started */
+                sprintf(buf, "%s now has a door, its cost is %d %s.\n\r", obj->label, COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
             } else {
-                sprintf(buf, "%s no longer has a door, its cost is %d %s.\n\r",
-                        obj->label, COST_STR(obj->cost, hedit));
+                sprintf(buf, "%s no longer has a door, its cost is %d %s.\n\r", obj->label, COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 send_to_char("Its settings will be preserved for if you set a "
                              "door on it again.\n\r",
@@ -3113,16 +2893,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end door */
         if (str_prefix(arg, "closed") || str_prefix(arg, "open")) {
             if (!IS_SET(obj->type, PLAN_EXIT)) {
-                send_to_char(
-                    "You can only toggle a door for starting closed.\n\r", ch);
+                send_to_char("You can only toggle a door for starting closed.\n\r", ch);
                 return;
             }
-            TOGGLE_BIT(obj->flags, PLAN_EXIT_CLOSED); /* Costs don't change */
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_CLOSED)) { /* Remember, this is opposite of how it started */
-                sprintf(buf, "%s will now start closed if it has a door.\n\r",
-                        obj->label);
+            TOGGLE_BIT(obj->flags, PLAN_EXIT_CLOSED);   /* Costs don't change */
+            if (IS_SET(obj->flags, PLAN_EXIT_CLOSED)) { /* Remember, this is opposite of how it started */
+                sprintf(buf, "%s will now start closed if it has a door.\n\r", obj->label);
                 send_to_char(buf, ch);
             } else {
                 sprintf(buf, "%s will now start open.\n\r", obj->label);
@@ -3164,25 +2940,20 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             obj->opt[0] = key->pIndexData->vnum;
             SET_BIT(obj->flags, PLAN_EXIT_LOCKABLE);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "%s is now lockable with key %s, cost is %d %s.\n\r",
-                    obj->label, key->short_descr, COST_STR(obj->cost, hedit));
+            sprintf(buf, "%s is now lockable with key %s, cost is %d %s.\n\r", obj->label, key->short_descr,
+                    COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
         } /* end key */
         if (str_prefix(arg, "locked")) {
             if (!IS_SET(obj->type, PLAN_EXIT)) {
-                send_to_char(
-                    "You can only toggle a door for starting locked.\n\r", ch);
+                send_to_char("You can only toggle a door for starting locked.\n\r", ch);
                 return;
             }
-            TOGGLE_BIT(obj->flags, PLAN_EXIT_LOCKED); /* Costs don't change */
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_LOCKED)) { /* Remember, this is opposite of how it started */
-                sprintf(buf,
-                        "%s will now start locked if it can be locked.\n\r",
-                        obj->label);
+            TOGGLE_BIT(obj->flags, PLAN_EXIT_LOCKED);   /* Costs don't change */
+            if (IS_SET(obj->flags, PLAN_EXIT_LOCKED)) { /* Remember, this is opposite of how it started */
+                sprintf(buf, "%s will now start locked if it can be locked.\n\r", obj->label);
                 send_to_char(buf, ch);
             } else {
                 sprintf(buf, "%s will now start unlocked.\n\r", obj->label);
@@ -3193,24 +2964,20 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end locked */
         if (str_prefix(arg, "pickproof")) {
             if (!IS_SET(obj->type, PLAN_EXIT)) {
-                send_to_char(
-                    "You can only toggle a door for being pickproof.\n\r", ch);
+                send_to_char("You can only toggle a door for being pickproof.\n\r", ch);
                 return;
             }
             TOGGLE_BIT(obj->flags, PLAN_EXIT_NOPICK);
             set_obj_cost(ch, obj, hedit, false);
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_NOPICK)) { /* Remember, this is opposite of how it started */
+            if (IS_SET(obj->flags, PLAN_EXIT_NOPICK)) { /* Remember, this is opposite of how it started */
                 sprintf(buf,
                         "%s will now be pickproof if it is locked, its cost is "
                         "%d %s.\n\r",
                         obj->label, COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
             } else {
-                sprintf(buf,
-                        "%s is no longer pickproof, its cost is %d %s.\n\r",
-                        obj->label, COST_STR(obj->cost, hedit));
+                sprintf(buf, "%s is no longer pickproof, its cost is %d %s.\n\r", obj->label,
+                        COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
             }
             ch->pcdata->edits_made = true;
@@ -3218,23 +2985,15 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* end pickproof */
         if (str_prefix(arg, "nopass")) {
             if (!IS_SET(obj->type, PLAN_EXIT)) {
-                send_to_char(
-                    "You can only toggle a door for being passed through.\n\r",
-                    ch);
+                send_to_char("You can only toggle a door for being passed through.\n\r", ch);
                 return;
             }
-            TOGGLE_BIT(obj->flags, PLAN_EXIT_NOPASS); /* Costs don't change */
-            if (IS_SET(
-                    obj->flags,
-                    PLAN_EXIT_NOPASS)) { /* Remember, this is opposite of how it started */
-                sprintf(buf,
-                        "%s can't be passed through while it's closed.\n\r",
-                        obj->label);
+            TOGGLE_BIT(obj->flags, PLAN_EXIT_NOPASS);   /* Costs don't change */
+            if (IS_SET(obj->flags, PLAN_EXIT_NOPASS)) { /* Remember, this is opposite of how it started */
+                sprintf(buf, "%s can't be passed through while it's closed.\n\r", obj->label);
                 send_to_char(buf, ch);
             } else {
-                sprintf(buf,
-                        "%s can now be passed through while it's closed.\n\r",
-                        obj->label);
+                sprintf(buf, "%s can now be passed through while it's closed.\n\r", obj->label);
                 send_to_char(buf, ch);
             }
             ch->pcdata->edits_made = true;
@@ -3247,11 +3006,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You don't have permission to edit.\n\r", ch);
             return;
         }
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_CHARTER | EDITMODE_RULES))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_CHARTER | EDITMODE_RULES))) {
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER))
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
             else
                 send_to_char("Save or cancel your hedit rules first.\n\r", ch);
             return;
@@ -3270,26 +3027,22 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         if (IS_SET(obj->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
-            send_to_char("You may not edit a placed or previewed object.\n\r",
-                         ch);
+            send_to_char("You may not edit a placed or previewed object.\n\r", ch);
             return;
         }
         if (obj->editing == true) {
-            send_to_char("Someone else is editing that object already.\n\r",
-                         ch);
+            send_to_char("Someone else is editing that object already.\n\r", ch);
             return;
         }
         sprintf(buf, "You are now editing %s\n\r", arg);
         send_to_char(buf, ch);
         if (ch->pcdata->edit_obj) {
-            ch->pcdata->edit_obj->editing =
-                false; /* Release the previous one */
+            ch->pcdata->edit_obj->editing = false; /* Release the previous one */
             end_long_edit(ch, &ch->pcdata->edit_obj->desc);
         }
         ch->pcdata->edit_obj = obj;
         if (!IS_SET(obj->type, PLAN_EXIT | PLAN_ITEM))
-            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC,
-                            ch->pcdata->edit_obj->desc);
+            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC, ch->pcdata->edit_obj->desc);
         obj->editing = true;
         return; /* Editing does not mark edits_made */
     } /* End edit */
@@ -3307,8 +3060,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             type = PLAN_EXIT;
         } else if (str_cmp(arg, "mob") && hedit)
             type = PLAN_MOB;
-        else if (arg[0] != '\0' &&
-                 !str_cmp(arg, "all")) { /* All leaves it at 0 */
+        else if (arg[0] != '\0' && !str_cmp(arg, "all")) { /* All leaves it at 0 */
             if (hedit) {
                 send_to_char("Usage: hedit list <type> "
                              "<(Optional)planned|previewed|placed|all>\n\r",
@@ -3367,11 +3119,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You do not have permission to create.\n\r", ch);
             return;
         }
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_CHARTER | EDITMODE_RULES))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_CHARTER | EDITMODE_RULES))) {
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER))
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
             else
                 send_to_char("Save or cancel your hedit rules first.\n\r", ch);
             return;
@@ -3400,8 +3150,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         argument = one_argument(argument, arg);
         blast_punctuation(arg, false, false);
         if (arg[0] != '\0' &&
-            (str_cmp(arg, "exit") || str_cmp(arg, "type") ||
-             str_cmp(arg, "exitlink") || get_arg_dir(arg) != -1)) {
+            (str_cmp(arg, "exit") || str_cmp(arg, "type") || str_cmp(arg, "exitlink") || get_arg_dir(arg) != -1)) {
             send_to_char("Invalid label to create an object.\n\r", ch);
             return;
         }
@@ -3437,15 +3186,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             break;
         }
         if (count < 0) {
-            send_to_char(
-                "You have the maximum for that type of object already.\n\r",
-                ch);
+            send_to_char("You have the maximum for that type of object already.\n\r", ch);
             return;
         }
         if (arg[0] == '\0') { /* Autonumber */
             high = 1;
-            for (start = START_OBJ(ch, hedit); start != NULL;
-                 start = start->next) {
+            for (start = START_OBJ(ch, hedit); start != NULL; start = start->next) {
                 for (i = 0; i < len; i++) {
                     if (start->label[i] != prefix[i])
                         break;
@@ -3456,8 +3202,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         if (i >= high)
                             high = i + 1;
                         if (high < 0)
-                            high =
-                                0; /* Bad.  It can get caught later if one already is set to 0. */
+                            high = 0; /* Bad.  It can get caught later if one already is set to 0. */
                     }
                 }
             }
@@ -3482,28 +3227,24 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             head = &(ch->pcdata->clan_info->clan->planned);
         else
             head = &(ch->pcdata->clan_info->pers_plan);
-        if (*head == NULL || type < ((*head)->type & PLAN_MASK_TYPE) ||
-            obj->plan_index < (*head)->plan_index) {
+        if (*head == NULL || type < ((*head)->type & PLAN_MASK_TYPE) || obj->plan_index < (*head)->plan_index) {
             obj->next = (*head);
             *head = obj;
         } else {
             PLAN_DATA *prev = (*head);
             while (prev->next && (type > (prev->type & PLAN_MASK_TYPE) ||
-                                  (type == (prev->type & PLAN_MASK_TYPE) &&
-                                   prev->next->plan_index < prev->plan_index)))
+                                  (type == (prev->type & PLAN_MASK_TYPE) && prev->next->plan_index < prev->plan_index)))
                 prev = prev->next;
             obj->next = prev->next;
             prev->next = obj;
         }
         if (ch->pcdata->edit_obj) {
-            ch->pcdata->edit_obj->editing =
-                false; /* Release the previous one */
+            ch->pcdata->edit_obj->editing = false; /* Release the previous one */
             end_long_edit(ch, &ch->pcdata->edit_obj->desc);
         }
         ch->pcdata->edit_obj = obj;
         if (!IS_SET(obj->type, PLAN_EXIT | PLAN_ITEM))
-            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC,
-                            ch->pcdata->edit_obj->desc);
+            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC, ch->pcdata->edit_obj->desc);
         obj->editing = true;
         if (arg[0] == '\0') {
             sprintf(buf, "%s%d", prefix, high);
@@ -3520,11 +3261,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You do not have permissions to clone.\n\r", ch);
             return;
         }
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_CHARTER | EDITMODE_RULES))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_CHARTER | EDITMODE_RULES))) {
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER))
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
             else
                 send_to_char("Save or cancel your hedit rules first.\n\r", ch);
             return;
@@ -3569,9 +3308,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             break;
         }
         if (count < 0) {
-            send_to_char(
-                "You have the maximum for that type of object already.\n\r",
-                ch);
+            send_to_char("You have the maximum for that type of object already.\n\r", ch);
             return;
         }
         if (find_edit_obj(ch, arg, hedit) != NULL) {
@@ -3582,8 +3319,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         obj->type = (orig->type & PLAN_MASK_TYPE) | PLAN_PLANNED;
         if (IS_SET(obj->type, PLAN_ROOM))
             obj->exits = new_p_exit();
-        obj->plan_index =
-            new_obj_index(ch, (obj->type & PLAN_MASK_TYPE), hedit);
+        obj->plan_index = new_obj_index(ch, (obj->type & PLAN_MASK_TYPE), hedit);
 
         /* Copy all details */
         obj->cost = orig->cost;
@@ -3601,26 +3337,21 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         obj->flags = orig->flags;
 
         if (ch->pcdata->edit_obj) {
-            ch->pcdata->edit_obj->editing =
-                false; /* Release the previous one */
+            ch->pcdata->edit_obj->editing = false; /* Release the previous one */
             end_long_edit(ch, &ch->pcdata->edit_obj->desc);
         }
         ch->pcdata->edit_obj = obj;
         if (!IS_SET(obj->type, PLAN_EXIT | PLAN_ITEM))
-            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC,
-                            ch->pcdata->edit_obj->desc);
+            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC, ch->pcdata->edit_obj->desc);
         obj->editing = true;
         obj->label = str_dup(arg);
-        sprintf(buf, "Object %s cloned from %s, entering edit mode.\n\r",
-                obj->label, orig->label);
+        sprintf(buf, "Object %s cloned from %s, entering edit mode.\n\r", obj->label, orig->label);
         send_to_char(buf, ch);
         /* Link it in */
         orig = START_OBJ(ch, hedit);
-        while (
-            orig->next &&
-            ((obj->type & PLAN_MASK_TYPE) > (orig->type & PLAN_MASK_TYPE) ||
-             ((obj->type & PLAN_MASK_TYPE) == (orig->type & PLAN_MASK_TYPE) &&
-              orig->next->plan_index < orig->plan_index)))
+        while (orig->next && ((obj->type & PLAN_MASK_TYPE) > (orig->type & PLAN_MASK_TYPE) ||
+                              ((obj->type & PLAN_MASK_TYPE) == (orig->type & PLAN_MASK_TYPE) &&
+                               orig->next->plan_index < orig->plan_index)))
             orig = orig->next;
         obj->next = orig->next;
         orig->next = obj;
@@ -3636,14 +3367,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         argument = one_argument(argument, arg);
         if (arg[0] == '\0') {
             if (hedit)
-                send_to_char("Usage: hedit upgrade <label> <attribute>\n\r",
-                             ch);
+                send_to_char("Usage: hedit upgrade <label> <attribute>\n\r", ch);
             else
-                send_to_char("Usage: pedit upgrade <label> <attribute>\n\r",
-                             ch);
-            send_to_char(
-                "Leave attribute blank to check current upgradable stats.\n\r",
-                ch);
+                send_to_char("Usage: pedit upgrade <label> <attribute>\n\r", ch);
+            send_to_char("Leave attribute blank to check current upgradable stats.\n\r", ch);
             return;
         }
         if ((obj = find_edit_obj(ch, arg, hedit)) == NULL) {
@@ -3661,8 +3388,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         }
         ch_room = find_char_room_obj(ch, hedit);
         if ((IS_SET(obj->type, PLAN_ROOM) && obj != ch_room) ||
-            (!IS_SET(obj->type, PLAN_ROOM) &&
-             obj->loc != ch_room->plan_index)) {
+            (!IS_SET(obj->type, PLAN_ROOM) && obj->loc != ch_room->plan_index)) {
             send_to_char("You must be in the same room as the object you wish "
                          "to upgrade spawns in.\n\r",
                          ch);
@@ -3671,10 +3397,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         argument = one_argument(argument, arg);
         if (arg[0] == '\0') { /* Checking upgradable stats on this object */
             if (IS_SET(obj->type, PLAN_ROOM)) {
-                if (!IS_SET(
-                        obj->flags,
-                        (PLAN_ROOM_LAB |
-                         PLAN_ROOM_ALTAR))) { /* opt 0 is hit regen, 1 is mana regen */
+                if (!IS_SET(obj->flags, (PLAN_ROOM_LAB | PLAN_ROOM_ALTAR))) { /* opt 0 is hit regen, 1 is mana regen */
                     int max;
                     if (hedit)
                         max = PRICE_R_REGEN_END;
@@ -3687,80 +3410,60 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                             sprintf(buf,
                                     "Regen: Hit regen maxed, mana regen to "
                                     "%d%% for %d %s.\n\r",
-                                    GET_REGEN(obj->opt[1], 1),
-                                    PRICE_STR((PRICE_R_REGEN + obj->opt[1]),
-                                              hedit));
+                                    GET_REGEN(obj->opt[1], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[1]), hedit));
                             send_to_char(buf, ch);
                         }
                     } else if (obj->opt[1] >= max) {
-                        sprintf(
-                            buf,
-                            "Regen: Hit regen to %d%% for %d %s, mana regen "
-                            "maxed.\n\r",
-                            GET_REGEN(obj->opt[0], 1),
-                            PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit));
+                        sprintf(buf,
+                                "Regen: Hit regen to %d%% for %d %s, mana regen "
+                                "maxed.\n\r",
+                                GET_REGEN(obj->opt[0], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit));
                         send_to_char(buf, ch);
                     } else {
-                        sprintf(
-                            buf,
-                            "Regen: Upgrade hit regen to %d%% for %d %s, mana "
-                            "regen to %d%% for %d %s.\n\r",
-                            GET_REGEN(obj->opt[0], 1),
-                            PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit),
-                            GET_REGEN(obj->opt[1], 1),
-                            PRICE_STR((PRICE_R_REGEN + obj->opt[1]), hedit));
+                        sprintf(buf,
+                                "Regen: Upgrade hit regen to %d%% for %d %s, mana "
+                                "regen to %d%% for %d %s.\n\r",
+                                GET_REGEN(obj->opt[0], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit),
+                                GET_REGEN(obj->opt[1], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[1]), hedit));
                         send_to_char(buf, ch);
                     }
                 } else
                     send_to_char("Regen: Can't upgrade.\n\r", ch);
                 if (hedit) {
-                    if (!IS_SET(obj->flags,
-                                (PLAN_ROOM_REGEN | PLAN_ROOM_ALTAR))) {
+                    if (!IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_ALTAR))) {
                         if (obj->opt[0] >= PRICE_LAB_COUNT)
                             send_to_char("Magelab: maxed.\n\r", ch);
                         else {
-                            sprintf(
-                                buf, "Magelab: Upgrade to %d for %d %s.\n\r",
-                                obj->opt[0] + 1,
-                                PRICE_STR((PRICE_LAB + obj->opt[0]), hedit));
+                            sprintf(buf, "Magelab: Upgrade to %d for %d %s.\n\r", obj->opt[0] + 1,
+                                    PRICE_STR((PRICE_LAB + obj->opt[0]), hedit));
                             send_to_char(buf, ch);
                         }
                     } else
                         send_to_char("Magelab: Can't upgrade.\n\r", ch);
-                    if (!IS_SET(obj->flags,
-                                (PLAN_ROOM_REGEN | PLAN_ROOM_LAB))) {
+                    if (!IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_LAB))) {
                         if (obj->opt[0] >= PRICE_ALTAR_COUNT)
                             send_to_char("Altar: maxed.\n\r", ch);
                         else {
-                            sprintf(
-                                buf, "Altar: Upgrade to %d for %d %s.\n\r",
-                                obj->opt[0] + 1,
-                                PRICE_STR((PRICE_ALTAR + obj->opt[0]), hedit));
+                            sprintf(buf, "Altar: Upgrade to %d for %d %s.\n\r", obj->opt[0] + 1,
+                                    PRICE_STR((PRICE_ALTAR + obj->opt[0]), hedit));
                             send_to_char(buf, ch);
                         }
                     } else
                         send_to_char("Altar: Can't upgrade.\n\r", ch);
                 }
-            } else if (
-                IS_SET(obj->type,
-                       PLAN_MOB)) { /* Can't get in here if it's not hedit */
+            } else if (IS_SET(obj->type, PLAN_MOB)) { /* Can't get in here if it's not hedit */
                 bool can_up = false;
                 if (IS_SET(obj->flags, PLAN_MOB_MERCHANT)) {
                     can_up = true;
                     if (obj->opt[0] >= PRICE_M_DISCOUNT_COUNT) {
-                        sprintf(
-                            buf,
-                            "Discount: maxed.\n\rItems: %d %s per item.\n\r",
-                            PRICE_STR(PRICE_M_ITEM, hedit));
+                        sprintf(buf, "Discount: maxed.\n\rItems: %d %s per item.\n\r", PRICE_STR(PRICE_M_ITEM, hedit));
                         send_to_char(buf, ch);
                     } else {
-                        sprintf(
-                            buf,
-                            "Discount: %d%% for %d %s.\n\rItems: %d %s per "
-                            "item.\n\r",
-                            (obj->opt[0] + 1) * 10,
-                            PRICE_STR((PRICE_M_DISCOUNT + obj->opt[0]), hedit),
-                            PRICE_STR(PRICE_M_ITEM, hedit));
+                        sprintf(buf,
+                                "Discount: %d%% for %d %s.\n\rItems: %d %s per "
+                                "item.\n\r",
+                                (obj->opt[0] + 1) * 10, PRICE_STR((PRICE_M_DISCOUNT + obj->opt[0]), hedit),
+                                PRICE_STR(PRICE_M_ITEM, hedit));
                     }
                 }
                 if (IS_SET(obj->flags, PLAN_MOB_HEALER)) {
@@ -3768,9 +3471,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     if (obj->opt[0] >= PRICE_H_LEVEL_COUNT)
                         send_to_char("Level: Maxed.\n\r", ch);
                     else {
-                        sprintf(
-                            buf, "Level %d for %d %s.\n\r", obj->opt[0] + 1,
-                            PRICE_STR((PRICE_H_LEVEL + obj->opt[0]), hedit));
+                        sprintf(buf, "Level %d for %d %s.\n\r", obj->opt[0] + 1,
+                                PRICE_STR((PRICE_H_LEVEL + obj->opt[0]), hedit));
                         send_to_char(buf, ch);
                     }
                 }
@@ -3781,12 +3483,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     if (obj->opt[0] >= PRICE_F_REGEN_COUNT)
                         send_to_char("Regen: Maxed.\n\r", ch);
                     else {
-                        sprintf(
-                            buf,
-                            "Regen: Upgrade hit and mana regen to %d%% for %d "
-                            "%s.\n\r",
-                            (obj->opt[0] + 1) * 5,
-                            PRICE_STR((PRICE_F_REGEN + obj->opt[0]), hedit));
+                        sprintf(buf,
+                                "Regen: Upgrade hit and mana regen to %d%% for %d "
+                                "%s.\n\r",
+                                (obj->opt[0] + 1) * 5, PRICE_STR((PRICE_F_REGEN + obj->opt[0]), hedit));
                         send_to_char(buf, ch);
                     }
                 } else
@@ -3799,178 +3499,111 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } /* End arg[0] == '\0'. */
         if (IS_SET(obj->type, PLAN_ROOM)) {
             if (str_prefix(arg, "hregen") || str_prefix(arg, "mregen")) {
-                if (!IS_SET(
-                        obj->flags,
-                        (PLAN_ROOM_LAB |
-                         PLAN_ROOM_ALTAR))) { /* opt 0 is hit regen, 1 is mana regen */
+                if (!IS_SET(obj->flags, (PLAN_ROOM_LAB | PLAN_ROOM_ALTAR))) { /* opt 0 is hit regen, 1 is mana regen */
                     int max;
                     if (hedit)
                         max = PRICE_R_REGEN_END;
                     else
                         max = PRICE_R_REGEN_MID;
                     if (str_prefix(arg, "hregen")) {
-                        if (hedit &&
-                            !IS_SET(
-                                obj->flags,
-                                PLAN_ROOM_REGEN)) { /* Requires verification */
+                        if (hedit && !IS_SET(obj->flags, PLAN_ROOM_REGEN)) { /* Requires verification */
                             if (!check_upgrade(ch, obj, 'h'))
                                 return;
                         }
                         if (obj->opt[0] >= max) {
-                            send_to_char(
-                                "That room's hit regen is already maxed.\n\r",
-                                ch);
+                            send_to_char("That room's hit regen is already maxed.\n\r", ch);
                             return;
                         }
-                        if (!pay_hall_cost(
-                                ch,
-                                GET_PRICE(PRICE_R_REGEN + obj->opt[0], hedit),
-                                true, hedit))
+                        if (!pay_hall_cost(ch, GET_PRICE(PRICE_R_REGEN + obj->opt[0], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(
-                            buf,
-                            "Room %s hit regen enhanced to %d%% for %d %s.\n\r",
-                            obj->label, GET_REGEN(obj->opt[0], 0),
-                            PRICE_STR((PRICE_R_REGEN + obj->opt[0] - 1),
-                                      hedit));
+                        sprintf(buf, "Room %s hit regen enhanced to %d%% for %d %s.\n\r", obj->label,
+                                GET_REGEN(obj->opt[0], 0), PRICE_STR((PRICE_R_REGEN + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         SET_BIT(obj->flags, PLAN_ROOM_REGEN);
-                        load_plan_obj(
-                            obj,
-                            false); /* Just reset the values, no strings changed */
+                        load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         clear_string(&obj->previewer, NULL);
-                        save_clan(
-                            ch, true, true,
-                            hedit); /* Save the clan and the hall in one go */
-                        return; /* Does not set edits_made because it already saved */
+                        save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                        return;                           /* Does not set edits_made because it already saved */
 
                     } else {
-                        if (hedit &&
-                            !IS_SET(
-                                obj->flags,
-                                PLAN_ROOM_REGEN)) { /* Requires verification */
+                        if (hedit && !IS_SET(obj->flags, PLAN_ROOM_REGEN)) { /* Requires verification */
                             if (!check_upgrade(ch, obj, 'm'))
                                 return;
                         }
                         if (obj->opt[1] >= max) {
-                            send_to_char(
-                                "That room's mana regen is already maxed.\n\r",
-                                ch);
+                            send_to_char("That room's mana regen is already maxed.\n\r", ch);
                             return;
                         }
-                        if (!pay_hall_cost(
-                                ch,
-                                GET_PRICE(PRICE_R_REGEN + obj->opt[1], hedit),
-                                true, hedit))
+                        if (!pay_hall_cost(ch, GET_PRICE(PRICE_R_REGEN + obj->opt[1], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[1]++;
                         sprintf(buf,
                                 "Room %s mana regen enhanced to %d%% for %d "
                                 "%s.\n\r",
                                 obj->label, GET_REGEN(obj->opt[1], 0),
-                                PRICE_STR((PRICE_R_REGEN + obj->opt[1] - 1),
-                                          hedit));
+                                PRICE_STR((PRICE_R_REGEN + obj->opt[1] - 1), hedit));
                         send_to_char(buf, ch);
                         SET_BIT(obj->flags, PLAN_ROOM_REGEN);
-                        load_plan_obj(
-                            obj,
-                            false); /* Just reset the values, no strings changed */
+                        load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         clear_string(&obj->previewer, NULL);
-                        save_clan(
-                            ch, true, true,
-                            hedit); /* Save the clan and the hall in one go */
-                        return; /* Does not set edits_made because it already saved */
+                        save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                        return;                           /* Does not set edits_made because it already saved */
                     }
                 } else
-                    send_to_char("You can't upgrade that room's regen.\n\r",
-                                 ch);
+                    send_to_char("You can't upgrade that room's regen.\n\r", ch);
             } else if (hedit) {
                 if (str_prefix(arg, "magelab")) {
-                    if (!IS_SET(obj->flags,
-                                (PLAN_ROOM_REGEN | PLAN_ROOM_ALTAR))) {
-                        if (hedit &&
-                            !IS_SET(
-                                obj->flags,
-                                PLAN_ROOM_LAB)) { /* Requires verification */
+                    if (!IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_ALTAR))) {
+                        if (hedit && !IS_SET(obj->flags, PLAN_ROOM_LAB)) { /* Requires verification */
                             if (!check_upgrade(ch, obj, 'l'))
                                 return;
                         }
                         if (obj->opt[0] >= PRICE_LAB_COUNT) {
-                            send_to_char(
-                                "That room's magelab is already maxed.\n\r",
-                                ch);
+                            send_to_char("That room's magelab is already maxed.\n\r", ch);
                             return;
                         }
-                        if (!pay_hall_cost(
-                                ch, GET_PRICE(PRICE_LAB + obj->opt[0], hedit),
-                                true, hedit))
+                        if (!pay_hall_cost(ch, GET_PRICE(PRICE_LAB + obj->opt[0], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(
-                            buf,
-                            "Room %s magelab: Upgraded to %d for %d %s.\n\r",
-                            obj->label, obj->opt[0],
-                            PRICE_STR((PRICE_LAB + obj->opt[0] - 1), hedit));
+                        sprintf(buf, "Room %s magelab: Upgraded to %d for %d %s.\n\r", obj->label, obj->opt[0],
+                                PRICE_STR((PRICE_LAB + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         obj->flags |= PLAN_ROOM_LAB;
-                        load_plan_obj(
-                            obj,
-                            false); /* Just reset the values, no strings changed */
+                        load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         clear_string(&obj->previewer, NULL);
-                        save_clan(
-                            ch, true, true,
-                            hedit); /* Save the clan and the hall in one go */
-                        return; /* Does not set edits_made because it already saved */
+                        save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                        return;                           /* Does not set edits_made because it already saved */
                     } else
-                        send_to_char(
-                            "You can't upgrade that room's magelab.\n\r", ch);
+                        send_to_char("You can't upgrade that room's magelab.\n\r", ch);
                 } else if (str_prefix(arg, "altar")) {
-                    if (!IS_SET(obj->flags,
-                                (PLAN_ROOM_REGEN | PLAN_ROOM_LAB))) {
-                        if (hedit &&
-                            !IS_SET(
-                                obj->flags,
-                                PLAN_ROOM_ALTAR)) { /* Requires verification */
+                    if (!IS_SET(obj->flags, (PLAN_ROOM_REGEN | PLAN_ROOM_LAB))) {
+                        if (hedit && !IS_SET(obj->flags, PLAN_ROOM_ALTAR)) { /* Requires verification */
                             if (!check_upgrade(ch, obj, 'a'))
                                 return;
                         }
                         if (obj->opt[0] >= PRICE_ALTAR_COUNT) {
-                            send_to_char(
-                                "That room's altar is already maxed.\n\r", ch);
+                            send_to_char("That room's altar is already maxed.\n\r", ch);
                             return;
                         }
-                        if (!pay_hall_cost(
-                                ch,
-                                GET_PRICE((PRICE_ALTAR + obj->opt[0]), hedit),
-                                true, hedit))
+                        if (!pay_hall_cost(ch, GET_PRICE((PRICE_ALTAR + obj->opt[0]), hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(
-                            buf, "Room %s altar: Upgraded to %d for %d %s.\n\r",
-                            obj->label, obj->opt[0],
-                            PRICE_STR((PRICE_ALTAR + obj->opt[0] - 1), hedit));
+                        sprintf(buf, "Room %s altar: Upgraded to %d for %d %s.\n\r", obj->label, obj->opt[0],
+                                PRICE_STR((PRICE_ALTAR + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         obj->flags |= PLAN_ROOM_ALTAR;
-                        load_plan_obj(
-                            obj,
-                            false); /* Just reset the values, no strings changed */
+                        load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         clear_string(&obj->previewer, NULL);
-                        save_clan(
-                            ch, true, true,
-                            hedit); /* Save the clan and the hall in one go */
-                        return; /* Does not set edits_made because it already saved */
+                        save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                        return;                           /* Does not set edits_made because it already saved */
                     } else
-                        send_to_char("You can't upgrade that room's altar\n\r",
-                                     ch);
+                        send_to_char("You can't upgrade that room's altar\n\r", ch);
                 } else
-                    send_to_char(
-                        "Valid upgrades: hregen, mregen, magelab, altar.\n\r",
-                        ch);
+                    send_to_char("Valid upgrades: hregen, mregen, magelab, altar.\n\r", ch);
             } else
                 send_to_char("Valid upgrades: hregen, mregen.\n\r", ch);
-        } else if ((obj->type & PLAN_MOB) ==
-                   PLAN_MOB) { /* Can't get in here if it's not hedit */
+        } else if ((obj->type & PLAN_MOB) == PLAN_MOB) { /* Can't get in here if it's not hedit */
             if (str_prefix(arg, "discount")) {
                 if (IS_SET(obj->flags, PLAN_MOB_MERCHANT)) {
                     if (hedit && obj->opt[0] == 0) { /* Requires verification */
@@ -3978,31 +3611,21 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                             return;
                     }
                     if (obj->opt[0] >= PRICE_M_DISCOUNT_COUNT) {
-                        send_to_char(
-                            "That mob's discount is already maxed.\n\r", ch);
+                        send_to_char("That mob's discount is already maxed.\n\r", ch);
                         return;
                     }
-                    if (!pay_hall_cost(
-                            ch,
-                            GET_PRICE(PRICE_M_DISCOUNT + obj->opt[0], hedit),
-                            true, hedit))
+                    if (!pay_hall_cost(ch, GET_PRICE(PRICE_M_DISCOUNT + obj->opt[0], hedit), true, hedit))
                         return; /* It handles error messages if told to actually buy */
                     obj->opt[0]++;
-                    sprintf(
-                        buf, "Mob %s discount increased to %d%% for %d %s.\n\r",
-                        obj->label, obj->opt[0] * 10,
-                        PRICE_STR(PRICE_M_DISCOUNT + obj->opt[0] - 1, hedit));
+                    sprintf(buf, "Mob %s discount increased to %d%% for %d %s.\n\r", obj->label, obj->opt[0] * 10,
+                            PRICE_STR(PRICE_M_DISCOUNT + obj->opt[0] - 1, hedit));
                     send_to_char(buf, ch);
-                    load_plan_obj(
-                        obj,
-                        false); /* Just reset the values, no strings changed */
+                    load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                     clear_string(&obj->previewer, NULL);
-                    save_clan(ch, true, true,
-                              hedit); /* Save the clan and the hall in one go */
-                    return; /* Does not set edits_made because it already saved */
+                    save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                    return;                           /* Does not set edits_made because it already saved */
                 } else
-                    send_to_char("You can't upgrade that mob's discount.\n\r",
-                                 ch);
+                    send_to_char("You can't upgrade that mob's discount.\n\r", ch);
                 return;
             } /* end discount */
             if (str_prefix(arg, "item")) { /* Drink item on a merchant */
@@ -4011,10 +3634,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     PLAN_DATA *drink;
                     argument = one_argument(argument, arg);
                     /* Who knew making a drink could be so complicated */
-                    if (arg[0] == '\0' ||
-                        (drink = find_edit_obj(ch, arg, hedit)) == NULL) {
-                        sprintf(buf, "Drink item %s not found to add.\n\r",
-                                arg);
+                    if (arg[0] == '\0' || (drink = find_edit_obj(ch, arg, hedit)) == NULL) {
+                        sprintf(buf, "Drink item %s not found to add.\n\r", arg);
                         send_to_char(buf, ch);
                         return;
                     }
@@ -4023,9 +3644,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         return;
                     }
                     if (IS_SET(drink->flags, PLAN_ITEM_DRINK)) {
-                        send_to_char(
-                            "Only drink items can be added to merchants.\n\r",
-                            ch);
+                        send_to_char("Only drink items can be added to merchants.\n\r", ch);
                         return;
                     }
                     if (IS_SET(drink->type, PLAN_PLACED)) {
@@ -4034,25 +3653,21 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                                      ch);
                         return;
                     }
-                    if (!pay_hall_cost(ch, GET_PRICE(PRICE_M_ITEM, hedit), true,
-                                       hedit))
+                    if (!pay_hall_cost(ch, GET_PRICE(PRICE_M_ITEM, hedit), true, hedit))
                         return;
                     /* Finally, we can make it. */
                     drink->loc = obj->plan_index;
                     REMOVE_BIT(drink->type, PLAN_PLANNED);
                     SET_BIT(drink->type, PLAN_PLACED);
-                    sprintf(buf, "%s is now sold by %s, added for %d %s.\n\r",
-                            drink->label, obj->label,
+                    sprintf(buf, "%s is now sold by %s, added for %d %s.\n\r", drink->label, obj->label,
                             PRICE_STR(PRICE_M_ITEM, hedit));
                     send_to_char(buf, ch);
                     load_plan_obj(obj, true);
                     respawn_plan_obj(obj, START_OBJ(ch, hedit), false);
-                    save_clan(ch, true, true,
-                              hedit); /* Save the clan and the hall in one go */
-                    return; /* Does not set edits_made because it already saved */
+                    save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                    return;                           /* Does not set edits_made because it already saved */
                 } else
-                    send_to_char(
-                        "You can't add items for that mob to sell.\n\r", ch);
+                    send_to_char("You can't add items for that mob to sell.\n\r", ch);
                 return;
             } /* end item */
             if (str_prefix(arg, "level")) {
@@ -4062,27 +3677,20 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                             return;
                     }
                     if (obj->opt[0] >= PRICE_H_LEVEL_COUNT) {
-                        send_to_char("That mob's level is already maxed.\n\r",
-                                     ch);
+                        send_to_char("That mob's level is already maxed.\n\r", ch);
                         return;
                     }
-                    if (!pay_hall_cost(
-                            ch, GET_PRICE(PRICE_H_LEVEL + obj->opt[0], hedit),
-                            true, hedit))
+                    if (!pay_hall_cost(ch, GET_PRICE(PRICE_H_LEVEL + obj->opt[0], hedit), true, hedit))
                         return; /* It handles error messages if told to actually buy */
                     obj->opt[0]++;
-                    sprintf(buf, "%s's level increased to %d for %d %s.\n\r",
-                            obj->label, obj->opt[0] + 40,
+                    sprintf(buf, "%s's level increased to %d for %d %s.\n\r", obj->label, obj->opt[0] + 40,
                             PRICE_STR(PRICE_H_LEVEL + obj->opt[0] - 1, hedit));
                     send_to_char(buf, ch);
-                    load_plan_obj(
-                        obj,
-                        false); /* Just reset the values, no strings changed */
+                    load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                     respawn_plan_obj(obj, START_OBJ(ch, hedit), false);
                     clear_string(&obj->previewer, NULL);
-                    save_clan(ch, true, true,
-                              hedit); /* Save the clan and the hall in one go */
-                    return; /* Does not set edits_made because it already saved */
+                    save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                    return;                           /* Does not set edits_made because it already saved */
                 } else
                     send_to_char("You can't upgrade that mob's level.\n\r", ch);
                 return;
@@ -4098,31 +3706,21 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                             return;
                     }
                     if (obj->opt[0] >= PRICE_F_REGEN_COUNT)
-                        send_to_char("That item's regen is already maxed.\n\r",
-                                     ch);
+                        send_to_char("That item's regen is already maxed.\n\r", ch);
                     else {
-                        if (!pay_hall_cost(
-                                ch,
-                                GET_PRICE(PRICE_F_REGEN + obj->opt[0], hedit),
-                                true, hedit))
+                        if (!pay_hall_cost(ch, GET_PRICE(PRICE_F_REGEN + obj->opt[0], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(
-                            buf,
-                            "Item %s hit and mana regen enhanced to %d%% for "
-                            "%d %s.\n\r\n\r",
-                            obj->label, obj->opt[0] * 5,
-                            PRICE_STR(PRICE_F_REGEN + obj->opt[0] - 1, hedit));
+                        sprintf(buf,
+                                "Item %s hit and mana regen enhanced to %d%% for "
+                                "%d %s.\n\r\n\r",
+                                obj->label, obj->opt[0] * 5, PRICE_STR(PRICE_F_REGEN + obj->opt[0] - 1, hedit));
                         send_to_char(buf, ch);
-                        load_plan_obj(
-                            obj,
-                            false); /* Just reset the values, no strings changed */
+                        load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         respawn_plan_obj(obj, START_OBJ(ch, hedit), false);
                         clear_string(&obj->previewer, NULL);
-                        save_clan(
-                            ch, true, true,
-                            hedit); /* Save the clan and the hall in one go */
-                        return; /* Does not set edits_made because it already saved */
+                        save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
+                        return;                           /* Does not set edits_made because it already saved */
                     }
                 } else
                     send_to_char("Only furniture may be upgraded.\n\r", ch);
@@ -4157,8 +3755,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         if (IS_SET(obj->type, PLAN_PLACED)) { /* How did this happen? */
-            send_to_char(
-                "You may not delete a placed object, remove it first.\n\r", ch);
+            send_to_char("You may not delete a placed object, remove it first.\n\r", ch);
             bug("Player editing a placed object, attempted delete.", 0);
             return;
         }
@@ -4166,14 +3763,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         /* Unlink and release the memory - planned objects never point at each other */
         if (hedit) {
             if (obj == ch->pcdata->clan_info->clan->planned)
-                ch->pcdata->clan_info->clan->planned =
-                    ch->pcdata->clan_info->clan->planned->next;
+                ch->pcdata->clan_info->clan->planned = ch->pcdata->clan_info->clan->planned->next;
             else
                 prev = ch->pcdata->clan_info->clan->planned;
         } else {
             if (obj == ch->pcdata->clan_info->pers_plan)
-                ch->pcdata->clan_info->pers_plan =
-                    ch->pcdata->clan_info->pers_plan->next;
+                ch->pcdata->clan_info->pers_plan = ch->pcdata->clan_info->pers_plan->next;
             else
                 prev = ch->pcdata->clan_info->pers_plan;
         }
@@ -4197,9 +3792,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         edit_stop(ch);
         return;
     } /* End stop */
-    if (str_prefix(
-            arg,
-            "place")) { /* Find the object, make sure it's marked preview, place it */
+    if (str_prefix(arg, "place")) { /* Find the object, make sure it's marked preview, place it */
         /* Comment out "replace" for now, also should be able to copy its code here */
         PLAN_DATA *ch_room;
         if (!check_can_edit(ch, CLAN_CAN_PLACE, hedit)) {
@@ -4223,11 +3816,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You may only place previewed objects.\n\r", ch);
             return;
         }
-        if (hedit && str_cmp(obj->previewer, ch->name) &&
-            ch->pcdata->clan_info->clan->leaders > 1) {
-            send_to_char(
-                "A different leader must place an item you have previewed.\n\r",
-                ch);
+        if (hedit && str_cmp(obj->previewer, ch->name) && ch->pcdata->clan_info->clan->leaders > 1) {
+            send_to_char("A different leader must place an item you have previewed.\n\r", ch);
             return;
         }
         if (IS_SET(obj->type, PLAN_EXIT)) {
@@ -4236,11 +3826,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         }
         ch_room = find_char_room_obj(ch, hedit);
         if ((IS_SET(obj->type, PLAN_ROOM) && obj != ch_room) ||
-            (!IS_SET(obj->type, PLAN_ROOM) &&
-             obj->loc != ch_room->plan_index)) {
-            send_to_char(
-                "You must be in the same room as the object starts in.\n\r",
-                ch);
+            (!IS_SET(obj->type, PLAN_ROOM) && obj->loc != ch_room->plan_index)) {
+            send_to_char("You must be in the same room as the object starts in.\n\r", ch);
             return;
         }
         if (!IS_SET(obj->type, PLAN_ROOM)) {
@@ -4252,21 +3839,16 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
         } else {
             for (i = 0; i < 6; i++) {
-                if (obj->exits[i].outside ||
-                    (obj->exits[i].link &&
-                     IS_SET(obj->exits[i].link->type, PLAN_PLACED)))
+                if (obj->exits[i].outside || (obj->exits[i].link && IS_SET(obj->exits[i].link->type, PLAN_PLACED)))
                     break;
             }
             if (i == 6) {
-                send_to_char(
-                    "A placed room must be adjacent to place this one.\n\r",
-                    ch);
+                send_to_char("A placed room must be adjacent to place this one.\n\r", ch);
                 return;
             }
         }
         place_hall_obj(ch, obj, hedit);
-        sprintf(buf, "%s has been made a permanent part of your hall.\n\r",
-                obj->label);
+        sprintf(buf, "%s has been made a permanent part of your hall.\n\r", obj->label);
         send_to_char(buf, ch);
         save_clan(ch, true, true, hedit);
         return;
@@ -4281,17 +3863,14 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
     if (str_prefix(arg, "preview")) {
         int dir;
         PLAN_DATA *room;
-        if (!check_can_edit(
-                ch, CLAN_CAN_REMOVE,
-                hedit)) { /* remove is used for both preview and remove -- non-final decisions */
+        if (!check_can_edit(ch, CLAN_CAN_REMOVE,
+                            hedit)) { /* remove is used for both preview and remove -- non-final decisions */
             send_to_char("You do not have permissions to preview.\n\r", ch);
             return;
         }
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_CHARTER | EDITMODE_RULES))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_CHARTER | EDITMODE_RULES))) {
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER))
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
             else
                 send_to_char("Save or cancel your hedit rules first.\n\r", ch);
             return;
@@ -4317,22 +3896,16 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                              "are not editing one.\n\r",
                              ch);
                 if (hedit)
-                    send_to_char(
-                        "Usage: hedit preview <label> <direction if room>\n\r",
-                        ch);
+                    send_to_char("Usage: hedit preview <label> <direction if room>\n\r", ch);
                 else
-                    send_to_char(
-                        "Usage: pedit preview <label> <direction if room>\n\r",
-                        ch);
+                    send_to_char("Usage: pedit preview <label> <direction if room>\n\r", ch);
                 return;
             }
             /* SPECIAL CASE - Let it fall out of here */
         }
         if (!obj && (obj = find_edit_obj(ch, arg, hedit)) == NULL) {
-            if (ch->pcdata->edit_obj &&
-                IS_SET(ch->pcdata->edit_obj->type, PLAN_ROOM) &&
-                (dir = get_arg_dir(arg)) >=
-                    0) /* Short circuit - Note that dir is being set here */
+            if (ch->pcdata->edit_obj && IS_SET(ch->pcdata->edit_obj->type, PLAN_ROOM) &&
+                (dir = get_arg_dir(arg)) >= 0) /* Short circuit - Note that dir is being set here */
                 obj = ch->pcdata->edit_obj;
             else {
                 sprintf(buf, "%s not found to preview.\n\r", arg);
@@ -4346,17 +3919,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         }
         if (IS_SET(obj->type, PLAN_EXIT)) {
             if (hedit)
-                send_to_char(
-                    "Use 'hedit replace' or 'hedit link' to place an exit.\n\r",
-                    ch);
+                send_to_char("Use 'hedit replace' or 'hedit link' to place an exit.\n\r", ch);
             else
-                send_to_char(
-                    "Use 'pedit replace' or 'pedit link' to place an exit.\n\r",
-                    ch);
+                send_to_char("Use 'pedit replace' or 'pedit link' to place an exit.\n\r", ch);
             return;
         }
-        if (IS_SET(obj->type, PLAN_ITEM) &&
-            IS_SET(obj->flags, PLAN_ITEM_DRINK)) {
+        if (IS_SET(obj->type, PLAN_ITEM) && IS_SET(obj->flags, PLAN_ITEM_DRINK)) {
             send_to_char("Use 'hedit upgrade' to place a drink item.\n\r", ch);
             return;
         }
@@ -4369,10 +3937,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         room = find_char_room_obj(ch, hedit);
         if (IS_SET(obj->type, PLAN_ROOM)) {
             PLAN_DATA *start;
-            if (obj->name == NULL ||
-                (obj->desc == NULL && ch->pcdata->edit_len == 0)) {
-                send_to_char("Name and desc must be set to preview a room.\n\r",
-                             ch);
+            if (obj->name == NULL || (obj->desc == NULL && ch->pcdata->edit_len == 0)) {
+                send_to_char("Name and desc must be set to preview a room.\n\r", ch);
                 return;
             }
             if (dir < 0) { /* If dir is already set, they shortcut this one */
@@ -4387,33 +3953,27 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             if (room) {
                 if (room->exits[dir].link || room->exits[dir].outside) {
-                    send_to_char(
-                        "There is already an exit in that direction.\n\r", ch);
+                    send_to_char("There is already an exit in that direction.\n\r", ch);
                     return;
                 }
             } else { /* Verify no exit, then verify no other outside link */
                 if (!check_legal_hall(ch->in_room)) {
                     if (IS_IMMORTAL(ch))
-                        send_to_char(
-                            "This is not a location a mort could set.\n\r", ch);
+                        send_to_char("This is not a location a mort could set.\n\r", ch);
                     else {
-                        send_to_char(
-                            "This room is not legal to attach a hall to.\n\r",
-                            ch);
+                        send_to_char("This room is not legal to attach a hall to.\n\r", ch);
                         return;
                     }
                 }
 
                 if (ch->in_room->exit[dir] != NULL) {
-                    send_to_char(
-                        "There is already an exit in that direction.\n\r", ch);
+                    send_to_char("There is already an exit in that direction.\n\r", ch);
                     return;
                 }
                 start = START_OBJ(ch, hedit);
                 /* Find the entry room */
                 for (; start != NULL; start = start->next) {
-                    if (IS_SET(start->type, PLAN_ROOM) &&
-                        IS_SET(start->type, (PLAN_PLACED | PLAN_PLANNED)) &&
+                    if (IS_SET(start->type, PLAN_ROOM) && IS_SET(start->type, (PLAN_PLACED | PLAN_PLANNED)) &&
                         start != obj) {
                         for (i = 0; i < 6; i++) {
                             if (start->exits[i].outside != NULL)
@@ -4447,9 +4007,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             preview_hall_obj(ch, obj, hedit);
             set_room_exits(obj);
-            sprintf(buf,
-                    "%s has been previewed linked to this room for %d %s.\n\r",
-                    obj->label, COST_STR(obj->cost, hedit));
+            sprintf(buf, "%s has been previewed linked to this room for %d %s.\n\r", obj->label,
+                    COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             clear_string(&obj->previewer, ch->name);
             save_clan(ch, true, true, hedit);
@@ -4459,40 +4018,28 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You may not preview an object in this room.\n\r", ch);
             return;
         }
-        if (obj->name == NULL || (obj->long_d == NULL) ||
-            obj->short_d == NULL ||
-            (IS_SET(obj->type, PLAN_MOB) && obj->desc == NULL &&
-             ch->pcdata->edit_len == 0)) {
+        if (obj->name == NULL || (obj->long_d == NULL) || obj->short_d == NULL ||
+            (IS_SET(obj->type, PLAN_MOB) && obj->desc == NULL && ch->pcdata->edit_len == 0)) {
             if (IS_SET(obj->type, PLAN_MOB))
                 send_to_char("Name, desc, short and long must be set to "
                              "preview a mob.\n\r",
                              ch);
             else
-                send_to_char(
-                    "Name, short and long must be set to preview an item.\n\r",
-                    ch);
+                send_to_char("Name, short and long must be set to preview an item.\n\r", ch);
             return;
         }
-        if ((IS_SET(obj->type, PLAN_MOB) &&
-             !IS_SET(obj->flags, (PLAN_MOB_MERCHANT | PLAN_MOB_HEALER))) ||
-            (IS_SET(obj->type, PLAN_ITEM) &&
-             !IS_SET(obj->flags, PLAN_MASK_OBJ))) {
-            send_to_char("You must have a type set to preview that object.\n\r",
-                         ch);
+        if ((IS_SET(obj->type, PLAN_MOB) && !IS_SET(obj->flags, (PLAN_MOB_MERCHANT | PLAN_MOB_HEALER))) ||
+            (IS_SET(obj->type, PLAN_ITEM) && !IS_SET(obj->flags, PLAN_MASK_OBJ))) {
+            send_to_char("You must have a type set to preview that object.\n\r", ch);
             return;
         }
-        if (IS_SET(
-                obj->type,
-                PLAN_ITEM)) { /* Only one pit allowed per room, check for that. */
+        if (IS_SET(obj->type, PLAN_ITEM)) { /* Only one pit allowed per room, check for that. */
             if (IS_SET(obj->flags, PLAN_ITEM_PIT)) {
                 PLAN_DATA *search = START_OBJ(ch, hedit);
                 for (; search != NULL; search = search->next) {
-                    if (IS_SET(search->type, PLAN_ITEM) &&
-                        IS_SET(search->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
-                        IS_SET(search->flags, PLAN_ITEM_PIT) &&
-                        search->loc == room->plan_index) {
-                        send_to_char("You may only have one pit in a room.\n\r",
-                                     ch);
+                    if (IS_SET(search->type, PLAN_ITEM) && IS_SET(search->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
+                        IS_SET(search->flags, PLAN_ITEM_PIT) && search->loc == room->plan_index) {
+                        send_to_char("You may only have one pit in a room.\n\r", ch);
                         return;
                     }
                 }
@@ -4500,11 +4047,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         } else { /* Mob, make sure there are none already placed in this room */
             PLAN_DATA *search = START_OBJ(ch, hedit);
             for (; search != NULL; search = search->next) {
-                if (IS_SET(search->type, PLAN_MOB) &&
-                    IS_SET(search->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
+                if (IS_SET(search->type, PLAN_MOB) && IS_SET(search->type, (PLAN_PLACED | PLAN_PREVIEWED)) &&
                     search->loc == room->plan_index) {
-                    send_to_char("You may only have one mob in a room.\n\r",
-                                 ch);
+                    send_to_char("You may only have one mob in a room.\n\r", ch);
                     return;
                 }
             }
@@ -4518,11 +4063,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         }
         obj->loc = room->plan_index;
         preview_hall_obj(ch, obj, hedit);
-        sprintf(buf, "%s has been previewed in this room for %d %s.\n\r",
-                obj->label, COST_STR(obj->cost, hedit));
+        sprintf(buf, "%s has been previewed in this room for %d %s.\n\r", obj->label, COST_STR(obj->cost, hedit));
         send_to_char(buf, ch);
-        if (IS_SET(obj->type, PLAN_ITEM) &&
-            IS_SET(obj->flags, PLAN_ITEM_PORTAL))
+        if (IS_SET(obj->type, PLAN_ITEM) && IS_SET(obj->flags, PLAN_ITEM_PORTAL))
             update_room_sign(ch->pcdata->clan_info->clan, room->to_place);
         save_clan(ch, true, true, hedit);
         return;
@@ -4534,11 +4077,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You do not have permissions to remove.\n\r", ch);
             return;
         }
-        if (IS_SET(ch->pcdata->edit_flags,
-                   (EDITMODE_CHARTER | EDITMODE_RULES))) {
+        if (IS_SET(ch->pcdata->edit_flags, (EDITMODE_CHARTER | EDITMODE_RULES))) {
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER))
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
             else
                 send_to_char("Save or cancel your hedit rules first.\n\r", ch);
             return;
@@ -4546,13 +4087,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         argument = one_argument(argument, arg);
         if (arg[0] == '\0') {
             if (hedit)
-                send_to_char(
-                    "Usage: hedit remove <label> <(room only) direction>\n\r",
-                    ch);
+                send_to_char("Usage: hedit remove <label> <(room only) direction>\n\r", ch);
             else
-                send_to_char(
-                    "Usage: pedit remove <label> <(room only) direction>\n\r",
-                    ch);
+                send_to_char("Usage: pedit remove <label> <(room only) direction>\n\r", ch);
             return;
         }
         if (str_cmp(arg, "exit")) {
@@ -4577,9 +4114,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char("You may only remove previewed objects.\n\r", ch);
             return;
         }
-        if (IS_SET(
-                obj->type,
-                PLAN_EXIT)) { /* Duplicate from above, can't really be helped */
+        if (IS_SET(obj->type, PLAN_EXIT)) { /* Duplicate from above, can't really be helped */
             if (hedit)
                 send_to_char("Use 'hedit replace' or 'hedit unlink' to remove "
                              "an exit.\n\r",
@@ -4608,8 +4143,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
 
-            if (!room || room->exits[dir].link == NULL ||
-                room->exits[dir].link != obj) {
+            if (!room || room->exits[dir].link == NULL || room->exits[dir].link != obj) {
                 send_to_char("The room you are removing must be linked to your "
                              "current room.\n\r",
                              ch);
@@ -4630,19 +4164,15 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         return;
       }*/
             if (obj == ch->pcdata->clan_info->clan->hall) {
-                send_to_char(
-                    "You can't remove the entry room for your hall.\n\r", ch);
+                send_to_char("You can't remove the entry room for your hall.\n\r", ch);
                 return;
             }
-            SET_BIT(
-                obj->flags,
-                PLAN_ROOM_MARKED); /* Prevents it being entered by the search */
+            SET_BIT(obj->flags, PLAN_ROOM_MARKED); /* Prevents it being entered by the search */
             search_linked_rooms(ch->pcdata->clan_info->clan->hall);
             /* After complete, scan through and verify all placed rooms are marked */
             start = START_OBJ(ch, hedit);
             for (; start != NULL; start = start->next) {
-                if (IS_SET(start->type, PLAN_ROOM) &&
-                    IS_SET(start->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
+                if (IS_SET(start->type, PLAN_ROOM) && IS_SET(start->type, (PLAN_PLACED | PLAN_PREVIEWED))) {
                     if (IS_SET(start->flags, PLAN_ROOM_MARKED))
                         REMOVE_BIT(start->flags, PLAN_ROOM_MARKED);
                     else
@@ -4650,29 +4180,24 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
             }
             if (obj == NULL) {
-                send_to_char(
-                    "Removing that room would make some rooms unreachable.\n\r",
-                    ch);
+                send_to_char("Removing that room would make some rooms unreachable.\n\r", ch);
                 return;
             }
             /* All checks complete, remove this room */
             amount = remove_hall_obj(ch, obj, hedit);
-            sprintf(buf, "%s removed, %d %s refunded.\n\r", obj->label,
-                    COST_STR(amount, hedit));
+            sprintf(buf, "%s removed, %d %s refunded.\n\r", obj->label, COST_STR(amount, hedit));
             pay_hall_cost(ch, amount * -1, true, hedit);
             send_to_char(buf, ch);
             save_clan(ch, true, true, hedit);
             sprintf(buf, "You are now editing object %s.\n\r", arg);
             send_to_char(buf, ch);
             if (ch->pcdata->edit_obj) {
-                ch->pcdata->edit_obj->editing =
-                    false; /* Release the previous one */
+                ch->pcdata->edit_obj->editing = false; /* Release the previous one */
                 end_long_edit(ch, &ch->pcdata->edit_obj->desc);
             }
             ch->pcdata->edit_obj = obj;
             if (!IS_SET(obj->type, (PLAN_EXIT | PLAN_ITEM)))
-                start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC,
-                                ch->pcdata->edit_obj->desc);
+                start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC, ch->pcdata->edit_obj->desc);
             obj->editing = true;
             return;
         }
@@ -4683,25 +4208,21 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         amount = remove_hall_obj(ch, obj, hedit);
-        if (IS_SET(obj->type, PLAN_ITEM) &&
-            IS_SET(obj->flags, PLAN_ITEM_PORTAL))
+        if (IS_SET(obj->type, PLAN_ITEM) && IS_SET(obj->flags, PLAN_ITEM_PORTAL))
             update_room_sign(ch->pcdata->clan_info->clan, ch->in_room);
-        sprintf(buf, "%s removed from the room, %d %s refunded.\n\r",
-                obj->label, COST_STR(amount, hedit));
+        sprintf(buf, "%s removed from the room, %d %s refunded.\n\r", obj->label, COST_STR(amount, hedit));
         pay_hall_cost(ch, amount * -1, true, hedit);
         send_to_char(buf, ch);
         save_clan(ch, true, true, hedit);
         sprintf(buf, "You are now editing object %s.\n\r", arg);
         send_to_char(buf, ch);
         if (ch->pcdata->edit_obj) {
-            ch->pcdata->edit_obj->editing =
-                false; /* Release the previous one */
+            ch->pcdata->edit_obj->editing = false; /* Release the previous one */
             end_long_edit(ch, &ch->pcdata->edit_obj->desc);
         }
         ch->pcdata->edit_obj = obj;
         if (!IS_SET(obj->type, PLAN_EXIT | PLAN_ITEM))
-            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC,
-                            ch->pcdata->edit_obj->desc);
+            start_long_edit(ch, MAX_CUSTOM_DESC, LONG_EDIT_DESC, ch->pcdata->edit_obj->desc);
         obj->editing = true;
         return;
     } /* end remove */
@@ -4718,8 +4239,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         argument = one_argument(argument, arg);
-        if ((obj = find_edit_obj(ch, arg, hedit)) == NULL ||
-            !IS_SET(obj->type, PLAN_ROOM) || !IS_SET(obj->type, PLAN_PLACED)) {
+        if ((obj = find_edit_obj(ch, arg, hedit)) == NULL || !IS_SET(obj->type, PLAN_ROOM) ||
+            !IS_SET(obj->type, PLAN_PLACED)) {
             send_to_char("You can only link to placed rooms.\n\r", ch);
             return;
         }
@@ -4736,17 +4257,12 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                          "current room.\n\r",
                          ch);
             if (hedit)
-                send_to_char(
-                    "Use 'hedit replace' if you want to customize an exit.\n\r",
-                    ch);
+                send_to_char("Use 'hedit replace' if you want to customize an exit.\n\r", ch);
             else
-                send_to_char(
-                    "Use 'pedit replace' if you want to customize an exit.\n\r",
-                    ch);
+                send_to_char("Use 'pedit replace' if you want to customize an exit.\n\r", ch);
             return;
         }
-        if (room->exits[rev_dir[dir]].link != NULL ||
-            obj->exits[dir].outside != NULL) {
+        if (room->exits[rev_dir[dir]].link != NULL || obj->exits[dir].outside != NULL) {
             send_to_char("There is already an exit in that direction from your "
                          "target room.\n\r",
                          ch);
@@ -4757,8 +4273,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         obj->exits[rev_dir[dir]].link = room;
         room->exits[dir].link = obj;
         set_room_exits(obj);
-        sprintf(buf, "%s has been linked to %s for %d %s.\n\r", obj->label,
-                room->label, PRICE_STR(PRICE_LINK, hedit));
+        sprintf(buf, "%s has been linked to %s for %d %s.\n\r", obj->label, room->label, PRICE_STR(PRICE_LINK, hedit));
         save_clan(ch, true, true, hedit);
         return;
     } /* end link */
@@ -4831,9 +4346,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         start = START_OBJ(ch, hedit);
         /* Find the entry room */
         for (; start != NULL; start = start->next) {
-            if (IS_SET(start->type,
-                       (PLAN_ROOM |
-                        PLAN_PLACED))) { /* Any room will work this time */
+            if (IS_SET(start->type, (PLAN_ROOM | PLAN_PLACED))) { /* Any room will work this time */
                 break;
             }
         }
@@ -4856,22 +4369,19 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         if (obj->exits[dir].link) {
             /* Restore the links */
             room->exits[rev_dir[dir]].link = obj;
-            send_to_char(
-                "Removing that link would make some rooms unreachable.\n\r",
-                ch);
+            send_to_char("Removing that link would make some rooms unreachable.\n\r", ch);
             return;
         }
 
         if (obj->exits[dir].exit) { /* Exit to remove, too */
             amount = remove_hall_obj(ch, obj->exits[dir].exit, hedit);
-            sprintf(buf, "Custom exit %s removed, refunded %d %s.\n\r",
-                    obj->exits[dir].exit->label, COST_STR(amount, hedit));
+            sprintf(buf, "Custom exit %s removed, refunded %d %s.\n\r", obj->exits[dir].exit->label,
+                    COST_STR(amount, hedit));
             send_to_char(buf, ch);
         }
         set_room_exits(obj);
         amount = get_refund_amount(ch, GET_PRICE(PRICE_LINK, hedit), hedit);
-        sprintf(buf, "Link removed, refunded %d %s.\n\r",
-                COST_STR(amount, hedit));
+        sprintf(buf, "Link removed, refunded %d %s.\n\r", COST_STR(amount, hedit));
         send_to_char(buf, ch);
         pay_hall_cost(ch, amount * -1, true, hedit);
         save_clan(ch, true, true, hedit);
@@ -4880,21 +4390,17 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
     if (str_prefix(arg, "swap")) {
         PLAN_DATA *ch_room;
         PLAN_DATA *obj, *new_obj;
-        if (hedit && (!check_can_edit(ch, CLAN_CAN_PLACE, hedit) ||
-                      !check_can_edit(ch, CLAN_CAN_REMOVE, hedit))) {
+        if (hedit && (!check_can_edit(ch, CLAN_CAN_PLACE, hedit) || !check_can_edit(ch, CLAN_CAN_REMOVE, hedit))) {
             send_to_char("You do not have permissions to swap.\n\r", ch);
             return;
         }
         argument = one_argument(argument, arg);
         if (arg[0] == '\0') {
             if (hedit)
-                send_to_char(
-                    "Usage: hedit swap <current label> <new label>\n\r", ch);
+                send_to_char("Usage: hedit swap <current label> <new label>\n\r", ch);
             else
-                send_to_char(
-                    "Usage: pedit swap <current label> <new label>\n\r", ch);
-            send_to_char("Mob and item types must match in order to swap.\n\r",
-                         ch);
+                send_to_char("Usage: pedit swap <current label> <new label>\n\r", ch);
+            send_to_char("Mob and item types must match in order to swap.\n\r", ch);
             return;
         }
         if ((obj = find_edit_obj(ch, arg, hedit)) == NULL) {
@@ -4902,10 +4408,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             send_to_char(buf, ch);
             return;
         }
-        if (!IS_SET(obj->type, (PLAN_PREVIEWED | PLAN_PLACED)) ||
-            !obj->to_place) {
-            send_to_char("You may only swap previewed or placed objects.\n\r",
-                         ch);
+        if (!IS_SET(obj->type, (PLAN_PREVIEWED | PLAN_PLACED)) || !obj->to_place) {
+            send_to_char("You may only swap previewed or placed objects.\n\r", ch);
             return;
         }
         if (IS_SET(obj->type, PLAN_EXIT)) {
@@ -4914,8 +4418,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         }
         ch_room = find_char_room_obj(ch, hedit);
         if ((IS_SET(obj->type, PLAN_ROOM) && obj != ch_room) ||
-            (!IS_SET(obj->type, PLAN_ROOM) &&
-             obj->loc != ch_room->plan_index)) {
+            (!IS_SET(obj->type, PLAN_ROOM) && obj->loc != ch_room->plan_index)) {
             send_to_char("You must be in the same room as the object you wish "
                          "to swap spawns in.\n\r",
                          ch);
@@ -4928,17 +4431,14 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         if (IS_SET(new_obj->type, (PLAN_PREVIEWED | PLAN_PLACED))) {
-            send_to_char(
-                "The object to swap in may not be previewed or placed.\n\r",
-                ch);
+            send_to_char("The object to swap in may not be previewed or placed.\n\r", ch);
             return;
         }
         if ((obj->type & PLAN_MASK_TYPE) != (new_obj->type & PLAN_MASK_TYPE)) {
             send_to_char("The objects must be the same to swap.\n\r", ch);
             return;
         }
-        if (IS_SET(obj->type, PLAN_ITEM) &&
-            (obj->flags & PLAN_MASK_OBJ) != (new_obj->flags & PLAN_MASK_OBJ)) {
+        if (IS_SET(obj->type, PLAN_ITEM) && (obj->flags & PLAN_MASK_OBJ) != (new_obj->flags & PLAN_MASK_OBJ)) {
             send_to_char("The item type must be the same to swap.\n\r", ch);
             return;
         }
@@ -4949,17 +4449,13 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             return;
         }
         if (IS_SET(new_obj->type, PLAN_ROOM)) {
-            if (new_obj->name == NULL ||
-                (new_obj->desc == NULL && ch->pcdata->edit_len == 0)) {
-                send_to_char("Name and desc must be set to swap in a room.\n\r",
-                             ch);
+            if (new_obj->name == NULL || (new_obj->desc == NULL && ch->pcdata->edit_len == 0)) {
+                send_to_char("Name and desc must be set to swap in a room.\n\r", ch);
                 return;
             }
         } else {
-            if (new_obj->name == NULL || (new_obj->long_d == NULL) ||
-                new_obj->short_d == NULL ||
-                (IS_SET(new_obj->type, PLAN_MOB) && new_obj->desc == NULL &&
-                 ch->pcdata->edit_len == 0)) {
+            if (new_obj->name == NULL || (new_obj->long_d == NULL) || new_obj->short_d == NULL ||
+                (IS_SET(new_obj->type, PLAN_MOB) && new_obj->desc == NULL && ch->pcdata->edit_len == 0)) {
                 if (IS_SET(new_obj->type, PLAN_MOB))
                     send_to_char("Name, desc, short and long must be set to "
                                  "preview a mob.\n\r",
@@ -4991,8 +4487,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             char *old_short_d = obj->short_d;
             char *old_long_d = obj->long_d;
             char *old_desc = obj->desc;
-            if (ch->pcdata->edit_obj ==
-                new_obj) { /* End the edit on new_obj before the swap */
+            if (ch->pcdata->edit_obj == new_obj) { /* End the edit on new_obj before the swap */
                 end_long_edit(ch, &ch->pcdata->edit_obj->desc);
                 ch->pcdata->edit_obj->editing = false;
                 ch->pcdata->edit_obj = NULL;
@@ -5015,12 +4510,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             obj->desc = new_obj->desc;
             new_obj->desc = old_desc;
             obj->reviewed = false;
-            load_plan_obj(obj,
-                          true); /* Just reset the values, no strings changed */
+            load_plan_obj(obj, true); /* Just reset the values, no strings changed */
             /* Silently update */
             respawn_plan_obj(obj, START_OBJ(ch, hedit), false);
-            save_clan(ch, true, true,
-                      hedit); /* Save the clan and the hall in one go */
+            save_clan(ch, true, true, hedit); /* Save the clan and the hall in one go */
             send_to_char("The objects have been swapped.\n\r", ch);
         }
         return;
@@ -5176,24 +4669,20 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             argument = one_argument(argument, arg);
             if (arg[0] == 0) {
-                send_to_char("Syntax: hedit charter <start|cancel|save>\n\r",
-                             ch);
+                send_to_char("Syntax: hedit charter <start|cancel|save>\n\r", ch);
                 return;
             }
             if (str_cmp(arg, "start")) {
                 if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER)) {
-                    send_to_char(
-                        "You are already editing your clan's charter.\n\r", ch);
+                    send_to_char("You are already editing your clan's charter.\n\r", ch);
                     return;
                 }
                 if (ch->pcdata->edit_obj) {
-                    ch->pcdata->edit_obj->editing =
-                        false; /* Release the previous one */
+                    ch->pcdata->edit_obj->editing = false; /* Release the previous one */
                     end_long_edit(ch, &ch->pcdata->edit_obj->desc);
                     ch->pcdata->edit_obj = NULL;
                 }
-                start_long_edit(ch, MAX_NOTE_DESC, LONG_EDIT_DESC,
-                                ch->pcdata->clan_info->clan->charter);
+                start_long_edit(ch, MAX_NOTE_DESC, LONG_EDIT_DESC, ch->pcdata->clan_info->clan->charter);
                 send_to_char("Charter editing begun, please see 'help text' "
                              "for editing commands.\n\r",
                              ch);
@@ -5207,9 +4696,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_CHARTER);
                 end_long_edit(ch, NULL);
-                send_to_char(
-                    "Charter editing cancelled, no modifications made.\n\r",
-                    ch);
+                send_to_char("Charter editing cancelled, no modifications made.\n\r", ch);
             } else if (str_cmp(arg, "save")) {
                 if (!IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER)) {
                     send_to_char("You are not editing your charter, you can't "
@@ -5219,13 +4706,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_CHARTER);
                 end_long_edit(ch, &ch->pcdata->clan_info->clan->charter);
-                send_to_char(
-                    "Charter editing stopped, updates have been saved.\n\r",
-                    ch);
+                send_to_char("Charter editing stopped, updates have been saved.\n\r", ch);
                 save_clan(ch, true, true, hedit);
             } else
-                send_to_char("Syntax: hedit charter <start|cancel|save>\n\r",
-                             ch);
+                send_to_char("Syntax: hedit charter <start|cancel|save>\n\r", ch);
             return;
         } /* End charter */
         if (str_prefix(arg, "rules")) {
@@ -5234,8 +4718,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 return;
             }
             if (IS_SET(ch->pcdata->edit_flags, EDITMODE_CHARTER)) {
-                send_to_char("Save or cancel your hedit charter first.\n\r",
-                             ch);
+                send_to_char("Save or cancel your hedit charter first.\n\r", ch);
                 return;
             }
             argument = one_argument(argument, arg);
@@ -5245,18 +4728,15 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             if (str_cmp(arg, "start")) {
                 if (IS_SET(ch->pcdata->edit_flags, EDITMODE_RULES)) {
-                    send_to_char(
-                        "You are already editing your clan's rules.\n\r", ch);
+                    send_to_char("You are already editing your clan's rules.\n\r", ch);
                     return;
                 }
                 if (ch->pcdata->edit_obj) {
-                    ch->pcdata->edit_obj->editing =
-                        false; /* Release the previous one */
+                    ch->pcdata->edit_obj->editing = false; /* Release the previous one */
                     end_long_edit(ch, &ch->pcdata->edit_obj->desc);
                     ch->pcdata->edit_obj = NULL;
                 }
-                start_long_edit(ch, MAX_NOTE_DESC, LONG_EDIT_DESC,
-                                ch->pcdata->clan_info->clan->rules);
+                start_long_edit(ch, MAX_NOTE_DESC, LONG_EDIT_DESC, ch->pcdata->clan_info->clan->rules);
                 send_to_char("Rules editing begun, please see 'help text' for "
                              "editing commands.\n\r",
                              ch);
@@ -5269,8 +4749,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     return;
                 }
                 end_long_edit(ch, NULL);
-                send_to_char(
-                    "Rules editing cancelled, no modifications made.\n\r", ch);
+                send_to_char("Rules editing cancelled, no modifications made.\n\r", ch);
                 REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_RULES);
             } else if (str_cmp(arg, "save")) {
                 if (!IS_SET(ch->pcdata->edit_flags, EDITMODE_RULES)) {
@@ -5281,8 +4760,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 REMOVE_BIT(ch->pcdata->edit_flags, EDITMODE_RULES);
                 end_long_edit(ch, &ch->pcdata->clan_info->clan->rules);
-                send_to_char(
-                    "Rules editing stopped, updates have been saved.\n\r", ch);
+                send_to_char("Rules editing stopped, updates have been saved.\n\r", ch);
                 save_clan(ch, true, true, hedit);
             } else
                 send_to_char("Syntax: hedit rules <start|cancel|save>\n\r", ch);
@@ -5291,8 +4769,7 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
     } /* End if hedit for rules and charter */
     /* If they're not in edit mode, check if any of these are edit specific
    * commands, to give a more meaningful error message */
-    if (!ch->pcdata
-             ->edit_obj) { /* This duplicates checks, but better than the five extra lines per check
+    if (!ch->pcdata->edit_obj) { /* This duplicates checks, but better than the five extra lines per check
     * if this were inserted with each edit check */
         bool bFound = true;
         if (str_prefix(arg, "label"))
@@ -5422,13 +4899,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
     }
     /* Unknown command */
     if (hedit)
-        send_to_char(
-            "Unknown hedit command.  Please see help hedit for details.\n\r",
-            ch);
+        send_to_char("Unknown hedit command.  Please see help hedit for details.\n\r", ch);
     else
-        send_to_char(
-            "Unknown pedit command.  Please see help pedit for details.\n\r",
-            ch);
+        send_to_char("Unknown pedit command.  Please see help pedit for details.\n\r", ch);
 }
 
 void do_movehall(CHAR_DATA *ch, char *argument) {
@@ -5487,8 +4960,7 @@ void do_movehall(CHAR_DATA *ch, char *argument) {
     set_room_exits(clan->hall);
     clan->hall->exits[rev_dir[dir]].outside = ch->in_room;
     set_room_exits(clan->hall);
-    modify_room_marker(clan, clan->hall->exits[rev_dir[dir]].outside, dir,
-                       true);
+    modify_room_marker(clan, clan->hall->exits[rev_dir[dir]].outside, dir, true);
     send_to_char("Done.\n\r", ch);
     save_hall(clan->name, clan->hall, true);
 }
@@ -5503,20 +4975,17 @@ void do_hedit(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->pnote) {
-        send_to_char("You may not edit your hall while writing a note.\n\r",
-                     ch);
+        send_to_char("You may not edit your hall while writing a note.\n\r", ch);
         return;
     }
 
-    if (!ch->pcdata->clan_info ||
-        ch->pcdata->clan_info->clan->default_clan == true) {
+    if (!ch->pcdata->clan_info || ch->pcdata->clan_info->clan->default_clan == true) {
         send_to_char("You must be in a clan to use hedit.\n\r", ch);
         return;
     }
 
     if (ch->alert) {
-        send_to_char(
-            "Wait until you're a bit calmer before editing your hall.\n\r", ch);
+        send_to_char("Wait until you're a bit calmer before editing your hall.\n\r", ch);
         return;
     }
 
@@ -5531,9 +5000,8 @@ void do_hedit(CHAR_DATA *ch, char *argument) {
         send_to_char("End your personal room editing first.\n\r", ch);
         return;
     }
-    if (ch->in_room->vnum < 0 &&
-        (abs(ch->in_room->vnum) < ch->pcdata->clan_info->clan->vnum_min ||
-         abs(ch->in_room->vnum) > ch->pcdata->clan_info->clan->vnum_max)) {
+    if (ch->in_room->vnum < 0 && (abs(ch->in_room->vnum) < ch->pcdata->clan_info->clan->vnum_min ||
+                                  abs(ch->in_room->vnum) > ch->pcdata->clan_info->clan->vnum_max)) {
         send_to_char("You may not edit in someone else's hall.\n\r", ch);
         return;
     }
@@ -5553,8 +5021,7 @@ void do_pedit(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->pnote) {
-        send_to_char(
-            "You may not edit personal rooms while writing a note.\n\r", ch);
+        send_to_char("You may not edit personal rooms while writing a note.\n\r", ch);
         return;
     }
 

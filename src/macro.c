@@ -104,21 +104,15 @@ bool check_macro(CHAR_DATA *ch, char *argument) {
             buf2[len + 1] = 1; /* signals end of macro */
             buf2[len + 2] = '\0';
 
-            if (len + 4 + strlen(ch->desc->inbuf) >
-                MAX_STRING_LENGTH) { // Protection from far too long input buffers
+            if (len + 4 + strlen(ch->desc->inbuf) > MAX_STRING_LENGTH) { // Protection from far too long input buffers
                 sprintf(log_buf, "%s input overflow!", ch->desc->host);
                 log_info(log_buf);
-                write_to_descriptor(ch->desc->descriptor,
-                                    "\n\r*** PUT A LID ON IT!!! ***\n\r", 0,
-                                    ch->desc);
+                write_to_descriptor(ch->desc->descriptor, "\n\r*** PUT A LID ON IT!!! ***\n\r", 0, ch->desc);
                 return false;
             }
 
-            strcat(
-                buf2,
-                ch->desc->inbuf); /* make sure extra commands are after macro */
-            strcpy(ch->desc->inbuf,
-                   buf2); /* also needed for macros inside of macros */
+            strcat(buf2, ch->desc->inbuf); /* make sure extra commands are after macro */
+            strcpy(ch->desc->inbuf, buf2); /* also needed for macros inside of macros */
             return true;
         }
         macro = macro->next;
@@ -196,8 +190,7 @@ void do_macro(CHAR_DATA *ch, char *argument) {
     while (macro) {
         count++;
         if (str_cmp(arg, macro->name)) {
-            sprintf(buf, "Macro '%s' already defined as '%s'.\n\r", macro->name,
-                    macro->text);
+            sprintf(buf, "Macro '%s' already defined as '%s'.\n\r", macro->name, macro->text);
             send_to_char(buf, ch);
             return;
         }
@@ -225,8 +218,7 @@ void do_macro(CHAR_DATA *ch, char *argument) {
     macro->text = str_dup(argument);
     macro->mark = false;
     ch->pcdata->macro = macro;
-    sprintf(buf, "Macro '%s' now defined as '%s'.\n\r", macro->name,
-            macro->text);
+    sprintf(buf, "Macro '%s' now defined as '%s'.\n\r", macro->name, macro->text);
     send_to_char(buf, ch);
     return;
 }

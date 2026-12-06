@@ -58,16 +58,11 @@
 #include "tables.h"
 
 char *const where_name[] = {
-    "<{Wused as light{x>     ", "<{Wworn on finger{x>    ",
-    "<{Wworn on finger{x>    ", "<{Wworn around neck{x>  ",
-    "<{Wworn around neck{x>  ", "<{Wworn on torso{x>     ",
-    "<{Wworn on head{x>      ", "<{Wworn on legs{x>      ",
-    "<{Wworn on feet{x>      ", "<{Wworn on hands{x>     ",
-    "<{Wworn on arms{x>      ", "<{Wworn as shield{x>    ",
-    "<{Wworn about body{x>   ", "<{Wworn about waist{x>  ",
-    "<{Wworn around wrist{x> ", "<{Wworn around wrist{x> ",
-    "<{Wwielded{x>           ", "<{Wheld{x>              ",
-    "<{Wfloating nearby{x>   ", "<{Wsecondary weapon{x>  "};
+    "<{Wused as light{x>     ", "<{Wworn on finger{x>    ", "<{Wworn on finger{x>    ", "<{Wworn around neck{x>  ",
+    "<{Wworn around neck{x>  ", "<{Wworn on torso{x>     ", "<{Wworn on head{x>      ", "<{Wworn on legs{x>      ",
+    "<{Wworn on feet{x>      ", "<{Wworn on hands{x>     ", "<{Wworn on arms{x>      ", "<{Wworn as shield{x>    ",
+    "<{Wworn about body{x>   ", "<{Wworn about waist{x>  ", "<{Wworn around wrist{x> ", "<{Wworn around wrist{x> ",
+    "<{Wwielded{x>           ", "<{Wheld{x>              ", "<{Wfloating nearby{x>   ", "<{Wsecondary weapon{x>  "};
 
 int max_on = 0;
 int clanner_on = 0;
@@ -101,15 +96,13 @@ void do_species(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if ((race = race_lookup(arg)) == 0 || !race_table[race].pc_race ||
-        race == ch->race) {
+    if ((race = race_lookup(arg)) == 0 || !race_table[race].pc_race || race == ch->race) {
         send_to_char("That isn't a valid species enemy.\n\r", ch);
         return;
     }
 
     ch->species_enemy = race_lookup(arg);
-    sprintf(buf, "You have selected {C%s{x as your species enemy.",
-            race_table[race].name);
+    sprintf(buf, "You have selected {C%s{x as your species enemy.", race_table[race].name);
     send_to_char(buf, ch);
     return;
 }
@@ -126,15 +119,13 @@ char *format_obj_to_char(OBJ_DATA *obj, CHAR_DATA *ch, bool fShort) {
     if (obj->link_name)
         strcat(buf, "({WLink{x) ");
 
-    if (obj->damaged > 0 &&
-        obj->carried_by == ch) // Only show with Assess or if you own it
+    if (obj->damaged > 0 && obj->carried_by == ch) // Only show with Assess or if you own it
     {
         if (obj->damaged == 1000)
             strcat(buf, "({RShattered{x) ");
         else if (obj->damaged >= 100)
-            strcat(
-                buf,
-                "({RBroken{x) "); // Assess not implemented yet (Will show partial damages too)
+            strcat(buf,
+                   "({RBroken{x) "); // Assess not implemented yet (Will show partial damages too)
         else
             strcat(buf, "({DDmgd{x) "); // Dinged up
     }
@@ -176,8 +167,7 @@ char *format_obj_to_char(OBJ_DATA *obj, CHAR_DATA *ch, bool fShort) {
   * Show a list to a character.
   * Can coalesce duplicated items.
   */
-void show_list_to_char(OBJ_DATA *list, CHAR_DATA *ch, bool fShort,
-                       bool fShowNothing, bool fExpand) {
+void show_list_to_char(OBJ_DATA *list, CHAR_DATA *ch, bool fShort, bool fShowNothing, bool fExpand) {
     char buf[MAX_STRING_LENGTH];
     BUFFER *output;
     char **prgpstrShow;
@@ -303,11 +293,9 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
     if (IS_AFFECTED(victim, AFF_FAERIE_FOG))
         strcat(buf, "({mPurple Aura{x) ");
     if (!IS_SET(victim->mhs, MHS_GLADIATOR) || gladiator_info.exper == false) {
-        if (IS_EVIL(victim) && (IS_AFFECTED(ch, AFF_DETECT_ALIGN) ||
-                                IS_SET(ch->act, PLR_HOLYLIGHT)))
+        if (IS_EVIL(victim) && (IS_AFFECTED(ch, AFF_DETECT_ALIGN) || IS_SET(ch->act, PLR_HOLYLIGHT)))
             strcat(buf, "({RRed Aura{x) ");
-        if (IS_GOOD(victim) && (IS_AFFECTED(ch, AFF_DETECT_ALIGN) ||
-                                IS_SET(ch->act, PLR_HOLYLIGHT)))
+        if (IS_GOOD(victim) && (IS_AFFECTED(ch, AFF_DETECT_ALIGN) || IS_SET(ch->act, PLR_HOLYLIGHT)))
             strcat(buf, "({YGolden Aura{x) ");
     } // End gladiator hiding
     if (!IS_NPC(victim) && IS_SET(victim->act, PLR_DWEEB))
@@ -332,8 +320,7 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
                 strcat(buf, "({DBlack Aura{x) ");
             if (IS_AFFECTED(victim, AFF_SANCTUARY))
                 strcat(buf, "({WWhite Aura{x) ");
-            if (!IS_SET(victim->mhs, MHS_GLADIATOR) ||
-                gladiator_info.exper == false) {
+            if (!IS_SET(victim->mhs, MHS_GLADIATOR) || gladiator_info.exper == false) {
                 if (is_affected(victim, skill_lookup("flame shield")))
                     strcat(buf, "({rFire Shield{x} ");
                 if (is_affected(victim, skill_lookup("frost shield")))
@@ -342,11 +329,10 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
                     strcat(buf, "({yElectric Shield{x} ");
                 if (!IS_NPC(victim) && IS_SET(victim->act, PLR_KILLER))
                     strcat(buf, "({RKILLER{x) ");
-                if (!IS_NPC(victim) && !IS_SET(victim->act, PLR_KILLER) &&
-                    victim->trumps > 0)
+                if (!IS_NPC(victim) && !IS_SET(victim->act, PLR_KILLER) && victim->trumps > 0)
                     strcat(buf, "({rTHUG{x) ");
-                if (!IS_NPC(victim) && IS_SET(victim->wiznet, PLR_RUFFIAN) &&
-                    !IS_SET(victim->act, PLR_KILLER) && victim->trumps == 0)
+                if (!IS_NPC(victim) && IS_SET(victim->wiznet, PLR_RUFFIAN) && !IS_SET(victim->act, PLR_KILLER) &&
+                    victim->trumps == 0)
                     strcat(buf, "({rRUFFIAN{x) ");
                 if (!IS_NPC(victim) && IS_SET(victim->act, PLR_THIEF))
                     strcat(buf, "({RTHIEF{x) ");
@@ -362,9 +348,8 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
             strcat(buf, temp_buf);
         }
     }
-    if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) &&
-        ch->in_room->vnum < 0 && IS_NPC(victim) && victim->pIndexData &&
-        victim->pIndexData->label) {
+    if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) && ch->in_room->vnum < 0 && IS_NPC(victim) &&
+        victim->pIndexData && victim->pIndexData->label) {
         if (abs(ch->in_room->vnum) >= ch->pcdata->clan_info->clan->vnum_min &&
             abs(ch->in_room->vnum) <= ch->pcdata->clan_info->clan->vnum_max) {
             char temp_buf[50];
@@ -373,20 +358,18 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
         }
     }
 
-    if (victim->position == victim->start_pos &&
-        victim->long_descr[0] != '\0') {
+    if (victim->position == victim->start_pos && victim->long_descr[0] != '\0') {
         strcat(buf, victim->long_descr);
         send_to_char(buf, ch);
         return;
     }
 
-    if (IS_SET(victim->mhs, MHS_SHAPEMORPHED) ||
-        (IS_SET(victim->mhs, MHS_GLADIATOR) && gladiator_info.blind == true)) {
+    if (IS_SET(victim->mhs, MHS_SHAPEMORPHED) || (IS_SET(victim->mhs, MHS_GLADIATOR) && gladiator_info.blind == true)) {
         strcat(buf, victim->long_descr);
     } else {
         strcat(buf, PERS(victim, ch, false));
-        if (!IS_NPC(victim) && !IS_SET(ch->display, DISP_BRIEF_DESCR) &&
-            victim->position == POS_STANDING && ch->on == NULL)
+        if (!IS_NPC(victim) && !IS_SET(ch->display, DISP_BRIEF_DESCR) && victim->position == POS_STANDING &&
+            ch->on == NULL)
             strcat(buf, victim->pcdata->title);
     }
 
@@ -406,16 +389,13 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
     case POS_SLEEPING:
         if (victim->on != NULL) {
             if (IS_SET(victim->on->value[2], SLEEP_AT)) {
-                sprintf(message, " is sleeping at %s.",
-                        victim->on->short_descr);
+                sprintf(message, " is sleeping at %s.", victim->on->short_descr);
                 strcat(buf, message);
             } else if (IS_SET(victim->on->value[2], SLEEP_ON)) {
-                sprintf(message, " is sleeping on %s.",
-                        victim->on->short_descr);
+                sprintf(message, " is sleeping on %s.", victim->on->short_descr);
                 strcat(buf, message);
             } else {
-                sprintf(message, " is sleeping in %s.",
-                        victim->on->short_descr);
+                sprintf(message, " is sleeping in %s.", victim->on->short_descr);
                 strcat(buf, message);
             }
         } else
@@ -481,8 +461,7 @@ void show_char_to_char_0(CHAR_DATA *victim, CHAR_DATA *ch) {
            && gladiator_info.blind == true)
           strcat( buf, PERS( victim->fighting->long_descr, ch, false ) );
        else */
-            if (IS_SET(victim->mhs, MHS_GLADIATOR) &&
-                gladiator_info.blind == true)
+            if (IS_SET(victim->mhs, MHS_GLADIATOR) && gladiator_info.blind == true)
                 strcat(buf, victim->long_descr);
             else
                 strcat(buf, PERS(victim->fighting, ch, false));
@@ -508,16 +487,12 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
 
     if (can_see(victim, ch, false)) {
         if (ch == victim)
-            if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) ||
-                (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                 gladiator_info.blind == true))
+            if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) || (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true))
                 act("$l looks at $mself.", ch, NULL, NULL, TO_ROOM, false);
             else
                 act("$n looks at $mself.", ch, NULL, NULL, TO_ROOM, false);
         else {
-            if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) ||
-                (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                 gladiator_info.blind == true)) {
+            if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) || (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true)) {
                 act("$l looks at you.", ch, NULL, victim, TO_VICT, false);
                 act("$l looks at $L.", ch, NULL, victim, TO_NOTVICT, false);
             } else {
@@ -534,8 +509,7 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
             if (victim->description[0] != '\0')
                 send_to_char(victim->description, ch);
             else
-                act("You see nothing special about $M.", ch, NULL, victim,
-                    TO_CHAR, false);
+                act("You see nothing special about $M.", ch, NULL, victim, TO_CHAR, false);
         }
 
         if (IS_IMMORTAL(ch) && IS_SET(ch->display, DISP_DISP_VNUM)) {
@@ -546,13 +520,10 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
                 strcat(buf, temp_buf);
             }
         }
-        if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) &&
-            ch->in_room->vnum < 0 && IS_NPC(victim) && victim->pIndexData &&
-            victim->pIndexData->label) {
-            if (abs(ch->in_room->vnum) >=
-                    ch->pcdata->clan_info->clan->vnum_min &&
-                abs(ch->in_room->vnum) <=
-                    ch->pcdata->clan_info->clan->vnum_max) {
+        if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) && ch->in_room->vnum < 0 && IS_NPC(victim) &&
+            victim->pIndexData && victim->pIndexData->label) {
+            if (abs(ch->in_room->vnum) >= ch->pcdata->clan_info->clan->vnum_min &&
+                abs(ch->in_room->vnum) <= ch->pcdata->clan_info->clan->vnum_max) {
                 char temp_buf[50];
                 sprintf(temp_buf, " <%s> ", victim->pIndexData->label);
                 strcat(buf, temp_buf);
@@ -603,8 +574,7 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
         found = false;
         for (iWear = 0; iWear < MAX_WEAR; iWear++) {
 
-            if ((obj = get_eq_char(victim, iWear)) != NULL &&
-                can_see_obj(ch, obj)) {
+            if ((obj = get_eq_char(victim, iWear)) != NULL && can_see_obj(ch, obj)) {
                 if (!found) {
                     send_to_char("\n\r", ch);
                     act("$N is using:", ch, NULL, victim, TO_CHAR, false);
@@ -623,12 +593,10 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
             show_list_to_char(victim->carrying, ch, true, true, false);
         }
 
-        if (IS_AFFECTED(ch, AFF_DETECT_MAGIC) ||
-            IS_SET(ch->act, PLR_HOLYLIGHT)) {
+        if (IS_AFFECTED(ch, AFF_DETECT_MAGIC) || IS_SET(ch->act, PLR_HOLYLIGHT)) {
             if (victim->affected != NULL) {
                 bool vis_dur = false;
-                if (victim->level <= ch->level &&
-                    ch->class == class_lookup("wizard") &&
+                if (victim->level <= ch->level && ch->class == class_lookup("wizard") &&
                     number_percent() < get_skill(ch, gsn_spellcraft))
                     vis_dur = true;
                 send_to_char("\n\rAffected by the following spells:\n\r", ch);
@@ -636,17 +604,12 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
                     if (paf_last != NULL) {
                         if (paf->type != paf_last->type) {
                             if (!vis_dur)
-                                sprintf(buf, "Spell: %-15s\n\r",
-                                        skill_table[paf->type].name);
+                                sprintf(buf, "Spell: %-15s\n\r", skill_table[paf->type].name);
                             else {
                                 if (paf->duration < 0)
-                                    sprintf(buf,
-                                            "Spell: %-15s {ypermanently{x\n\r",
-                                            skill_table[paf->type].name);
+                                    sprintf(buf, "Spell: %-15s {ypermanently{x\n\r", skill_table[paf->type].name);
                                 else
-                                    sprintf(buf,
-                                            "Spell: %-15s for %d hours\n\r",
-                                            skill_table[paf->type].name,
+                                    sprintf(buf, "Spell: %-15s for %d hours\n\r", skill_table[paf->type].name,
                                             paf->duration);
                             }
                             send_to_char(buf, ch);
@@ -654,15 +617,12 @@ void show_char_to_char_1(CHAR_DATA *victim, CHAR_DATA *ch) {
                     } else {
                         //           sprintf( buf, "Spell: %-15s\n\r", skill_table[paf->type].name );
                         if (!vis_dur)
-                            sprintf(buf, "Spell: %-15s\n\r",
-                                    skill_table[paf->type].name);
+                            sprintf(buf, "Spell: %-15s\n\r", skill_table[paf->type].name);
                         else {
                             if (paf->duration < 0)
-                                sprintf(buf, "Spell: %-15s {ypermanently{x\n\r",
-                                        skill_table[paf->type].name);
+                                sprintf(buf, "Spell: %-15s {ypermanently{x\n\r", skill_table[paf->type].name);
                             else
-                                sprintf(buf, "Spell: %-15s for %d hours\n\r",
-                                        skill_table[paf->type].name,
+                                sprintf(buf, "Spell: %-15s for %d hours\n\r", skill_table[paf->type].name,
                                         paf->duration);
                         }
                         send_to_char(buf, ch);
@@ -688,8 +648,7 @@ void show_char_to_char(CHAR_DATA *list, CHAR_DATA *ch) {
 
         if (can_see(ch, rch, false)) {
             show_char_to_char_0(rch, ch);
-        } else if (room_is_dark(ch->in_room) &&
-                   IS_AFFECTED(rch, AFF_INFRARED)) {
+        } else if (room_is_dark(ch->in_room) && IS_AFFECTED(rch, AFF_INFRARED)) {
             send_to_char("You see glowing red eyes watching YOU!\n\r", ch);
         }
     }
@@ -746,8 +705,7 @@ void do_kit(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) ||
-            IS_SET(ch->mhs, MHS_SHAPESHIFTED)) {
+        if (IS_SET(ch->mhs, MHS_SHAPEMORPHED) || IS_SET(ch->mhs, MHS_SHAPESHIFTED)) {
             send_to_char("You can not take a kit while shapeshifted or "
                          "shapemorphed.\n\r",
                          ch);
@@ -766,13 +724,11 @@ void do_kit(CHAR_DATA *ch, char *argument) {
         }
 
         for (i = 0; i < MAX_STATS; i++) {
-            if (kit_table[kit].min_stat[i] > 0 &&
-                ch->perm_stat[i] < kit_table[kit].min_stat[i]) {
+            if (kit_table[kit].min_stat[i] > 0 && ch->perm_stat[i] < kit_table[kit].min_stat[i]) {
                 if (i == STAT_AGT || i == STAT_END)
                     continue; // Not checking these
                 if (ch->perm_stat[i] != get_max_train(ch, i)) {
-                    send_to_char("Your attributes are not high enough.\n\r",
-                                 ch);
+                    send_to_char("Your attributes are not high enough.\n\r", ch);
                     return;
                 }
             }
@@ -782,8 +738,7 @@ void do_kit(CHAR_DATA *ch, char *argument) {
             send_to_char("What are you some kind of kin slayer?\n\r", ch);
             return;
         }
-        if (kit == kit_lookup("lycanthrope hunter") &&
-            IS_SET(ch->act, PLR_WERE)) {
+        if (kit == kit_lookup("lycanthrope hunter") && IS_SET(ch->act, PLR_WERE)) {
             send_to_char("What are you some kind of kin slayer?\n\r", ch);
             return;
         }
@@ -794,8 +749,7 @@ void do_kit(CHAR_DATA *ch, char *argument) {
 
         /* check buffy and remort status */
         if (kit == kit_lookup("buffy") &&
-            (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) ||
-             IS_SET(ch->act, PLR_MUMMY))) {
+            (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY))) {
             send_to_char("What are you some kind of kin slayer?\n\r", ch);
             return;
         }
@@ -825,8 +779,7 @@ void do_kit(CHAR_DATA *ch, char *argument) {
         }
 
         if (kit == kit_lookup("myrmidon") && ch->pcdata->specialize != 0)
-            ch->practice +=
-                (skill_table[ch->pcdata->specialize].rating[ch->class] * 10);
+            ch->practice += (skill_table[ch->pcdata->specialize].rating[ch->class] * 10);
         /*
         ch->train += skill_table[ch->pcdata->specialize].rating[ch->class];
         */
@@ -867,14 +820,12 @@ void do_kit(CHAR_DATA *ch, char *argument) {
         int i;
 
         if ((kit = kit_lookup(arg2)) < 0) {
-            send_to_char("Invalid kit.  Type 'help kit list' for a list.\n\r",
-                         ch);
+            send_to_char("Invalid kit.  Type 'help kit list' for a list.\n\r", ch);
             return;
         }
 
         cbuf[0] = '\0';
-        sprintf(buf, "{WKit: {x%s   {WCost: {G%d{x practices\n\r",
-                kit_table[kit].name, (kit_table[kit].cost * 10));
+        sprintf(buf, "{WKit: {x%s   {WCost: {G%d{x practices\n\r", kit_table[kit].name, (kit_table[kit].cost * 10));
         /*
        sprintf(buf,"{WKit: {x%s   {WCost: {G%d{x trains\n\r",
                 kit_table[kit].name, kit_table[kit].cost);
@@ -963,20 +914,16 @@ void do_kit(CHAR_DATA *ch, char *argument) {
                          "If you take it, you'll probably get screwed.",
                          ch);
 
-        if (!kit_table[kit].class[ch->class] ||
-            !kit_table[kit].race[ch->race] ||
+        if (!kit_table[kit].class[ch->class] || !kit_table[kit].race[ch->race] ||
             !kit_table[kit].sex[ch->pcdata->true_sex])
-            send_to_char("\n\r{RNOTICE:{x You do not qualify for this kit.",
-                         ch);
+            send_to_char("\n\r{RNOTICE:{x You do not qualify for this kit.", ch);
         else
             for (i = 0; i < MAX_STATS; i++) {
                 if (i == STAT_AGT || i == STAT_END)
                     continue;
                 if (kit_table[kit].min_stat[i] > 0 &&
-                    (ch->perm_stat[i] < kit_table[kit].min_stat[i] &&
-                     ch->perm_stat[i] != get_max_train(ch, i))) {
-                    send_to_char(
-                        "\n\r{RNOTICE:{x You do not qualify for this kit.", ch);
+                    (ch->perm_stat[i] < kit_table[kit].min_stat[i] && ch->perm_stat[i] != get_max_train(ch, i))) {
+                    send_to_char("\n\r{RNOTICE:{x You do not qualify for this kit.", ch);
                     break;
                 }
             }
@@ -1011,20 +958,16 @@ void do_peek(CHAR_DATA *ch, char *argument) {
         check_improve(ch, gsn_peek, true, 4);
         show_list_to_char(victim->carrying, ch, true, true, false);
 
-        if ((ch->class == class_lookup("thief") ||
-             ch->class == class_lookup("rogue") ||
+        if ((ch->class == class_lookup("thief") || ch->class == class_lookup("rogue") ||
              ch->kit == kit_lookup("fence")) &&
             (is_clan(ch) && number_percent() < 25)) {
-            sprintf(buf,
-                    "They appear to have %ld {Ygold{x and %ld {Wsilver{x.\n\r",
-                    victim->gold, victim->silver);
+            sprintf(buf, "They appear to have %ld {Ygold{x and %ld {Wsilver{x.\n\r", victim->gold, victim->silver);
             send_to_char(buf, ch);
         }
 
     } else {
         if (IS_AWAKE(victim) && can_see(victim, ch, false))
-            act("$N tried to peek at what you're carrying.", victim, NULL, ch,
-                TO_CHAR, false);
+            act("$N tried to peek at what you're carrying.", victim, NULL, ch, TO_CHAR, false);
     }
 
     return;
@@ -1042,8 +985,7 @@ void do_scroll(CHAR_DATA *ch, char *argument) {
         if (ch->lines == 0)
             send_to_char("You do not page long messages.\n\r", ch);
         else {
-            sprintf(buf, "You currently display %d lines per page.\n\r",
-                    ch->lines + 2);
+            sprintf(buf, "You currently display %d lines per page.\n\r", ch->lines + 2);
             send_to_char(buf, ch);
         }
         return;
@@ -1117,8 +1059,7 @@ void do_roar(CHAR_DATA *ch) {
         return;
     }
     send_to_char("You let out an earthshaking ROAR!\n\r", ch);
-    act("$n ROARS and makes your entire body quiver!", ch, NULL, NULL, TO_ROOM,
-        false);
+    act("$n ROARS and makes your entire body quiver!", ch, NULL, NULL, TO_ROOM, false);
 
     if (IS_SET(ch->in_room->room_flags, ROOM_ISOLATED)) { // New isolated code
         send_to_char("The room swallows up your roar.\n\r", ch);
@@ -1129,13 +1070,11 @@ void do_roar(CHAR_DATA *ch) {
         if (vch->in_room == NULL)
             continue;
 
-        if (vch->in_room->area == ch->in_room->area &&
-            !IS_SET(vch->in_room->room_flags,
-                    ROOM_ISOLATED)) // New isolated code
-            send_to_char(
-                "You hear the echoes of a dragon roar in the distance.\n\r"
-                "The ground beneath your feet rumbles a bit.\n\r",
-                vch);
+        if (vch->in_room->area == ch->in_room->area && !IS_SET(vch->in_room->room_flags,
+                                                               ROOM_ISOLATED)) // New isolated code
+            send_to_char("You hear the echoes of a dragon roar in the distance.\n\r"
+                         "The ground beneath your feet rumbles a bit.\n\r",
+                         vch);
     }
     ch->move -= apply_chi(ch, 20);
     ch->mana -= 4;
@@ -1149,32 +1088,25 @@ void do_display(CHAR_DATA *ch, char *argument) {
     send_to_char("-== Display Options ==-\n\r", ch);
 
     send_to_char("Brief Toggles:\n\r", ch);
-    sprintf(buf, "   Descriptions   %s\n\r",
-            IS_SET(ch->display, DISP_BRIEF_DESCR) ? "ON" : "OFF");
+    sprintf(buf, "   Descriptions   %s\n\r", IS_SET(ch->display, DISP_BRIEF_DESCR) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Combat         %s\n\r",
-            IS_SET(ch->display, DISP_BRIEF_COMBAT) ? "ON" : "OFF");
+    sprintf(buf, "   Combat         %s\n\r", IS_SET(ch->display, DISP_BRIEF_COMBAT) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Who List       %s\n\r",
-            IS_SET(ch->display, DISP_BRIEF_WHOLIST) ? "ON" : "OFF");
+    sprintf(buf, "   Who List       %s\n\r", IS_SET(ch->display, DISP_BRIEF_WHOLIST) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Equipment      %s\n\r",
-            IS_SET(ch->display, DISP_BRIEF_EQLIST) ? "ON" : "OFF");
+    sprintf(buf, "   Equipment      %s\n\r", IS_SET(ch->display, DISP_BRIEF_EQLIST) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Scan           %s\n\r",
-            IS_SET(ch->display, DISP_BRIEF_SCAN) ? "ON" : "OFF");
+    sprintf(buf, "   Scan           %s\n\r", IS_SET(ch->display, DISP_BRIEF_SCAN) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Surnames       %s\n\r",
-            IS_SET(ch->display, DISP_SURNAME) ? "ON" : "OFF");
+    sprintf(buf, "   Surnames       %s\n\r", IS_SET(ch->display, DISP_SURNAME) ? "ON" : "OFF");
     send_to_char(buf, ch);
 
-    sprintf(buf, "   Titles         %s\n\r",
-            IS_SET(ch->display, DISP_NOTITLES) ? "OFF" : "ON");
+    sprintf(buf, "   Titles         %s\n\r", IS_SET(ch->display, DISP_NOTITLES) ? "OFF" : "ON");
     send_to_char(buf, ch);
 
     return;
@@ -1480,10 +1412,9 @@ void do_brief(CHAR_DATA *ch, char *argument) {
         send_to_char("Ok.\n\r", ch);
         return;
     } else {
-        send_to_char(
-            "usage: brief "
-            "<combat|wholist|longeq|scan|chardesc|titles|surname|olccolor>\n\r",
-            ch);
+        send_to_char("usage: brief "
+                     "<combat|wholist|longeq|scan|chardesc|titles|surname|olccolor>\n\r",
+                     ch);
         return;
     }
     if (IS_SET(ch->display, flag))
@@ -1620,12 +1551,10 @@ void do_nocancel(CHAR_DATA *ch, char *argument) {
 
 void do_nooutofrange(CHAR_DATA *ch, char *argument) {
     if (IS_SET(ch->act, PLR_NOOUTOFRANGE)) {
-        send_to_char("You may now attack more than 8 levels above you.\n\r",
-                     ch);
+        send_to_char("You may now attack more than 8 levels above you.\n\r", ch);
         REMOVE_BIT(ch->act, PLR_NOOUTOFRANGE);
     } else {
-        send_to_char(
-            "You will no longer attack more than 8 levels above you.\n\r", ch);
+        send_to_char("You will no longer attack more than 8 levels above you.\n\r", ch);
         SET_BIT(ch->act, PLR_NOOUTOFRANGE);
     }
 }
@@ -1770,15 +1699,13 @@ void do_look(CHAR_DATA *ch, char *argument) {
     if (!check_blind(ch))
         return;
 
-    if (IS_SET(ch->in_room->room_affects, RAFF_SHADED) &&
-        !IS_SET(ch->affected_by_ext, AFF_EXT_SHADED) &&
+    if (IS_SET(ch->in_room->room_affects, RAFF_SHADED) && !IS_SET(ch->affected_by_ext, AFF_EXT_SHADED) &&
         !IS_SET(ch->act, PLR_HOLYLIGHT)) {
         send_to_char("It is blacker than pitch black ... \n\r", ch);
         return;
     }
 
-    if (!IS_NPC(ch) && !IS_SET(ch->act, PLR_HOLYLIGHT) &&
-        room_is_dark(ch->in_room)) {
+    if (!IS_NPC(ch) && !IS_SET(ch->act, PLR_HOLYLIGHT) && room_is_dark(ch->in_room)) {
         send_to_char("It is pitch black ... \n\r", ch);
         show_char_to_char(ch->in_room->people, ch);
         return;
@@ -1801,12 +1728,9 @@ void do_look(CHAR_DATA *ch, char *argument) {
             send_to_char(temp_buf, ch);
         }
 
-        if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) &&
-            ch->in_room->vnum < 0) {
-            if (abs(ch->in_room->vnum) >=
-                    ch->pcdata->clan_info->clan->vnum_min &&
-                abs(ch->in_room->vnum) <=
-                    ch->pcdata->clan_info->clan->vnum_max) {
+        if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) && ch->in_room->vnum < 0) {
+            if (abs(ch->in_room->vnum) >= ch->pcdata->clan_info->clan->vnum_min &&
+                abs(ch->in_room->vnum) <= ch->pcdata->clan_info->clan->vnum_max) {
                 char temp_buf[50];
                 sprintf(temp_buf, " <%s> ", ch->in_room->label);
                 send_to_char(temp_buf, ch);
@@ -1815,8 +1739,7 @@ void do_look(CHAR_DATA *ch, char *argument) {
 
         send_to_char("\n\r", ch);
 
-        if (arg1[0] == '\0' ||
-            (!IS_NPC(ch) && !IS_SET(ch->display, DISP_BRIEF_DESCR))) {
+        if (arg1[0] == '\0' || (!IS_NPC(ch) && !IS_SET(ch->display, DISP_BRIEF_DESCR))) {
             send_to_char("  ", ch);
             send_to_char(ch->in_room->description, ch);
             //}
@@ -1837,9 +1760,7 @@ void do_look(CHAR_DATA *ch, char *argument) {
                         break;
                     case SKY_CLOUDY:
                         if (weather_info.change >= 0) {
-                            send_to_char(
-                                "{bThe clouds seem to be breaking up{x\r\n",
-                                ch);
+                            send_to_char("{bThe clouds seem to be breaking up{x\r\n", ch);
                         } else {
                             send_to_char("{bThe clouds seem to be thickening, "
                                          "looks like rains coming.{x\r\n",
@@ -1859,10 +1780,9 @@ void do_look(CHAR_DATA *ch, char *argument) {
                         break;
                     case SKY_LIGHTNING:
                         if (weather_info.change >= 0) {
-                            send_to_char(
-                                "{YWHOA!{x{b That lightning looks dangerous.  "
-                                "Thankfully the worse has passed.{x\r\n",
-                                ch);
+                            send_to_char("{YWHOA!{x{b That lightning looks dangerous.  "
+                                         "Thankfully the worse has passed.{x\r\n",
+                                         ch);
                         } else {
                             send_to_char("{YWHOA!{x{b That lightning looks "
                                          "very dangerous.{x\r\n",
@@ -1879,9 +1799,7 @@ void do_look(CHAR_DATA *ch, char *argument) {
                                      "ground near you.\n\r",
                                      ch);
                     else
-                        send_to_char(
-                            "You see a beautiful rainbow high in the sky.\n\r",
-                            ch);
+                        send_to_char("You see a beautiful rainbow high in the sky.\n\r", ch);
                 }
             }
         } //this was added when the room desc was added
@@ -1929,17 +1847,15 @@ void do_look(CHAR_DATA *ch, char *argument) {
             break;
 
         case ITEM_CORPSE_PC:
-            if (!IS_IMMORTAL(ch) &&
-                IS_SET(obj->extra_flags, ITEM_CLAN_CORPSE) && obj->contains &&
-                obj->owner && !str_cmp(obj->owner, ch->name)) {
+            if (!IS_IMMORTAL(ch) && IS_SET(obj->extra_flags, ITEM_CLAN_CORPSE) && obj->contains && obj->owner &&
+                !str_cmp(obj->owner, ch->name)) {
                 send_to_char("Use search.\n\r", ch);
                 return;
             }
         case ITEM_CONTAINER:
         case ITEM_CORPSE_NPC:
         case ITEM_FORGE:
-            if (IS_SET(obj->value[1], CONT_CLOSED) &&
-                obj->item_type != ITEM_FORGE) {
+            if (IS_SET(obj->value[1], CONT_CLOSED) && obj->item_type != ITEM_FORGE) {
                 send_to_char("It is closed.\n\r", ch);
                 break;
             }
@@ -1964,22 +1880,17 @@ void do_look(CHAR_DATA *ch, char *argument) {
                 if (++count == number) {
                     send_to_char(pdesc, ch);
                     /* LORE */
-                    if (!IS_NPC(ch) &&
-                        number_percent() < get_skill(ch, gsn_lore)) {
-                        if ((number_percent() * number_percent()) < 40 &&
-                            !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
+                    if (!IS_NPC(ch) && number_percent() < get_skill(ch, gsn_lore)) {
+                        if ((number_percent() * number_percent()) < 40 && !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
                             if (obj->pIndexData->cost == obj->cost) {
-                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 *
-                                              obj->cost);
-                                send_to_char(
-                                    "Your understanding of the lore behind it "
-                                    "increases its worth!\n\r",
-                                    ch);
+                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 * obj->cost);
+                                send_to_char("Your understanding of the lore behind it "
+                                             "increases its worth!\n\r",
+                                             ch);
                             }
                         }
                         if (ch->mana >= 20) {
-                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch,
-                                           obj, TARGET_OBJ);
+                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch, obj, TARGET_OBJ);
                             ch->mana -= 20;
                             check_improve(ch, gsn_lore, true, 4);
                         }
@@ -1994,22 +1905,17 @@ void do_look(CHAR_DATA *ch, char *argument) {
                 if (++count == number) {
                     send_to_char(pdesc, ch);
                     /* LORE */
-                    if (!IS_NPC(ch) &&
-                        number_percent() <= get_skill(ch, gsn_lore)) {
-                        if ((number_percent() * number_percent()) < 40 &&
-                            !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
+                    if (!IS_NPC(ch) && number_percent() <= get_skill(ch, gsn_lore)) {
+                        if ((number_percent() * number_percent()) < 40 && !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
                             if (obj->pIndexData->cost == obj->cost) {
-                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 *
-                                              obj->cost);
-                                send_to_char(
-                                    "Your understanding of the lore behind it "
-                                    "increases its worth!\n\r",
-                                    ch);
+                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 * obj->cost);
+                                send_to_char("Your understanding of the lore behind it "
+                                             "increases its worth!\n\r",
+                                             ch);
                             }
                         }
                         if (ch->mana >= 20) {
-                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch,
-                                           obj, TARGET_OBJ);
+                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch, obj, TARGET_OBJ);
                             ch->mana -= 20;
                             check_improve(ch, gsn_lore, true, 4);
                         }
@@ -2023,20 +1929,13 @@ void do_look(CHAR_DATA *ch, char *argument) {
             if (is_name(arg3, obj->name))
                 if (++count == number) {
 
-                    if (IS_IMMORTAL(ch) &&
-                        IS_SET(ch->display, DISP_DISP_VNUM)) {
-                        sprintf(buf, "%s [%d]\n\r", obj->description,
-                                obj->pIndexData->vnum);
+                    if (IS_IMMORTAL(ch) && IS_SET(ch->display, DISP_DISP_VNUM)) {
+                        sprintf(buf, "%s [%d]\n\r", obj->description, obj->pIndexData->vnum);
                     } else {
-                        if (!IS_NPC(ch) &&
-                            IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) &&
-                            ch->in_room->vnum < 0) {
-                            if (abs(ch->in_room->vnum) >=
-                                    ch->pcdata->clan_info->clan->vnum_min &&
-                                abs(ch->in_room->vnum) <=
-                                    ch->pcdata->clan_info->clan->vnum_max) {
-                                sprintf(buf, "%s <%s>\n\r", obj->description,
-                                        obj->pIndexData->label);
+                        if (!IS_NPC(ch) && IS_SET(ch->pcdata->edit_flags, EDITMODE_HALL) && ch->in_room->vnum < 0) {
+                            if (abs(ch->in_room->vnum) >= ch->pcdata->clan_info->clan->vnum_min &&
+                                abs(ch->in_room->vnum) <= ch->pcdata->clan_info->clan->vnum_max) {
+                                sprintf(buf, "%s <%s>\n\r", obj->description, obj->pIndexData->label);
                             }
                         } else
                             sprintf(buf, "%s\n\r", obj->description);
@@ -2044,23 +1943,18 @@ void do_look(CHAR_DATA *ch, char *argument) {
                     send_to_char(obj->description, ch);
                     send_to_char("\n\r", ch);
                     /* LORE */
-                    if (!IS_NPC(ch) &&
-                        number_percent() <= get_skill(ch, gsn_lore)) {
-                        if ((number_percent() * number_percent()) < 40 &&
-                            !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
+                    if (!IS_NPC(ch) && number_percent() <= get_skill(ch, gsn_lore)) {
+                        if ((number_percent() * number_percent()) < 40 && !IS_OBJ_STAT(obj, ITEM_SELL_EXTRACT)) {
                             if (obj->pIndexData->cost == obj->cost) {
 
-                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 *
-                                              obj->cost);
-                                send_to_char(
-                                    "Your understanding of the lore behind it "
-                                    "increases its worth!\n\r",
-                                    ch);
+                                obj->cost += (get_skill(ch, gsn_lore) * 0.001 * obj->cost);
+                                send_to_char("Your understanding of the lore behind it "
+                                             "increases its worth!\n\r",
+                                             ch);
                             }
                         }
                         if (ch->mana >= 20) {
-                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch,
-                                           obj, TARGET_OBJ);
+                            spell_identify(gsn_lore, (4 * obj->level) / 3, ch, obj, TARGET_OBJ);
                             ch->mana -= 20;
                             check_improve(ch, gsn_lore, true, 4);
                         }
@@ -2142,18 +2036,15 @@ void do_look(CHAR_DATA *ch, char *argument) {
     /* send_to_char( "Nothing special there.\n\r", ch ); */
 
     if (IS_SET(pexit->exit_info, EX_CLOSED)) {
-        if (pexit->keyword != NULL && pexit->keyword[0] != '\0' &&
-            pexit->keyword[0] != ' ') {
+        if (pexit->keyword != NULL && pexit->keyword[0] != '\0' && pexit->keyword[0] != ' ') {
             act("The $d is closed.", ch, NULL, pexit->keyword, TO_CHAR, false);
         } else {
-            act("The exit is closed.", ch, NULL, pexit->keyword, TO_CHAR,
-                false);
+            act("The exit is closed.", ch, NULL, pexit->keyword, TO_CHAR, false);
         }
     } else {
         ROOM_INDEX_DATA *temp_room;
         int temp_brief;
-        if (ch->in_room->exit[door]->u1.to_room->vnum < 0 &&
-            ch->in_room->vnum >= 0) {
+        if (ch->in_room->exit[door]->u1.to_room->vnum < 0 && ch->in_room->vnum >= 0) {
             send_to_char("A shimmering haze shields the hall's interior from "
                          "your view.\n\r",
                          ch);
@@ -2210,19 +2101,14 @@ void do_examine(CHAR_DATA *ch, char *argument) {
                 else if (obj->value[1] == 1)
                     sprintf(buf, "Wow. One gold coin.\n\r");
                 else
-                    sprintf(buf, "There are %d gold coins in the pile.\n\r",
-                            obj->value[1]);
+                    sprintf(buf, "There are %d gold coins in the pile.\n\r", obj->value[1]);
             } else if (obj->value[1] == 0) {
                 if (obj->value[0] == 1)
                     sprintf(buf, "Wow. One silver coin.\n\r");
                 else
-                    sprintf(buf, "There are %d silver coins in the pile.\n\r",
-                            obj->value[0]);
+                    sprintf(buf, "There are %d silver coins in the pile.\n\r", obj->value[0]);
             } else
-                sprintf(
-                    buf,
-                    "There are %d gold and %d silver coins in the pile.\n\r",
-                    obj->value[1], obj->value[0]);
+                sprintf(buf, "There are %d gold and %d silver coins in the pile.\n\r", obj->value[1], obj->value[0]);
             send_to_char(buf, ch);
             break;
 
@@ -2263,23 +2149,18 @@ void do_exits(CHAR_DATA *ch, char *argument) {
         sprintf(buf, "Obvious exits: {g\n\r");
     found = false;
     for (door = 0; door <= 5; door++) {
-        if ((pexit = ch->in_room->exit[door]) != NULL &&
-            pexit->u1.to_room != NULL && can_see_room(ch, pexit->u1.to_room) &&
-            is_room_clan(ch, pexit->u1.to_room) &&
-            !IS_SET(pexit->exit_info, EX_CLOSED) &&
-            !IS_SET(pexit->exit_info, EX_CONCEALED) &&
+        if ((pexit = ch->in_room->exit[door]) != NULL && pexit->u1.to_room != NULL &&
+            can_see_room(ch, pexit->u1.to_room) && is_room_clan(ch, pexit->u1.to_room) &&
+            !IS_SET(pexit->exit_info, EX_CLOSED) && !IS_SET(pexit->exit_info, EX_CONCEALED) &&
             !IS_SET(pexit->exit_info, EX_SECRET)) {
             found = true;
             if (fAuto) {
                 strcat(buf, " ");
                 strcat(buf, dir_name[door]);
             } else {
-                sprintf(buf + strlen(buf), "%-5s - %s",
-                        capitalize(dir_name[door]),
-                        (room_is_dark(pexit->u1.to_room) &&
-                         !IS_SET(ch->act, PLR_HOLYLIGHT))
-                            ? "Too dark to tell"
-                            : pexit->u1.to_room->name);
+                sprintf(buf + strlen(buf), "%-5s - %s", capitalize(dir_name[door]),
+                        (room_is_dark(pexit->u1.to_room) && !IS_SET(ch->act, PLR_HOLYLIGHT)) ? "Too dark to tell"
+                                                                                             : pexit->u1.to_room->name);
 
                 if (IS_IMMORTAL(ch) && IS_SET(ch->display, DISP_DISP_VNUM)) {
                     char temp_buf[50];
@@ -2307,8 +2188,7 @@ void do_worth(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
 
     if (IS_NPC(ch)) {
-        sprintf(buf, "You have %ld {Ygold{x and %ld {Wsilver{x.\n\r", ch->gold,
-                ch->silver);
+        sprintf(buf, "You have %ld {Ygold{x and %ld {Wsilver{x.\n\r", ch->gold, ch->silver);
         send_to_char(buf, ch);
         return;
     }
@@ -2316,8 +2196,7 @@ void do_worth(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "You have %ld gold, %ld silver, and %d experience (%d exp to "
             "level).\n\r",
-            ch->gold, ch->silver, ch->exp,
-            (ch->level + 1) * exp_per_level(ch, ch->pcdata->points) - ch->exp);
+            ch->gold, ch->silver, ch->exp, (ch->level + 1) * exp_per_level(ch, ch->pcdata->points) - ch->exp);
 
     send_to_char(buf, ch);
 
@@ -2327,22 +2206,18 @@ void do_worth(CHAR_DATA *ch, char *argument) {
 void do_attributes(CHAR_DATA *ch, char *argument) {
     char buf[MAX_INPUT_LENGTH];
 
-    sprintf(
-        buf,
-        "Str: %d/%d Int: %d/%d Wis: %d/%d "
-        "Dex: %d/%d Con: %d/%d Cha: %d/%d",
-        //     sprintf( buf, "Str: %d/%d Int: %d/%d Wis: %d/%d Soc: %d/%d\n\r"
-        //      "Dex: %d/%d Agt: %d/%d End: %d/%d Con: %d/%d\n\r",
-        ch->perm_stat[STAT_STR], get_curr_stat(ch, STAT_STR),
-        ch->perm_stat[STAT_INT], get_curr_stat(ch, STAT_INT),
-        ch->perm_stat[STAT_WIS], get_curr_stat(ch, STAT_WIS),
-        ch->perm_stat[STAT_DEX], get_curr_stat(ch, STAT_DEX),
-        //   ch->perm_stat[STAT_AGT],
-        //   get_curr_stat(ch,STAT_AGT),
-        //   ch->perm_stat[STAT_END],
-        //   get_curr_stat(ch,STAT_END),
-        ch->perm_stat[STAT_CON], get_curr_stat(ch, STAT_CON),
-        ch->perm_stat[STAT_SOC], get_curr_stat(ch, STAT_SOC));
+    sprintf(buf,
+            "Str: %d/%d Int: %d/%d Wis: %d/%d "
+            "Dex: %d/%d Con: %d/%d Cha: %d/%d",
+            //     sprintf( buf, "Str: %d/%d Int: %d/%d Wis: %d/%d Soc: %d/%d\n\r"
+            //      "Dex: %d/%d Agt: %d/%d End: %d/%d Con: %d/%d\n\r",
+            ch->perm_stat[STAT_STR], get_curr_stat(ch, STAT_STR), ch->perm_stat[STAT_INT], get_curr_stat(ch, STAT_INT),
+            ch->perm_stat[STAT_WIS], get_curr_stat(ch, STAT_WIS), ch->perm_stat[STAT_DEX], get_curr_stat(ch, STAT_DEX),
+            //   ch->perm_stat[STAT_AGT],
+            //   get_curr_stat(ch,STAT_AGT),
+            //   ch->perm_stat[STAT_END],
+            //   get_curr_stat(ch,STAT_END),
+            ch->perm_stat[STAT_CON], get_curr_stat(ch, STAT_CON), ch->perm_stat[STAT_SOC], get_curr_stat(ch, STAT_SOC));
 
     if (argument[0] == '\0') {
         strcat(buf, "\n\r");
@@ -2366,15 +2241,11 @@ void do_cscore(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
 
     if (!IS_NPC(ch) && is_clan(ch)) {
-        sprintf(buf, "Kills: Lower: %d Equal: %d Greater: %d\n\r",
-                ch->pcdata->killer_data[PC_LOWER_KILLS],
-                ch->pcdata->killer_data[PC_EQUAL_KILLS],
-                ch->pcdata->killer_data[PC_GREATER_KILLS]);
+        sprintf(buf, "Kills: Lower: %d Equal: %d Greater: %d\n\r", ch->pcdata->killer_data[PC_LOWER_KILLS],
+                ch->pcdata->killer_data[PC_EQUAL_KILLS], ch->pcdata->killer_data[PC_GREATER_KILLS]);
         send_to_char(buf, ch);
-        if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 ||
-            ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
-            sprintf(buf, "Stolen: %ld items %ld gold",
-                    ch->pcdata->steal_data[PC_STOLEN_ITEMS],
+        if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 || ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
+            sprintf(buf, "Stolen: %ld items %ld gold", ch->pcdata->steal_data[PC_STOLEN_ITEMS],
                     ch->pcdata->steal_data[PC_STOLEN_GOLD]);
             send_to_char(buf, ch);
         }
@@ -2383,8 +2254,7 @@ void do_cscore(CHAR_DATA *ch, char *argument) {
             send_to_char(buf, ch);
         }
         if (ch->pcdata->outcT > 0 || ch->pcdata->ruffT) {
-            sprintf(buf, "Outcast ticks: %d  Ruffian ticks: %d\n\r",
-                    ch->pcdata->outcT, ch->pcdata->ruffT);
+            sprintf(buf, "Outcast ticks: %d  Ruffian ticks: %d\n\r", ch->pcdata->outcT, ch->pcdata->ruffT);
             send_to_char(buf, ch);
         } else {
             send_to_char("\n\r", ch);
@@ -2400,9 +2270,8 @@ void do_score(CHAR_DATA *ch, char *argument) {
     ROOM_INDEX_DATA *location;
     int i;
 
-    sprintf(buf, "You are %s %s, %d years old (%d hours).\n\r", ch->name,
-            IS_NPC(ch) ? "" : ch->pcdata->surname, get_age(ch),
-            (ch->played + (int)(current_time - ch->logon)) / 3600);
+    sprintf(buf, "You are %s %s, %d years old (%d hours).\n\r", ch->name, IS_NPC(ch) ? "" : ch->pcdata->surname,
+            get_age(ch), (ch->played + (int)(current_time - ch->logon)) / 3600);
     send_to_char(buf, ch);
 
     if (is_affected(ch, gsn_rage)) {
@@ -2414,8 +2283,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
         sprintf(buf,
                 "You have %d of %d {Yhit points{x, %d of %d {Gmana{x, %d of %d "
                 "{Bmoves{x.\n\r",
-                ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move,
-                ch->max_move);
+                ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move, ch->max_move);
     }
     send_to_char(buf, ch);
 
@@ -2424,17 +2292,12 @@ void do_score(CHAR_DATA *ch, char *argument) {
         send_to_char(buf, ch);
     }
 
-    sprintf(buf, "Race: %s  Sex: %s  Class: %s %s  Kit: %s\n\r",
-            race_table[ch->race].name,
+    sprintf(buf, "Race: %s  Sex: %s  Class: %s %s  Kit: %s\n\r", race_table[ch->race].name,
             ch->sex == 0   ? "sexless"
             : ch->sex == 1 ? "male"
                            : "female",
-            IS_NPC(ch) ? ""
-                       : (class_table[ch->class].reclass
-                              ? class_table[ch->pcdata->old_class].name
-                              : ""),
-            IS_NPC(ch) ? "mobile" : class_table[ch->class].name,
-            !ch->kit ? "none" : kit_table[ch->kit].name);
+            IS_NPC(ch) ? "" : (class_table[ch->class].reclass ? class_table[ch->pcdata->old_class].name : ""),
+            IS_NPC(ch) ? "mobile" : class_table[ch->class].name, !ch->kit ? "none" : kit_table[ch->kit].name);
     send_to_char(buf, ch);
 
     if (!IS_NPC(ch)) {
@@ -2442,60 +2305,47 @@ void do_score(CHAR_DATA *ch, char *argument) {
             sprintf(buf,
                     "Trains: %d  Retrains: %d  Practices: %d  Skill Points: %d "
                     " Bounty: %ld ",
-                    ch->train, ch->pcdata->retrain, ch->practice,
-                    ch->skill_points, ch->pcdata->bounty);
+                    ch->train, ch->pcdata->retrain, ch->practice, ch->skill_points, ch->pcdata->bounty);
         else
-            sprintf(buf,
-                    "Trains: %d  Practices: %d  Skill Points: %d  Bounty: %ld ",
-                    ch->train, ch->practice, ch->skill_points,
-                    ch->pcdata->bounty);
+            sprintf(buf, "Trains: %d  Practices: %d  Skill Points: %d  Bounty: %ld ", ch->train, ch->practice,
+                    ch->skill_points, ch->pcdata->bounty);
         send_to_char(buf, ch);
         send_to_char("\n\r", ch);
         if (ch->pcdata->half_retrain != 0 || ch->pcdata->half_train != 0) {
-            sprintf(buf, "Half Trains: %d  Half Retrains: %d\n\r",
-                    ch->pcdata->half_train, ch->pcdata->half_retrain);
+            sprintf(buf, "Half Trains: %d  Half Retrains: %d\n\r", ch->pcdata->half_train, ch->pcdata->half_retrain);
             send_to_char(buf, ch);
         }
     }
 
     if (!IS_NPC(ch) && IS_SET(ch->mhs, MHS_HIGHLANDER)) {
-        sprintf(buf, "Highlander Kills: %d  By Your Hand: %d\n\r",
-                ch->pcdata->highlander_data[ALL_KILLS],
+        sprintf(buf, "Highlander Kills: %d  By Your Hand: %d\n\r", ch->pcdata->highlander_data[ALL_KILLS],
                 ch->pcdata->highlander_data[REAL_KILLS]);
         send_to_char(buf, ch);
     }
 
-    sprintf(
-        buf, "You are carrying %d.%d/%d.%d items, %ld.%ld of %d.%d pounds.\n\r",
-        ch->carry_number / 10, ch->carry_number % 10, can_carry_n(ch) / 10,
-        can_carry_n(ch) % 10, get_carry_weight(ch) / 10,
-        get_carry_weight(ch) % 10, can_carry_w(ch) / 10, can_carry_w(ch) % 10);
+    sprintf(buf, "You are carrying %d.%d/%d.%d items, %ld.%ld of %d.%d pounds.\n\r", ch->carry_number / 10,
+            ch->carry_number % 10, can_carry_n(ch) / 10, can_carry_n(ch) % 10, get_carry_weight(ch) / 10,
+            get_carry_weight(ch) % 10, can_carry_w(ch) / 10, can_carry_w(ch) % 10);
     send_to_char(buf, ch);
     if (!IS_NPC(ch)) {
         if (ch->pcdata->bank_eggs || ch->pcdata->bank_bricks) {
-            sprintf(
-                buf,
-                "You have %d egg%s and %d platinum brick%s in the bank.\n\r",
-                ch->pcdata->bank_eggs, ch->pcdata->bank_eggs == 1 ? "" : "s",
-                ch->pcdata->bank_bricks,
-                ch->pcdata->bank_bricks == 1 ? "" : "s");
+            sprintf(buf, "You have %d egg%s and %d platinum brick%s in the bank.\n\r", ch->pcdata->bank_eggs,
+                    ch->pcdata->bank_eggs == 1 ? "" : "s", ch->pcdata->bank_bricks,
+                    ch->pcdata->bank_bricks == 1 ? "" : "s");
             send_to_char(buf, ch);
         }
         if (ch->pcdata->clan_info) {
             if (ch->pcdata->clan_info->clan->default_clan)
-                sprintf(buf, "You have %d merit and %d merit donated.\n\r",
-                        ch->pcdata->clan_info->merit,
+                sprintf(buf, "You have %d merit and %d merit donated.\n\r", ch->pcdata->clan_info->merit,
                         ch->pcdata->clan_info->banked_merit);
             else
-                sprintf(buf, "You have %d merit. Your clan has %d tribute.\n\r",
-                        ch->pcdata->clan_info->merit,
+                sprintf(buf, "You have %d merit. Your clan has %d tribute.\n\r", ch->pcdata->clan_info->merit,
                         ch->pcdata->clan_info->clan->tribute / 100);
             send_to_char(buf, ch);
             if (ch->pcdata->clan_info->delay_merit) {
                 MERIT_TRACKER *mtrack;
                 int amount = 0;
-                for (mtrack = ch->pcdata->clan_info->delay_merit; mtrack;
-                     mtrack = mtrack->next) {
+                for (mtrack = ch->pcdata->clan_info->delay_merit; mtrack; mtrack = mtrack->next) {
                     amount += mtrack->amount;
                 }
                 if (amount) {
@@ -2509,12 +2359,9 @@ void do_score(CHAR_DATA *ch, char *argument) {
             }
             if (ch->pcdata->clan_info->award_merit) {
                 if (ch->pcdata->clan_info->award_merit < 100)
-                    send_to_char(
-                        "You have been awarded starter tribute credit.\n\r",
-                        ch);
+                    send_to_char("You have been awarded starter tribute credit.\n\r", ch);
                 else {
-                    sprintf(buf, "You received %d starter tribute.\n\r",
-                            ch->pcdata->clan_info->award_merit / 100);
+                    sprintf(buf, "You received %d starter tribute.\n\r", ch->pcdata->clan_info->award_merit / 100);
                     send_to_char(buf, ch);
                 }
             }
@@ -2530,54 +2377,42 @@ void do_score(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "Str: %d/%d Int: %d/%d Wis: %d/%d "
             "Dex: %d/%d Con: %d/%d Cha: %d/%d\n\r",
-            ch->perm_stat[STAT_STR], get_curr_stat(ch, STAT_STR),
-            ch->perm_stat[STAT_INT], get_curr_stat(ch, STAT_INT),
-            ch->perm_stat[STAT_WIS], get_curr_stat(ch, STAT_WIS),
-            ch->perm_stat[STAT_DEX], get_curr_stat(ch, STAT_DEX),
+            ch->perm_stat[STAT_STR], get_curr_stat(ch, STAT_STR), ch->perm_stat[STAT_INT], get_curr_stat(ch, STAT_INT),
+            ch->perm_stat[STAT_WIS], get_curr_stat(ch, STAT_WIS), ch->perm_stat[STAT_DEX], get_curr_stat(ch, STAT_DEX),
             //   ch->perm_stat[STAT_AGT],
             //   get_curr_stat(ch,STAT_AGT),
             //   ch->perm_stat[STAT_END],
             //   get_curr_stat(ch,STAT_END),
-            ch->perm_stat[STAT_CON], get_curr_stat(ch, STAT_CON),
-            ch->perm_stat[STAT_SOC], get_curr_stat(ch, STAT_SOC));
+            ch->perm_stat[STAT_CON], get_curr_stat(ch, STAT_CON), ch->perm_stat[STAT_SOC], get_curr_stat(ch, STAT_SOC));
     send_to_char(buf, ch);
 
-    sprintf(buf, "You have %d exp, %ld gold, %ld silver.\n\r", ch->exp,
-            ch->gold, ch->silver);
+    sprintf(buf, "You have %d exp, %ld gold, %ld silver.\n\r", ch->exp, ch->gold, ch->silver);
     send_to_char(buf, ch);
 
     if (ch->class == class_lookup("paladin") && !IS_NPC(ch)) {
         sprintf(buf, "Abolish Disease Status: %s (%d ticks)\n\r",
-                ch->pcdata->abolish_timer > 0 ? "unavailable" : "ready",
-                ch->pcdata->abolish_timer);
+                ch->pcdata->abolish_timer > 0 ? "unavailable" : "ready", ch->pcdata->abolish_timer);
         send_to_char(buf, ch);
     }
 
     /* RT shows exp to level */
     if (!IS_NPC(ch) && ch->level < LEVEL_HERO) {
         sprintf(buf, "You need %d exp to level.\n\r",
-                ((ch->level + 1) * exp_per_level(ch, ch->pcdata->points) -
-                 ch->exp));
+                ((ch->level + 1) * exp_per_level(ch, ch->pcdata->points) - ch->exp));
         send_to_char(buf, ch);
     }
 
     if (!IS_NPC(ch) && ch->pcdata->deity_favor_timer > 0) {
         if (ch->pcdata->quit_time > 0)
-            sprintf(
-                buf,
-                "%s's gaze is distant due to recent violence. (%d ticks)\n\r",
-                deity_table[ch->pcdata->deity].pname,
-                ch->pcdata->deity_favor_timer - 1);
+            sprintf(buf, "%s's gaze is distant due to recent violence. (%d ticks)\n\r",
+                    deity_table[ch->pcdata->deity].pname, ch->pcdata->deity_favor_timer - 1);
         else
-            sprintf(buf, "The gaze of %s is on you. (%d ticks)\n\r",
-                    deity_table[ch->pcdata->deity].pname,
+            sprintf(buf, "The gaze of %s is on you. (%d ticks)\n\r", deity_table[ch->pcdata->deity].pname,
                     ch->pcdata->deity_favor_timer - 1);
         send_to_char(buf, ch);
         if (ch->pcdata->deity_trial_timer > 0) {
-            sprintf(
-                buf,
-                "Your trial is to slay a worthy non-player foe. (%d ticks)\n\r",
-                ch->pcdata->deity_trial_timer - 1);
+            sprintf(buf, "Your trial is to slay a worthy non-player foe. (%d ticks)\n\r",
+                    ch->pcdata->deity_trial_timer - 1);
             send_to_char(buf, ch);
             switch (ch->pcdata->deity_trial) {
             case 0:
@@ -2599,17 +2434,13 @@ void do_score(CHAR_DATA *ch, char *argument) {
                 send_to_char("Your attack rate is greatly reduced.\n\r", ch);
                 break;
             case 6:
-                send_to_char(
-                    "Your damage and casting levels are greatly reduced.\n\r",
-                    ch);
+                send_to_char("Your damage and casting levels are greatly reduced.\n\r", ch);
                 break;
             case 7:
-                send_to_char("You are vulnerable to your enemies' blows.\n\r",
-                             ch);
+                send_to_char("You are vulnerable to your enemies' blows.\n\r", ch);
                 break;
             case 8:
-                send_to_char(
-                    "You can barely remember how to use your skills.\n\r", ch);
+                send_to_char("You can barely remember how to use your skills.\n\r", ch);
                 break;
             case 9:
                 send_to_char("You can't avoid your enemies' blows.\n\r", ch);
@@ -2625,8 +2456,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
         send_to_char("You are drunk.\n\r", ch);
 
     if (!IS_NPC(ch) && IS_SET(ch->act, PLR_VAMP)) {
-        if (ch->pcdata->condition[COND_THIRST] == 0 ||
-            ch->pcdata->condition[COND_HUNGER] == 0)
+        if (ch->pcdata->condition[COND_THIRST] == 0 || ch->pcdata->condition[COND_HUNGER] == 0)
             send_to_char("Your throat aches for blood.\n\r", ch);
     } else {
         if (!IS_NPC(ch) && ch->pcdata->condition[COND_THIRST] == 0)
@@ -2694,8 +2524,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->species_enemy) {
-        sprintf(buf, "Species Enemy: %s\n\r",
-                race_table[ch->species_enemy].name);
+        sprintf(buf, "Species Enemy: %s\n\r", race_table[ch->species_enemy].name);
         send_to_char(buf, ch);
     }
 
@@ -2802,12 +2631,10 @@ void do_score(CHAR_DATA *ch, char *argument) {
 
     if (ch->level >= 15) {
         if (get_eq_char(ch, WEAR_SECOND) == NULL)
-            sprintf(buf, "Hitroll: %d  Damroll: %d.\n\r", GET_HITROLL(ch),
-                    GET_DAMROLL(ch));
+            sprintf(buf, "Hitroll: %d  Damroll: %d.\n\r", GET_HITROLL(ch), GET_DAMROLL(ch));
         else
-            sprintf(buf, "Hitroll: %d/%d  Damroll: %d/%d.\n\r", GET_HITROLL(ch),
-                    GET_SECOND_HITROLL(ch), GET_DAMROLL(ch),
-                    GET_SECOND_DAMROLL(ch));
+            sprintf(buf, "Hitroll: %d/%d  Damroll: %d/%d.\n\r", GET_HITROLL(ch), GET_SECOND_HITROLL(ch),
+                    GET_DAMROLL(ch), GET_SECOND_DAMROLL(ch));
         send_to_char(buf, ch);
     }
 
@@ -2831,8 +2658,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
     else
         send_to_char("a satanic ", ch);
 
-    sprintf(buf, "follower of %s.  ",
-            IS_NPC(ch) ? "yourself." : deity_table[ch->pcdata->deity].name);
+    sprintf(buf, "follower of %s.  ", IS_NPC(ch) ? "yourself." : deity_table[ch->pcdata->deity].name);
     send_to_char(buf, ch);
 
     sprintf(buf, "Sac Points: %d\n\r", IS_NPC(ch) ? 0 : ch->pcdata->sac);
@@ -2841,8 +2667,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
     if (ch->class == class_lookup("elementalist")) {
         if (ch->pcdata->node != 0) {
             location = get_room_index(ch->pcdata->node);
-            sprintf(buf, "Node Location: %s in %s\n\r", location->name,
-                    location->area->name);
+            sprintf(buf, "Node Location: %s in %s\n\r", location->name, location->area->name);
             send_to_char(buf, ch);
         }
     }
@@ -2886,8 +2711,7 @@ void do_affects(CHAR_DATA *ch, char *argument) {
                         else
                             sprintf(buf, ": damage over time ");
                     } else
-                        sprintf(buf, ": modifies %s by %d ",
-                                affect_loc_name(paf->location), paf->modifier);
+                        sprintf(buf, ": modifies %s by %d ", affect_loc_name(paf->location), paf->modifier);
                     send_to_char(buf, ch);
                     if (paf->duration == -1)
                         sprintf(buf, "permanently");
@@ -2895,14 +2719,10 @@ void do_affects(CHAR_DATA *ch, char *argument) {
                     {
                         if (!flash)
                             sprintf(buf, "for %d hours",
-                                    (paf->where == DAMAGE_OVER_TIME)
-                                        ? paf->duration / 10
-                                        : paf->duration);
+                                    (paf->where == DAMAGE_OVER_TIME) ? paf->duration / 10 : paf->duration);
                         else
                             sprintf(buf, "for %d rounds",
-                                    (paf->where == DAMAGE_OVER_TIME)
-                                        ? paf->duration / 10
-                                        : paf->duration);
+                                    (paf->where == DAMAGE_OVER_TIME) ? paf->duration / 10 : paf->duration);
                     }
                     send_to_char(buf, ch);
                 }
@@ -2918,8 +2738,7 @@ void do_affects(CHAR_DATA *ch, char *argument) {
     return;
 }
 
-char *const day_name[] = {"the Moon", "the Bull",       "Deception", "Thunder",
-                          "Freedom",  "the Great Gods", "the Sun"};
+char *const day_name[] = {"the Moon", "the Bull", "Deception", "Thunder", "Freedom", "the Great Gods", "the Sun"};
 
 char *const month_name[] = {"Winter",
                             "the Winter Wolf",
@@ -2959,12 +2778,10 @@ void do_time(CHAR_DATA *ch, char *argument) {
         suf = "th";
 
     sprintf(buf, "It is %d o'clock %s, Day of %s, %d%s the Month of %s.\n\r",
-            (time_info.hour % 12 == 0) ? 12 : time_info.hour % 12,
-            time_info.hour >= 12 ? "pm" : "am", day_name[day % 7], day, suf,
-            month_name[time_info.month]);
+            (time_info.hour % 12 == 0) ? 12 : time_info.hour % 12, time_info.hour >= 12 ? "pm" : "am",
+            day_name[day % 7], day, suf, month_name[time_info.month]);
     send_to_char(buf, ch);
-    sprintf(buf, "MHS started up at %s\n\rThe system time is %s.\n\r",
-            str_boot_time, (char *)ctime(&current_time));
+    sprintf(buf, "MHS started up at %s\n\rThe system time is %s.\n\r", str_boot_time, (char *)ctime(&current_time));
 
     send_to_char(buf, ch);
 
@@ -2998,8 +2815,7 @@ void do_time(CHAR_DATA *ch, char *argument) {
 void do_weather(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
 
-    static char *const sky_look[4] = {"cloudless", "cloudy", "rainy",
-                                      "lit by flashes of lightning"};
+    static char *const sky_look[4] = {"cloudless", "cloudy", "rainy", "lit by flashes of lightning"};
 
     if (!IS_OUTSIDE(ch)) {
         send_to_char("You can't see the weather indoors.\n\r", ch);
@@ -3007,17 +2823,13 @@ void do_weather(CHAR_DATA *ch, char *argument) {
     }
 
     sprintf(buf, "The sky is %s and %s.\n\r", sky_look[weather_info.sky],
-            weather_info.change >= 0 ? "a warm southerly breeze blows"
-                                     : "a cold northern gust blows");
+            weather_info.change >= 0 ? "a warm southerly breeze blows" : "a cold northern gust blows");
     send_to_char(buf, ch);
     if (rainbow) {
         if (ch->in_room->area == rainbow_area)
-            send_to_char(
-                "You see a beautiful rainbow touching the ground near you.\n\r",
-                ch);
+            send_to_char("You see a beautiful rainbow touching the ground near you.\n\r", ch);
         else
-            send_to_char("You see a beautiful rainbow high in the sky.\n\r",
-                         ch);
+            send_to_char("You see a beautiful rainbow high in the sky.\n\r", ch);
     }
 
     return;
@@ -3050,8 +2862,7 @@ void format_help_to_char(CHAR_DATA *ch, HELP_DATA *pHelp) {
         text = "(Empty help file)";
     else
         text = pHelp->text;
-    if (pHelp->level >= 0 &&
-        !imotd) { //It gets the lines at top and bottom -- Room for 40 -, {G{x\n\r
+    if (pHelp->level >= 0 && !imotd) { //It gets the lines at top and bottom -- Room for 40 -, {G{x\n\r
         length += 46 * 3;
         length += strlen(keyword) + 6; // Room for {W{x\n\r
         if (!str_cmp(related, "none")) // Room for {C{x\n\r
@@ -3073,16 +2884,13 @@ void format_help_to_char(CHAR_DATA *ch, HELP_DATA *pHelp) {
 
     if (pHelp->level >= 0 && !imotd) {
         if (!str_cmp(related, "none"))
-            sprintf(to_send, "%s%s{W%s{x\n\r%s%s\n\r%s{C%s{x\n\r", warning,
-                    divider, keyword, divider,
+            sprintf(to_send, "%s%s{W%s{x\n\r%s%s\n\r%s{C%s{x\n\r", warning, divider, keyword, divider,
                     text[0] == '.' ? (text + 1) : text, divider, related);
         else
-            sprintf(to_send, "%s%s{W%s{x\n\r%s%s\n\r%s", warning, divider,
-                    keyword, divider, text[0] == '.' ? (text + 1) : text,
-                    divider);
+            sprintf(to_send, "%s%s{W%s{x\n\r%s%s\n\r%s", warning, divider, keyword, divider,
+                    text[0] == '.' ? (text + 1) : text, divider);
     } else
-        sprintf(to_send, "%s%s\n\r", warning,
-                text[0] == '.' ? (text + 1) : text);
+        sprintf(to_send, "%s%s\n\r", warning, text[0] == '.' ? (text + 1) : text);
     page_to_char(to_send, ch);
 
     GC_FREE(to_send);
@@ -3140,8 +2948,7 @@ void do_help(CHAR_DATA *ch, char *argument) {
         else
             track = 0;
         pTrack = help_tracks[track];
-        for (; pTrack && pTrack != help_tracks[track + 1];
-             pTrack = pTrack->next) {
+        for (; pTrack && pTrack != help_tracks[track + 1]; pTrack = pTrack->next) {
             if (pTrack->help->level <= get_trust(ch) &&
 #ifndef OLC_VERSION // Anywhere except OLC Draft status doesn't show
                 !IS_SET(pTrack->help->status, HELP_STAT_DRAFT) &&
@@ -3232,8 +3039,7 @@ void do_help(CHAR_DATA *ch, char *argument) {
 void do_whois(CHAR_DATA *ch, char *argument) {
     char arg[MAX_INPUT_LENGTH];
     BUFFER *output;
-    char buf[MAX_STRING_LENGTH], cbuf[MAX_STRING_LENGTH],
-        sbuf[MAX_STRING_LENGTH];
+    char buf[MAX_STRING_LENGTH], cbuf[MAX_STRING_LENGTH], sbuf[MAX_STRING_LENGTH];
     DESCRIPTOR_DATA *d;
     bool found = false;
     char wizi[50], incog[50];
@@ -3266,30 +3072,24 @@ void do_whois(CHAR_DATA *ch, char *argument) {
         sbuf[0] = '\0';
         if (wch->pcdata && wch->pcdata->clan_info) {
             if (!wch->pcdata->clan_info->clan->default_clan)
-                sprintf(cbuf, "<%s%s{x /%d> ",
-                        wch->pcdata->clan_info->clan->color,
-                        wch->pcdata->clan_info->clan->name,
+                sprintf(cbuf, "<%s%s{x /%d> ", wch->pcdata->clan_info->clan->color, wch->pcdata->clan_info->clan->name,
                         wch->pcdata->clan_info->rank);
             else if (wch->pcdata->clan_info->clan->default_clan == CLAN_LONER)
                 sprintf(cbuf, "< {WLoner{x > ");
             else
                 sprintf(cbuf, "<{DOutcast{x> ");
         } else {
-            if (!clan_table[wch->clan].independent &&
-                clan_table[wch->clan].true_clan)
+            if (!clan_table[wch->clan].independent && clan_table[wch->clan].true_clan)
                 sprintf(sbuf, "/%d] ", wch->pcdata->rank);
 
-            if (clan_table[wch->clan].independent &&
-                clan_table[wch->clan].true_clan)
+            if (clan_table[wch->clan].independent && clan_table[wch->clan].true_clan)
                 sprintf(sbuf, "] ");
 
             if (wch->clan && !is_clan(wch))
                 sprintf(sbuf, " ");
 
             sprintf(cbuf, "%s", clan_table[wch->clan].who_name);
-            if (clan_table[wch->clan].hidden &&
-                (!is_same_clan(wch, ch) ||
-                 (IS_IMMORTAL(ch) && get_trust(ch) < 58))) {
+            if (clan_table[wch->clan].hidden && (!is_same_clan(wch, ch) || (IS_IMMORTAL(ch) && get_trust(ch) < 58))) {
                 sprintf(cbuf, "[ Loner ] ");
                 sbuf[0] = '\0';
             }
@@ -3344,79 +3144,51 @@ void do_whois(CHAR_DATA *ch, char *argument) {
 
             /* a little formatting */
             if (wch->level >= MAX_LEVEL - 8) {
-                if (wch->pcdata->who_name &&
-                    (wch->pcdata->who_name[0] != '\0')) {
+                if (wch->pcdata->who_name && (wch->pcdata->who_name[0] != '\0')) {
                     int max_len = 12;
                     int padding = (max_len - strlen(wch->pcdata->who_name)) / 2;
                     if (padding < 0) {
                         padding = 0;
                     }
-                    sprintf(who_name, "%*s%.12s%*s", padding, "",
-                            wch->pcdata->who_name, padding, "");
+                    sprintf(who_name, "%*s%.12s%*s", padding, "", wch->pcdata->who_name, padding, "");
                     who_name[12] = '\0';
                     class = who_name;
                 }
 
                 IS_SET(ch->display, DISP_BRIEF_WHOLIST)
-                ? sprintf(incog, "(I%d) ", wch->incog_level)
-                : sprintf(incog, "({WIncog{x@{W%d{x) ", wch->incog_level);
+                ? sprintf(incog, "(I%d) ", wch->incog_level) : sprintf(incog, "({WIncog{x@{W%d{x) ", wch->incog_level);
 
                 IS_SET(ch->display, DISP_BRIEF_WHOLIST)
-                ? sprintf(wizi, "(W%d) ", wch->invis_level)
-                : sprintf(wizi, "({WWizi{x@{W%d{x) ", wch->invis_level);
+                ? sprintf(wizi, "(W%d) ", wch->invis_level) : sprintf(wizi, "({WWizi{x@{W%d{x) ", wch->invis_level);
 
-                sprintf(
-                    buf, "[%s] %s%s%s%s%s%s%s%s%s%s%s%s\n\r{x", class,
-                    wch->incog_level >= LEVEL_HERO ? incog : "",
-                    wch->invis_level >= LEVEL_HERO ? wizi : "",
-                    cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
-                    IS_SET(wch->comm, COMM_AFK)
-                        ? "[{CAFK{x] "
-                        : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB)
-                               ? "[{WPAB{x] "
-                               : ""),
-                    IS_SET(wch->comm, COMM_IN_OLC) ? "[OLC] " : "",
-                    IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
-                    wch->trumps > 0
-                        ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
-                                                        : "({rTh{x) ")
-                        : (IS_SET(wch->act, PLR_KILLER)
-                               ? "({RK{x) "
-                               : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) "
-                                                                   : "")),
-                    IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
-                    IS_SET(ch->display, DISP_SURNAME) ? surname : "",
-                    IS_NPC(wch) ? ""
-                                : (IS_SET(ch->display, DISP_NOTITLES)
-                                       ? ""
-                                       : wch->pcdata->title));
+                sprintf(buf, "[%s] %s%s%s%s%s%s%s%s%s%s%s%s\n\r{x", class, wch->incog_level >= LEVEL_HERO ? incog : "",
+                        wch->invis_level >= LEVEL_HERO ? wizi : "", cbuf[0] != '\0' ? cbuf : "",
+                        sbuf[0] != '\0' ? sbuf : "",
+                        IS_SET(wch->comm, COMM_AFK) ? "[{CAFK{x] "
+                                                    : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB) ? "[{WPAB{x] " : ""),
+                        IS_SET(wch->comm, COMM_IN_OLC) ? "[OLC] " : "", IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
+                        wch->trumps > 0
+                            ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) " : "({rTh{x) ")
+                            : (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
+                                                            : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) " : "")),
+                        IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
+                        IS_SET(ch->display, DISP_SURNAME) ? surname : "",
+                        IS_NPC(wch) ? "" : (IS_SET(ch->display, DISP_NOTITLES) ? "" : wch->pcdata->title));
                 add_buf(output, buf);
             } else {
-                sprintf(
-                    buf, "[%2d %6s %s] %s%s%s%s%s%s%s%s%s%s%s\n\r{x",
-                    wch->level, display_race, class,
-                    wch->incog_level >= LEVEL_HERO ? "(I) " : "",
-                    wch->invis_level >= LEVEL_HERO ? "(W) " : "",
-                    cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
-                    IS_SET(wch->comm, COMM_AFK)
-                        ? "[{CAFK{x] "
-                        : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB)
-                               ? "[{WPAB{x] "
-                               : ""),
-                    IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
-                    wch->trumps > 0
-                        ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
-                                                        : "({rTh{x) ")
-                        : (IS_SET(wch->act, PLR_KILLER)
-                               ? "({RK{x) "
-                               : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) "
-                                                                   : "")),
-                    IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
-                    IS_SET(ch->display, DISP_SURNAME) ? surname : "",
-                    IS_NPC(wch) ? ""
-                                : (IS_SET(ch->display, DISP_NOTITLES)
-                                       ? ""
-                                       : wch->pcdata->title));
+                sprintf(buf, "[%2d %6s %s] %s%s%s%s%s%s%s%s%s%s%s\n\r{x", wch->level, display_race, class,
+                        wch->incog_level >= LEVEL_HERO ? "(I) " : "", wch->invis_level >= LEVEL_HERO ? "(W) " : "",
+                        cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
+                        IS_SET(wch->comm, COMM_AFK) ? "[{CAFK{x] "
+                                                    : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB) ? "[{WPAB{x] " : ""),
+                        IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
+                        wch->trumps > 0
+                            ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) " : "({rTh{x) ")
+                            : (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
+                                                            : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) " : "")),
+                        IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
+                        IS_SET(ch->display, DISP_SURNAME) ? surname : "",
+                        IS_NPC(wch) ? "" : (IS_SET(ch->display, DISP_NOTITLES) ? "" : wch->pcdata->title));
                 add_buf(output, buf);
             }
         }
@@ -3443,12 +3215,10 @@ void do_cstat(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     sprintf(buf, "Demise  %d\n\r", demise_kills);
     send_to_char(buf, ch);
-    sprintf(buf, "Honor   %d (%d Demise Vanquished)\n\r", honor_kills,
-            honor_demise_kills);
+    sprintf(buf, "Honor   %d (%d Demise Vanquished)\n\r", honor_kills, honor_demise_kills);
     send_to_char(buf, ch);
-    sprintf(buf, "Posse   %d (%d Killers %d Thugs %d Ruffians %d Thieves\n\r",
-            posse_kills, posse_killer_kills, posse_thug_kills,
-            posse_ruffian_kills, posse_thief_kills);
+    sprintf(buf, "Posse   %d (%d Killers %d Thugs %d Ruffians %d Thieves\n\r", posse_kills, posse_killer_kills,
+            posse_thug_kills, posse_ruffian_kills, posse_thief_kills);
     send_to_char(buf, ch);
     sprintf(buf, "Warlock %d\n\r", warlock_kills);
     send_to_char(buf, ch);
@@ -3575,10 +3345,9 @@ void do_who(CHAR_DATA *ch, char *argument) {
                                         if (str_prefix(arg, "highlander"))
                                             fHighlander = true;
                                         else {
-                                            send_to_char(
-                                                "That's not a valid race, "
-                                                "class or clan.\n\r",
-                                                ch);
+                                            send_to_char("That's not a valid race, "
+                                                         "class or clan.\n\r",
+                                                         ch);
                                             return;
                                         }
                                     }
@@ -3633,35 +3402,26 @@ void do_who(CHAR_DATA *ch, char *argument) {
 
             wch = (d->original != NULL) ? d->original : d->character;
 
-            if (!can_see(ch, wch, true) ||
-                (wch->level == level && IS_SET(wch->display, DISP_CODER)) ||
-                (wch->level != level && !(wch->level == level - 1 &&
-                                          IS_SET(wch->display, DISP_CODER))))
+            if (!can_see(ch, wch, true) || (wch->level == level && IS_SET(wch->display, DISP_CODER)) ||
+                (wch->level != level && !(wch->level == level - 1 && IS_SET(wch->display, DISP_CODER))))
                 continue;
 
             if (wch->level < iLevelLower || wch->level > iLevelUpper ||
-                (fImmortalOnly && wch->level < LEVEL_IMMORTAL) ||
-                (fClassRestrict && !rgfClass[wch->class]) ||
-                (fRaceRestrict && !rgfRace[wch->race]) ||
-                (fClan && !is_clan(wch)) || (fNonClan && is_clan(wch)) ||
+                (fImmortalOnly && wch->level < LEVEL_IMMORTAL) || (fClassRestrict && !rgfClass[wch->class]) ||
+                (fRaceRestrict && !rgfRace[wch->race]) || (fClan && !is_clan(wch)) || (fNonClan && is_clan(wch)) ||
                 (fHighlander && !IS_SET(wch->mhs, MHS_HIGHLANDER)) ||
-                (fGladiator && !IS_SET(wch->mhs, MHS_GLADIATOR)) ||
-                (fClanRestrict && !rgfClan[wch->clan]) ||
-                (fClanRestrict && rgfClan[wch->clan] &&
-                 clan_table[wch->clan].hidden && !is_same_clan(wch, ch)))
+                (fGladiator && !IS_SET(wch->mhs, MHS_GLADIATOR)) || (fClanRestrict && !rgfClan[wch->clan]) ||
+                (fClanRestrict && rgfClan[wch->clan] && clan_table[wch->clan].hidden && !is_same_clan(wch, ch)))
                 continue;
 
-            if (fClanRestrict && rgfClan[wch->clan] &&
-                clan_table[wch->clan].hidden)
+            if (fClanRestrict && rgfClan[wch->clan] && clan_table[wch->clan].hidden)
                 continue;
 
             nMatch++;
 
             if (level == MAX_LEVEL &&
-                ((wch->level == level - 1 &&
-                  IS_SET(wch->display, DISP_CODER)) ||
-                 wch->level == level) &&
-                nMatch > 0 && !fClan && !shownCDR) {
+                ((wch->level == level - 1 && IS_SET(wch->display, DISP_CODER)) || wch->level == level) && nMatch > 0 &&
+                !fClan && !shownCDR) {
                 sprintf(buf, "CODERS\n\r------\n\r");
                 add_buf(output, buf);
                 shownCDR = true;
@@ -3701,21 +3461,16 @@ void do_who(CHAR_DATA *ch, char *argument) {
                 sprintf(sbuf, " ");
 
             sprintf(cbuf, "%s", clan_table[wch->clan].who_name);
-            if (clan_table[wch->clan].hidden &&
-                (!is_same_clan(wch, ch) ||
-                 (IS_IMMORTAL(ch) && get_trust(ch) < 58))) {
+            if (clan_table[wch->clan].hidden && (!is_same_clan(wch, ch) || (IS_IMMORTAL(ch) && get_trust(ch) < 58))) {
                 sprintf(cbuf, "[ Loner ] ");
                 sbuf[0] = '\0';
             }
 
             if (wch->pcdata && wch->pcdata->clan_info) {
                 if (!wch->pcdata->clan_info->clan->default_clan)
-                    sprintf(cbuf, "<%s%s{x /%d> ",
-                            wch->pcdata->clan_info->clan->color,
-                            wch->pcdata->clan_info->clan->name,
-                            wch->pcdata->clan_info->rank);
-                else if (wch->pcdata->clan_info->clan->default_clan ==
-                         CLAN_LONER)
+                    sprintf(cbuf, "<%s%s{x /%d> ", wch->pcdata->clan_info->clan->color,
+                            wch->pcdata->clan_info->clan->name, wch->pcdata->clan_info->rank);
+                else if (wch->pcdata->clan_info->clan->default_clan == CLAN_LONER)
                     sprintf(cbuf, "< {WLoner{x > ");
                 else
                     sprintf(cbuf, "<{DOutcast{x> ");
@@ -3740,83 +3495,53 @@ void do_who(CHAR_DATA *ch, char *argument) {
 
             if (is_immortal(wch->level)) {
 
-                if (wch->pcdata->who_name &&
-                    (wch->pcdata->who_name[0] != '\0')) {
+                if (wch->pcdata->who_name && (wch->pcdata->who_name[0] != '\0')) {
                     int max_len = 12;
                     int padding = (max_len - strlen(wch->pcdata->who_name)) / 2;
                     if (padding < 0) {
                         padding = 0;
                     }
-                    sprintf(who_name, "%*s%.12s%*s", padding, "",
-                            wch->pcdata->who_name, padding, "");
+                    sprintf(who_name, "%*s%.12s%*s", padding, "", wch->pcdata->who_name, padding, "");
                     who_name[12] = '\0';
                     class = who_name;
                 }
 
                 IS_SET(ch->display, DISP_BRIEF_WHOLIST)
-                ? sprintf(incog, "(I%d) ", wch->incog_level)
-                : sprintf(incog, "({WIncog{x@{W%d{x) ", wch->incog_level);
+                ? sprintf(incog, "(I%d) ", wch->incog_level) : sprintf(incog, "({WIncog{x@{W%d{x) ", wch->incog_level);
 
                 IS_SET(ch->display, DISP_BRIEF_WHOLIST)
-                ? sprintf(wizi, "(W%d) ", wch->invis_level)
-                : sprintf(wizi, "({WWizi{x@{W%d{x) ", wch->invis_level);
+                ? sprintf(wizi, "(W%d) ", wch->invis_level) : sprintf(wizi, "({WWizi{x@{W%d{x) ", wch->invis_level);
 
-                sprintf(
-                    buf, "[%s] %s%s%s%s%s%s%s%s%s%s%s%s\n\r{x", class,
-                    wch->incog_level >= LEVEL_HERO ? incog : "",
-                    wch->invis_level >= LEVEL_HERO ? wizi : "",
-                    cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
-                    IS_SET(wch->comm, COMM_AFK)
-                        ? "[{CAFK{x] "
-                        : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB)
-                               ? "[{WPAB{x] "
-                               : ""),
-                    IS_SET(wch->comm, COMM_IN_OLC) ? "[OLC] " : "",
-                    IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
-                    wch->trumps > 0
-                        ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
-                                                        : "({rTh{x) ")
-                        : (IS_SET(wch->act, PLR_KILLER)
-                               ? "({RK{x) "
-                               : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) "
-                                                                   : "")),
-                    IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
-                    IS_SET(ch->display, DISP_SURNAME) ? surname : "",
-                    IS_NPC(wch) ? ""
-                                : (IS_SET(ch->display, DISP_NOTITLES)
-                                       ? ""
-                                       : wch->pcdata->title));
+                sprintf(buf, "[%s] %s%s%s%s%s%s%s%s%s%s%s%s\n\r{x", class, wch->incog_level >= LEVEL_HERO ? incog : "",
+                        wch->invis_level >= LEVEL_HERO ? wizi : "", cbuf[0] != '\0' ? cbuf : "",
+                        sbuf[0] != '\0' ? sbuf : "",
+                        IS_SET(wch->comm, COMM_AFK) ? "[{CAFK{x] "
+                                                    : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB) ? "[{WPAB{x] " : ""),
+                        IS_SET(wch->comm, COMM_IN_OLC) ? "[OLC] " : "", IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
+                        wch->trumps > 0
+                            ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) " : "({rTh{x) ")
+                            : (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
+                                                            : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) " : "")),
+                        IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
+                        IS_SET(ch->display, DISP_SURNAME) ? surname : "",
+                        IS_NPC(wch) ? "" : (IS_SET(ch->display, DISP_NOTITLES) ? "" : wch->pcdata->title));
                 add_buf(output, buf);
             } else {
-                sprintf(
-                    buf, "[%2d %6s %s]{x%s%s%s%s%s%s%s%s%s%s%s%s\n\r{x",
-                    wch->level, display_race, class,
-                    (IS_SET(wch->act, PLR_CANCLAN) && wch->level < 25 &&
-                     !is_clan(wch) && IS_IMMORTAL(ch))
-                        ? "*"
-                        : " ",
-                    wch->incog_level >= LEVEL_HERO ? "(I) " : "",
-                    wch->invis_level >= LEVEL_HERO ? "(W) " : "",
-                    cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
-                    IS_SET(wch->comm, COMM_AFK)
-                        ? "[{CAFK{x] "
-                        : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB)
-                               ? "[{WPAB{x] "
-                               : ""),
-                    IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
-                    wch->trumps > 0
-                        ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
-                                                        : "({rTh{x) ")
-                        : (IS_SET(wch->act, PLR_KILLER)
-                               ? "({RK{x) "
-                               : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) "
-                                                                   : "")),
-                    IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
-                    IS_SET(ch->display, DISP_SURNAME) ? surname : "",
-                    IS_NPC(wch) ? ""
-                                : (IS_SET(ch->display, DISP_NOTITLES)
-                                       ? ""
-                                       : wch->pcdata->title));
+                sprintf(buf, "[%2d %6s %s]{x%s%s%s%s%s%s%s%s%s%s%s%s\n\r{x", wch->level, display_race, class,
+                        (IS_SET(wch->act, PLR_CANCLAN) && wch->level < 25 && !is_clan(wch) && IS_IMMORTAL(ch)) ? "*"
+                                                                                                               : " ",
+                        wch->incog_level >= LEVEL_HERO ? "(I) " : "", wch->invis_level >= LEVEL_HERO ? "(W) " : "",
+                        cbuf[0] != '\0' ? cbuf : "", sbuf[0] != '\0' ? sbuf : "",
+                        IS_SET(wch->comm, COMM_AFK) ? "[{CAFK{x] "
+                                                    : (IS_SET(wch->pcdata->clan_flags, CLAN_PAB) ? "[{WPAB{x] " : ""),
+                        IS_SET(wch->act, PLR_DWEEB) ? "(DWEEB) " : "",
+                        wch->trumps > 0
+                            ? (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) " : "({rTh{x) ")
+                            : (IS_SET(wch->act, PLR_KILLER) ? "({RK{x) "
+                                                            : (IS_SET(wch->wiznet, PLR_RUFFIAN) ? "({rR{x) " : "")),
+                        IS_SET(wch->act, PLR_THIEF) ? "({RTf{x) " : "", wch->name,
+                        IS_SET(ch->display, DISP_SURNAME) ? surname : "",
+                        IS_NPC(wch) ? "" : (IS_SET(ch->display, DISP_NOTITLES) ? "" : wch->pcdata->title));
                 add_buf(output, buf);
             }
         }
@@ -3843,12 +3568,9 @@ void do_count(CHAR_DATA *ch, char *argument) {
     max_on = UMAX(count, max_on);
 
     if (max_on == count)
-        sprintf(buf, "There are %d characters on, the most so far today.\n\r",
-                count);
+        sprintf(buf, "There are %d characters on, the most so far today.\n\r", count);
     else
-        sprintf(buf,
-                "There are %d characters on, the most on today was %d.\n\r",
-                count, max_on);
+        sprintf(buf, "There are %d characters on, the most on today was %d.\n\r", count, max_on);
 
     send_to_char(buf, ch);
 }
@@ -3915,8 +3637,7 @@ void do_compare(CHAR_DATA *ch, char *argument) {
 
     if (arg2[0] == '\0') {
         for (obj2 = ch->carrying; obj2 != NULL; obj2 = obj2->next_content) {
-            if (obj2->wear_loc != WEAR_NONE && can_see_obj(ch, obj2) &&
-                obj1->item_type == obj2->item_type &&
+            if (obj2->wear_loc != WEAR_NONE && can_see_obj(ch, obj2) && obj1->item_type == obj2->item_type &&
                 (obj1->wear_flags & obj2->wear_flags & ~ITEM_TAKE) != 0)
                 break;
         }
@@ -4003,8 +3724,7 @@ void do_where(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->in_room->vnum < 0) {
-        send_to_char(
-            "It's impossible to locate anyone in your hall currently.\n\r", ch);
+        send_to_char("It's impossible to locate anyone in your hall currently.\n\r", ch);
         return;
     }
 
@@ -4021,34 +3741,24 @@ void do_where(CHAR_DATA *ch, char *argument) {
         send_to_char("Players near you:\n\r", ch);
         found = false;
         for (d = descriptor_list; d; d = d->next) {
-            if ((d->connected == CON_PLAYING) &&
-                ((victim = d->character) != NULL) && (!IS_NPC(victim)) &&
-                (victim->in_room != NULL) &&
-                (!IS_SET(victim->in_room->room_flags, ROOM_NOWHERE)) &&
+            if ((d->connected == CON_PLAYING) && ((victim = d->character) != NULL) && (!IS_NPC(victim)) &&
+                (victim->in_room != NULL) && (!IS_SET(victim->in_room->room_flags, ROOM_NOWHERE)) &&
                 !IS_SET(victim->in_room->room_flags,
                         ROOM_ISOLATED) // New isolated code
-                && ((is_room_owner(ch, victim->in_room)) ||
-                    (!room_is_private(ch, victim->in_room))) &&
-                (victim->in_room->area == scan_room->area) &&
-                (can_see(ch, victim, false)) &&
-                (!is_clan(ch) ||
-                 (is_clan(ch) && !IS_AFFECTED(ch, AFF_BLIND))) &&
-                (check_match(ch, victim)) &&
-                (get_skill(ch, gsn_scan) >=
-                 (number_percent() + (victim->level - ch->level) * 2)))
+                && ((is_room_owner(ch, victim->in_room)) || (!room_is_private(ch, victim->in_room))) &&
+                (victim->in_room->area == scan_room->area) && (can_see(ch, victim, false)) &&
+                (!is_clan(ch) || (is_clan(ch) && !IS_AFFECTED(ch, AFF_BLIND))) && (check_match(ch, victim)) &&
+                (get_skill(ch, gsn_scan) >= (number_percent() + (victim->level - ch->level) * 2)))
 
             {
                 if (found == false) {
                     found = true;
                     check_improve(ch, gsn_scan, true, 4);
                 }
-                if (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                    gladiator_info.blind == true && victim != ch)
-                    sprintf(buf, "%-28s %s\n\r", victim->long_descr,
-                            victim->in_room->name);
+                if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true && victim != ch)
+                    sprintf(buf, "%-28s %s\n\r", victim->long_descr, victim->in_room->name);
                 else
-                    sprintf(buf, "%-28s %s\n\r", victim->name,
-                            victim->in_room->name);
+                    sprintf(buf, "%-28s %s\n\r", victim->name, victim->in_room->name);
                 send_to_char(buf, ch);
             }
         }
@@ -4059,29 +3769,23 @@ void do_where(CHAR_DATA *ch, char *argument) {
     } else {
         found = false;
         for (victim = char_list; victim != NULL; victim = victim->next) {
-            if (victim->in_room != NULL &&
-                victim->in_room->area == scan_room->area &&
-                !IS_AFFECTED(victim, AFF_HIDE) &&
-                !IS_AFFECTED(victim, AFF_SNEAK) &&
-                !IS_SET(victim->in_room->room_flags, ROOM_NOWHERE) &&
+            if (victim->in_room != NULL && victim->in_room->area == scan_room->area && !IS_AFFECTED(victim, AFF_HIDE) &&
+                !IS_AFFECTED(victim, AFF_SNEAK) && !IS_SET(victim->in_room->room_flags, ROOM_NOWHERE) &&
                 can_see(ch, victim, false) && is_name(arg, victim->name) &&
-                (get_skill(ch, gsn_scan) >=
-                 (number_percent() + victim->level - ch->level)))
+                (get_skill(ch, gsn_scan) >= (number_percent() + victim->level - ch->level)))
 
             {
                 if (found == false) {
                     found = true;
                     check_improve(ch, gsn_scan, true, 4);
                 }
-                if (IS_SET(ch->mhs, MHS_GLADIATOR) &&
-                    gladiator_info.blind == true) {
+                if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.blind == true) {
                     found = false;
                     break; // No scanning specific names in blind gladiators
                            //              sprintf( buf, "%-28s %s\n\r",
                     //              victim->long_descr, victim->in_room->name );
                 } else
-                    sprintf(buf, "%-28s %s\n\r", PERS(victim, ch, false),
-                            victim->in_room->name);
+                    sprintf(buf, "%-28s %s\n\r", PERS(victim, ch, false), victim->in_room->name);
                 send_to_char(buf, ch);
                 break;
             }
@@ -4154,8 +3858,7 @@ void set_title(CHAR_DATA *ch, char *title) {
         return;
     }
 
-    if (title[0] != '.' && title[0] != ',' && title[0] != '!' &&
-        title[0] != '?') {
+    if (title[0] != '.' && title[0] != ',' && title[0] != '!' && title[0] != '?') {
         buf[0] = ' ';
         strcpy(buf + 1, title);
     } else {
@@ -4184,8 +3887,7 @@ void do_title(CHAR_DATA *ch, char *argument) {
     }
 
     limit = strlen(argument);
-    if (argument[limit - 1] ==
-        '{') { // This one is fun, {{ escapes to { - count number of {'s
+    if (argument[limit - 1] == '{') { // This one is fun, {{ escapes to { - count number of {'s
         count = 0;
         for (i = limit - 1; i >= 0; i--) {
             if (argument[i] == '{')
@@ -4258,9 +3960,7 @@ void do_description(CHAR_DATA *ch, char *argument) {
                         str_free(ch->description);
                         ch->description = str_dup(buf);
                         send_to_char("Your description is:\n\r", ch);
-                        send_to_char(ch->description ? ch->description
-                                                     : "(None).\n\r",
-                                     ch);
+                        send_to_char(ch->description ? ch->description : "(None).\n\r", ch);
                         return;
                     }
                 }
@@ -4303,21 +4003,18 @@ void do_kr(CHAR_DATA *ch, char *argument) {
         sprintf(buf,
                 "$n says 'I have claimed the souls of %d victims, %d of them "
                 "by my own hand.'\n\r",
-                ch->pcdata->highlander_data[ALL_KILLS],
-                ch->pcdata->highlander_data[REAL_KILLS]);
+                ch->pcdata->highlander_data[ALL_KILLS], ch->pcdata->highlander_data[REAL_KILLS]);
         act(buf, ch, NULL, NULL, TO_ROOM, false);
 
         sprintf(buf,
                 "You have claimed the souls of %d victims, %d of them by your "
                 "own hand.\n\r",
-                ch->pcdata->highlander_data[ALL_KILLS],
-                ch->pcdata->highlander_data[REAL_KILLS]);
+                ch->pcdata->highlander_data[ALL_KILLS], ch->pcdata->highlander_data[REAL_KILLS]);
         send_to_char(buf, ch);
         return;
     }
 
-    if (IS_NPC(ch) ||
-        (!is_clan(ch) && !IS_IMMORTAL(ch) && !IS_SET(ch->mhs, MHS_GLADIATOR)))
+    if (IS_NPC(ch) || (!is_clan(ch) && !IS_IMMORTAL(ch) && !IS_SET(ch->mhs, MHS_GLADIATOR)))
         return;
 
     sprintf(buf,
@@ -4326,28 +4023,20 @@ void do_kr(CHAR_DATA *ch, char *argument) {
             "The last player to kill you was %s.\n\r"
             "You have %d Single Victories, %d Single Kills in %d events,\n\r"
             "%d Team Victories and %d Team Kills in %d events.\n\r",
-            ch->pcdata->killer_data[PC_LOWER_KILLS],
-            ch->pcdata->killer_data[PC_EQUAL_KILLS],
-            ch->pcdata->killer_data[PC_GREATER_KILLS], ch->pcdata->last_kill,
-            ch->pcdata->last_killed_by,
-            ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_PLAYS],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS]);
+            ch->pcdata->killer_data[PC_LOWER_KILLS], ch->pcdata->killer_data[PC_EQUAL_KILLS],
+            ch->pcdata->killer_data[PC_GREATER_KILLS], ch->pcdata->last_kill, ch->pcdata->last_killed_by,
+            ch->pcdata->gladiator_data[GLADIATOR_VICTORIES], ch->pcdata->gladiator_data[GLADIATOR_KILLS],
+            ch->pcdata->gladiator_data[GLADIATOR_PLAYS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
+            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS]);
     send_to_char(buf, ch);
-    if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 ||
-        ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
-        sprintf(buf, "You have stolen %ld items and %ld gold.\n\r",
-                ch->pcdata->steal_data[PC_STOLEN_ITEMS],
+    if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 || ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
+        sprintf(buf, "You have stolen %ld items and %ld gold.\n\r", ch->pcdata->steal_data[PC_STOLEN_ITEMS],
                 ch->pcdata->steal_data[PC_STOLEN_GOLD]);
         send_to_char(buf, ch);
     }
 
     if (ch->pcdata->steal_data[PC_SLICES] > 0) {
-        sprintf(buf, "You have sliced open  %ld items.\n\r",
-                ch->pcdata->steal_data[PC_SLICES]);
+        sprintf(buf, "You have sliced open  %ld items.\n\r", ch->pcdata->steal_data[PC_SLICES]);
         send_to_char(buf, ch);
     }
     if (ch->pcdata->merit_stolen) {
@@ -4362,28 +4051,20 @@ void do_kr(CHAR_DATA *ch, char *argument) {
             "in %d events.\n\r"
             "In Teams Arena I have %d victories having killed %d Gladiators in "
             "%d events.",
-            ch->pcdata->killer_data[PC_LOWER_KILLS],
-            ch->pcdata->killer_data[PC_EQUAL_KILLS],
-            ch->pcdata->killer_data[PC_GREATER_KILLS], ch->pcdata->last_kill,
-            ch->pcdata->last_killed_by,
-            ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_PLAYS],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS]);
+            ch->pcdata->killer_data[PC_LOWER_KILLS], ch->pcdata->killer_data[PC_EQUAL_KILLS],
+            ch->pcdata->killer_data[PC_GREATER_KILLS], ch->pcdata->last_kill, ch->pcdata->last_killed_by,
+            ch->pcdata->gladiator_data[GLADIATOR_VICTORIES], ch->pcdata->gladiator_data[GLADIATOR_KILLS],
+            ch->pcdata->gladiator_data[GLADIATOR_PLAYS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
+            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS]);
 
-    if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 ||
-        ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
-        sprintf(tbuf, "\n\rI have stolen %ld items and %ld gold.",
-                ch->pcdata->steal_data[PC_STOLEN_ITEMS],
+    if (ch->pcdata->steal_data[PC_STOLEN_ITEMS] > 0 || ch->pcdata->steal_data[PC_STOLEN_GOLD] > 0) {
+        sprintf(tbuf, "\n\rI have stolen %ld items and %ld gold.", ch->pcdata->steal_data[PC_STOLEN_ITEMS],
                 ch->pcdata->steal_data[PC_STOLEN_GOLD]);
         strcat(buf, tbuf);
     }
 
     if (ch->pcdata->steal_data[PC_SLICES] > 0) {
-        sprintf(tbuf, "\n\rI have sliced open %ld items.",
-                ch->pcdata->steal_data[PC_SLICES]);
+        sprintf(tbuf, "\n\rI have sliced open %ld items.", ch->pcdata->steal_data[PC_SLICES]);
         strcat(buf, tbuf);
     }
 
@@ -4405,14 +4086,12 @@ void do_report(CHAR_DATA *ch, char *argument) {
         send_to_char("Report?  Report what?  You feel just FINE!\n\r", ch);
         return;
     }
-    sprintf(buf, "You say 'I have %d/%d hp, %d/%d mana, %d/%d mv. %d xp.'",
-            ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move,
-            ch->max_move, ch->exp);
+    sprintf(buf, "You say 'I have %d/%d hp, %d/%d mana, %d/%d mv. %d xp.'", ch->hit, ch->max_hit, ch->mana,
+            ch->max_mana, ch->move, ch->max_move, ch->exp);
     send_to_char(buf, ch);
 
-    sprintf(buf, "$n says 'I have %d/%d hp, %d/%d mana, %d/%d mv. %d xp.'",
-            ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move,
-            ch->max_move, ch->exp);
+    sprintf(buf, "$n says 'I have %d/%d hp, %d/%d mana, %d/%d mv. %d xp.'", ch->hit, ch->max_hit, ch->mana,
+            ch->max_mana, ch->move, ch->max_move, ch->exp);
     act(buf, ch, NULL, NULL, TO_ROOM, true);
 
     return;
@@ -4465,10 +4144,7 @@ void do_practice(CHAR_DATA *ch, char *argument) {
             if (fSkills && skill_table[sn].spell_fun != spell_null)
                 continue;
 
-            sprintf(buf, "{%c%-18s{x %3d%%  ",
-                    ch->pcdata->learned[sn] != ch->pcdata->last_learned[sn]
-                        ? 'R'
-                        : 'x',
+            sprintf(buf, "{%c%-18s{x %3d%%  ", ch->pcdata->learned[sn] != ch->pcdata->last_learned[sn] ? 'R' : 'x',
                     skill_table[sn].name, ch->pcdata->learned[sn]);
             strcat(buf2, buf);
 
@@ -4511,17 +4187,15 @@ void do_practice(CHAR_DATA *ch, char *argument) {
             strcpy(arg, arg2);
 
         if ((sn = find_spell(ch, arg)) < 0 ||
-            (!IS_NPC(ch) &&
-             (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] < 1 ||
-              skill_table[sn].rating[ch->class] == 0))) {
+            (!IS_NPC(ch) && (ch->level < skill_level(ch, sn) || ch->pcdata->learned[sn] < 1 ||
+                             skill_table[sn].rating[ch->class] == 0))) {
             send_to_char("You can't practice that.\n\r", ch);
             return;
         }
 
-        if (ch->pcdata->learned[sn] < ch->pcdata->old_learned[sn] && !fOld &&
-            !fSkip) {
-            sprintf(buf, "You had %s at %d prior to the Pfresh.\n\r",
-                    skill_table[sn].name, ch->pcdata->old_learned[sn]);
+        if (ch->pcdata->learned[sn] < ch->pcdata->old_learned[sn] && !fOld && !fSkip) {
+            sprintf(buf, "You had %s at %d prior to the Pfresh.\n\r", skill_table[sn].name,
+                    ch->pcdata->old_learned[sn]);
             send_to_char(buf, ch);
             send_to_char("If you would like to return to that %, use 'practice "
                          "-old (name)'.\n\r",
@@ -4540,25 +4214,20 @@ void do_practice(CHAR_DATA *ch, char *argument) {
                 ch->pcdata->learned[sn] = ch->pcdata->old_learned[sn];
 
                 if (ch->pcdata->learned[sn] < 100) {
-                    act("You jump around yelling 'Pfresh my $T!'", ch, NULL,
-                        skill_table[sn].name, TO_CHAR, true);
-                    act("$n jumps around yelling 'Pfresh my $T!'", ch, NULL,
-                        skill_table[sn].name, TO_ROOM, true);
+                    act("You jump around yelling 'Pfresh my $T!'", ch, NULL, skill_table[sn].name, TO_CHAR, true);
+                    act("$n jumps around yelling 'Pfresh my $T!'", ch, NULL, skill_table[sn].name, TO_ROOM, true);
                 } else {
-                    act("You head is bursting with all the knowledge of $T!",
-                        ch, NULL, skill_table[sn].name, TO_CHAR, true);
-                    act("$n grabs their head and screams 'Yikes my $T!'", ch,
-                        NULL, skill_table[sn].name, TO_ROOM, true);
+                    act("You head is bursting with all the knowledge of $T!", ch, NULL, skill_table[sn].name, TO_CHAR,
+                        true);
+                    act("$n grabs their head and screams 'Yikes my $T!'", ch, NULL, skill_table[sn].name, TO_ROOM,
+                        true);
                 }
             } else {
-                send_to_char(
-                    "Your skill is already higher then your old skill.\n\r",
-                    ch);
+                send_to_char("Your skill is already higher then your old skill.\n\r", ch);
             }
         } else {
             if (ch->pcdata->learned[sn] >= adept) {
-                sprintf(buf, "You are already learned at %s.\n\r",
-                        skill_table[sn].name);
+                sprintf(buf, "You are already learned at %s.\n\r", skill_table[sn].name);
                 send_to_char(buf, ch);
             } else {
                 blah = abs(skill_table[sn].rating[ch->class]);
@@ -4566,20 +4235,15 @@ void do_practice(CHAR_DATA *ch, char *argument) {
                 if (adept > 75 && ch->pcdata->learned[sn] > 75)
                     ch->pcdata->learned[sn]++;
                 else
-                    ch->pcdata->learned[sn] +=
-                        int_app[get_curr_stat(ch, STAT_INT)].learn / blah;
+                    ch->pcdata->learned[sn] += int_app[get_curr_stat(ch, STAT_INT)].learn / blah;
 
                 if (ch->pcdata->learned[sn] < adept) {
-                    act("You practice $T.", ch, NULL, skill_table[sn].name,
-                        TO_CHAR, false);
-                    act("$n practices $T.", ch, NULL, skill_table[sn].name,
-                        TO_ROOM, false);
+                    act("You practice $T.", ch, NULL, skill_table[sn].name, TO_CHAR, false);
+                    act("$n practices $T.", ch, NULL, skill_table[sn].name, TO_ROOM, false);
                 } else {
                     ch->pcdata->learned[sn] = adept;
-                    act("You are now learned at $T.", ch, NULL,
-                        skill_table[sn].name, TO_CHAR, false);
-                    act("$n is now learned at $T.", ch, NULL,
-                        skill_table[sn].name, TO_ROOM, false);
+                    act("You are now learned at $T.", ch, NULL, skill_table[sn].name, TO_CHAR, false);
+                    act("$n is now learned at $T.", ch, NULL, skill_table[sn].name, TO_ROOM, false);
                 }
             }
         }
@@ -4683,8 +4347,7 @@ void do_password(CHAR_DATA *ch, char *argument) {
     }
 
     if (strlen(arg2) < 5) {
-        send_to_char("New password must be at least five characters long.\n\r",
-                     ch);
+        send_to_char("New password must be at least five characters long.\n\r", ch);
         return;
     }
 
@@ -4782,9 +4445,7 @@ void do_hd(CHAR_DATA *ch, char *argument) {
     if (GET_DAMROLL(ch) >= 0 && GET_DAMROLL(ch) <= 5)
         strcat(bufbuf, "your target says \"Ow.  That hurt.\"\r\n");
     if (GET_DAMROLL(ch) >= 6 && GET_DAMROLL(ch) <= 10)
-        strcat(
-            bufbuf,
-            "your victim calls their HMO to see if this wound is covered.\r\n");
+        strcat(bufbuf, "your victim calls their HMO to see if this wound is covered.\r\n");
     if (GET_DAMROLL(ch) >= 11 && GET_DAMROLL(ch) <= 17)
         strcat(bufbuf, " people fall down and go {YBOOM{x!\r\n");
     if (GET_DAMROLL(ch) >= 18)
@@ -4804,8 +4465,8 @@ void do_hd(CHAR_DATA *ch, char *argument) {
 
     send_to_char(bufbuf, ch);
 
-    sprintf(bufbuf, "\n\rHitroll: %d/%d  Damroll: %d/%d.\n\r", GET_HITROLL(ch),
-            GET_SECOND_HITROLL(ch), GET_DAMROLL(ch), GET_SECOND_DAMROLL(ch));
+    sprintf(bufbuf, "\n\rHitroll: %d/%d  Damroll: %d/%d.\n\r", GET_HITROLL(ch), GET_SECOND_HITROLL(ch), GET_DAMROLL(ch),
+            GET_SECOND_DAMROLL(ch));
     send_to_char(bufbuf, ch);
 }
 
@@ -4860,8 +4521,7 @@ void do_surname(CHAR_DATA *ch, char *argument) {
     }
 
     if (strlen(arg) > 12) {
-        send_to_char("Surnames cannot be more than 12 characters long.\n\r",
-                     ch);
+        send_to_char("Surnames cannot be more than 12 characters long.\n\r", ch);
         return;
     }
 
@@ -4887,8 +4547,7 @@ void do_newbie(CHAR_DATA *ch, char *argument) {
         send_to_char("You have turned off your newbie flag.", ch);
         return;
     } else {
-        send_to_char("Your newbie flag is off and can not be turned back on.",
-                     ch);
+        send_to_char("Your newbie flag is off and can not be turned back on.", ch);
         return;
     }
     return;

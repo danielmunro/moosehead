@@ -151,46 +151,28 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
         fprintf(fp, "%s~\n", mob->spec_words[0]);
         fprintf(fp, "%s~\n", mob->spec_words[1]);
         fprintf(fp, "%s~\n", mob->spec_words[2]);
-        fprintf(fp, "%s ",
-                print_flags(GET_UNSET(race_table[mob->race].act, mob->act))),
-            fprintf(fp, "%s ",
-                    print_flags(GET_UNSET(race_table[mob->race].aff,
-                                          mob->affected_by)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].act, mob->act))),
+            fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].aff, mob->affected_by)));
         fprintf(fp, "%d %d\n", mob->alignment, mob->group);
-        fprintf(fp, "%d %d %dd%d+%d %dd%d+%d %dd%d+%d %s\n", mob->level,
-                mob->hitroll, mob->hit[DICE_NUMBER], mob->hit[DICE_TYPE],
-                mob->hit[DICE_BONUS], mob->mana[DICE_NUMBER],
-                mob->mana[DICE_TYPE], mob->mana[DICE_BONUS],
-                mob->damage[DICE_NUMBER], mob->damage[DICE_TYPE],
-                mob->damage[DICE_BONUS], attack_table[mob->dam_type].name);
-        fprintf(fp, "%d %d %d %d\n", mob->ac[AC_PIERCE] / 10,
-                mob->ac[AC_BASH] / 10, mob->ac[AC_SLASH] / 10,
+        fprintf(fp, "%d %d %dd%d+%d %dd%d+%d %dd%d+%d %s\n", mob->level, mob->hitroll, mob->hit[DICE_NUMBER],
+                mob->hit[DICE_TYPE], mob->hit[DICE_BONUS], mob->mana[DICE_NUMBER], mob->mana[DICE_TYPE],
+                mob->mana[DICE_BONUS], mob->damage[DICE_NUMBER], mob->damage[DICE_TYPE], mob->damage[DICE_BONUS],
+                attack_table[mob->dam_type].name);
+        fprintf(fp, "%d %d %d %d\n", mob->ac[AC_PIERCE] / 10, mob->ac[AC_BASH] / 10, mob->ac[AC_SLASH] / 10,
                 mob->ac[AC_EXOTIC] / 10);
-        fprintf(
-            fp, "%s ",
-            print_flags(GET_UNSET(race_table[mob->race].off, mob->off_flags)));
-        fprintf(
-            fp, "%s ",
-            print_flags(GET_UNSET(race_table[mob->race].imm, mob->imm_flags)));
-        fprintf(
-            fp, "%s ",
-            print_flags(GET_UNSET(race_table[mob->race].res, mob->res_flags)));
-        fprintf(fp, "%s\n",
-                print_flags(
-                    GET_UNSET(race_table[mob->race].vuln, mob->vuln_flags)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].off, mob->off_flags)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].imm, mob->imm_flags)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].res, mob->res_flags)));
+        fprintf(fp, "%s\n", print_flags(GET_UNSET(race_table[mob->race].vuln, mob->vuln_flags)));
         fprintf(fp, "%s %s %s %ld\n", position_table[mob->start_pos].short_name,
-                position_table[mob->default_pos].short_name,
-                sex_table[mob->sex].name, mob->wealth);
+                position_table[mob->default_pos].short_name, sex_table[mob->sex].name, mob->wealth);
         /* Gold check */
         /*
       if (mob->wealth > mob->level * 100)
     fprintf(stderr,"Mobile %d has %ld wealth at level %d.\n",         mob->vnum,mob->wealth,mob->level);
 */
-        fprintf(fp, "%s ",
-                print_flags(GET_UNSET(race_table[mob->race].form, mob->form)));
-        fprintf(
-            fp, "%s ",
-            print_flags(GET_UNSET(race_table[mob->race].parts, mob->parts)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].form, mob->form)));
+        fprintf(fp, "%s ", print_flags(GET_UNSET(race_table[mob->race].parts, mob->parts)));
 
         if (strchr(mob->material, ' ') == NULL) /* no spaces */
             fprintf(fp, "%s %s\n", size_table[mob->size].name, mob->material);
@@ -247,57 +229,44 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
             fprintf(fp, "%s~\n", obj->material);
         else
             fprintf(fp, "oldstyle~\n");
-        fprintf(fp, "%s %s ", item_name(obj->item_type),
-                print_flags(obj->extra_flags));
+        fprintf(fp, "%s %s ", item_name(obj->item_type), print_flags(obj->extra_flags));
         fprintf(fp, "%s\n", print_flags(obj->wear_flags));
         switch (obj->item_type) {
         case ITEM_WEAPON:
-            fprintf(fp, "%s %d %d %s %s\n", weapon_name(obj->value[0]),
-                    obj->value[1], obj->value[2],
-                    obj->value[3] > 0 ? attack_table[obj->value[3]].name
-                                      : "none",
-                    print_flags(obj->value[4]));
+            fprintf(fp, "%s %d %d %s %s\n", weapon_name(obj->value[0]), obj->value[1], obj->value[2],
+                    obj->value[3] > 0 ? attack_table[obj->value[3]].name : "none", print_flags(obj->value[4]));
             break;
         case ITEM_ARMOR:
-            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1],
-                    obj->value[2], obj->value[3], obj->value[4]);
+            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4]);
             break;
         case ITEM_PORTAL:
             fprintf(fp, "%d %s ", obj->value[0], print_flags(obj->value[1]));
-            fprintf(fp, "%s %d %d\n", print_flags(obj->value[2]), obj->value[3],
-                    obj->value[4]);
+            fprintf(fp, "%s %d %d\n", print_flags(obj->value[2]), obj->value[3], obj->value[4]);
             break;
         case ITEM_FURNITURE:
-            fprintf(fp, "%d %d %s %d %d\n", obj->value[0], obj->value[1],
-                    print_flags(obj->value[2]), obj->value[3], obj->value[4]);
+            fprintf(fp, "%d %d %s %d %d\n", obj->value[0], obj->value[1], print_flags(obj->value[2]), obj->value[3],
+                    obj->value[4]);
             break;
         case ITEM_FOOD:
-            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1],
-                    obj->value[2], obj->value[3], obj->value[4]);
+            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4]);
             break;
         case ITEM_CONTAINER:
-            fprintf(fp, "%d %s %d %d %d\n", obj->value[0],
-                    print_flags(obj->value[1]), obj->value[2], obj->value[3],
+            fprintf(fp, "%d %s %d %d %d\n", obj->value[0], print_flags(obj->value[1]), obj->value[2], obj->value[3],
                     obj->value[4]);
             break;
         case ITEM_DRINK_CON:
         case ITEM_FOUNTAIN:
             fprintf(fp, "%d %d '%s' %d %d\n", obj->value[0], obj->value[1],
-                    obj->value[2] < 0 ? "water"
-                                      : liq_table[obj->value[2]].liq_name,
-                    obj->value[3], obj->value[4]);
+                    obj->value[2] < 0 ? "water" : liq_table[obj->value[2]].liq_name, obj->value[3], obj->value[4]);
             break;
         case ITEM_WAND:
         case ITEM_STAFF:
-            fprintf(fp, "%d %d %d '%s' %d\n", obj->value[0], obj->value[1],
-                    obj->value[2],
-                    obj->value[3] > 0 ? skill_table[obj->value[3]].name : "",
-                    obj->value[4]);
+            fprintf(fp, "%d %d %d '%s' %d\n", obj->value[0], obj->value[1], obj->value[2],
+                    obj->value[3] > 0 ? skill_table[obj->value[3]].name : "", obj->value[4]);
             break;
         case ITEM_SPELL_PAGE:
             fprintf(fp, "%d %d '%s' %d %d\n", obj->value[0], obj->value[1],
-                    obj->value[2] > 0 ? skill_table[obj->value[2]].name : "",
-                    obj->value[3], obj->value[4]);
+                    obj->value[2] > 0 ? skill_table[obj->value[2]].name : "", obj->value[3], obj->value[4]);
             break;
         case ITEM_POTION:
         case ITEM_SCROLL:
@@ -309,8 +278,7 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
                     obj->value[4] > 0 ? skill_table[obj->value[4]].name : "");
             break;
         default:
-            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1],
-                    obj->value[2], obj->value[3], obj->value[4]);
+            fprintf(fp, "%d %d %d %d %d\n", obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4]);
             break;
         }
         fprintf(fp, "%d %d %d %s\n", obj->level, obj->weight, obj->cost,
@@ -355,8 +323,7 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
         fprintf(fp, "%s~\n", room->name);
         sprintf(buf, "%s~\n", room->description);
         fdump(fp, buf);
-        fprintf(fp, "0 %s %d\n", print_flags(room->room_flags),
-                room->sector_type);
+        fprintf(fp, "0 %s %d\n", print_flags(room->room_flags), room->sector_type);
 
         if (room->heal_rate != 100 && room->mana_rate != 100)
             fprintf(fp, "H %d M %d\n", room->heal_rate, room->mana_rate);
@@ -399,8 +366,7 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
                 sprintf(buf, "Exit ~\n");
                 fdump(fp, buf);
                 fprintf(fp, "%s~\n", exit->keyword);
-                fprintf(fp, "%ld %d %d\n", (exit->exit_info | EX_NEW_FORMAT),
-                        exit->key, to_room);
+                fprintf(fp, "%ld %d %d\n", (exit->exit_info | EX_NEW_FORMAT), exit->key, to_room);
             }
         }
 
@@ -421,42 +387,36 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
         switch (reset->command) {
         case 'M':
             mob = get_mob_index(reset->arg1);
-            fprintf(fp, "M 0 %4d %3d %4d %2d\t* %s\n", reset->arg1, reset->arg2,
-                    reset->arg3, reset->arg4, mob->short_descr);
+            fprintf(fp, "M 0 %4d %3d %4d %2d\t* %s\n", reset->arg1, reset->arg2, reset->arg3, reset->arg4,
+                    mob->short_descr);
             break;
         case 'O':
             obj = get_obj_index(reset->arg1);
-            fprintf(fp, "O 0 %4d %3d %4d\t* %s\n", reset->arg1, reset->arg2,
-                    reset->arg3, obj->short_descr);
+            fprintf(fp, "O 0 %4d %3d %4d\t* %s\n", reset->arg1, reset->arg2, reset->arg3, obj->short_descr);
             break;
         case 'P':
             obj = get_obj_index(reset->arg1);
-            fprintf(fp, "P 1 %4d %3d %4d %2d\t*   %s\n", reset->arg1,
-                    reset->arg2, reset->arg3, reset->arg4, obj->short_descr);
+            fprintf(fp, "P 1 %4d %3d %4d %2d\t*   %s\n", reset->arg1, reset->arg2, reset->arg3, reset->arg4,
+                    obj->short_descr);
             break;
         case 'E':
             obj = get_obj_index(reset->arg1);
-            fprintf(fp, "E 1 %4d %3d %4d\t*   %s\n", reset->arg1, reset->arg2,
-                    reset->arg3, obj->short_descr);
+            fprintf(fp, "E 1 %4d %3d %4d\t*   %s\n", reset->arg1, reset->arg2, reset->arg3, obj->short_descr);
             break;
         case 'G':
             obj = get_obj_index(reset->arg1);
-            fprintf(fp, "G 1 %4d %3d     \t*   %s\n", reset->arg1, reset->arg2,
-                    obj->short_descr);
+            fprintf(fp, "G 1 %4d %3d     \t*   %s\n", reset->arg1, reset->arg2, obj->short_descr);
             break;
         case 'D':
             room = get_room_index(reset->arg1);
-            sprintf(log_buf, "Reset: %d %d %d", reset->arg1, reset->arg2,
-                    reset->arg3);
+            sprintf(log_buf, "Reset: %d %d %d", reset->arg1, reset->arg2, reset->arg3);
             log_info(log_buf);
-            fprintf(fp, "D 0 %4d %3d %4d\t* %s %s\n", reset->arg1, reset->arg2,
-                    (reset->arg3 | EX_NEW_FORMAT), room->name,
-                    dir_name[reset->arg2]);
+            fprintf(fp, "D 0 %4d %3d %4d\t* %s %s\n", reset->arg1, reset->arg2, (reset->arg3 | EX_NEW_FORMAT),
+                    room->name, dir_name[reset->arg2]);
             break;
         case 'R':
             room = get_room_index(reset->arg1);
-            fprintf(fp, "R 0 %4d %3d     \t* %s\n", reset->arg1, reset->arg2,
-                    room->name);
+            fprintf(fp, "R 0 %4d %3d     \t* %s\n", reset->arg1, reset->arg2, room->name);
             break;
         }
     }
@@ -469,11 +429,9 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
         if ((mob = get_mob_index(vnum)) == NULL || (shop = mob->pShop) == NULL)
             continue;
 
-        fprintf(fp, "%4d %2d %2d %2d %2d %2d \t%4d %3d \t%2d %2d \t* %s\n",
-                shop->keeper, shop->buy_type[0], shop->buy_type[1],
-                shop->buy_type[2], shop->buy_type[3], shop->buy_type[4],
-                shop->profit_buy, shop->profit_sell, shop->open_hour,
-                shop->close_hour, mob->short_descr);
+        fprintf(fp, "%4d %2d %2d %2d %2d %2d \t%4d %3d \t%2d %2d \t* %s\n", shop->keeper, shop->buy_type[0],
+                shop->buy_type[1], shop->buy_type[2], shop->buy_type[3], shop->buy_type[4], shop->profit_buy,
+                shop->profit_sell, shop->open_hour, shop->close_hour, mob->short_descr);
     }
 
     fprintf(fp, "0\n\n");
@@ -486,8 +444,7 @@ void save_area(CHAR_DATA *ch, AREA_DATA *pArea) {
             continue;
 
         if (mob->spec_fun)
-            fprintf(fp, "M %d %-20s\t* %s\n", mob->vnum,
-                    spec_name(mob->spec_fun), mob->short_descr);
+            fprintf(fp, "M %d %-20s\t* %s\n", mob->vnum, spec_name(mob->spec_fun), mob->short_descr);
     }
 
     fprintf(fp, "S\n\n");

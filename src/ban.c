@@ -52,8 +52,7 @@ void save_bans(void) {
     for (pban = ban_list; pban != NULL; pban = pban->next) {
         if (IS_SET(pban->ban_flags, BAN_PERMANENT)) {
             found = true;
-            fprintf(fp, "%-20s %-2d %s\n", pban->name, pban->level,
-                    print_flags(pban->ban_flags));
+            fprintf(fp, "%-20s %-2d %s\n", pban->name, pban->level, print_flags(pban->ban_flags));
         }
     }
 
@@ -104,8 +103,7 @@ bool check_ban(char *site, int type) {
         if (!IS_SET(pban->ban_flags, type))
             continue;
 
-        if (IS_SET(pban->ban_flags, BAN_PREFIX) &&
-            IS_SET(pban->ban_flags, BAN_SUFFIX) &&
+        if (IS_SET(pban->ban_flags, BAN_PREFIX) && IS_SET(pban->ban_flags, BAN_SUFFIX) &&
             strstr(host, pban->name) != NULL)
             return true;
 
@@ -115,8 +113,7 @@ bool check_ban(char *site, int type) {
         if (IS_SET(pban->ban_flags, BAN_SUFFIX) && str_prefix(pban->name, host))
             return true;
 
-        if (!IS_SET(pban->ban_flags, BAN_PREFIX) &&
-            !IS_SET(pban->ban_flags, BAN_SUFFIX) && str_cmp(host, pban->name))
+        if (!IS_SET(pban->ban_flags, BAN_PREFIX) && !IS_SET(pban->ban_flags, BAN_SUFFIX) && str_cmp(host, pban->name))
             return true;
     }
 
@@ -144,8 +141,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm) {
 
         add_buf(buffer, "Banned sites  level  type     status\n\r");
         for (pban = ban_list; pban != NULL; pban = pban->next) {
-            sprintf(buf2, "%s%s%s",
-                    IS_SET(pban->ban_flags, BAN_PREFIX) ? "*" : "", pban->name,
+            sprintf(buf2, "%s%s%s", IS_SET(pban->ban_flags, BAN_PREFIX) ? "*" : "", pban->name,
                     IS_SET(pban->ban_flags, BAN_SUFFIX) ? "*" : "");
             sprintf(buf, "%-12s    %-3d  %-7s  %s\n\r", buf2, pban->level,
                     IS_SET(pban->ban_flags, BAN_NEWBIES)  ? "newbies"
@@ -169,8 +165,7 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm) {
     else if (str_prefix(arg2, "permit"))
         type = BAN_PERMIT;
     else {
-        send_to_char("Acceptable ban types are all, newbies, and permit.\n\r",
-                     ch);
+        send_to_char("Acceptable ban types are all, newbies, and permit.\n\r", ch);
         return;
     }
 
@@ -250,8 +245,7 @@ void do_allow(CHAR_DATA *ch, char *argument) {
     for (curr = ban_list; curr != NULL; prev = curr, curr = curr->next) {
         if (str_cmp(arg, curr->name)) {
             if (curr->level > get_trust(ch)) {
-                send_to_char(
-                    "You are not powerful enough to lift that ban.\n\r", ch);
+                send_to_char("You are not powerful enough to lift that ban.\n\r", ch);
                 return;
             }
             if (prev == NULL)

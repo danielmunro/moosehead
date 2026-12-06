@@ -20,8 +20,7 @@ static bool deployment_fixture_init(DeploymentFixture *fixture) {
     if (!mkdtemp(fixture->dir)) {
         return false;
     }
-    snprintf(fixture->pending, sizeof(fixture->pending), "%s/pending",
-             fixture->dir);
+    snprintf(fixture->pending, sizeof(fixture->pending), "%s/pending", fixture->dir);
     snprintf(fixture->notes, sizeof(fixture->notes), "%s/notes", fixture->dir);
     fixture->saved = changes_list;
     changes_list = NULL;
@@ -35,8 +34,7 @@ static void deployment_fixture_cleanup(DeploymentFixture *fixture) {
     rmdir(fixture->dir);
 }
 
-static bool write_deployment_fixture(const char *path, const char *version,
-                                     const char *event, const char *text) {
+static bool write_deployment_fixture(const char *path, const char *version, const char *event, const char *text) {
     FILE *fp = fopen(path, "w");
     if (!fp) {
         return false;
@@ -54,10 +52,8 @@ static void test_deployment_note_persisted(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Two changes\n");
-    bool imported = made && import_deployment_note(fixture.pending,
-                                                   fixture.notes, "123abcd");
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Two changes\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "123abcd");
     FILE *fp = fopen(fixture.notes, "r");
     char result[2048] = {0};
     if (fp) {
@@ -65,8 +61,7 @@ static void test_deployment_note_persisted(void) {
         result[count] = '\0';
         fclose(fp);
     }
-    ok(imported && strstr(result, "Subject Deployment 123abcd~") &&
-           strstr(result, "- Two changes\n~"),
+    ok(imported && strstr(result, "Subject Deployment 123abcd~") && strstr(result, "- Two changes\n~"),
        "deployment changes are persisted to the change-note file");
     deployment_fixture_cleanup(&fixture);
 }
@@ -77,10 +72,8 @@ static void test_deployment_note_accepts_release_tag(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool made = write_deployment_fixture(fixture.pending, "v0.3", "1700000000",
-                                         "- Change\n");
-    bool imported =
-        made && import_deployment_note(fixture.pending, fixture.notes, "v0.3");
+    bool made = write_deployment_fixture(fixture.pending, "v0.3", "1700000000", "- Change\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "v0.3");
     ok(imported, "deployment notes accept a release tag");
     deployment_fixture_cleanup(&fixture);
 }
@@ -99,10 +92,8 @@ static void test_deployment_note_preserves_existing_file(void) {
     }
     fputs("Existing notes\n", old);
     fclose(old);
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Change\n");
-    bool imported = made && import_deployment_note(fixture.pending,
-                                                   fixture.notes, "123abcd");
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "123abcd");
     FILE *fp = fopen(fixture.notes, "r");
     char first[32] = {0};
     if (fp) {
@@ -111,8 +102,7 @@ static void test_deployment_note_preserves_existing_file(void) {
         }
         fclose(fp);
     }
-    ok(imported && strcmp(first, "Existing notes\n") == 0,
-       "publishing preserves existing change notes");
+    ok(imported && strcmp(first, "Existing notes\n") == 0, "publishing preserves existing change notes");
     deployment_fixture_cleanup(&fixture);
 }
 
@@ -122,12 +112,9 @@ static void test_deployment_note_visible_in_memory(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Two changes\n");
-    bool imported = made && import_deployment_note(fixture.pending,
-                                                   fixture.notes, "123abcd");
-    ok(imported && changes_list &&
-           strcmp(changes_list->text, "- Two changes\n\r") == 0,
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Two changes\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "123abcd");
+    ok(imported && changes_list && strcmp(changes_list->text, "- Two changes\n\r") == 0,
        "deployment changes appear in the running game's note list");
     deployment_fixture_cleanup(&fixture);
 }
@@ -138,12 +125,9 @@ static void test_deployment_note_clears_pending(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Change\n");
-    bool imported = made && import_deployment_note(fixture.pending,
-                                                   fixture.notes, "123abcd");
-    ok(imported && access(fixture.pending, F_OK) != 0,
-       "a published deployment note is removed from the pending queue");
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "123abcd");
+    ok(imported && access(fixture.pending, F_OK) != 0, "a published deployment note is removed from the pending queue");
     deployment_fixture_cleanup(&fixture);
 }
 
@@ -153,10 +137,8 @@ static void test_deployment_note_rejects_wrong_version(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Change\n");
-    bool imported = made && import_deployment_note(fixture.pending,
-                                                   fixture.notes, "456abcd");
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n");
+    bool imported = made && import_deployment_note(fixture.pending, fixture.notes, "456abcd");
     ok(!imported && access(fixture.pending, F_OK) == 0,
        "a note remains pending when the running version does not match");
     deployment_fixture_cleanup(&fixture);
@@ -168,15 +150,11 @@ static void test_deployment_note_retries_without_duplicate(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool done =
-        write_deployment_fixture(fixture.pending, "123abcd", "1700000000",
-                                 "- Change\n") &&
-        import_deployment_note(fixture.pending, fixture.notes, "123abcd") &&
-        write_deployment_fixture(fixture.pending, "123abcd", "1700000000",
-                                 "- Change\n") &&
-        import_deployment_note(fixture.pending, fixture.notes, "123abcd");
-    ok(done && changes_list && !changes_list->next,
-       "retrying a published deployment does not create a second note");
+    bool done = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n") &&
+                import_deployment_note(fixture.pending, fixture.notes, "123abcd") &&
+                write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n") &&
+                import_deployment_note(fixture.pending, fixture.notes, "123abcd");
+    ok(done && changes_list && !changes_list->next, "retrying a published deployment does not create a second note");
     deployment_fixture_cleanup(&fixture);
 }
 
@@ -186,13 +164,10 @@ static void test_distinct_deployments_can_use_same_version(void) {
         fail("create deployment note fixture");
         return;
     }
-    bool done =
-        write_deployment_fixture(fixture.pending, "123abcd", "1700000000",
-                                 "- Change\n") &&
-        import_deployment_note(fixture.pending, fixture.notes, "123abcd") &&
-        write_deployment_fixture(fixture.pending, "123abcd", "1700000001",
-                                 "- Rollback\n") &&
-        import_deployment_note(fixture.pending, fixture.notes, "123abcd");
+    bool done = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n") &&
+                import_deployment_note(fixture.pending, fixture.notes, "123abcd") &&
+                write_deployment_fixture(fixture.pending, "123abcd", "1700000001", "- Rollback\n") &&
+                import_deployment_note(fixture.pending, fixture.notes, "123abcd");
     ok(done && changes_list && changes_list->next && !changes_list->next->next,
        "separate deployments of the same version receive separate notes");
     deployment_fixture_cleanup(&fixture);
@@ -206,12 +181,9 @@ static void test_deployment_note_preserved_if_write_fails(void) {
     }
     char unavailable[256];
     snprintf(unavailable, sizeof(unavailable), "%s/missing/notes", fixture.dir);
-    bool made = write_deployment_fixture(fixture.pending, "123abcd",
-                                         "1700000000", "- Change\n");
-    bool imported =
-        made && import_deployment_note(fixture.pending, unavailable, "123abcd");
-    ok(!imported && access(fixture.pending, F_OK) == 0,
-       "a note remains pending when persistence fails");
+    bool made = write_deployment_fixture(fixture.pending, "123abcd", "1700000000", "- Change\n");
+    bool imported = made && import_deployment_note(fixture.pending, unavailable, "123abcd");
+    ok(!imported && access(fixture.pending, F_OK) == 0, "a note remains pending when persistence fails");
     deployment_fixture_cleanup(&fixture);
 }
 
@@ -235,8 +207,7 @@ static void test_release_note_capability_marker(void) {
         }
         fclose(fp);
     }
-    ok(strcmp(value, "v0.3\n") == 0,
-       "the running version advertises release-note support");
+    ok(strcmp(value, "v0.3\n") == 0, "the running version advertises release-note support");
     build_version = old_version;
     if (saved_dir) {
         setenv("MHS_HANDOFF_DIR", saved_dir, 1);

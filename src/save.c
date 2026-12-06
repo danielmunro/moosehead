@@ -130,8 +130,7 @@ void convert_bits(CHAR_DATA *ch) {
 #undef COMM_COMBINE
 
 /* Finish writing before replacing the previous player file. */
-bool commit_player_save(FILE *fp, const char *temporary,
-                        const char *destination) {
+bool commit_player_save(FILE *fp, const char *temporary, const char *destination) {
     bool write_failed = ferror(fp);
     if (fclose(fp) != 0)
         write_failed = true;
@@ -191,8 +190,7 @@ bool save_char_obj(CHAR_DATA *ch) {
             return false;
         }
 
-        fprintf(fp, "Lev %2d Trust %2d  %s%s\n", ch->level, get_trust(ch),
-                ch->name, ch->pcdata->title);
+        fprintf(fp, "Lev %2d Trust %2d  %s%s\n", ch->level, get_trust(ch), ch->name, ch->pcdata->title);
         fclose(fp);
         //  fpReserve = fopen( NULL_FILE, "r" );
     }
@@ -260,12 +258,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "LogoutTracker %d\n", ch->pcdata->logout_tracker);
     if (ch->pcdata->hostmask[0] != '\0')
         fprintf(fp, "Hstm %s~\n", ch->pcdata->hostmask);
-    fprintf(fp, "Kill %d %d %d %d\n", ch->pcdata->killer_data[PC_LOWER_KILLS],
-            ch->pcdata->killer_data[PC_EQUAL_KILLS],
-            ch->pcdata->killer_data[PC_GREATER_KILLS],
-            ch->pcdata->killer_data[PC_DEATHS]);
-    fprintf(fp, "Steal %ld %ld %ld\n", ch->pcdata->steal_data[PC_STOLEN_ITEMS],
-            ch->pcdata->steal_data[PC_STOLEN_GOLD],
+    fprintf(fp, "Kill %d %d %d %d\n", ch->pcdata->killer_data[PC_LOWER_KILLS], ch->pcdata->killer_data[PC_EQUAL_KILLS],
+            ch->pcdata->killer_data[PC_GREATER_KILLS], ch->pcdata->killer_data[PC_DEATHS]);
+    fprintf(fp, "Steal %ld %ld %ld\n", ch->pcdata->steal_data[PC_STOLEN_ITEMS], ch->pcdata->steal_data[PC_STOLEN_GOLD],
             ch->pcdata->steal_data[PC_SLICES]);
     fprintf(fp, "MSteal %d\n", ch->pcdata->merit_stolen);
     fprintf(fp, "LstK %s~\n", ch->pcdata->last_kill);
@@ -279,11 +274,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     fprintf(fp, "LoginsWODeath %d\n", ch->pcdata->logins_without_death);
     fprintf(fp, "LoginsWOCombat %d\n", ch->pcdata->logins_without_combat);
     fprintf(fp, "Bnty %ld\n", ch->pcdata->bounty);
-    fprintf(fp, "DeityFavor %d %d\n", ch->pcdata->deity_favor,
-            ch->pcdata->deity_favor_timer);
+    fprintf(fp, "DeityFavor %d %d\n", ch->pcdata->deity_favor, ch->pcdata->deity_favor_timer);
     fprintf(fp, "PrefStat %d\n", ch->pcdata->pref_stat);
-    fprintf(fp, "OldC %d %d %d\n", ch->pcdata->old_c_clan,
-            ch->pcdata->old_c_hours, ch->pcdata->old_c_rank);
+    fprintf(fp, "OldC %d %d %d\n", ch->pcdata->old_c_clan, ch->pcdata->old_c_hours, ch->pcdata->old_c_rank);
     for (i = 0; i < QUEST_COUNT; i++)
         fprintf(fp, "QuestWins %d %d\n", i, ch->pcdata->quest_wins[i]);
 
@@ -292,32 +285,23 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
        fprintf(fp,"Savant %d\n",ch->pcdata->savant );
  */
     if (IS_SET(ch->mhs, MHS_HIGHLANDER))
-        fprintf(fp, "High %d %d\n", ch->pcdata->highlander_data[ALL_KILLS],
-                ch->pcdata->highlander_data[REAL_KILLS]);
+        fprintf(fp, "High %d %d\n", ch->pcdata->highlander_data[ALL_KILLS], ch->pcdata->highlander_data[REAL_KILLS]);
     if (IS_SET(ch->mhs, MHS_SHAPESHIFTED))
-        fprintf(fp, "Shift %d %d %d %d %d %d %d %d %d %d~\n", ch->save_race,
-                ch->save_con_mod, ch->save_stat[STAT_STR],
-                ch->save_stat[STAT_INT], ch->save_stat[STAT_WIS],
-                ch->save_stat[STAT_DEX], ch->save_stat[STAT_CON],
-                ch->save_stat[STAT_AGT], ch->save_stat[STAT_END],
-                ch->save_stat[STAT_SOC]);
-    fprintf(fp, "Deity %d %s~\n", ch->pcdata->switched,
-            deity_table[ch->pcdata->deity].name);
+        fprintf(fp, "Shift %d %d %d %d %d %d %d %d %d %d~\n", ch->save_race, ch->save_con_mod, ch->save_stat[STAT_STR],
+                ch->save_stat[STAT_INT], ch->save_stat[STAT_WIS], ch->save_stat[STAT_DEX], ch->save_stat[STAT_CON],
+                ch->save_stat[STAT_AGT], ch->save_stat[STAT_END], ch->save_stat[STAT_SOC]);
+    fprintf(fp, "Deity %d %s~\n", ch->pcdata->switched, deity_table[ch->pcdata->deity].name);
     if (ch->pcdata->deity_timer != 0)
-        fprintf(fp, "DeityT %d %s~\n", ch->pcdata->deity_timer,
-                deity_table[ch->pcdata->new_deity].name);
+        fprintf(fp, "DeityT %d %s~\n", ch->pcdata->deity_timer, deity_table[ch->pcdata->new_deity].name);
     fprintf(fp, "Sac  %d\n", ch->pcdata->sac);
     fprintf(fp, "Sex  %d\n", ch->sex);
     fprintf(fp, "Vump  %d\n", ch->trumps);
     fprintf(fp, "Node %d\n", ch->pcdata->node);
     fprintf(fp, "Cap %d\n", ch->pcdata->capped);
     fprintf(fp, "Created %ld\n", ch->pcdata->created_date);
-    fprintf(fp, "Glad %d %d %d %d %d %d\n",
-            ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
-            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS],
-            ch->pcdata->gladiator_data[GLADIATOR_PLAYS],
+    fprintf(fp, "Glad %d %d %d %d %d %d\n", ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
+            ch->pcdata->gladiator_data[GLADIATOR_KILLS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
+            ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS], ch->pcdata->gladiator_data[GLADIATOR_PLAYS],
             ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS]);
 
     /* Save the Last Host logged in from to the Pfiles - Poquah */
@@ -341,23 +325,17 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     /*
     fprintf( fp, "Rdid %d\n", ch->redid);
     */
-    fprintf(fp, "Not  %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n",
-            ch->pcdata->last_note, ch->pcdata->last_idea,
-            ch->pcdata->last_penalty, ch->pcdata->last_news,
-            ch->pcdata->last_changes, ch->pcdata->last_ooc,
-            ch->pcdata->last_bug, ch->pcdata->last_cnote,
-            ch->pcdata->last_immnote, ch->pcdata->last_qnote);
+    fprintf(fp, "Not  %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", ch->pcdata->last_note, ch->pcdata->last_idea,
+            ch->pcdata->last_penalty, ch->pcdata->last_news, ch->pcdata->last_changes, ch->pcdata->last_ooc,
+            ch->pcdata->last_bug, ch->pcdata->last_cnote, ch->pcdata->last_immnote, ch->pcdata->last_qnote);
     fprintf(fp, "Scro %d\n", ch->lines);
     fprintf(fp, "Rank %d\n", ch->pcdata->rank);
     fprintf(fp, "Room %d\n",
-            (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) &&
-             ch->was_in_room != NULL)
-                ? ch->was_in_room->vnum
-            : ch->in_room == NULL ? 3001
-                                  : ch->in_room->vnum);
+            (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) && ch->was_in_room != NULL) ? ch->was_in_room->vnum
+            : ch->in_room == NULL                                                       ? 3001
+                                                                                        : ch->in_room->vnum);
 
-    fprintf(fp, "HMV  %d %d %d %d %d %d\n", ch->hit, ch->max_hit, ch->mana,
-            ch->max_mana, ch->move, ch->max_move);
+    fprintf(fp, "HMV  %d %d %d %d %d %d\n", ch->hit, ch->max_hit, ch->mana, ch->max_mana, ch->move, ch->max_move);
     if (ch->gold > 0)
         fprintf(fp, "Gold %ld\n", ch->gold);
     else
@@ -406,8 +384,7 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     if (ch->pcdata->timestamp_color && ch->pcdata->timestamp_color[0]) {
         fprintf(fp, "TimeStmpColor %s~\n", ch->pcdata->timestamp_color);
     }
-    fprintf(fp, "Pos  %d\n",
-            ch->position == POS_FIGHTING ? POS_STANDING : ch->position);
+    fprintf(fp, "Pos  %d\n", ch->position == POS_FIGHTING ? POS_STANDING : ch->position);
     if (ch->practice != 0)
         fprintf(fp, "Prac %d\n", ch->practice);
     if (ch->train != 0)
@@ -418,10 +395,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "ReTrai %d\n", ch->pcdata->retrain);
     if (ch->pcdata->half_retrain != 0)
         fprintf(fp, "HReTrai %d\n", ch->pcdata->half_retrain);
-    if (ch->pcdata->trained_hit != 0 || ch->pcdata->trained_mana != 0 ||
-        ch->pcdata->trained_move != 0)
-        fprintf(fp, "StatsTrained %d %d %d\n", ch->pcdata->trained_hit,
-                ch->pcdata->trained_mana, ch->pcdata->trained_move);
+    if (ch->pcdata->trained_hit != 0 || ch->pcdata->trained_mana != 0 || ch->pcdata->trained_move != 0)
+        fprintf(fp, "StatsTrained %d %d %d\n", ch->pcdata->trained_hit, ch->pcdata->trained_mana,
+                ch->pcdata->trained_move);
     if (ch->skill_points != 0)
         fprintf(fp, "SkiP %d\n", ch->skill_points);
     if (ch->saving_throw != 0)
@@ -435,21 +411,16 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "SecHit   %d\n", ch->pcdata->second_hitroll);
     if (ch->pcdata->second_damroll != 0)
         fprintf(fp, "SecDam   %d\n", ch->pcdata->second_damroll);
-    fprintf(fp, "ACs %d %d %d %d\n", ch->armor[0], ch->armor[1], ch->armor[2],
-            ch->armor[3]);
+    fprintf(fp, "ACs %d %d %d %d\n", ch->armor[0], ch->armor[1], ch->armor[2], ch->armor[3]);
     if (ch->wimpy != 0)
         fprintf(fp, "Wimp  %d\n", ch->wimpy);
-    fprintf(fp, "Attr %d %d %d %d %d %d %d %d\n", ch->perm_stat[STAT_STR],
-            ch->perm_stat[STAT_INT], ch->perm_stat[STAT_WIS],
-            ch->perm_stat[STAT_DEX], ch->perm_stat[STAT_CON],
-            ch->perm_stat[STAT_AGT], ch->perm_stat[STAT_END],
-            ch->perm_stat[STAT_SOC]);
+    fprintf(fp, "Attr %d %d %d %d %d %d %d %d\n", ch->perm_stat[STAT_STR], ch->perm_stat[STAT_INT],
+            ch->perm_stat[STAT_WIS], ch->perm_stat[STAT_DEX], ch->perm_stat[STAT_CON], ch->perm_stat[STAT_AGT],
+            ch->perm_stat[STAT_END], ch->perm_stat[STAT_SOC]);
 
-    fprintf(fp, "AMod %d %d %d %d %d %d %d %d\n", ch->mod_stat[STAT_STR],
-            ch->mod_stat[STAT_INT], ch->mod_stat[STAT_WIS],
-            ch->mod_stat[STAT_DEX], ch->mod_stat[STAT_CON],
-            ch->mod_stat[STAT_AGT], ch->mod_stat[STAT_END],
-            ch->mod_stat[STAT_SOC]);
+    fprintf(fp, "AMod %d %d %d %d %d %d %d %d\n", ch->mod_stat[STAT_STR], ch->mod_stat[STAT_INT],
+            ch->mod_stat[STAT_WIS], ch->mod_stat[STAT_DEX], ch->mod_stat[STAT_CON], ch->mod_stat[STAT_AGT],
+            ch->mod_stat[STAT_END], ch->mod_stat[STAT_SOC]);
 
     if (IS_NPC(ch)) {
         fprintf(fp, "Vnum %d\n", ch->pIndexData->vnum);
@@ -465,10 +436,8 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
             fprintf(fp, "WhoName %s~\n", ch->pcdata->who_name);
         fprintf(fp, "TSex %d\n", ch->pcdata->true_sex);
         fprintf(fp, "LLev %d\n", ch->pcdata->last_level);
-        fprintf(fp, "HMVP %d %d %ld\n", ch->pcdata->perm_hit,
-                ch->pcdata->perm_mana, ch->pcdata->perm_move);
-        fprintf(fp, "Cnd  %d %d %d %d\n", ch->pcdata->condition[0],
-                ch->pcdata->condition[1], ch->pcdata->condition[2],
+        fprintf(fp, "HMVP %d %d %ld\n", ch->pcdata->perm_hit, ch->pcdata->perm_mana, ch->pcdata->perm_move);
+        fprintf(fp, "Cnd  %d %d %d %d\n", ch->pcdata->condition[0], ch->pcdata->condition[1], ch->pcdata->condition[2],
                 ch->pcdata->condition[3]);
 
         if (ch->pcdata->edit.range) {
@@ -485,12 +454,10 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         /* write alias */
 
         for (pos = 0; pos < MAX_ALIAS; pos++) {
-            if (ch->pcdata->alias[pos] == NULL ||
-                ch->pcdata->alias_sub[pos] == NULL)
+            if (ch->pcdata->alias[pos] == NULL || ch->pcdata->alias_sub[pos] == NULL)
                 break;
 
-            fprintf(fp, "Alias %s %s~\n", ch->pcdata->alias[pos],
-                    ch->pcdata->alias_sub[pos]);
+            fprintf(fp, "Alias %s %s~\n", ch->pcdata->alias[pos], ch->pcdata->alias_sub[pos]);
         }
 
         /* write macros */
@@ -508,14 +475,11 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
 
         for (sn = 0; sn < MAX_SKILL; sn++) {
             if (skill_table[sn].name != NULL && ch->pcdata->learned[sn] > 0) {
-                fprintf(fp, "Sk %d '%s'\n", ch->pcdata->learned[sn],
-                        skill_table[sn].name);
+                fprintf(fp, "Sk %d '%s'\n", ch->pcdata->learned[sn], skill_table[sn].name);
             }
 
-            if (skill_table[sn].name != NULL &&
-                ch->pcdata->old_learned[sn] > 0) {
-                fprintf(fp, "OldSk %d '%s'\n", ch->pcdata->old_learned[sn],
-                        skill_table[sn].name);
+            if (skill_table[sn].name != NULL && ch->pcdata->old_learned[sn] > 0) {
+                fprintf(fp, "OldSk %d '%s'\n", ch->pcdata->old_learned[sn], skill_table[sn].name);
             }
         }
 
@@ -530,8 +494,7 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         if ((paf->type < 0) || (paf->type >= MAX_SKILL))
             continue;
 
-        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n",
-                skill_table[paf->type].name, paf->where, paf->level,
+        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n", skill_table[paf->type].name, paf->where, paf->level,
                 paf->duration, paf->modifier, paf->location, paf->bitvector);
     }
 
@@ -560,8 +523,7 @@ void fwrite_pet(CHAR_DATA *pet, FILE *fp) {
     fprintf(fp, "Sex  %d\n", pet->sex);
     if (pet->level != pet->pIndexData->level)
         fprintf(fp, "Levl %d\n", pet->level);
-    fprintf(fp, "HMV  %d %d %d %d %d %d\n", pet->hit, pet->max_hit, pet->mana,
-            pet->max_mana, pet->move, pet->max_move);
+    fprintf(fp, "HMV  %d %d %d %d %d %d\n", pet->hit, pet->max_hit, pet->mana, pet->max_mana, pet->move, pet->max_move);
     if (pet->gold > 0)
         fprintf(fp, "Gold %ld\n", pet->gold);
     if (pet->silver > 0)
@@ -574,8 +536,7 @@ void fwrite_pet(CHAR_DATA *pet, FILE *fp) {
         fprintf(fp, "AfBy %s\n", print_flags(pet->affected_by));
     if (pet->comm != 0)
         fprintf(fp, "Comm %s\n", print_flags(pet->comm));
-    fprintf(fp, "Pos  %d\n",
-            pet->position = POS_FIGHTING ? POS_STANDING : pet->position);
+    fprintf(fp, "Pos  %d\n", pet->position = POS_FIGHTING ? POS_STANDING : pet->position);
     if (pet->saving_throw != 0)
         fprintf(fp, "Save %d\n", pet->saving_throw);
     if (pet->alignment != pet->pIndexData->alignment)
@@ -584,25 +545,19 @@ void fwrite_pet(CHAR_DATA *pet, FILE *fp) {
         fprintf(fp, "Hit  %d\n", pet->hitroll);
     if (pet->damroll != pet->pIndexData->damage[DICE_BONUS])
         fprintf(fp, "Dam  %d\n", pet->damroll);
-    fprintf(fp, "ACs  %d %d %d %d\n", pet->armor[0], pet->armor[1],
-            pet->armor[2], pet->armor[3]);
-    fprintf(fp, "Attr %d %d %d %d %d %d %d %d\n", pet->perm_stat[STAT_STR],
-            pet->perm_stat[STAT_INT], pet->perm_stat[STAT_WIS],
-            pet->perm_stat[STAT_DEX], pet->perm_stat[STAT_CON],
-            pet->perm_stat[STAT_AGT], pet->perm_stat[STAT_END],
-            pet->perm_stat[STAT_SOC]);
-    fprintf(fp, "AMod %d %d %d %d %d %d %d %d\n", pet->mod_stat[STAT_STR],
-            pet->mod_stat[STAT_INT], pet->mod_stat[STAT_WIS],
-            pet->mod_stat[STAT_DEX], pet->mod_stat[STAT_CON],
-            pet->mod_stat[STAT_AGT], pet->mod_stat[STAT_END],
-            pet->mod_stat[STAT_SOC]);
+    fprintf(fp, "ACs  %d %d %d %d\n", pet->armor[0], pet->armor[1], pet->armor[2], pet->armor[3]);
+    fprintf(fp, "Attr %d %d %d %d %d %d %d %d\n", pet->perm_stat[STAT_STR], pet->perm_stat[STAT_INT],
+            pet->perm_stat[STAT_WIS], pet->perm_stat[STAT_DEX], pet->perm_stat[STAT_CON], pet->perm_stat[STAT_AGT],
+            pet->perm_stat[STAT_END], pet->perm_stat[STAT_SOC]);
+    fprintf(fp, "AMod %d %d %d %d %d %d %d %d\n", pet->mod_stat[STAT_STR], pet->mod_stat[STAT_INT],
+            pet->mod_stat[STAT_WIS], pet->mod_stat[STAT_DEX], pet->mod_stat[STAT_CON], pet->mod_stat[STAT_AGT],
+            pet->mod_stat[STAT_END], pet->mod_stat[STAT_SOC]);
 
     for (paf = pet->affected; paf != NULL; paf = paf->next) {
         if (paf->type < 0 || paf->type >= MAX_SKILL)
             continue;
 
-        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n",
-                skill_table[paf->type].name, paf->where, paf->level,
+        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n", skill_table[paf->type].name, paf->where, paf->level,
                 paf->duration, paf->modifier, paf->location, paf->bitvector);
     }
 
@@ -628,13 +583,11 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
     /*
     * Don't save under developed items
     */
-    if (obj->pIndexData->area && obj->pIndexData->area->under_develop &&
-        (ch == NULL || !IS_IMMORTAL(ch))) {
+    if (obj->pIndexData->area && obj->pIndexData->area->under_develop && (ch == NULL || !IS_IMMORTAL(ch))) {
         if (ch != NULL) {
             char buf[MAX_STRING_LENGTH];
 
-            sprintf(buf, "Item [%d] under construction saving %s.",
-                    obj->pIndexData->vnum, capitalize(ch->name));
+            sprintf(buf, "Item [%d] under construction saving %s.", obj->pIndexData->vnum, capitalize(ch->name));
             log_info(buf);
         }
         return;
@@ -646,13 +599,11 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
      */
     if (ch != NULL && !IS_NPC(ch) && ch->pcdata->logout_tracker == 0) {
         if (((ch->level < obj->level - 2 && obj->item_type != ITEM_CONTAINER) ||
-             (obj->item_type == ITEM_KEY && obj->wear_loc == -1) ||
-             (obj->item_type == ITEM_MAP && !obj->value[0])))
+             (obj->item_type == ITEM_KEY && obj->wear_loc == -1) || (obj->item_type == ITEM_MAP && !obj->value[0])))
             return;
 
     } else if (ch == NULL) { /* Don't save keys on the ground/pits */
-        if ((obj->item_type == ITEM_KEY) ||
-            (obj->item_type == ITEM_MAP && !obj->value[0]))
+        if ((obj->item_type == ITEM_KEY) || (obj->item_type == ITEM_MAP && !obj->value[0]))
             return;
     }
 
@@ -669,8 +620,7 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
 
     if (obj->name != obj->pIndexData->name)
         fprintf(fp, "Name %s~\n", obj->name);
-    if (obj->link_name && obj->carried_by &&
-        str_cmp(obj->carried_by->name, obj->link_name))
+    if (obj->link_name && obj->carried_by && str_cmp(obj->carried_by->name, obj->link_name))
         fprintf(fp, "Link %s\n", obj->link_name);
     if (obj->short_descr != obj->pIndexData->short_descr)
         fprintf(fp, "ShD  %s~\n", obj->short_descr);
@@ -705,13 +655,10 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
     if (obj->wear_timer != 0)
         fprintf(fp, "WearTime %d\n", obj->wear_timer);
     fprintf(fp, "Cost %d\n", obj->cost);
-    if (obj->value[0] != obj->pIndexData->value[0] ||
-        obj->value[1] != obj->pIndexData->value[1] ||
-        obj->value[2] != obj->pIndexData->value[2] ||
-        obj->value[3] != obj->pIndexData->value[3] ||
+    if (obj->value[0] != obj->pIndexData->value[0] || obj->value[1] != obj->pIndexData->value[1] ||
+        obj->value[2] != obj->pIndexData->value[2] || obj->value[3] != obj->pIndexData->value[3] ||
         obj->value[4] != obj->pIndexData->value[4])
-        fprintf(fp, "Val  %d %d %d %d %d\n", obj->value[0], obj->value[1],
-                obj->value[2], obj->value[3], obj->value[4]);
+        fprintf(fp, "Val  %d %d %d %d %d\n", obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4]);
 
     switch (obj->item_type) {
     case ITEM_POTION:
@@ -748,8 +695,7 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
             sent++;
             continue;
         }
-        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n",
-                skill_table[paf->type].name, paf->where, paf->level,
+        fprintf(fp, "Affc '%s' %3d %3d %3d %3d %3d %10ld\n", skill_table[paf->type].name, paf->where, paf->level,
                 paf->duration, paf->modifier, paf->location, paf->bitvector);
     }
 
@@ -798,8 +744,7 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
     ch->pcdata->gladiator_attack_timer = 0;
     ch->pcdata->gladiator_team = 0;
     ch->pcdata->last_attacked_by_timer = 0;
-    ch->pcdata->last_death_timer =
-        0; /* we dont save this timer, it resets on logout */
+    ch->pcdata->last_death_timer = 0; /* we dont save this timer, it resets on logout */
     ch->pcdata->last_death_date = current_time;
     ch->pcdata->last_kill_date = current_time;
     ch->pcdata->last_combat_date = current_time;
@@ -890,8 +835,7 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
     ch->pcdata->sac = 0;
     ch->icg = 0;
     ch->icg_bits = 0;
-    ch->act = PLR_NOSUMMON | PLR_AUTOASSIST | PLR_AUTOEXIT | PLR_AUTOLOOT |
-              PLR_AUTOSAC | PLR_AUTOGOLD | PLR_AUTOSPLIT;
+    ch->act = PLR_NOSUMMON | PLR_AUTOASSIST | PLR_AUTOEXIT | PLR_AUTOLOOT | PLR_AUTOSAC | PLR_AUTOGOLD | PLR_AUTOSPLIT;
     ch->comm = 0;
     ch->display = DISP_COMBINE | DISP_PROMPT | DISP_SURNAME;
     ch->prompt = str_dup("<%hhp %mm %vmv %Xxp> ");
@@ -969,8 +913,7 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
         ch->dam_type = 17; /*punch */
 
         for (i = 0; i < 5; i++) {
-            if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) &&
-                ch->race != ch->save_race) {
+            if (IS_SET(ch->mhs, MHS_SHAPESHIFTED) && ch->race != ch->save_race) {
                 if (pc_race_table[ch->save_race].skills[i] == NULL)
                     break;
                 group_add(ch, pc_race_table[ch->save_race].skills[i], false);
@@ -1002,14 +945,11 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
                 SET_BIT(ch->act, PLR_CANCLAN);
 
         if (ch->version < 12 &&
-            class_table[ch->class]
-                .reclass) { /* Fix old class.  Set to warrior if possible, thief if not */
-            if (ch->class == class_lookup("samurai") ||
-                ch->class == class_lookup("berzerker") ||
+            class_table[ch->class].reclass) { /* Fix old class.  Set to warrior if possible, thief if not */
+            if (ch->class == class_lookup("samurai") || ch->class == class_lookup("berzerker") ||
                 ch->class == class_lookup("paladin"))
                 ch->pcdata->old_class = class_lookup("warrior");
-            else if (ch->class == class_lookup("monk") ||
-                     ch->class == class_lookup("assassin"))
+            else if (ch->class == class_lookup("monk") || ch->class == class_lookup("assassin"))
                 ch->pcdata->old_class = class_lookup("thief");
             else
                 ch->pcdata->old_class = class_lookup("mage");
@@ -1070,11 +1010,11 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
 #undef KEY
 #endif
 
-#define KEY(literal, field, value)                                             \
-    if (str_cmp(word, literal)) {                                              \
-        field = value;                                                         \
-        fMatch = true;                                                         \
-        break;                                                                 \
+#define KEY(literal, field, value)                                                                                     \
+    if (str_cmp(word, literal)) {                                                                                      \
+        field = value;                                                                                                 \
+        fMatch = true;                                                                                                 \
+        break;                                                                                                         \
     }
 
 void fread_char(CHAR_DATA *ch, FILE *fp) {
@@ -1355,8 +1295,7 @@ void fread_char(CHAR_DATA *ch, FILE *fp) {
 
                 percent = UMIN(percent, 100);
 
-                if (percent > 0 && !IS_AFFECTED(ch, AFF_POISON) &&
-                    !IS_AFFECTED(ch, AFF_PLAGUE)) {
+                if (percent > 0 && !IS_AFFECTED(ch, AFF_POISON) && !IS_AFFECTED(ch, AFF_PLAGUE)) {
                     ch->hit += (ch->max_hit - ch->hit) * percent / 100;
                     ch->mana += (ch->max_mana - ch->mana) * percent / 100;
                     ch->move += (ch->max_move - ch->move) * percent / 100;
@@ -1370,18 +1309,12 @@ void fread_char(CHAR_DATA *ch, FILE *fp) {
         case 'G':
             if (str_cmp(word, "Glad")) {
                 if (ch->version > 28) {
-                    ch->pcdata->gladiator_data[GLADIATOR_VICTORIES] =
-                        fread_number(fp);
-                    ch->pcdata->gladiator_data[GLADIATOR_KILLS] =
-                        fread_number(fp);
-                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES] =
-                        fread_number(fp);
-                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS] =
-                        fread_number(fp);
-                    ch->pcdata->gladiator_data[GLADIATOR_PLAYS] =
-                        fread_number(fp);
-                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS] =
-                        fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_VICTORIES] = fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_KILLS] = fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES] = fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS] = fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_PLAYS] = fread_number(fp);
+                    ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS] = fread_number(fp);
                 }
                 fMatch = true;
                 break;
@@ -1490,8 +1423,7 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
                 if (ch->version > 28) {
                     ch->pcdata->killer_data[PC_LOWER_KILLS] = fread_number(fp);
                     ch->pcdata->killer_data[PC_EQUAL_KILLS] = fread_number(fp);
-                    ch->pcdata->killer_data[PC_GREATER_KILLS] =
-                        fread_number(fp);
+                    ch->pcdata->killer_data[PC_GREATER_KILLS] = fread_number(fp);
                     ch->pcdata->killer_data[PC_DEATHS] = fread_number(fp);
                     fMatch = true;
                 }
@@ -1520,20 +1452,15 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             KEY("LogoutTracker", ch->pcdata->logout_tracker, fread_number(fp));
             KEY("LongDescr", ch->long_descr, fread_string(fp));
             KEY("LstAtkedBy", ch->pcdata->last_attacked_by, fread_string(fp));
-            KEY("LstAtkedByTimer", ch->pcdata->last_attacked_by_timer,
-                fread_number(fp));
+            KEY("LstAtkedByTimer", ch->pcdata->last_attacked_by_timer, fread_number(fp));
             KEY("LstK", ch->pcdata->last_kill, fread_string(fp));
             KEY("LstKBy", ch->pcdata->last_killed_by, fread_string(fp));
-            KEY("LstCombatDate", ch->pcdata->last_combat_date,
-                fread_number(fp));
+            KEY("LstCombatDate", ch->pcdata->last_combat_date, fread_number(fp));
             KEY("LstDeathDate", ch->pcdata->last_death_date, fread_number(fp));
             KEY("LstKillDate", ch->pcdata->last_kill_date, fread_number(fp));
-            KEY("LoginsWOKill", ch->pcdata->logins_without_kill,
-                fread_number(fp));
-            KEY("LoginsWODeath", ch->pcdata->logins_without_death,
-                fread_number(fp));
-            KEY("LoginsWOCombat", ch->pcdata->logins_without_combat,
-                fread_number(fp));
+            KEY("LoginsWOKill", ch->pcdata->logins_without_kill, fread_number(fp));
+            KEY("LoginsWODeath", ch->pcdata->logins_without_death, fread_number(fp));
+            KEY("LoginsWOCombat", ch->pcdata->logins_without_combat, fread_number(fp));
             KEY("LnD", ch->long_descr, fread_string(fp));
             break;
         case 'M':
@@ -1622,9 +1549,8 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
                 fMatch = true;
             }
             if (str_cmp(word, "OldC")) {
-                if (fscanf(fp, "%d %d %d", &ch->pcdata->old_c_clan,
-                           &ch->pcdata->old_c_hours,
-                           &ch->pcdata->old_c_rank) < 3) {
+                if (fscanf(fp, "%d %d %d", &ch->pcdata->old_c_clan, &ch->pcdata->old_c_hours, &ch->pcdata->old_c_rank) <
+                    3) {
                     log_error("fread_char: error reading OldC");
                 }
                 fMatch = true;
@@ -1734,8 +1660,7 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             KEY("ShD", ch->short_descr, fread_string(fp));
             KEY("Silv", ch->silver, fread_number(fp));
             KEY("SkPTimer", ch->pcdata->skill_point_timer, fread_number(fp));
-            KEY("SkPTracker", ch->pcdata->skill_point_tracker,
-                fread_number(fp));
+            KEY("SkPTracker", ch->pcdata->skill_point_tracker, fread_number(fp));
             KEY("Spz", ch->pcdata->specialize, skill_lookup(fread_word(fp)));
             KEY("SpecEn", ch->species_enemy, fread_number(fp));
             KEY("SurN", ch->pcdata->surname, fread_string(fp));
@@ -1788,9 +1713,7 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
 
             if (str_cmp(word, "Title") || str_cmp(word, "Titl")) {
                 ch->pcdata->title = fread_string(fp);
-                if (ch->pcdata->title[0] != '.' &&
-                    ch->pcdata->title[0] != ',' &&
-                    ch->pcdata->title[0] != '!' &&
+                if (ch->pcdata->title[0] != '.' && ch->pcdata->title[0] != ',' && ch->pcdata->title[0] != '!' &&
                     ch->pcdata->title[0] != '?') {
                     sprintf(buf, " %s", ch->pcdata->title);
                     str_free(ch->pcdata->title);
@@ -1979,8 +1902,7 @@ void fread_pet(CHAR_DATA *ch, FILE *fp) {
                 /* adjust hp mana move up  -- here for speed's sake */
                 percent = (current_time - lastlogoff) * 25 / (2 * 60 * 60);
 
-                if (percent > 0 && !IS_AFFECTED(ch, AFF_POISON) &&
-                    !IS_AFFECTED(ch, AFF_PLAGUE)) {
+                if (percent > 0 && !IS_AFFECTED(ch, AFF_POISON) && !IS_AFFECTED(ch, AFF_PLAGUE)) {
                     percent = UMIN(percent, 100);
                     pet->hit += (pet->max_hit - pet->hit) * percent / 100;
                     pet->mana += (pet->max_mana - pet->mana) * percent / 100;
@@ -2256,8 +2178,7 @@ void fread_obj(CHAR_DATA *ch, FILE *fp) {
                         obj->pIndexData->count++;
                     }
 
-                    if (!obj->pIndexData->new_format &&
-                        obj->item_type == ITEM_ARMOR && obj->value[1] == 0) {
+                    if (!obj->pIndexData->new_format && obj->item_type == ITEM_ARMOR && obj->value[1] == 0) {
                         obj->value[1] = obj->value[0];
                         obj->value[2] = obj->value[0];
                     }
@@ -2429,8 +2350,7 @@ void fread_obj(CHAR_DATA *ch, FILE *fp) {
     }
 }
 
-static bool write_pits(const char *temporary, const char *destination,
-                       bool clear_public_pits) {
+static bool write_pits(const char *temporary, const char *destination, bool clear_public_pits) {
     FILE *fp = fopen(temporary, "w");
     if (!fp) {
         bug("Save_pits: fopen", 0);
@@ -2439,16 +2359,14 @@ static bool write_pits(const char *temporary, const char *destination,
     }
     for (OBJ_DATA *obj = object_list; obj != NULL; obj = obj->next) {
         int vnum = obj->pIndexData->vnum;
-        bool saved_container =
-            vnum == OBJ_VNUM_PIT || vnum == OBJ_VNUM_MATOOK_PIT ||
-            vnum == OBJ_VNUM_DEMISE_PIT || vnum == OBJ_VNUM_HONOR_PIT ||
-            vnum == OBJ_VNUM_POSSE_PIT || vnum == OBJ_VNUM_ZEALOT_PIT ||
-            vnum == OBJ_VNUM_WARLOCK_PIT || vnum == OBJ_VNUM_FLUZEL_PIT ||
-            (vnum < 0 && obj->pIndexData->item_type == ITEM_CONTAINER);
+        bool saved_container = vnum == OBJ_VNUM_PIT || vnum == OBJ_VNUM_MATOOK_PIT || vnum == OBJ_VNUM_DEMISE_PIT ||
+                               vnum == OBJ_VNUM_HONOR_PIT || vnum == OBJ_VNUM_POSSE_PIT ||
+                               vnum == OBJ_VNUM_ZEALOT_PIT || vnum == OBJ_VNUM_WARLOCK_PIT ||
+                               vnum == OBJ_VNUM_FLUZEL_PIT ||
+                               (vnum < 0 && obj->pIndexData->item_type == ITEM_CONTAINER);
         if (clear_public_pits && vnum >= 0)
             continue;
-        if (!CAN_WEAR(obj, ITEM_TAKE) && saved_container && obj->contains &&
-            !obj->carried_by && obj->in_room) {
+        if (!CAN_WEAR(obj, ITEM_TAKE) && saved_container && obj->contains && !obj->carried_by && obj->in_room) {
             fprintf(fp, "Pit %d %d\n", vnum, obj->in_room->vnum);
             rgObjNest[0] = obj;
             fwrite_obj(NULL, obj->contains, fp, 1);
@@ -2467,12 +2385,9 @@ void save_pits(void) {
 /* Ordinary pits reset during a handoff; persistent clan containers do not. */
 bool save_pits_for_handoff(const char *player_directory) {
     char temporary[1024], destination[1024];
-    int a = snprintf(temporary, sizeof(temporary), "%s/handoff-pits.tmp",
-                     player_directory);
-    int b = snprintf(destination, sizeof(destination), "%s/pits.save",
-                     player_directory);
-    if (a < 0 || b < 0 || (size_t)a >= sizeof(temporary) ||
-        (size_t)b >= sizeof(destination))
+    int a = snprintf(temporary, sizeof(temporary), "%s/handoff-pits.tmp", player_directory);
+    int b = snprintf(destination, sizeof(destination), "%s/pits.save", player_directory);
+    if (a < 0 || b < 0 || (size_t)a >= sizeof(temporary) || (size_t)b >= sizeof(destination))
         return false;
     return write_pits(temporary, destination, true);
 }
@@ -2481,8 +2396,7 @@ bool save_pits_for_handoff(const char *player_directory) {
 OBJ_DATA *find_ground_obj(int vnum, int room) {
     OBJ_DATA *obj;
     for (obj = object_list; obj != NULL; obj = obj->next) {
-        if (obj->pIndexData->vnum == vnum && obj->in_room != NULL &&
-            obj->in_room->vnum == room &&
+        if (obj->pIndexData->vnum == vnum && obj->in_room != NULL && obj->in_room->vnum == room &&
             !obj->contains) // Don't fill ground containers
             return obj;     // Found it
     }
@@ -2505,8 +2419,7 @@ bool locate_pit(FILE *fp, bool first) {
             if ((rgObjNest[0] = find_ground_obj(vnum, room)) ==
                 NULL) { // It will try again in the outer loop since this pit was invalid - contents are discarded
                 char buf[256];
-                sprintf(buf, "locate_pit: bad container vnum %d room %d.", vnum,
-                        room);
+                sprintf(buf, "locate_pit: bad container vnum %d room %d.", vnum, room);
                 bug(buf, 0);
                 fread_to_eol(fp);
                 if (feof(fp)) {

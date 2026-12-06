@@ -40,15 +40,12 @@ void do_heal(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    if (!IS_NPC(ch) && ch->clan && ch->in_room->clan &&
-        IS_SET(ch->pcdata->clan_flags, CLAN_NO_HEALER)) {
-        act("$N says 'I have been forbidden to provide you with healing.'", ch,
-            NULL, mob, TO_CHAR, false);
+    if (!IS_NPC(ch) && ch->clan && ch->in_room->clan && IS_SET(ch->pcdata->clan_flags, CLAN_NO_HEALER)) {
+        act("$N says 'I have been forbidden to provide you with healing.'", ch, NULL, mob, TO_CHAR, false);
         return;
     }
 
-    if (ch->in_room->clan && ch->in_room->clan != ch->clan &&
-        !IS_IMMORTAL(ch)) {
+    if (ch->in_room->clan && ch->in_room->clan != ch->clan && !IS_IMMORTAL(ch)) {
         act("$N says 'I do not service those not of my clan, begone foul "
             "rogue!'",
             ch, NULL, mob, TO_CHAR, false);
@@ -60,8 +57,7 @@ void do_heal(CHAR_DATA *ch, char *argument) {
 
     if (arg[0] == '\0') {
         /* display price list */
-        act("$N says 'I offer the following spells:'", ch, NULL, mob, TO_CHAR,
-            false);
+        act("$N says 'I offer the following spells:'", ch, NULL, mob, TO_CHAR, false);
         send_to_char("  light: cure light wounds      10 gold\n\r", ch);
         send_to_char("  serious: cure serious wounds  15 gold\n\r", ch);
         send_to_char("  critic: cure critical wounds  25 gold\n\r", ch);
@@ -218,14 +214,12 @@ void do_heal(CHAR_DATA *ch, char *argument) {
             words = "buff-b-gon";
             cost = 0;
         } else {
-            act("$N says 'Type 'heal' for a list of spells.'", ch, NULL, mob,
-                TO_CHAR, false);
+            act("$N says 'Type 'heal' for a list of spells.'", ch, NULL, mob, TO_CHAR, false);
             return;
         }
     } else if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.WNR == true &&
                (str_prefix(arg, "gladiate") || str_prefix(arg, "gladiator"))) {
-        act("$n utters the words 'good luck'.", mob, NULL, words, TO_ROOM,
-            false);
+        act("$n utters the words 'good luck'.", mob, NULL, words, TO_ROOM, false);
         spell = spell_bless;
         sn = skill_lookup("bless");
         if (sn != -1)
@@ -248,14 +242,12 @@ void do_heal(CHAR_DATA *ch, char *argument) {
             spell(sn, mob->level, mob, ch, TARGET_CHAR);
         return;
     } else {
-        act("$N says 'Type 'heal' for a list of spells.'", ch, NULL, mob,
-            TO_CHAR, false);
+        act("$N says 'Type 'heal' for a list of spells.'", ch, NULL, mob, TO_CHAR, false);
         return;
     }
 
     if (cost > (ch->gold * 100 + ch->silver)) {
-        act("$N says 'You do not have enough gold for my services.'", ch, NULL,
-            mob, TO_CHAR, false);
+        act("$N says 'You do not have enough gold for my services.'", ch, NULL, mob, TO_CHAR, false);
         return;
     }
 

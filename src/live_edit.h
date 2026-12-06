@@ -92,10 +92,8 @@
 #define PRICE_E_LOCKABLE 62
 #define PRICE_E_NO_PICK 63
 #define PRICE_E_HIDDEN 64 /* Price to hide an exit */
-#define PRICE_LINK                                                             \
-    65 /* Price to add a link between rooms - standard room price only includes one exit */
-#define PRICE_TOTAL                                                            \
-    66 /* Make sure this is kept up to date or the PRICE_STR macro breaks */
+#define PRICE_LINK 65     /* Price to add a link between rooms - standard room price only includes one exit */
+#define PRICE_TOTAL 66    /* Make sure this is kept up to date or the PRICE_STR macro breaks */
 /* PRICE_TOTAL should be the final value + 1 -- ie, the count */
 
 /* No next because this is only attached to a room */
@@ -103,7 +101,7 @@ struct plan_exit_data {
     bool valid;
     PLAN_EXIT_DATA *next; /* For recycling */
     PLAN_DATA
-    *exit; /* The actual exit object if it exists, default exit otherwise */
+    *exit;                    /* The actual exit object if it exists, default exit otherwise */
     PLAN_DATA *link;          /* The room it's linked to */
     ROOM_INDEX_DATA *outside; /* Generally NULL */
 };

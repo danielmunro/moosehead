@@ -13,40 +13,30 @@
 #include "log.h"
 
 bool should_include(OBJ_INDEX_DATA *object) {
-    return object->item_type != ITEM_FURNITURE &&
-           object->item_type != ITEM_TRASH &&
-           object->item_type != ITEM_CORPSE_NPC &&
-           object->item_type != ITEM_CORPSE_PC &&
-           object->item_type != ITEM_FOUNTAIN &&
-           object->item_type != ITEM_PORTAL &&
+    return object->item_type != ITEM_FURNITURE && object->item_type != ITEM_TRASH &&
+           object->item_type != ITEM_CORPSE_NPC && object->item_type != ITEM_CORPSE_PC &&
+           object->item_type != ITEM_FOUNTAIN && object->item_type != ITEM_PORTAL &&
            object->item_type != ITEM_JUKEBOX && object->item_type != ITEM_FORGE;
 }
 
-void output_row(FILE *fp, OBJ_INDEX_DATA *obj, const char *area_name,
-                const char *where) {
+void output_row(FILE *fp, OBJ_INDEX_DATA *obj, const char *area_name, const char *where) {
 
-    fprintf(fp, "%s, \"%s\", %d, %s, ", area_name, obj->short_descr, obj->level,
-            item_name(obj->item_type));
+    fprintf(fp, "%s, \"%s\", %d, %s, ", area_name, obj->short_descr, obj->level, item_name(obj->item_type));
 
     if (obj->item_type == ITEM_WEAPON) {
         fprintf(fp, "%s, none, ", weapon_name(obj->value[0]));
-        int damage =
-            avg_weapon_damage(obj->new_format, obj->value[1], obj->value[2]);
+        int damage = avg_weapon_damage(obj->new_format, obj->value[1], obj->value[2]);
         if (obj->new_format) {
-            fprintf(fp, "%dd%d (average %d), ", obj->value[1], obj->value[2],
-                    damage);
+            fprintf(fp, "%dd%d (average %d), ", obj->value[1], obj->value[2], damage);
         } else {
-            fprintf(fp, "%d to %d (average %d),", obj->value[1], obj->value[2],
-                    damage);
+            fprintf(fp, "%d to %d (average %d),", obj->value[1], obj->value[2], damage);
         }
         fprintf(fp, "%s, ", weapon_bit_name(obj->value[4]));
     } else if (obj->item_type == ITEM_ARMOR) {
-        fprintf(fp, "none, %s, %d/%d/%d/%d, none, ",
-                wear_bit_name(obj->wear_flags & ~ITEM_TAKE), obj->value[0],
+        fprintf(fp, "none, %s, %d/%d/%d/%d, none, ", wear_bit_name(obj->wear_flags & ~ITEM_TAKE), obj->value[0],
                 obj->value[1], obj->value[2], obj->value[3]);
     } else {
-        fprintf(fp, "none, %s, none, none, ",
-                wear_bit_name(obj->wear_flags & ~ITEM_TAKE));
+        fprintf(fp, "none, %s, none, none, ", wear_bit_name(obj->wear_flags & ~ITEM_TAKE));
     }
 
     fprintf(fp, "%s, ", extra_bit_name(obj->extra_flags));
@@ -90,9 +80,7 @@ void dump_obj_csv() {
             case 'M': // mob reset
                 mob = get_mob_index(reset->arg1);
                 if (!mob) {
-                    sprintf(log_buf,
-                            "error with mob reset :: area: %s, mob: %d",
-                            area->name, reset->arg1);
+                    sprintf(log_buf, "error with mob reset :: area: %s, mob: %d", area->name, reset->arg1);
                 }
                 break;
             case 'O': // object in room
@@ -102,8 +90,7 @@ void dump_obj_csv() {
                     sprintf(log_buf,
                             "error with object reset :: area: %s, obj: %d "
                             "(%d), room: %d (%d)",
-                            area->name, reset->arg1, !!obj, reset->arg3,
-                            !!room);
+                            area->name, reset->arg1, !!obj, reset->arg3, !!room);
                     log_error(log_buf);
                 } else if (should_include(obj)) {
                     sprintf(where_buf, "in room %s", room->name);
@@ -117,12 +104,10 @@ void dump_obj_csv() {
                     sprintf(log_buf,
                             "error with object in object reset :: area: %s, "
                             "obj: %d (%d), room: %d (%d)",
-                            area->name, reset->arg1, !!obj, reset->arg3,
-                            !!container);
+                            area->name, reset->arg1, !!obj, reset->arg3, !!container);
                     log_error(log_buf);
                 } else if (should_include(obj)) {
-                    sprintf(where_buf, "in container %s",
-                            container->short_descr);
+                    sprintf(where_buf, "in container %s", container->short_descr);
                     output_row(fp, obj, area->name, where_buf);
                 }
                 break;

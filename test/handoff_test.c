@@ -9,8 +9,7 @@
 
 static int handoff_test_case(int mode) {
     bool fail_save = mode == 1 || mode == 2;
-    char dir[] = "/tmp/mhs-handoff-XXXXXX", request[128], result[128],
-         line[128] = {0};
+    char dir[] = "/tmp/mhs-handoff-XXXXXX", request[128], result[128], line[128] = {0};
     if (!mkdtemp(dir) || setenv("MHS_HANDOFF_DIR", dir, 1) != 0)
         return 2;
     snprintf(request, sizeof(request), "%s/request", dir);
@@ -30,8 +29,7 @@ static int handoff_test_case(int mode) {
     char missing[160];
     snprintf(missing, sizeof(missing), "%s/missing", dir);
     bool frozen = handoff_poll(mode == 2 ? missing : dir);
-    snprintf(result, sizeof(result), "%s/%s", dir,
-             fail_save ? "failed" : "sessions");
+    snprintf(result, sizeof(result), "%s/%s", dir, fail_save ? "failed" : "sessions");
     fp = fopen(result, "r");
     bool exists = fp != NULL;
     if (fp) {
@@ -39,10 +37,7 @@ static int handoff_test_case(int mode) {
             line[0] = '\0';
         fclose(fp);
     }
-    bool ok = fail_save
-                  ? !frozen && exists
-                  : frozen && exists &&
-                        (mode == 3 ? !*line : !strcmp(line, "12345 - -\n"));
+    bool ok = fail_save ? !frozen && exists : frozen && exists && (mode == 3 ? !*line : !strcmp(line, "12345 - -\n"));
     unlink(request);
     unlink(result);
     char pits[128];
@@ -86,8 +81,7 @@ static int client_address_case(void) {
     d.host = str_dup("192.0.2.2");
     d.port = 12345;
     handoff_client_address(&d);
-    bool ok = !strcmp(d.host, "198.51.100.12") && d.port == 54321 &&
-              d.proxy_port == 12345 && access(record, F_OK) != 0;
+    bool ok = !strcmp(d.host, "198.51.100.12") && d.port == 54321 && d.proxy_port == 12345 && access(record, F_OK) != 0;
     str_free(d.host);
     rmdir(peers);
     rmdir(dir);
@@ -108,14 +102,9 @@ static int run_client_address_case(void) {
 }
 
 void run_handoff_tests(void) {
-    ok(run_client_address_case() == 0,
-       "proxy connections retain the player address for site rules");
-    ok(run_handoff_case(0) == 0,
-       "handoff restarts a character-creation session at login");
-    ok(run_handoff_case(1) == 0,
-       "handoff does not freeze the game when a player save fails");
-    ok(run_handoff_case(2) == 0,
-       "handoff does not freeze the game when storage cannot be saved");
-    ok(run_handoff_case(3) == 0,
-       "direct connections cannot be confused with proxy sessions");
+    ok(run_client_address_case() == 0, "proxy connections retain the player address for site rules");
+    ok(run_handoff_case(0) == 0, "handoff restarts a character-creation session at login");
+    ok(run_handoff_case(1) == 0, "handoff does not freeze the game when a player save fails");
+    ok(run_handoff_case(2) == 0, "handoff does not freeze the game when storage cannot be saved");
+    ok(run_handoff_case(3) == 0, "direct connections cannot be confused with proxy sessions");
 }

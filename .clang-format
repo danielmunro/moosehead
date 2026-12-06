@@ -3,3 +3,4 @@ IndentWidth: 4
 SortIncludes: Never
 InsertBraces: false
 ReflowComments: false
+ColumnLimit: 120

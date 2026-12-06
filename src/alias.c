@@ -36,8 +36,7 @@ void substitute_alias(DESCRIPTOR_DATA *d, char *argument) {
 
     ch = d->original ? d->original : d->character;
 
-    if (IS_NPC(ch) || ch->pcdata->alias[0] == NULL ||
-        str_prefix(argument, "alias") || str_prefix(argument, "una")) {
+    if (IS_NPC(ch) || ch->pcdata->alias[0] == NULL || str_prefix(argument, "alias") || str_prefix(argument, "una")) {
         interpret(d->character, argument);
         return;
     }
@@ -60,8 +59,7 @@ void substitute_alias(DESCRIPTOR_DATA *d, char *argument) {
                 }
 
                 if (strlen(buf) > MAX_INPUT_LENGTH - 1) {
-                    send_to_char("Alias substitution too long. Truncated.\r\n",
-                                 ch);
+                    send_to_char("Alias substitution too long. Truncated.\r\n", ch);
                     buf[MAX_INPUT_LENGTH - 1] = '\0';
                 }
                 break;
@@ -103,12 +101,10 @@ void do_alias(CHAR_DATA *ch, char *argument) {
         send_to_char("Your current aliases are:\n\r", ch);
 
         for (pos = 0; pos < MAX_ALIAS; pos++) {
-            if (rch->pcdata->alias[pos] == NULL ||
-                rch->pcdata->alias_sub[pos] == NULL)
+            if (rch->pcdata->alias[pos] == NULL || rch->pcdata->alias_sub[pos] == NULL)
                 break;
 
-            sprintf(buf, "    %s:  %s\n\r", rch->pcdata->alias[pos],
-                    rch->pcdata->alias_sub[pos]);
+            sprintf(buf, "    %s:  %s\n\r", rch->pcdata->alias[pos], rch->pcdata->alias_sub[pos]);
             send_to_char(buf, ch);
         }
         return;
@@ -128,13 +124,11 @@ void do_alias(CHAR_DATA *ch, char *argument) {
 
     if (argument[0] == '\0') {
         for (pos = 0; pos < MAX_ALIAS; pos++) {
-            if (rch->pcdata->alias[pos] == NULL ||
-                rch->pcdata->alias_sub[pos] == NULL)
+            if (rch->pcdata->alias[pos] == NULL || rch->pcdata->alias_sub[pos] == NULL)
                 break;
 
             if (str_cmp(arg, rch->pcdata->alias[pos])) {
-                sprintf(buf, "%s aliases to '%s'.\n\r", rch->pcdata->alias[pos],
-                        rch->pcdata->alias_sub[pos]);
+                sprintf(buf, "%s aliases to '%s'.\n\r", rch->pcdata->alias[pos], rch->pcdata->alias_sub[pos]);
                 send_to_char(buf, ch);
                 return;
             }
