@@ -37,6 +37,14 @@ spec:
           env:
             - name: MHS_HANDOFF_DIR
               value: /mud/moosehead/data/handoff
+            - name: MHS_RESEND_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: moosehead-resend
+                  key: RESEND_API_KEY
+                  optional: true
+            - name: MHS_EMAIL_FROM
+              value: "Moosehead Accounts <accounts@ruinsofmidgaard.com>"
             - name: BUILD_VERSION
               value: "510ff78a8acba6249e04ffa35ff410dc9002711b"
           args: ["$(BUILD_VERSION)", "4000", "4080"]

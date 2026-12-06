@@ -16,6 +16,94 @@
 void nanny(DESCRIPTOR_DATA *d, char *argument);
 void read_from_buffer(DESCRIPTOR_DATA *d);
 
+static char registration_test_code[33];
+static unsigned registration_test_mail_count;
+
+bool __wrap_account_mail_available(void) { return true; }
+
+uint64_t __wrap_account_mail_submit(const char *recipient, const char *code) {
+    if (!recipient || !code) {
+        return 0;
+    }
+    snprintf(registration_test_code, sizeof(registration_test_code), "%s", code);
+    return ++registration_test_mail_count;
+}
+
+static int account_registration_case(int mode) {
+    char directory[] = "/tmp/mhs-registration-XXXXXX";
+    if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
+        return 2;
+    }
+    accounts_ready = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.81");
+    d->connected = CON_GET_NAME;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    descriptor_list = d;
+    char command[] = "@signup", email[] = "new@example.com", password[] = "long enough password";
+    nanny(d, command);
+    nanny(d, email);
+    nanny(d, password);
+    for (int i = 0; i < 500 && d->connected == CON_REGISTER_HASHING; i++) {
+        struct timespec delay = {.tv_nsec = 10000000};
+        nanosleep(&delay, NULL);
+        process_account_auth();
+    }
+    bool prepared = d->connected == CON_REGISTER_CODE && registration_test_code[0] && password[0] == '\0';
+    if (mode == 1) {
+        char wrong[] = "wrong-code";
+        nanny(d, wrong);
+    } else if (mode == 3) {
+        for (int i = 0; i < 5; i++) {
+            char wrong[] = "wrong-code";
+            nanny(d, wrong);
+        }
+    } else if (mode == 4) {
+        char resend[] = "resend";
+        nanny(d, resend);
+    } else if (mode == 2) {
+        d->connected = CON_GET_NAME;
+        char retry[] = "@signup", same_email[] = "NEW@example.com";
+        nanny(d, retry);
+        nanny(d, same_email);
+    } else {
+        nanny(d, registration_test_code);
+    }
+    const ACCOUNT *account = account_find_email(&accounts, "new@example.com");
+    bool success = prepared &&
+                   (mode == 1   ? !account && d->connected == CON_REGISTER_CODE
+                    : mode == 2 ? !account && d->connected == CON_REGISTER_CODE
+                    : mode == 3 ? !account && d->connected == CON_GET_NAME
+                    : mode == 4 ? !account && d->connected == CON_REGISTER_CODE && registration_test_mail_count == 1
+                                : account && account->verified && d->connected == CON_ACCOUNT_MENU &&
+                                      argon2id_verify(account->password_hash, "long enough password", 20) == ARGON2_OK);
+    char path[512];
+    if (account) {
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s.acct",
+                 directory,
+                 account->id);
+        unlink(path);
+    }
+    descriptor_list = NULL;
+    free_descriptor(d);
+    account_store_clear(&accounts);
+    rmdir(directory);
+    return success ? 0 : 1;
+}
+
+static int run_account_registration_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_registration_case(mode));
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
 static int account_login_case(int mode) {
     char directory[] = "/tmp/mhs-login-XXXXXX", path[512], hash[256];
     const char *id = "0123456789abcdef0123456789abcdef";
@@ -135,9 +223,8 @@ static int account_login_case(int mode) {
             char other_name[] = "Another";
             d->connected = CON_GET_NAME;
             nanny(d, other_name);
-            success =
-                signed_in && saved && d->connected == CON_GET_NAME && !d->character &&
-                strstr(d->outbuf, "owning account") != NULL;
+            success = signed_in && saved && d->connected == CON_GET_NAME && !d->character &&
+                      strstr(d->outbuf, "owning account") != NULL;
         }
     }
     descriptor_list = NULL;
@@ -184,7 +271,31 @@ static void test_account_login_rate_limit(void) {
        "account login attempts are rate-limited per host");
 }
 
+static void test_account_password_hash(void) {
+    const char *id = "1234567890abcdef1234567890abcdef";
+    const char *password = "a signup password";
+    uint64_t submitted = account_auth_hash_submit(id, password), request = 0;
+    char result_id[33], hash[256];
+    bool valid = false, received = false;
+    for (int i = 0; submitted && i < 500 && !received; i++) {
+        received = account_auth_poll(&request, result_id, hash, &valid);
+        if (!received) {
+            struct timespec delay = {.tv_nsec = 10000000};
+            nanosleep(&delay, NULL);
+        }
+    }
+    ok(received && request == submitted && valid && strcmp(result_id, id) == 0 &&
+           argon2id_verify(hash, password, strlen(password)) == ARGON2_OK,
+       "account signup hashes passwords asynchronously with Argon2id");
+}
+
 static void run_account_login_tests(void) {
+    test_account_password_hash();
+    ok(run_account_registration_case(0) == 0, "a valid email code creates a verified account");
+    ok(run_account_registration_case(1) == 0, "an incorrect email code does not create an account");
+    ok(run_account_registration_case(2) == 0, "a pending registration can be resumed by email");
+    ok(run_account_registration_case(3) == 0, "verification attempts are bounded");
+    ok(run_account_registration_case(4) == 0, "verification resends are rate-limited");
     test_account_login_rate_limit();
     ok(run_account_login_case(0) == 0, "verified account login displays its characters");
     ok(run_account_login_case(1) == 0, "wrong account password is rejected");

@@ -30,6 +30,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/random.h>
 #include <sys/time.h>
 #include <sys/ipc.h>
 #include <gc.h>
@@ -52,6 +53,7 @@
 
 #include "account.h"
 #include "account_auth.h"
+#include "account_mail.h"
 #include "paths.h"
 #include "types.h"
 #include "color.h"
@@ -183,6 +185,7 @@ int run(const int mud_port, const int http_port) {
     /*
      * Run the game.
      */
+    account_mail_init();
     accounts_ready = account_store_load(&accounts, ACCOUNT_DIR);
     if (!accounts_ready) {
         log_error("Could not load account files; account functionality is unavailable.");
@@ -636,7 +639,7 @@ void init_descriptor(int control) {
      * Send the greeting.
      */
     write_to_buffer(dnew, greeting_message, 0);
-    write_to_buffer(dnew, "\n\rFor account login, enter @account.\n\rName: ", 0);
+    write_to_buffer(dnew, "\n\rFor account login, enter @account; to register, enter @signup.\n\rName: ", 0);
 
     return;
 }
@@ -998,10 +1001,12 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
     while (*first == ' ') {
         first++;
     }
-    bool account_input = d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
+    bool account_input = (d->connected >= CON_REGISTER_EMAIL && d->connected <= CON_REGISTER_CODE) ||
+                         d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
                          d->connected == CON_ACCOUNT_AUTH_PENDING || d->connected == CON_ACCOUNT_MENU ||
-                         (d->connected == CON_GET_NAME && strncasecmp(first, "@account", 8) == 0 &&
-                          (first[8] == '\n' || first[8] == '\r'));
+                         (d->connected == CON_GET_NAME &&
+                          ((strncasecmp(first, "@account", 8) == 0 && (first[8] == '\n' || first[8] == '\r')) ||
+                           (strncasecmp(first, "@signup", 7) == 0 && (first[7] == '\n' || first[7] == '\r'))));
     if (!account_input && (d->input_received = read_ooc_from_buffer(d)) == true) {
         return;
     }
@@ -1070,7 +1075,9 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
      * Deal with bozos with #repeat 1000 ...
      */
 
-    if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING) {
+    if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING ||
+        d->connected == CON_REGISTER_PASSWORD || d->connected == CON_REGISTER_HASHING ||
+        d->connected == CON_REGISTER_CODE) {
         d->inlast[0] = '\0';
         d->repeat = 0;
     } else {
@@ -2817,11 +2824,144 @@ static void show_account_menu(DESCRIPTOR_DATA *d) {
     d->connected = CON_ACCOUNT_MENU;
 }
 
+#define REGISTRATION_LIMIT 128
+#define REGISTRATION_LIFETIME 900
+
+typedef struct pending_registration {
+    char id[33];
+    char email[255];
+    char hash[256];
+    char code[9];
+    time_t expires;
+    time_t last_send;
+    unsigned attempts;
+    uint64_t hash_request;
+    uint64_t mail_request;
+} PENDING_REGISTRATION;
+
+static PENDING_REGISTRATION registrations[REGISTRATION_LIMIT];
+
+static PENDING_REGISTRATION *registration_by_id(const char *id) {
+    for (size_t i = 0; i < REGISTRATION_LIMIT; i++) {
+        if (registrations[i].id[0] && strcmp(registrations[i].id, id) == 0) {
+            return &registrations[i];
+        }
+    }
+    return NULL;
+}
+
+static PENDING_REGISTRATION *registration_by_email(const char *email) {
+    time_t now = time(NULL);
+    for (size_t i = 0; i < REGISTRATION_LIMIT; i++) {
+        PENDING_REGISTRATION *r = &registrations[i];
+        if (r->id[0] && now >= r->expires) {
+            memset(r, 0, sizeof(*r));
+        }
+        if (r->id[0] && strcasecmp(r->email, email) == 0) {
+            return r;
+        }
+    }
+    return NULL;
+}
+
+static bool registration_email_valid(const char *email) {
+    size_t n = strlen(email);
+    const char *at = strchr(email, '@');
+    if (!at || at == email || !at[1] || strchr(at + 1, '@') || n > 254 || !strchr(at + 1, '.')) {
+        return false;
+    }
+    for (const unsigned char *c = (const unsigned char *)email; *c; c++) {
+        if (*c <= 32 || *c >= 127 || *c == '~') {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool registration_random(PENDING_REGISTRATION *r) {
+    unsigned char bytes[24];
+    static const char hex[] = "0123456789abcdef";
+    if (getrandom(bytes, sizeof(bytes), 0) != sizeof(bytes)) {
+        return false;
+    }
+    for (int i = 0; i < 16; i++) {
+        r->id[i * 2] = hex[bytes[i] >> 4];
+        r->id[i * 2 + 1] = hex[bytes[i] & 15];
+    }
+    r->id[32] = '\0';
+    for (int i = 0; i < 8; i++) {
+        r->code[i] = hex[bytes[16 + i] & 15];
+    }
+    r->code[8] = '\0';
+    memset(bytes, 0, sizeof(bytes));
+    return true;
+}
+
+static void registration_send(PENDING_REGISTRATION *r) {
+    time_t now = time(NULL);
+    if (r->mail_request || (r->last_send && now - r->last_send < 60)) {
+        return;
+    }
+    r->mail_request = account_mail_submit(r->email, r->code);
+    if (r->mail_request) {
+        r->last_send = now;
+    }
+}
+
+static void process_registration_mail(void) {
+    uint64_t request;
+    bool sent;
+    while (account_mail_poll(&request, &sent)) {
+        for (size_t i = 0; i < REGISTRATION_LIMIT; i++) {
+            PENDING_REGISTRATION *r = &registrations[i];
+            if (r->mail_request != request || !r->id[0]) {
+                continue;
+            }
+            r->mail_request = 0;
+            for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+                if (d->connected == CON_REGISTER_CODE && strcmp(d->account_candidate, r->id) == 0) {
+                    write_to_buffer(d,
+                                    sent ? "Verification email sent. Code: "
+                                         : "Could not send email. Type resend to try again later. Code: ",
+                                    0);
+                }
+            }
+            break;
+        }
+    }
+}
+
 void process_account_auth(void) {
     uint64_t request;
     char id[33], hash[256];
     bool valid;
+    process_registration_mail();
     while (account_auth_poll(&request, id, hash, &valid)) {
+        PENDING_REGISTRATION *registration = registration_by_id(id);
+        if (registration && registration->hash_request == request) {
+            registration->hash_request = 0;
+            if (valid && time(NULL) < registration->expires) {
+                memcpy(registration->hash, hash, sizeof(registration->hash));
+                registration_send(registration);
+                for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+                    if (d->connected == CON_REGISTER_HASHING && d->account_request == request) {
+                        d->account_request = 0;
+                        d->connected = CON_REGISTER_CODE;
+                        write_to_buffer(d, "Enter the verification code sent to your email, or type resend: ", 0);
+                    }
+                }
+            } else {
+                memset(registration, 0, sizeof(*registration));
+                for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+                    if (d->connected == CON_REGISTER_HASHING && d->account_request == request) {
+                        d->account_request = 0;
+                        d->connected = CON_GET_NAME;
+                        write_to_buffer(d, "Registration failed. Name: ", 0);
+                    }
+                }
+            }
+            continue;
+        }
         for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
             if (d->connected != CON_ACCOUNT_AUTH_PENDING || d->account_request != request) {
                 continue;
@@ -2856,7 +2996,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     OBJ_DATA *obj_next;
     OBJ_DATA *obj_next2;
 
-    if (d->connected != CON_ACCOUNT_PASSWORD) {
+    if (d->connected != CON_ACCOUNT_PASSWORD && d->connected != CON_REGISTER_PASSWORD) {
         while (isspace((unsigned char)*argument)) {
             argument++;
         }
@@ -2876,6 +3016,115 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         bug("Nanny: bad d->connected %d.", d->connected);
         close_socket(d);
         return;
+    case CON_REGISTER_EMAIL: {
+        if (!registration_email_valid(argument)) {
+            write_to_buffer(d, "Please enter a valid email address: ", 0);
+            return;
+        }
+        if (account_find_email(&accounts, argument)) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "That email already has an account. Use @account to log in. Name: ", 0);
+            return;
+        }
+        PENDING_REGISTRATION *r = registration_by_email(argument);
+        if (r) {
+            memcpy(d->account_candidate, r->id, sizeof(d->account_candidate));
+            if (r->hash_request) {
+                d->account_request = r->hash_request;
+                d->connected = CON_REGISTER_HASHING;
+                write_to_buffer(d, "Preparing registration; please wait.\n\r", 0);
+            } else {
+                d->connected = CON_REGISTER_CODE;
+                write_to_buffer(d, "Enter your verification code, or type resend: ", 0);
+            }
+            return;
+        }
+        for (size_t i = 0; i < REGISTRATION_LIMIT; i++) {
+            if (!registrations[i].id[0]) {
+                r = &registrations[i];
+                break;
+            }
+        }
+        if (!r || !account_auth_allow_attempt(d->host, time(NULL)) || !registration_random(r)) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Registration is unavailable. Please try again later. Name: ", 0);
+            return;
+        }
+        snprintf(r->email, sizeof(r->email), "%s", argument);
+        r->expires = time(NULL) + REGISTRATION_LIFETIME;
+        memcpy(d->account_candidate, r->id, sizeof(d->account_candidate));
+        d->connected = CON_REGISTER_PASSWORD;
+        write_to_buffer(d, "Choose an account password (at least 12 characters): ", 0);
+        write_to_buffer(d, echo_off_str, 0);
+        return;
+    }
+    case CON_REGISTER_PASSWORD: {
+        PENDING_REGISTRATION *r = registration_by_id(d->account_candidate);
+        size_t length = strlen(argument);
+        if (!r || time(NULL) >= r->expires || length < 12 || length > 128) {
+            memset(argument, 0, length);
+            write_to_buffer(d, echo_on_str, 0);
+            if (r) {
+                memset(r, 0, sizeof(*r));
+            }
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d,
+                            "Registration expired or password length was invalid. Start again with @signup. Name: ", 0);
+            return;
+        }
+        r->hash_request = account_auth_hash_submit(r->id, argument);
+        memset(argument, 0, length);
+        write_to_buffer(d, echo_on_str, 0);
+        if (!r->hash_request) {
+            memset(r, 0, sizeof(*r));
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Registration is busy. Please try again later. Name: ", 0);
+        } else {
+            d->account_request = r->hash_request;
+            d->connected = CON_REGISTER_HASHING;
+            write_to_buffer(d, "Preparing registration...\n\r", 0);
+        }
+        return;
+    }
+    case CON_REGISTER_HASHING:
+        write_to_buffer(d, "Preparing registration; please wait.\n\r", 0);
+        return;
+    case CON_REGISTER_CODE: {
+        PENDING_REGISTRATION *r = registration_by_id(d->account_candidate);
+        if (!r || time(NULL) >= r->expires || !r->hash[0]) {
+            if (r) {
+                memset(r, 0, sizeof(*r));
+            }
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Registration expired. Start again with @signup. Name: ", 0);
+            return;
+        }
+        if (strcasecmp(argument, "resend") == 0) {
+            registration_send(r);
+            write_to_buffer(d, "If available, another email will be sent. Code: ", 0);
+            return;
+        }
+        if (++r->attempts > 5 || strcmp(argument, r->code) != 0) {
+            if (r->attempts >= 5) {
+                memset(r, 0, sizeof(*r));
+                d->connected = CON_GET_NAME;
+                write_to_buffer(d, "Too many attempts. Start again with @signup. Name: ", 0);
+            } else {
+                write_to_buffer(d, "Incorrect code. Try again: ", 0);
+            }
+            return;
+        }
+        ACCOUNT account = {.id = r->id, .email = r->email, .password_hash = r->hash, .verified = true};
+        if (!account_store_save(&accounts, &account)) {
+            write_to_buffer(d, "Could not save the account. Please try the code again. Code: ", 0);
+            return;
+        }
+        memcpy(d->account_id, r->id, sizeof(d->account_id));
+        memset(r, 0, sizeof(*r));
+        d->account_candidate[0] = '\0';
+        show_account_menu(d);
+        return;
+    }
     case CON_ACCOUNT_EMAIL: {
         const ACCOUNT *account = accounts_ready ? account_find_email(&accounts, argument) : NULL;
         d->account_candidate[0] = '\0';
@@ -2936,6 +3185,15 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (!accounts_ready) {
             write_to_buffer(d, "Account service is unavailable. Please try again later.\n\r", 0);
             close_socket(d);
+            return;
+        }
+        if (str_cmp(argument, "@signup")) {
+            if (!account_mail_available()) {
+                write_to_buffer(d, "Account registration is currently unavailable. Name: ", 0);
+                return;
+            }
+            d->connected = CON_REGISTER_EMAIL;
+            write_to_buffer(d, "Registration email: ", 0);
             return;
         }
         if (str_cmp(argument, "@account")) {

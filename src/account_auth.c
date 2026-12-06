@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/random.h>
 
 #include "account_auth.h"
 
@@ -15,6 +16,7 @@ typedef struct auth_job {
     char hash[256];
     char *password;
     bool valid;
+    bool create_hash;
     struct auth_job *next;
 } AUTH_JOB;
 
@@ -76,7 +78,21 @@ static void wipe(void *value, size_t length) {
 
 static void *verify_password(void *value) {
     AUTH_JOB *job = value;
-    if (job->id[0] && strncmp(job->hash, "$argon2id$", 10) == 0) {
+    if (job->create_hash) {
+        unsigned char salt[16];
+        job->valid =
+            getrandom(salt, sizeof(salt), 0) == sizeof(salt) && argon2id_hash_encoded(2,
+                                                                                      19456,
+                                                                                      1,
+                                                                                      job->password,
+                                                                                      strlen(job->password),
+                                                                                      salt,
+                                                                                      sizeof(salt),
+                                                                                      32,
+                                                                                      job->hash,
+                                                                                      sizeof(job->hash)) == ARGON2_OK;
+        wipe(salt, sizeof(salt));
+    } else if (job->id[0] && strncmp(job->hash, "$argon2id$", 10) == 0) {
         job->valid = argon2id_verify(job->hash, job->password, strlen(job->password)) == ARGON2_OK;
     } else {
         /* Perform comparable work for unknown or unsupported accounts. */
@@ -104,7 +120,7 @@ static void *verify_password(void *value) {
     return NULL;
 }
 
-uint64_t account_auth_submit(const char *id, const char *hash, const char *password) {
+static uint64_t submit(const char *id, const char *hash, const char *password, bool create_hash) {
     if (!id || !hash || !password || strlen(id) > 32 || strlen(hash) > 255) {
         return 0;
     }
@@ -117,6 +133,7 @@ uint64_t account_auth_submit(const char *id, const char *hash, const char *passw
         free(job);
         return 0;
     }
+    job->create_hash = create_hash;
     memcpy(job->id, id, strlen(id) + 1);
     memcpy(job->hash, hash, strlen(hash) + 1);
     pthread_mutex_lock(&auth_lock);
@@ -147,6 +164,12 @@ uint64_t account_auth_submit(const char *id, const char *hash, const char *passw
     pthread_detach(thread);
     return request;
 }
+
+uint64_t account_auth_submit(const char *id, const char *hash, const char *password) {
+    return submit(id, hash, password, false);
+}
+
+uint64_t account_auth_hash_submit(const char *id, const char *password) { return submit(id, "", password, true); }
 
 bool account_auth_poll(uint64_t *request, char id[33], char hash[256], bool *valid) {
     pthread_mutex_lock(&auth_lock);
