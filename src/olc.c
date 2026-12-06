@@ -89,7 +89,11 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             send_to_char("OLC ranges:\n\r-----------------------\n\r", ch);
             t = 0;
             while (range) {
-                sprintf(buf, " %2d:  %d-%d\n\r", ++t, range->min, range->max);
+                sprintf(buf,
+                        " %2d:  %d-%d\n\r",
+                        ++t,
+                        range->min,
+                        range->max);
                 send_to_char(buf, ch);
                 range = range->next;
             }
@@ -131,7 +135,11 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
             range->max = max_vnum;
             range->next = victim->pcdata->edit.range;
             victim->pcdata->edit.range = range;
-            sprintf(buf, "Range %d-%d added to '%s'.\n\r", min_vnum, max_vnum, victim->name);
+            sprintf(buf,
+                    "Range %d-%d added to '%s'.\n\r",
+                    min_vnum,
+                    max_vnum,
+                    victim->name);
             send_to_char(buf, ch);
             return;
         }
@@ -170,7 +178,11 @@ void do_bflag(CHAR_DATA *ch, char *argument) {
                     } else {
                         victim->pcdata->edit.range = range->next;
                     }
-                    sprintf(buf, "Range %d-%d removed from %s.\n\r", range->min, range->max, victim->name);
+                    sprintf(buf,
+                            "Range %d-%d removed from %s.\n\r",
+                            range->min,
+                            range->max,
+                            victim->name);
                     send_to_char(buf, ch);
                     free_range(range);
                     return;
@@ -793,29 +805,110 @@ struct val_type val_table[] = {
 };
 // clang-format on
 
-static char *sector_table[] = {"inside",       "city",         "field",       "forest",     "hills",   "mountain",
-                               "water_swim",   "water_noswim", "unused",      "air",        "desert",  "simple",
-                               "intermediate", "advanced",     "superior",    "basic",      "blessed", "annointed",
-                               "holy_ground",  "fire plane",   "water plane", "observation"};
+static char *sector_table[] = {"inside",
+                               "city",
+                               "field",
+                               "forest",
+                               "hills",
+                               "mountain",
+                               "water_swim",
+                               "water_noswim",
+                               "unused",
+                               "air",
+                               "desert",
+                               "simple",
+                               "intermediate",
+                               "advanced",
+                               "superior",
+                               "basic",
+                               "blessed",
+                               "annointed",
+                               "holy_ground",
+                               "fire plane",
+                               "water plane",
+                               "observation"};
 
-static char *dir_table[] = {"north", "east", "south", "west", "up", "down"};
+static char *dir_table[] = {"north",
+                            "east",
+                            "south",
+                            "west",
+                            "up",
+                            "down"};
 
-static char *room_exit_flags[] = {"door", "closed", "locked",      "NA",      "NA",     "pickproof", "nopass",
-                                  "easy", "hard",   "infuriating", "noclose", "nolock", "concealed", "secret"};
+static char *room_exit_flags[] = {"door",
+                                  "closed",
+                                  "locked",
+                                  "NA",
+                                  "NA",
+                                  "pickproof",
+                                  "nopass",
+                                  "easy",
+                                  "hard",
+                                  "infuriating",
+                                  "noclose",
+                                  "nolock",
+                                  "concealed",
+                                  "secret"};
 
-static char *mod_room_flags[] = {"dark",      "NA",          "no_mob",       "indoors",     "NA",
-                                 "NA",        "NA",          "NA",           "NA",          "private",
-                                 "safe",      "solitary",    "pet_shop",     "no_recall",   "IMP_only",
-                                 "gods_only", "heroes_only", "newbies_only", "lawful",      "no_where",
-                                 "no_die",    "no_clan",     "no_combat",    "holy_ground", "clan_only",
+static char *mod_room_flags[] = {"dark",
+                                 "NA",
+                                 "no_mob",
+                                 "indoors",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "NA",
+                                 "private",
+                                 "safe",
+                                 "solitary",
+                                 "pet_shop",
+                                 "no_recall",
+                                 "IMP_only",
+                                 "gods_only",
+                                 "heroes_only",
+                                 "newbies_only",
+                                 "lawful",
+                                 "no_where",
+                                 "no_die",
+                                 "no_clan",
+                                 "no_combat",
+                                 "holy_ground",
+                                 "clan_only",
                                  "isolated", // New isolated code
                                  "no_hall"};
 
-static char *act_table[] = {"npc",           "sentinel",    "scavenger", "NA",       "NA",    "aggressive", "stay_area",
-                            "wimpy",         "pet",         "train",     "practice", "NA",    "NA",         "NA",
-                            "undead",        "weaponsmith", "cleric",    "mage",     "thief", "warrior",    "no_align",
-                            "no_purge",      "NA",          "armourer",  "NA",       "mount", "healer",     "gain",
-                            "update_always", "changer",     "notrans"};
+static char *act_table[] = {"npc",
+                            "sentinel",
+                            "scavenger",
+                            "NA",
+                            "NA",
+                            "aggressive",
+                            "stay_area",
+                            "wimpy",
+                            "pet",
+                            "train",
+                            "practice",
+                            "NA",
+                            "NA",
+                            "NA",
+                            "undead",
+                            "weaponsmith",
+                            "cleric",
+                            "mage",
+                            "thief",
+                            "warrior",
+                            "no_align",
+                            "no_purge",
+                            "NA",
+                            "armourer",
+                            "NA",
+                            "mount",
+                            "healer",
+                            "gain",
+                            "update_always",
+                            "changer",
+                            "notrans"};
 
 /* static char *att_table[] = {
   "slice"
@@ -875,21 +968,80 @@ static char *act_table[] = {"npc",           "sentinel",    "scavenger", "NA",  
   NULL
 }; */
 
-static char *off_table[] = {"area_attack", "backstab",     "bash",           "berserk",        "disarm",
-                            "dodge",       "fade",         "fast",           "kick",           "kick_dirt",
-                            "parry",       "rescue",       "tail",           "trip",           "crush",
-                            "assist_all",  "assist_align", "assist_race",    "assist_players", "assist_guard",
-                            "assist_vnum", "off_charge",   "assist_element", "bane_touch"};
+static char *off_table[] = {"area_attack",
+                            "backstab",
+                            "bash",
+                            "berserk",
+                            "disarm",
+                            "dodge",
+                            "fade",
+                            "fast",
+                            "kick",
+                            "kick_dirt",
+                            "parry",
+                            "rescue",
+                            "tail",
+                            "trip",
+                            "crush",
+                            "assist_all",
+                            "assist_align",
+                            "assist_race",
+                            "assist_players",
+                            "assist_guard",
+                            "assist_vnum",
+                            "off_charge",
+                            "assist_element",
+                            "bane_touch"};
 
-static char *irv_table[] = {"summon", "charm",  "magic",     "weapon",   "bash",   "pierce",   "slash",
-                            "fire",   "cold",   "lightning", "acid",     "poison", "negative", "holy",
-                            "energy", "mental", "disease",   "drowning", "light"};
+static char *irv_table[] = {"summon",
+                            "charm",
+                            "magic",
+                            "weapon",
+                            "bash",
+                            "pierce",
+                            "slash",
+                            "fire",
+                            "cold",
+                            "lightning",
+                            "acid",
+                            "poison",
+                            "negative",
+                            "holy",
+                            "energy",
+                            "mental",
+                            "disease",
+                            "drowning",
+                            "light"};
 
-static char *form_table[] = {"edible", "poison",   "magical",   "instant decay", "other",      "NA",
-                             "animal", "sentient", "undead",    "construct",     "mist",       "intangible",
-                             "biped",  "centaur",  "insect",    "spider",        "crustacean", "worm",
-                             "blob",   "NA",       "NA",        "mammal",        "bird",       "reptile",
-                             "snake",  "dragon",   "amphibian", "fish",          "cold blood"};
+static char *form_table[] = {"edible",
+                             "poison",
+                             "magical",
+                             "instant decay",
+                             "other",
+                             "NA",
+                             "animal",
+                             "sentient",
+                             "undead",
+                             "construct",
+                             "mist",
+                             "intangible",
+                             "biped",
+                             "centaur",
+                             "insect",
+                             "spider",
+                             "crustacean",
+                             "worm",
+                             "blob",
+                             "NA",
+                             "NA",
+                             "mammal",
+                             "bird",
+                             "reptile",
+                             "snake",
+                             "dragon",
+                             "amphibian",
+                             "fish",
+                             "cold blood"};
 
 static char *part_table[] = {"head",
                              "arms",
@@ -917,25 +1069,98 @@ static char *part_table[] = {"head",
                              "scales",
                              "tusks"};
 
-static char *aff_table[] = {
-    "blind",        "invisible",   "detect_align",   "detect_invis", "detect_magic", "detect_hidden", "faerie_fog",
-    "sanctuary",    "faerie_fire", "infrared",       "curse",        "flaming",      "poison",        "protect",
-    "paralysis",    "sneak",       "hide",           "sleep",        "charm",        "flying",        "pass_door",
-    "haste",        "calm",        "plague",         "weaken",       "dark_vision",  "berserk",       "swim",
-    "regeneration", "NA",          "withstand_death"};
+static char *aff_table[] = {"blind",
+                            "invisible",
+                            "detect_align",
+                            "detect_invis",
+                            "detect_magic",
+                            "detect_hidden",
+                            "faerie_fog",
+                            "sanctuary",
+                            "faerie_fire",
+                            "infrared",
+                            "curse",
+                            "flaming",
+                            "poison",
+                            "protect",
+                            "paralysis",
+                            "sneak",
+                            "hide",
+                            "sleep",
+                            "charm",
+                            "flying",
+                            "pass_door",
+                            "haste",
+                            "calm",
+                            "plague",
+                            "weaken",
+                            "dark_vision",
+                            "berserk",
+                            "swim",
+                            "regeneration",
+                            "NA",
+                            "withstand_death"};
 
-static char *obj_extra_flags[] = {"glow",       "hum",       "immload",     "lock",      "evil",         "invis",
-                                  "magic",      "nodrop",    "bless",       "anti_good", "anti_evil",    "anti_neutral",
-                                  "noremove",   "inventory", "nopurge",     "rot_death", "vis_death",    "nosac",
-                                  "nonmetal",   "nolocate",  "melt_drop",   "had_timer", "sell_extract", "wear_timer",
-                                  "burn_proof", "nouncurse", "clan_corpse", "warped",    "teleport",     "noidentify"};
+static char *obj_extra_flags[] = {"glow",
+                                  "hum",
+                                  "immload",
+                                  "lock",
+                                  "evil",
+                                  "invis",
+                                  "magic",
+                                  "nodrop",
+                                  "bless",
+                                  "anti_good",
+                                  "anti_evil",
+                                  "anti_neutral",
+                                  "noremove",
+                                  "inventory",
+                                  "nopurge",
+                                  "rot_death",
+                                  "vis_death",
+                                  "nosac",
+                                  "nonmetal",
+                                  "nolocate",
+                                  "melt_drop",
+                                  "had_timer",
+                                  "sell_extract",
+                                  "wear_timer",
+                                  "burn_proof",
+                                  "nouncurse",
+                                  "clan_corpse",
+                                  "warped",
+                                  "teleport",
+                                  "noidentify"};
 
-static char *obj_wear_flags[] = {"take",   "finger", "neck",  "torso", "head",  "legs", "feet",   "hands", "arms",
-                                 "shield", "body",   "waist", "wrist", "wield", "hold", "no_sac", "float"};
+static char *obj_wear_flags[] = {"take",
+                                 "finger",
+                                 "neck",
+                                 "torso",
+                                 "head",
+                                 "legs",
+                                 "feet",
+                                 "hands",
+                                 "arms",
+                                 "shield",
+                                 "body",
+                                 "waist",
+                                 "wrist",
+                                 "wield",
+                                 "hold",
+                                 "no_sac",
+                                 "float"};
 
-char *avg_table[] = {
-    "hopelessly lost", "pathetic", "terrible", "poor", "less than average", "average", "better than average", "good",
-    "great",           "superb",   "awesome"};
+char *avg_table[] = {"hopelessly lost",
+                     "pathetic",
+                     "terrible",
+                     "poor",
+                     "less than average",
+                     "average",
+                     "better than average",
+                     "good",
+                     "great",
+                     "superb",
+                     "awesome"};
 
 extern sh_int rev_dir[];
 
@@ -954,7 +1179,12 @@ int count_array_pointer(char **array) {
 void olc_log_info(CHAR_DATA *ch, char *str) {
     sprintf(log_buf, "OLC %s - %s", ch->name, str);
     log_info(log_buf);
-    wiznet(log_buf, ch, NULL, WIZ_OLC, 0, get_trust(ch));
+    wiznet(log_buf,
+           ch,
+           NULL,
+           WIZ_OLC,
+           0,
+           get_trust(ch));
 
     return;
 }
@@ -1329,11 +1559,23 @@ void edit_area_info(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     sprintf(buf, "Under construction:  %s\n\r", area->under_develop ? "YES" : "NO");
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Rooms", area->min_vnum_room, area->max_vnum_room);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Rooms",
+            area->min_vnum_room,
+            area->max_vnum_room);
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Mobs", area->min_vnum_mob, area->max_vnum_mob);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Mobs",
+            area->min_vnum_mob,
+            area->max_vnum_mob);
     send_to_char(buf, ch);
-    sprintf(buf, "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r", "Objects", area->min_vnum_obj, area->max_vnum_obj);
+    sprintf(buf,
+            "%-10s - Min Vnum: %5d     Max Vnum: %5d\n\r",
+            "Objects",
+            area->min_vnum_obj,
+            area->max_vnum_obj);
     send_to_char(buf, ch);
     return;
 }
@@ -1666,8 +1908,11 @@ void edit_room_info(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     send_to_char("Description:\n\r", ch);
     send_to_char(room->description, ch);
-    sprintf(buf, "\n\rLight: %s  Sector: %s  Heal Rate: %d  Mana Rate: %d\n\r", room->light ? "Yes" : "No",
-            room->sector_type < SECT_MAX ? capitalize(sector_table[room->sector_type]) : "Unknown", room->heal_rate,
+    sprintf(buf,
+            "\n\rLight: %s  Sector: %s  Heal Rate: %d  Mana Rate: %d\n\r",
+            room->light ? "Yes" : "No",
+            room->sector_type < SECT_MAX ? capitalize(sector_table[room->sector_type]) : "Unknown",
+            room->heal_rate,
             room->mana_rate);
     send_to_char(buf, ch);
     send_to_char("Room flags:  ", ch);
@@ -1682,7 +1927,10 @@ void edit_room_info(CHAR_DATA *ch) {
         pexit = room->exit[t];
         if (pexit != NULL) {
             if (pexit->u1.to_room != NULL) {
-                sprintf(buf, "%-5s - %s [%d]\n\r", capitalize(dir_table[t]), pexit->u1.to_room->name,
+                sprintf(buf,
+                        "%-5s - %s [%d]\n\r",
+                        capitalize(dir_table[t]),
+                        pexit->u1.to_room->name,
                         pexit->u1.to_room->vnum);
                 send_to_char(buf, ch);
             }
@@ -1767,8 +2015,14 @@ bool create_room(CHAR_DATA *ch, ROOM_INDEX_DATA *room, int dir) {
         room->exit[dir]->u1.to_room = pRoomIndex;
         pRoomIndex->exit[rev_dir[dir]] = create_exit();
         pRoomIndex->exit[rev_dir[dir]]->u1.to_room = room;
-        sprintf(buf, "[%d] %s connected to [%d]\n\r[%d] %s connected to [%d]\n\r>  ", room->vnum, dir_table[dir],
-                pRoomIndex->vnum, pRoomIndex->vnum, dir_table[rev_dir[dir]], room->vnum);
+        sprintf(buf,
+                "[%d] %s connected to [%d]\n\r[%d] %s connected to [%d]\n\r>  ",
+                room->vnum,
+                dir_table[dir],
+                pRoomIndex->vnum,
+                pRoomIndex->vnum,
+                dir_table[rev_dir[dir]],
+                room->vnum);
         send_to_char(buf, ch);
     }
 
@@ -1982,7 +2236,11 @@ void edit_sector_init(CHAR_DATA *ch, int num) {
         return;
     }
 
-    sprintf(buf, "Room: %s [%d] - Sector: %s\n\r", room->name, room->vnum, sector_table[room->sector_type]);
+    sprintf(buf,
+            "Room: %s [%d] - Sector: %s\n\r",
+            room->name,
+            room->vnum,
+            sector_table[room->sector_type]);
     send_to_char(buf, ch);
 }
 
@@ -2099,7 +2357,10 @@ void edit_room_door_connect(CHAR_DATA *ch, char *arg) {
             room->exit[ch->pcdata->edit.exit] = create_exit();
             if (IS_SET(ch->pcdata->edit.per_flags, EDIT_DOUBLE_DOOR) && !check_range(ch, RANGE_ROOM, room2->vnum)) {
                 room->exit[ch->pcdata->edit.exit]->u1.to_room = room2;
-                sprintf(buf, "[%d] %s connected to [%d]\n\r", room->vnum, dir_table[ch->pcdata->edit.exit],
+                sprintf(buf,
+                        "[%d] %s connected to [%d]\n\r",
+                        room->vnum,
+                        dir_table[ch->pcdata->edit.exit],
                         room2->vnum);
                 strcat(buf, "Could not connect other side - permission denied.\n\r>  ");
             } else {
@@ -2112,12 +2373,19 @@ void edit_room_door_connect(CHAR_DATA *ch, char *arg) {
                     sprintf(buf,
                             "[%d] %s connected to [%d]\n\r[%d] %s connected to "
                             "[%d]\n\r>  ",
-                            room->vnum, dir_table[ch->pcdata->edit.exit], room2->vnum, room2->vnum,
-                            dir_table[rev_dir[ch->pcdata->edit.exit]], room->vnum);
+                            room->vnum,
+                            dir_table[ch->pcdata->edit.exit],
+                            room2->vnum,
+                            room2->vnum,
+                            dir_table[rev_dir[ch->pcdata->edit.exit]],
+                            room->vnum);
 
                 } else {
                     room->exit[ch->pcdata->edit.exit]->u1.to_room = room2;
-                    sprintf(buf, "[%d] %s connected to [%d]\n\r>  ", room->vnum, dir_table[ch->pcdata->edit.exit],
+                    sprintf(buf,
+                            "[%d] %s connected to [%d]\n\r>  ",
+                            room->vnum,
+                            dir_table[ch->pcdata->edit.exit],
                             room2->vnum);
                 }
             }
@@ -2848,7 +3116,11 @@ void edit_mob_hp(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -2856,7 +3128,11 @@ void edit_mob_hp(CHAR_DATA *ch, char *arg) {
     mob->hit[DICE_TYPE] = hit1;
     mob->hit[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Hit Dice set too %dd%d+%d.\n\r>  ", mob->hit[DICE_NUMBER], mob->hit[DICE_TYPE], mob->hit[DICE_BONUS]);
+    sprintf(buf,
+            "Hit Dice set too %dd%d+%d.\n\r>  ",
+            mob->hit[DICE_NUMBER],
+            mob->hit[DICE_TYPE],
+            mob->hit[DICE_BONUS]);
     send_to_char(buf, ch);
 }
 
@@ -2868,7 +3144,11 @@ void edit_mob_mana(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -2876,7 +3156,10 @@ void edit_mob_mana(CHAR_DATA *ch, char *arg) {
     mob->mana[DICE_TYPE] = hit1;
     mob->mana[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Mana Dice set too %dd%d+%d.\n\r>  ", mob->mana[DICE_NUMBER], mob->mana[DICE_TYPE],
+    sprintf(buf,
+            "Mana Dice set too %dd%d+%d.\n\r>  ",
+            mob->mana[DICE_NUMBER],
+            mob->mana[DICE_TYPE],
             mob->mana[DICE_BONUS]);
     send_to_char(buf, ch);
 }
@@ -2889,7 +3172,11 @@ void edit_mob_dam(CHAR_DATA *ch, char *arg) {
     ch->pcdata->interp_fun = do_menu;
 
     mob = ch->pcdata->edit.mob;
-    if (sscanf(arg, "%dd%d+%d", &hit0, &hit1, &hit2) != 3) {
+    if (sscanf(arg,
+               "%dd%d+%d",
+               &hit0,
+               &hit1,
+               &hit2) != 3) {
         send_to_char("Invalid format.  Format is 'ndn+n'.\n\r>  ", ch);
         return;
     }
@@ -2897,7 +3184,10 @@ void edit_mob_dam(CHAR_DATA *ch, char *arg) {
     mob->damage[DICE_TYPE] = hit1;
     mob->damage[DICE_BONUS] = hit2;
 
-    sprintf(buf, "Damage Dice set too %dd%d+%d.\n\r>  ", mob->damage[DICE_NUMBER], mob->damage[DICE_TYPE],
+    sprintf(buf,
+            "Damage Dice set too %dd%d+%d.\n\r>  ",
+            mob->damage[DICE_NUMBER],
+            mob->damage[DICE_TYPE],
             mob->damage[DICE_BONUS]);
     send_to_char(buf, ch);
 }
@@ -2939,7 +3229,10 @@ void edit_mob_attack(CHAR_DATA *ch, int num) {
 
     mob = ch->pcdata->edit.mob;
     if (num == 0) {
-        sprintf(buf, " - Selected: [%d] %s - Attack Type: %s\n\r", mob->vnum, mob->short_descr,
+        sprintf(buf,
+                " - Selected: [%d] %s - Attack Type: %s\n\r",
+                mob->vnum,
+                mob->short_descr,
                 attack_table[mob->dam_type].name);
         send_to_char(buf, ch);
         return;
@@ -2992,7 +3285,12 @@ void edit_mob_wealth(CHAR_DATA *ch, char *arg) {
 
 void edit_mob_size_init(CHAR_DATA *ch, int num) {
     sh_int size;
-    char *size_table[6] = {"Tiny", "Small", "Medium", "Large", "Huge", "Giant"};
+    char *size_table[6] = {"Tiny",
+                           "Small",
+                           "Medium",
+                           "Large",
+                           "Huge",
+                           "Giant"};
     char buf[MAX_STRING_LENGTH];
 
     size = ch->pcdata->edit.mob->size;
@@ -3301,7 +3599,11 @@ void edit_mob_copy(CHAR_DATA *ch, char *arg) {
     for (t = 0; t < 4; t++)
         mob->ac[t] = victim->ac[t];
 
-    sprintf(buf, "Copied Mob %s [%d] to [%d]\n\r>  ", victim->short_descr, victim->vnum, mob->vnum);
+    sprintf(buf,
+            "Copied Mob %s [%d] to [%d]\n\r>  ",
+            victim->short_descr,
+            victim->vnum,
+            mob->vnum);
     send_to_char(buf, ch);
 }
 
@@ -3318,7 +3620,10 @@ void edit_mob_info(CHAR_DATA *ch) {
     sprintf(buf, "Name: %s.\n\r", mob->player_name);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Vnum: %d  Race: %s  Sex: %s\n\r", mob->vnum, race_table[mob->race].name,
+    sprintf(buf,
+            "Vnum: %d  Race: %s  Sex: %s\n\r",
+            mob->vnum,
+            race_table[mob->race].name,
             mob->sex == SEX_MALE     ? "male"
             : mob->sex == SEX_FEMALE ? "female"
                                      : "neutral");
@@ -3327,15 +3632,33 @@ void edit_mob_info(CHAR_DATA *ch) {
     sprintf(buf, "Count: %d - Killed: %d\n\r", mob->count, mob->killed);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Lv: %d  Align: %d  Wealth: %ld  ", mob->level, mob->alignment, mob->wealth);
+    sprintf(buf,
+            "Lv: %d  Align: %d  Wealth: %ld  ",
+            mob->level,
+            mob->alignment,
+            mob->wealth);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Hp: %dd%d+%d  Mana: %dd%d+%d\n\r", mob->hit[0], mob->hit[1], mob->hit[2], mob->mana[0], mob->mana[1],
+    sprintf(buf,
+            "Hp: %dd%d+%d  Mana: %dd%d+%d\n\r",
+            mob->hit[0],
+            mob->hit[1],
+            mob->hit[2],
+            mob->mana[0],
+            mob->mana[1],
             mob->mana[2]);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Armor: %d %d %d %d   Damage:  %dd%d+%d   Dam_Message: %s\n\r", mob->ac[0], mob->ac[1], mob->ac[2],
-            mob->ac[3], mob->damage[0], mob->damage[1], mob->damage[2], attack_table[mob->dam_type].name);
+    sprintf(buf,
+            "Armor: %d %d %d %d   Damage:  %dd%d+%d   Dam_Message: %s\n\r",
+            mob->ac[0],
+            mob->ac[1],
+            mob->ac[2],
+            mob->ac[3],
+            mob->damage[0],
+            mob->damage[1],
+            mob->damage[2],
+            attack_table[mob->dam_type].name);
     send_to_char(buf, ch);
 
     send_to_char("Act:  ", ch);
@@ -3369,7 +3692,10 @@ void edit_mob_info(CHAR_DATA *ch) {
 
     if (mob->spec_fun != 0) {
         send_to_char("Mobile has special procedure.\n\r", ch);
-        sprintf(buf, "Words[0]: %s\n\rWords[1]: %s\n\rWords[2]: %s\n\r", mob->spec_words[0], mob->spec_words[1],
+        sprintf(buf,
+                "Words[0]: %s\n\rWords[1]: %s\n\rWords[2]: %s\n\r",
+                mob->spec_words[0],
+                mob->spec_words[1],
                 mob->spec_words[2]);
     }
 }
@@ -3697,8 +4023,12 @@ void edit_obj_info(CHAR_DATA *ch) {
     sprintf(buf, "Name: %s.\n\r", obj->name);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Vnum: %d  Format: %s  Type: %s  Resets: %d\n\r", obj->vnum, obj->new_format ? "new" : "old",
-            item_type_name_num(obj->item_type), obj->reset_num);
+    sprintf(buf,
+            "Vnum: %d  Format: %s  Type: %s  Resets: %d\n\r",
+            obj->vnum,
+            obj->new_format ? "new" : "old",
+            item_type_name_num(obj->item_type),
+            obj->reset_num);
     send_to_char(buf, ch);
 
     sprintf(buf, "Short descrip: %s\n\rLong descrip: %s\n\r", obj->short_descr, obj->description);
@@ -3715,11 +4045,20 @@ void edit_obj_info(CHAR_DATA *ch) {
   obj->weight, get_obj_weight( obj ),get_true_weight(obj) );
     send_to_char( buf, ch ); */
 
-    sprintf(buf, "Level: %d  Cost: %d  Condition: %d  Wear Timer: %d\n\r", obj->level, obj->cost, obj->condition,
+    sprintf(buf,
+            "Level: %d  Cost: %d  Condition: %d  Wear Timer: %d\n\r",
+            obj->level,
+            obj->cost,
+            obj->condition,
             obj->wear_timer);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Values: %d %d %d %d %d\n\r", obj->value[0], obj->value[1], obj->value[2], obj->value[3],
+    sprintf(buf,
+            "Values: %d %d %d %d %d\n\r",
+            obj->value[0],
+            obj->value[1],
+            obj->value[2],
+            obj->value[3],
             obj->value[4]);
     send_to_char(buf, ch);
 
@@ -3755,7 +4094,11 @@ void edit_obj_info(CHAR_DATA *ch) {
 
     case ITEM_WAND:
     case ITEM_STAFF:
-        sprintf(buf, "Has %d(%d) charges of level %d", obj->value[1], obj->value[2], obj->value[0]);
+        sprintf(buf,
+                "Has %d(%d) charges of level %d",
+                obj->value[1],
+                obj->value[2],
+                obj->value[0]);
         send_to_char(buf, ch);
 
         if (obj->value[3] >= 0 && obj->value[3] < MAX_SKILL) {
@@ -3811,11 +4154,15 @@ void edit_obj_info(CHAR_DATA *ch) {
             break;
         }
         if (obj->new_format)
-            sprintf(buf, "Damage is %dd%d (average %d)\n\r", obj->value[1], obj->value[2],
-                    (1 + obj->value[2]) * obj->value[1] / 2);
+            sprintf(buf,
+                    "Damage is %dd%d (average %d)\n\r",
+                    obj->value[1],
+                    obj->value[2], (1 + obj->value[2]) * obj->value[1] / 2);
         else
-            sprintf(buf, "Damage is %d to %d (average %d)\n\r", obj->value[1], obj->value[2],
-                    (obj->value[1] + obj->value[2]) / 2);
+            sprintf(buf,
+                    "Damage is %d to %d (average %d)\n\r",
+                    obj->value[1],
+                    obj->value[2], (obj->value[1] + obj->value[2]) / 2);
         send_to_char(buf, ch);
 
         sprintf(buf, "Damage noun is %s.\n\r", attack_table[obj->value[3]].noun);
@@ -3832,13 +4179,20 @@ void edit_obj_info(CHAR_DATA *ch) {
         sprintf(buf,
                 "Armor class is %d pierce, %d bash, %d slash, and %d vs. "
                 "magic\n\rSize is (%d) %s\n\r",
-                obj->value[0], obj->value[1], obj->value[2], obj->value[3], obj->value[4],
+                obj->value[0],
+                obj->value[1],
+                obj->value[2],
+                obj->value[3],
+                obj->value[4],
                 obj_size_table[obj->value[4]].name);
         send_to_char(buf, ch);
         break;
 
     case ITEM_CONTAINER:
-        sprintf(buf, "Capacity: %d#  Maximum weight: %d#  flags: %s\n\r", obj->value[0], obj->value[3],
+        sprintf(buf,
+                "Capacity: %d#  Maximum weight: %d#  flags: %s\n\r",
+                obj->value[0],
+                obj->value[3],
                 cont_bit_name(obj->value[1]));
         send_to_char(buf, ch);
         if (obj->value[4] != 100) {
@@ -3863,7 +4217,11 @@ void edit_obj_info(CHAR_DATA *ch) {
     }
 
     for (paf = obj->affected; paf != NULL; paf = paf->next) {
-        sprintf(buf, "Affects %s by %d, level %d", affect_loc_name(paf->location), paf->modifier, paf->level);
+        sprintf(buf,
+                "Affects %s by %d, level %d",
+                affect_loc_name(paf->location),
+                paf->modifier,
+                paf->level);
         send_to_char(buf, ch);
         if (paf->duration > -1)
             sprintf(buf, ", %d hours.\n\r", paf->duration);
@@ -4075,7 +4433,11 @@ void edit_obj_copy(CHAR_DATA *ch, char *arg) {
     for (t = 0; t < 5; t++)
         obj->value[t] = victim->value[t];
 
-    sprintf(buf, "Copied Object %s [%d] to [%d]\n\r>  ", victim->short_descr, victim->vnum, obj->vnum);
+    sprintf(buf,
+            "Copied Object %s [%d] to [%d]\n\r>  ",
+            victim->short_descr,
+            victim->vnum,
+            obj->vnum);
     send_to_char(buf, ch);
 }
 
@@ -4460,7 +4822,12 @@ bool edit_obj_disp_aff(CHAR_DATA *ch, OBJ_INDEX_DATA *obj) {
 
     for (paf = obj->affected; paf != NULL; paf = paf->next) {
         idx++;
-        sprintf(buf, "%d: Affects %s by %d, level %d", idx, affect_loc_name(paf->location), paf->modifier, paf->level);
+        sprintf(buf,
+                "%d: Affects %s by %d, level %d",
+                idx,
+                affect_loc_name(paf->location),
+                paf->modifier,
+                paf->level);
         send_to_char(buf, ch);
         if (paf->duration > -1)
             sprintf(buf, ", %d hours.\n\r", paf->duration);
@@ -4744,7 +5111,12 @@ void add_reset_obj_recurse(AREA_DATA *area, OBJ_DATA *rec_obj) {
     obj = rec_obj->contains;
     while (obj) {
         count = count_obj_list(obj->pIndexData, rec_obj->contains);
-        add_reset(area, 'P', obj->pIndexData->vnum, -1, rec_obj->pIndexData->vnum, count);
+        add_reset(area,
+                  'P',
+                  obj->pIndexData->vnum,
+                  -1,
+                  rec_obj->pIndexData->vnum,
+                  count);
         add_reset_obj_recurse(area, obj);
         obj = obj->next_content;
     }
@@ -4766,14 +5138,29 @@ int add_mob_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
                 mob = mob->next_in_room;
             }
             reset_count++;
-            add_reset(area, 'M', victim->pIndexData->vnum, victim->pIndexData->count, pRoom->vnum, count);
+            add_reset(area,
+                      'M',
+                      victim->pIndexData->vnum,
+                      victim->pIndexData->count,
+                      pRoom->vnum,
+                      count);
             obj = victim->carrying;
             while (obj) {
                 if (obj->wear_loc == -1) {
-                    add_reset(area, 'G', obj->pIndexData->vnum, -1, -1, -1);
+                    add_reset(area,
+                              'G',
+                              obj->pIndexData->vnum,
+                              -1,
+                              -1,
+                              -1);
                     add_reset_obj_recurse(area, obj);
                 } else {
-                    add_reset(area, 'E', obj->pIndexData->vnum, -1, obj->wear_loc, -1);
+                    add_reset(area,
+                              'E',
+                              obj->pIndexData->vnum,
+                              -1,
+                              obj->wear_loc,
+                              -1);
                     add_reset_obj_recurse(area, obj);
                 }
                 obj = obj->next_content;
@@ -4804,7 +5191,12 @@ int add_object_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
     obj = pRoom->contents;
     while (obj) {
         reset_count++;
-        add_reset(area, 'O', obj->pIndexData->vnum, 100, pRoom->vnum, 100);
+        add_reset(area,
+                  'O',
+                  obj->pIndexData->vnum,
+                  100,
+                  pRoom->vnum,
+                  100);
         add_reset_obj_recurse(area, obj);
         obj = obj->next_content;
     }
@@ -4834,8 +5226,17 @@ int add_door_resets_room(ROOM_INDEX_DATA *pRoom, AREA_DATA *area) {
         if (exit && exit->u1.to_room) {
             if (exit->exit_info != 0) {
                 ++reset_count;
-                add_reset(area, 'D', pRoom->vnum, dir, exit->exit_info, -1);
-                sprintf(log_buf, "door reset: %d %d %ld", pRoom->vnum, dir, exit->exit_info);
+                add_reset(area,
+                          'D',
+                          pRoom->vnum,
+                          dir,
+                          exit->exit_info,
+                          -1);
+                sprintf(log_buf,
+                        "door reset: %d %d %ld",
+                        pRoom->vnum,
+                        dir,
+                        exit->exit_info);
                 log_info(log_buf);
             }
         }

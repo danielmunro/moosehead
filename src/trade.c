@@ -252,12 +252,22 @@ void do_trade(CHAR_DATA *ch, char *argument) {
         }
 
         if (IS_SET(victim->act, PLR_NOTRADE)) {
-            act("$N doesn't wish to trade with anybody.", ch, NULL, victim, TO_CHAR, false);
+            act("$N doesn't wish to trade with anybody.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             return;
         }
 
         if (victim->trade != NULL) {
-            act("$N is already trading with somebody.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already trading with somebody.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             return;
         }
 
@@ -267,12 +277,27 @@ void do_trade(CHAR_DATA *ch, char *argument) {
         }
 
         if (ch->pcdata->req_trade != NULL) {
-            act("You haven't answered $N yet.", ch, NULL, ch->pcdata->req_trade, TO_CHAR, false);
+            act("You haven't answered $N yet.",
+                ch,
+                NULL,
+                ch->pcdata->req_trade,
+                TO_CHAR,
+                false);
             return;
         }
 
-        act("You request a trade with $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n requests a trade with you.", ch, NULL, victim, TO_VICT, false);
+        act("You request a trade with $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n requests a trade with you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
 
         victim->pcdata->req_trade = ch;
         break;
@@ -283,8 +308,18 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        act("You accept the invitation to trade with $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n accepts your invitation to trade.", ch, NULL, victim, TO_VICT, false);
+        act("You accept the invitation to trade with $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n accepts your invitation to trade.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
 
         ch->pcdata->req_trade = NULL;
 
@@ -302,8 +337,18 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        act("You decline the offer from $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n declines your offer.", ch, NULL, victim, TO_VICT, false);
+        act("You decline the offer from $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n declines your offer.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         ch->pcdata->req_trade = NULL;
         break;
 
@@ -317,8 +362,18 @@ void do_trade(CHAR_DATA *ch, char *argument) {
 
         destruct_trade(trade, true);
 
-        act("You cancel the trade.", ch, NULL, victim, TO_CHAR, false);
-        act("$n has cancelled the trade.", ch, NULL, victim, TO_VICT, false);
+        act("You cancel the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n has cancelled the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         break;
 
     case TRADE_CLEAR:
@@ -330,8 +385,18 @@ void do_trade(CHAR_DATA *ch, char *argument) {
         victim = (trade->trader[0] == ch ? trade->trader[1] : trade->trader[0]);
 
         destruct_trade(trade, false);
-        act("You clear the trade.", ch, NULL, victim, TO_CHAR, false);
-        act("$n has cleared the trade.", ch, NULL, victim, TO_VICT, false);
+        act("You clear the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n has cleared the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         break;
 
     case TRADE_SHOW:
@@ -349,14 +414,24 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             send_to_char(buf, ch);
         }
         for (obj = trade->items[trader]; obj != NULL; obj = obj->next_in_trade)
-            act("   * $p", ch, obj, NULL, TO_CHAR, false);
+            act("   * $p",
+                ch,
+                obj,
+                NULL,
+                TO_CHAR,
+                false);
         send_to_char("\n\rin exchange for:\n\r", ch);
         if (trade->gold[!trader] || trade->silver[!trader]) {
             sprintf(buf, "   * %d gold and %d silver\n\r", trade->gold[!trader], trade->silver[!trader]);
             send_to_char(buf, ch);
         }
         for (obj = trade->items[!trader]; obj != NULL; obj = obj->next_in_trade)
-            act("   * $p", ch, obj, NULL, TO_CHAR, false);
+            act("   * $p",
+                ch,
+                obj,
+                NULL,
+                TO_CHAR,
+                false);
 
         break;
 
@@ -372,12 +447,32 @@ void do_trade(CHAR_DATA *ch, char *argument) {
 
         trade->approved[trader] = true;
 
-        act("You approve the trade.", ch, NULL, victim, TO_CHAR, false);
-        act("$n approves the trade.", ch, NULL, victim, TO_VICT, false);
+        act("You approve the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n approves the trade.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
 
         if (trade->approved[!trader]) {
-            act("The trade is final.", ch, NULL, victim, TO_CHAR, false);
-            act("The trade is final.", ch, NULL, victim, TO_VICT, false);
+            act("The trade is final.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("The trade is final.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
 
             /* Both people approve */
             ch->gold += trade->gold[!trader];
@@ -435,9 +530,19 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             trade->gold[trader] += amount;
             ch->gold -= amount;
             sprintf(buf, "You add %d gold to the trade.", amount);
-            act(buf, ch, NULL, victim, TO_CHAR, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             sprintf(buf, "$n adds %d gold to the trade.", amount);
-            act(buf, ch, NULL, victim, TO_VICT, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             return;
         } else if (str_cmp(arg, "silver")) {
             if (amount < 0) {
@@ -453,9 +558,19 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             trade->silver[trader] += amount;
             ch->silver -= amount;
             sprintf(buf, "You add %d silver to the trade.", amount);
-            act(buf, ch, NULL, victim, TO_CHAR, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             sprintf(buf, "$n adds %d silver to the trade.", amount);
-            act(buf, ch, NULL, victim, TO_VICT, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             return;
         } else if ((obj = get_obj_carry(ch, arg)) == NULL) {
             send_to_char("You're not carrying that.\n\r", ch);
@@ -471,11 +586,26 @@ void do_trade(CHAR_DATA *ch, char *argument) {
  */
 
         if (!obj_to_trade(obj, trade, trader))
-            act("You can't trade $p.", ch, obj, victim, TO_CHAR, false);
+            act("You can't trade $p.",
+                ch,
+                obj,
+                victim,
+                TO_CHAR,
+                false);
         else {
             obj_from_char(obj);
-            act("You add $p to the trade.", ch, obj, victim, TO_CHAR, false);
-            act("$n adds $p to the trade.", ch, obj, victim, TO_VICT, false);
+            act("You add $p to the trade.",
+                ch,
+                obj,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n adds $p to the trade.",
+                ch,
+                obj,
+                victim,
+                TO_VICT,
+                false);
         }
         return;
 
@@ -506,9 +636,19 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             trade->gold[trader] -= amount;
             ch->gold += amount;
             sprintf(buf, "You remove %d gold from the trade.", amount);
-            act(buf, ch, NULL, victim, TO_CHAR, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             sprintf(buf, "$n removes %d gold from the trade.", amount);
-            act(buf, ch, NULL, victim, TO_VICT, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             return;
         } else if (str_cmp(arg, "silver")) {
             if (amount < 0) {
@@ -524,9 +664,19 @@ void do_trade(CHAR_DATA *ch, char *argument) {
             trade->silver[trader] -= amount;
             ch->silver += amount;
             sprintf(buf, "You remove %d silver from the trade.", amount);
-            act(buf, ch, NULL, victim, TO_CHAR, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             sprintf(buf, "$n removes %d silver from the trade.", amount);
-            act(buf, ch, NULL, victim, TO_VICT, false);
+            act(buf,
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             return;
         } else if ((obj = get_obj_trade(trade, trader, arg)) == NULL) {
             send_to_char("You aren't offering that.\n\r", ch);
@@ -537,8 +687,18 @@ void do_trade(CHAR_DATA *ch, char *argument) {
         obj_from_trade(obj, trade, trader);
         obj_to_char(obj, ch);
 
-        act("You remove $p from the trade.", ch, obj, victim, TO_CHAR, false);
-        act("$n removes $p from the trade.", ch, obj, victim, TO_VICT, false);
+        act("You remove $p from the trade.",
+            ch,
+            obj,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n removes $p from the trade.",
+            ch,
+            obj,
+            victim,
+            TO_VICT,
+            false);
         break;
     case TRADE_IDENTIFY:
         if ((trade = ch->trade) == NULL) {
@@ -561,7 +721,11 @@ void do_trade(CHAR_DATA *ch, char *argument) {
         send_to_char("You offer 10 gold to the gods to provide you insight on "
                      "your trade.\n\r",
                      ch);
-        spell_identify(gsn_lore, ch->level, ch, obj, TARGET_OBJ);
+        spell_identify(gsn_lore,
+                       ch->level,
+                       ch,
+                       obj,
+                       TARGET_OBJ);
         break;
     };
 

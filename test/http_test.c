@@ -27,7 +27,9 @@ static void http_test_request(const char *request, char *response, size_t size) 
     shutdown(pair[0], SHUT_WR);
     size_t used = 0;
     ssize_t n;
-    while (used < size - 1 && (n = read(pair[0], response + used, size - 1 - used)) > 0)
+    while (used < size - 1 && (n = read(pair[0],
+                                        response + used,
+                                        size - 1 - used)) > 0)
         used += (size_t)n;
     response[used] = '\0';
     close(pair[0]);

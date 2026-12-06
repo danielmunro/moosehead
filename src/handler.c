@@ -115,7 +115,12 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
             if (ch->pcdata->clan_info && ch->pcdata->clan_info->clan->hall) {
                 for (i = 0; i < 6; i++) {
                     if (ch->pcdata->clan_info->clan->hall->exits[i].outside) {
-                        act("$n disappears.", ch, NULL, NULL, TO_ROOM, false);
+                        act("$n disappears.",
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         send_to_char("You return to your hall!  You take a "
                                      "moment to orient yourself.\n\r",
                                      ch);
@@ -124,7 +129,11 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
                         char_to_room(ch, ch->pcdata->clan_info->clan->hall->exits[i].outside);
                         act("$n appears in the room, $e looks briefly "
                             "disoriented.",
-                            ch, NULL, NULL, TO_ROOM, false);
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         do_look(ch, "auto");
                         WAIT_STATE(ch, PULSE_VIOLENCE); /* Slight delay on arrival */
                         return;
@@ -136,11 +145,21 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
                 send_to_char("You are completely lost.\n\r", ch);
                 return;
             }
-            act("$n disappears.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n disappears.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             char_from_room(ch);
             clear_mount(ch);
             char_to_room(ch, loc);
-            act("$n appears in the room.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n appears in the room.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             do_look(ch, "auto");
             WAIT_STATE(ch, PULSE_VIOLENCE); /* Slight delay on arrival */
             return;
@@ -148,11 +167,31 @@ void end_pulse_command(CHAR_DATA *ch, bool success, bool violent) {
             ch->pcdata->pulse_timer = 0;
             if (violent) {
                 DAZE_STATE(ch, PULSE_VIOLENCE);
-                act("You feel dazed as your focus is suddenly interrupted!", ch, NULL, NULL, TO_CHAR, false);
-                act("$n has been interrupted, $s eyes briefly lose focus.", ch, NULL, NULL, TO_ROOM, false);
+                act("You feel dazed as your focus is suddenly interrupted!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n has been interrupted, $s eyes briefly lose focus.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             } else {
-                act("You stop focusing on recalling.", ch, NULL, NULL, TO_CHAR, false);
-                act("$n stops focusing so intently.", ch, NULL, NULL, TO_ROOM, false);
+                act("You stop focusing on recalling.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n stops focusing so intently.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
         }
         break;
@@ -1716,7 +1755,12 @@ void affect_modify(CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd, int AppType) {
                 ch->in_room->vnum != ROOM_VNUM_LIMBO) {
                 depth++;
                 ch->pcdata->weapon_too_heavy = true;
-                act("$p is too heavy for you to wield effectively.", ch, wield, NULL, TO_CHAR, false);
+                act("$p is too heavy for you to wield effectively.",
+                    ch,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 /*act( "You drop $p.", ch, wield, NULL, TO_CHAR ,false);
             act( "$n drops $p.", ch, wield, NULL, TO_ROOM ,false);
             obj_from_char( wield );
@@ -1725,7 +1769,12 @@ void affect_modify(CHAR_DATA *ch, AFFECT_DATA *paf, bool fAdd, int AppType) {
             }
         } else if (ch->pcdata->weapon_too_heavy) {
             ch->pcdata->weapon_too_heavy = false;
-            act("You have the strength to wield $p again.", ch, wield, NULL, TO_CHAR, false);
+            act("You have the strength to wield $p again.",
+                ch,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
         }
     }
 
@@ -2179,7 +2228,13 @@ void char_from_room(CHAR_DATA *ch) {
     }
 
     if (is_room_affected(ch->in_room, gsn_wall_fire))
-        damage(ch, ch, dice(10, 10), gsn_wall_fire, DAM_FIRE, true, true);
+        damage(ch,
+               ch,
+               dice(10, 10),
+               gsn_wall_fire,
+               DAM_FIRE,
+               true,
+               true);
 
     if (!IS_NPC(ch))
         --ch->in_room->area->nplayer;
@@ -2560,8 +2615,18 @@ void equip_char(CHAR_DATA *ch, OBJ_DATA *obj, int iWear) {
         /*
    * Thanks to Morgenes for the bug fix here!
    */
-        act("You are zapped by $p and quickly remove it.", ch, obj, NULL, TO_CHAR, false);
-        act("$n is zapped by $p and quickly remove it.", ch, obj, NULL, TO_ROOM, false);
+        act("You are zapped by $p and quickly remove it.",
+            ch,
+            obj,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n is zapped by $p and quickly remove it.",
+            ch,
+            obj,
+            NULL,
+            TO_ROOM,
+            false);
         obj_from_char(obj);
         obj_to_char(obj, ch);
         //  obj_to_room( obj, ch->in_room );
@@ -2610,12 +2675,22 @@ void equip_char(CHAR_DATA *ch, OBJ_DATA *obj, int iWear) {
                     return;
                 }
             }
-            act("$n flickers and phases.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n flickers and phases.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             char_from_room(ch);
             clear_mount(ch);
             char_to_room(ch, pRoomIndex);
             send_to_char("You flicker and phase.\n\r", ch);
-            act("$n phases in.", ch, NULL, NULL, TO_ROOM, false);
+            act("$n phases in.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             do_look(ch, "auto");
             obj->value[0]--;
         }
@@ -2924,7 +2999,11 @@ void extract_char(CHAR_DATA *ch, bool fPull) {
         if (ch->pIndexData->vnum == MOB_VNUM_INSANE_MIME ||
             ch->pIndexData->vnum ==
                 MOB_VNUM_CLAN_GUARDIAN) { /* Consider adding a quest mob variable if we get a bunch of these */
-            quest_handler(ch, NULL, NULL, QUEST_UNKNOWN, QSTEP_NPC_DEAD);
+            quest_handler(ch,
+                          NULL,
+                          NULL,
+                          QUEST_UNKNOWN,
+                          QSTEP_NPC_DEAD);
         }
     }
 
@@ -2972,7 +3051,11 @@ void extract_char(CHAR_DATA *ch, bool fPull) {
     }
 
     if (ch->pcdata && ch->pcdata->quest_count) {
-        quest_handler(NULL, ch, NULL, QUEST_UNKNOWN, QSTEP_QUIT);
+        quest_handler(NULL,
+                      ch,
+                      NULL,
+                      QUEST_UNKNOWN,
+                      QSTEP_QUIT);
     }
     for (d = descriptor_list; d != NULL; d = d->next) {
         CHAR_DATA *victm;

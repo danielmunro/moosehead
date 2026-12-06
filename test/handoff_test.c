@@ -29,7 +29,11 @@ static int handoff_test_case(int mode) {
     char missing[160];
     snprintf(missing, sizeof(missing), "%s/missing", dir);
     bool frozen = handoff_poll(mode == 2 ? missing : dir);
-    snprintf(result, sizeof(result), "%s/%s", dir, fail_save ? "failed" : "sessions");
+    snprintf(result,
+             sizeof(result),
+             "%s/%s",
+             dir,
+             fail_save ? "failed" : "sessions");
     fp = fopen(result, "r");
     bool exists = fp != NULL;
     if (fp) {

@@ -400,8 +400,18 @@ void violence_update(void) {
                         af.location = APPLY_AC;
                         af.modifier = ch->pcdata->barbarian * 5;
                         affect_to_char(ch, &af);
-                        act("$n screams with primal fury!!", ch, NULL, NULL, TO_ROOM, false);
-                        act("You scream with primal fury!!", ch, NULL, NULL, TO_CHAR, false);
+                        act("$n screams with primal fury!!",
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
+                        act("You scream with primal fury!!",
+                            ch,
+                            NULL,
+                            NULL,
+                            TO_CHAR,
+                            false);
                     }
                 } else
                     check_improve(ch, gsn_barbarian_rage, false, 9);
@@ -602,7 +612,12 @@ void multi_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
 
             if (--paf->duration < 0) {
                 affect_remove(ch, paf, APPLY_BOTH);
-                act("The spirit of wolf leaves you.", ch, NULL, NULL, TO_CHAR, false);
+                act("The spirit of wolf leaves you.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
             }
         }
     } /* end local declaration for 'paf' */
@@ -1188,7 +1203,13 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
 
     if (diceroll == 0 || (diceroll != 19 && diceroll < thac0 - victim_ac)) {
         /* Miss. */
-        damage(ch, victim, 0, dt, dam_type, true, false);
+        damage(ch,
+               victim,
+               0,
+               dt,
+               dam_type,
+               true,
+               false);
         if (is_affected(ch, gsn_fumble) && wield != NULL) /*  &&
         !IS_OBJ_STAT(wield,ITEM_NOREMOVE) )*/
             if (number_percent() > (get_curr_stat(ch, STAT_DEX) * 5) &&
@@ -1203,8 +1224,18 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
                 flash_affect_to_char(ch, &af);
                 af.location = APPLY_DAMROLL;
                 flash_affect_to_char(ch, &af);
-                act("Your hand feels clumsy and weak!", ch, NULL, NULL, TO_CHAR, false);
-                act("$N suddenly looks uncertain of $s grip on $s weapon!", ch, NULL, ch, TO_ROOM, false);
+                act("Your hand feels clumsy and weak!",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$N suddenly looks uncertain of $s grip on $s weapon!",
+                    ch,
+                    NULL,
+                    ch,
+                    TO_ROOM,
+                    false);
 
                 //act("You fumble and drop your weapon!",ch,NULL,NULL,TO_CHAR,false);
                 //act("$N fumbles and drops $s weapon!",ch,NULL,ch,TO_ROOM,false);
@@ -1240,11 +1271,23 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
                 dam = dice(wield->value[1], wield->value[2]);
                 if (dam == (wield->value[1] * wield->value[2]) && IS_WEAPON_STAT(wield, WEAPON_VORPAL) && !IS_NPC(ch)) {
                     if (number_percent() < get_skill(ch, gsn_vorpal) - 4) {
-                        damage(ch, victim, victim->hit / 2, dt, dam_type, true, false);
+                        damage(ch,
+                               victim,
+                               victim->hit / 2,
+                               dt,
+                               dam_type,
+                               true,
+                               false);
                         check_improve(ch, gsn_vorpal, true, 1);
                     } else {
                         if (!IS_NPC(ch)) {
-                            damage(ch, ch, ch->hit / 2, dt, dam_type, true, false);
+                            damage(ch,
+                                   ch,
+                                   ch->hit / 2,
+                                   dt,
+                                   dam_type,
+                                   true,
+                                   false);
                         }
                         check_improve(ch, gsn_vorpal, false, 2);
                     }
@@ -1399,33 +1442,79 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
         dam += base_dam / 10;
 
     /* Handle critical strikes */
-    handle_critical(ch, &dam, dam_type, diceroll_save, base_dam);
+    handle_critical(ch,
+                    &dam,
+                    dam_type,
+                    diceroll_save,
+                    base_dam);
 
     if (is_shaded(ch)) { // Shades do a flat 70% damage while shadowed
         dam = dam * 7 / 10;
     }
 
-    result = damage(ch, victim, dam, dt, dam_type, true, false);
+    result = damage(ch,
+                    victim,
+                    dam,
+                    dt,
+                    dam_type,
+                    true,
+                    false);
     if (ch->fighting == victim && IS_NPC(victim) && result > 0 && IS_SET(ch->off_flags, OFF_BANE_TOUCH)) {
         int dam_cur = victim->hit / 5;      //20% current
         int dam_max = victim->max_hit / 20; //5% max
 
         if (dam_cur > dam_max) {
-            act("$n staggers as the strike {rrends{x $m!", victim, NULL, ch, TO_ROOM, false);
-            act("$n is staggered by your powerful strike!", victim, NULL, ch, TO_VICT, false);
-            act("You are staggered by $N's powerful strike!", victim, NULL, ch, TO_CHAR, false);
+            act("$n staggers as the strike {rrends{x $m!",
+                victim,
+                NULL,
+                ch,
+                TO_ROOM,
+                false);
+            act("$n is staggered by your powerful strike!",
+                victim,
+                NULL,
+                ch,
+                TO_VICT,
+                false);
+            act("You are staggered by $N's powerful strike!",
+                victim,
+                NULL,
+                ch,
+                TO_CHAR,
+                false);
             DAZE_STATE(victim, PULSE_VIOLENCE);
         } else {
             dam_cur = dam_max;
-            act("$n is knocked down as the strike {rrends{x $m!", victim, NULL, ch, TO_ROOM, false);
-            act("$n is knocked down by your powerful strike!", victim, NULL, ch, TO_VICT, false);
-            act("You are knocked down by $N's powerful strike!", victim, NULL, ch, TO_CHAR, false);
+            act("$n is knocked down as the strike {rrends{x $m!",
+                victim,
+                NULL,
+                ch,
+                TO_ROOM,
+                false);
+            act("$n is knocked down by your powerful strike!",
+                victim,
+                NULL,
+                ch,
+                TO_VICT,
+                false);
+            act("You are knocked down by $N's powerful strike!",
+                victim,
+                NULL,
+                ch,
+                TO_CHAR,
+                false);
             DAZE_STATE(victim, 2 * PULSE_VIOLENCE);
         }
 #ifndef ANDARONDEV
         dam_cur *= 4; // To deal with the damage curve currently on live
 #endif
-        damage(ch, victim, dam_cur, 0, dam_type, false, false);
+        damage(ch,
+               victim,
+               dam_cur,
+               0,
+               dam_type,
+               false,
+               false);
     }
 
     /* but do we have a funky weapon? */
@@ -1452,7 +1541,12 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
 
             if (!saves_spell(level / 2, victim, DAM_POISON)) {
                 send_to_char("You feel poison coursing through your veins.", victim);
-                act("$n is poisoned by the venom on $p.", victim, wield, NULL, TO_ROOM, false);
+                act("$n is poisoned by the venom on $p.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_ROOM,
+                    false);
 
                 af.where = TO_AFFECTS;
                 af.type = gsn_poison;
@@ -1470,7 +1564,12 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
                 poison->duration = UMAX(0, poison->duration - 1);
 
                 if (poison->level == 0 || poison->duration == 0) {
-                    act("The poison on $p has worn off.", ch, wield, NULL, TO_CHAR, false);
+                    act("The poison on $p has worn off.",
+                        ch,
+                        wield,
+                        NULL,
+                        TO_CHAR,
+                        false);
                     affect_remove_obj(wield, poison);
                 }
             }
@@ -1481,9 +1580,25 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
             /* can only use nether if the char has the kit
          no damage done to char if not a nethermancer */
             if (HAS_KIT(ch, "nethermancer")) {
-                act("$p bleeds the soul of $n.", victim, wield, NULL, TO_ROOM, false);
-                act("$p bleeds your soul.", victim, wield, NULL, TO_CHAR, false);
-                damage(ch, victim, dam, 0, DAM_NEGATIVE, false, true);
+                act("$p bleeds the soul of $n.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("$p bleeds your soul.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                damage(ch,
+                       victim,
+                       dam,
+                       0,
+                       DAM_NEGATIVE,
+                       false,
+                       true);
                 ch->hit += dam / 3;
                 ch->mana += dam / 3;
                 ch->move += dam / 3;
@@ -1497,9 +1612,25 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
             } else {
                 dam = number_range(1, wield->level / 5 + 1);
             }
-            act("$p draws life from $n.", victim, wield, NULL, TO_ROOM, false);
-            act("You feel $p drawing your life away.", victim, wield, NULL, TO_CHAR, false);
-            damage(ch, victim, dam, 0, DAM_NEGATIVE, false, true);
+            act("$p draws life from $n.",
+                victim,
+                wield,
+                NULL,
+                TO_ROOM,
+                false);
+            act("You feel $p drawing your life away.",
+                victim,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
+            damage(ch,
+                   victim,
+                   dam,
+                   0,
+                   DAM_NEGATIVE,
+                   false,
+                   true);
             /*Gladiator's alignment doesnt change */
             if (!IS_SET(ch->mhs, MHS_GLADIATOR) &&
                 !is_affected(ch, skill_lookup("indulgence"))
@@ -1525,10 +1656,26 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
             /* If there's a flame shield, halve the damage */
             if (is_affected(victim, skill_lookup("flame shield")))
                 dam /= 2;
-            act("$n is burned by $p.", victim, wield, NULL, TO_ROOM, false);
-            act("$p sears your flesh.", victim, wield, NULL, TO_CHAR, false);
+            act("$n is burned by $p.",
+                victim,
+                wield,
+                NULL,
+                TO_ROOM,
+                false);
+            act("$p sears your flesh.",
+                victim,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
             fire_effect((void *)victim, wield->level / 2, dam, TARGET_CHAR);
-            damage(ch, victim, dam, 0, DAM_FIRE, false, false);
+            damage(ch,
+                   victim,
+                   dam,
+                   0,
+                   DAM_FIRE,
+                   false,
+                   false);
         }
 
         if (ch->fighting == victim && IS_WEAPON_STAT(wield, WEAPON_FROST)) {
@@ -1536,10 +1683,26 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
             /* If there's a frost shield, halve the damage */
             if (is_affected(victim, skill_lookup("frost shield")))
                 dam /= 2;
-            act("$p freezes $n.", victim, wield, NULL, TO_ROOM, false);
-            act("The cold touch of $p surrounds you with ice.", victim, wield, NULL, TO_CHAR, false);
+            act("$p freezes $n.",
+                victim,
+                wield,
+                NULL,
+                TO_ROOM,
+                false);
+            act("The cold touch of $p surrounds you with ice.",
+                victim,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
             cold_effect(victim, wield->level / 2, dam, TARGET_CHAR);
-            damage(ch, victim, dam, 0, DAM_COLD, false, false);
+            damage(ch,
+                   victim,
+                   dam,
+                   0,
+                   DAM_COLD,
+                   false,
+                   false);
         }
 
         if (ch->fighting == victim && IS_WEAPON_STAT(wield, WEAPON_SHOCKING)) {
@@ -1547,18 +1710,50 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
             /* If there's an electric shield, halve the damage */
             if (is_affected(victim, skill_lookup("electric shield")))
                 dam /= 2;
-            act("$n is struck by lightning from $p.", victim, wield, NULL, TO_ROOM, false);
-            act("You are shocked by $p.", victim, wield, NULL, TO_CHAR, false);
+            act("$n is struck by lightning from $p.",
+                victim,
+                wield,
+                NULL,
+                TO_ROOM,
+                false);
+            act("You are shocked by $p.",
+                victim,
+                wield,
+                NULL,
+                TO_CHAR,
+                false);
             shock_effect(victim, wield->level / 2, dam, TARGET_CHAR);
-            damage(ch, victim, dam, 0, DAM_LIGHTNING, false, false);
+            damage(ch,
+                   victim,
+                   dam,
+                   0,
+                   DAM_LIGHTNING,
+                   false,
+                   false);
         }
 
         if (ch->fighting == victim && IS_WEAPON_STAT(wield, WEAPON_HOLY)) {
             dam = number_range(1, wield->level / 5 + 2);
             if (ch->class != class_lookup("paladin")) {
-                act("$n is consumed in holy wrath by $p.", ch, wield, NULL, TO_ROOM, false);
-                act("You are consumed in holy wrath by $p.", ch, wield, NULL, TO_CHAR, false);
-                damage(ch, ch, dam, 0, DAM_HOLY, false, false);
+                act("$n is consumed in holy wrath by $p.",
+                    ch,
+                    wield,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You are consumed in holy wrath by $p.",
+                    ch,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                damage(ch,
+                       ch,
+                       dam,
+                       0,
+                       DAM_HOLY,
+                       false,
+                       false);
             } else {
                 if ((IS_GOOD(ch) && !IS_GOOD(victim)) || (IS_EVIL(ch) && !IS_EVIL(victim)) ||
                     (IS_NEUTRAL(ch) && !IS_NEUTRAL(victim))) {
@@ -1569,9 +1764,25 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
                         ch->hit += (dam / 3);
                     }
                 }
-                act("$n is consumed in holy wrath by $p.", victim, wield, NULL, TO_ROOM, false);
-                act("You are consumed in holy wrath by $p.", victim, wield, NULL, TO_CHAR, false);
-                damage(ch, victim, dam, 0, DAM_HOLY, false, false);
+                act("$n is consumed in holy wrath by $p.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You are consumed in holy wrath by $p.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                damage(ch,
+                       victim,
+                       dam,
+                       0,
+                       DAM_HOLY,
+                       false,
+                       false);
                 if ((IS_GOOD(ch) && IS_EVIL(victim)) || (IS_EVIL(ch) && IS_GOOD(victim)))
                     holy_effect(victim, wield->level, ch->alignment, ch);
             }
@@ -1587,9 +1798,25 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
         */
             if (diceroll >= 95 + victim->level - wield->level) {
                 dam = number_range(1, 4);
-                act("$p knocks down $n.", victim, wield, NULL, TO_ROOM, false);
-                act("You feel dazed as $p knocks you over.", victim, wield, NULL, TO_CHAR, false);
-                damage(ch, victim, dam, 0, DAM_NEGATIVE, false, true);
+                act("$p knocks down $n.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You feel dazed as $p knocks you over.",
+                    victim,
+                    wield,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                damage(ch,
+                       victim,
+                       dam,
+                       0,
+                       DAM_NEGATIVE,
+                       false,
+                       true);
                 DAZE_STATE(victim, 2 * PULSE_VIOLENCE);
                 victim->position = POS_RESTING;
             }
@@ -1625,7 +1852,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
     if (dam_type == DAM_LIGHT && IS_SET(ch->in_room->room_affects, RAFF_SHADED)) {
         if (show) {
             send_to_char("The light from your attack is swallowed by the shadows.\n\r", ch);
-            act("The light from $n's attack is swallowed by the shadows.", ch, NULL, NULL, TO_ROOM, false);
+            act("The light from $n's attack is swallowed by the shadows.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         return false;
     }
@@ -1636,8 +1868,18 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
             number_percent() / 2 < ch->level / (weapon->enchanted ? 4 : 2) &&
             (!IS_SET(weapon->value[4], WEAPON_VAMPIRIC)) && (!IS_SET(weapon->value[4], WEAPON_FAVORED))) {
             SET_BIT(weapon->value[4], WEAPON_VAMPIRIC);
-            act("{YWICKED!{x  $p suddenly looks a bit more {Devil{x.", ch, weapon, NULL, TO_CHAR, false);
-            act("{YWICKED!{x  $p suddenly looks a bit more {Devil{x.", ch, weapon, NULL, TO_ROOM, false);
+            act("{YWICKED!{x  $p suddenly looks a bit more {Devil{x.",
+                ch,
+                weapon,
+                NULL,
+                TO_CHAR,
+                false);
+            act("{YWICKED!{x  $p suddenly looks a bit more {Devil{x.",
+                ch,
+                weapon,
+                NULL,
+                TO_ROOM,
+                false);
         }
     }
 #endif
@@ -1806,12 +2048,22 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         affect_strip(ch, gsn_invis);
         affect_strip(ch, gsn_mass_invis);
         REMOVE_BIT(ch->affected_by, AFF_INVISIBLE);
-        act("$n fades into existence.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n fades into existence.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
 
     if (IS_SET(ch->mhs, MHS_FADE)) {
         REMOVE_BIT(ch->mhs, MHS_FADE);
-        act("$n shimmers into existance.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n shimmers into existance.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
     /*
      * sneaking away ... not.
@@ -1820,7 +2072,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                                        ch->class != class_lookup("rogue"))) {
         affect_strip(ch, gsn_sneak);
         REMOVE_BIT(ch->affected_by, AFF_SNEAK);
-        act("$n no longer moves silently about.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n no longer moves silently about.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
 
     /*
@@ -1834,7 +2091,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
     if (IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
         REMOVE_BIT(ch->mhs, MHS_SHAPEMORPHED);
         send_to_char("You return to your regular appearance. Yikes!\n\r", ch);
-        act("$n returns to $s regular appearance.", ch, NULL, ch, TO_ROOM, false);
+        act("$n returns to $s regular appearance.",
+            ch,
+            NULL,
+            ch,
+            TO_ROOM,
+            false);
     }
 
     /* Reset the attack timer so they dont get disqualified */
@@ -2024,13 +2286,33 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
     if (!IS_NPC(victim)) {
         if (victim->pcdata->wraith_timer > 0) {
             victim->pcdata->wraith_timer = 0;
-            act("Your attempt to go to wraithform is interrupted.", victim, NULL, NULL, TO_CHAR, false);
-            act("$n failed to go to wraithform.", victim, NULL, NULL, TO_ROOM, false);
+            act("Your attempt to go to wraithform is interrupted.",
+                victim,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+            act("$n failed to go to wraithform.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         if (victim->pcdata->pulse_timer > 0) {
             if (damage_pulse_command(victim)) {
-                act("You have been interrupted!", victim, NULL, NULL, TO_CHAR, false);
-                act("$n has been interrupted!", victim, NULL, NULL, TO_ROOM, false);
+                act("You have been interrupted!",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n has been interrupted!",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 end_pulse_command(victim, false, true); /* Failure */
             }
         }
@@ -2044,22 +2326,56 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
             (paf = affect_find(victim->affected, gsn_adamantite_skin)) != NULL)
             act("$n strikes through your protective magics because of your "
                 "trial!\n\r",
-                ch, NULL, victim, TO_VICT, false);
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
         if ((paf = affect_find(victim->affected, gsn_acclimate)) != NULL) {
             affect_remove(victim, paf, APPLY_BOTH);
-            act("You are no longer attuned to your environment.", victim, NULL, NULL, TO_CHAR, false);
-            act("$n is no longer attuned to $s environment.", victim, NULL, NULL, TO_ROOM, false);
+            act("You are no longer attuned to your environment.",
+                victim,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+            act("$n is no longer attuned to $s environment.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
     } else {
         if ((paf = affect_find(victim->affected, gsn_shield_of_faith)) != NULL) {
             paf->duration--;
             dam = 0;
-            act("Your shield of faith protects you!", victim, NULL, NULL, TO_CHAR, false);
-            act("$n's shield of faith protects $m!", victim, NULL, NULL, TO_ROOM, false);
+            act("Your shield of faith protects you!",
+                victim,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+            act("$n's shield of faith protects $m!",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             if (--paf->duration < 0) {
                 affect_remove(victim, paf, APPLY_BOTH);
-                act("Your shield of faith is gone.", victim, NULL, NULL, TO_CHAR, false);
-                act("$n's shield of faith is gone.", victim, NULL, NULL, TO_ROOM, false);
+                act("Your shield of faith is gone.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n's shield of faith is gone.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             return true;
         }
@@ -2067,13 +2383,38 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if ((paf = affect_find(victim->affected, gsn_steel_skin)) != NULL) {
             paf->duration--;
             dam = 0;
-            act("$n's attack deflects harmlessly off your steel skin.", ch, NULL, victim, TO_VICT, false);
-            act("Your attack deflects harmlessly off $N's steel skin.", ch, NULL, victim, TO_CHAR, false);
-            act("$n's attack deflects harmlessly off $N's steel skin.", ch, NULL, victim, TO_NOTVICT, false);
+            act("$n's attack deflects harmlessly off your steel skin.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("Your attack deflects harmlessly off $N's steel skin.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n's attack deflects harmlessly off $N's steel skin.",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             if (--paf->duration < 0) {
                 affect_remove(victim, paf, APPLY_BOTH);
-                act("Your skin becomes flesh again.", victim, NULL, NULL, TO_CHAR, false);
-                act("$n's skin becomes flesh again.", victim, NULL, NULL, TO_ROOM, false);
+                act("Your skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n's skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             return true;
         }
@@ -2081,13 +2422,38 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if ((paf = affect_find(victim->affected, gsn_diamond_skin)) != NULL) {
             paf->duration--;
             dam = 0;
-            act("$n's attack deflects harmlessly off your diamond skin.", ch, NULL, victim, TO_VICT, false);
-            act("Your attack deflects harmlessly off $N's diamond skin.", ch, NULL, victim, TO_CHAR, false);
-            act("$n's attack deflects harmlessly off $N's diamond skin.", ch, NULL, victim, TO_NOTVICT, false);
+            act("$n's attack deflects harmlessly off your diamond skin.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("Your attack deflects harmlessly off $N's diamond skin.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n's attack deflects harmlessly off $N's diamond skin.",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             if (--paf->duration < 0) {
                 affect_remove(victim, paf, APPLY_BOTH);
-                act("Your skin becomes flesh again.", victim, NULL, NULL, TO_CHAR, false);
-                act("$n's skin becomes flesh again.", victim, NULL, NULL, TO_ROOM, false);
+                act("Your skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n's skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             return true;
         }
@@ -2095,21 +2461,56 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if ((paf = affect_find(victim->affected, gsn_adamantite_skin)) != NULL) {
             paf->duration--;
             dam = 0;
-            act("$n's attack deflects harmlessly off your adamantite skin.", ch, NULL, victim, TO_VICT, false);
-            act("Your attack deflects harmlessly off $N's adamantite skin.", ch, NULL, victim, TO_CHAR, false);
-            act("$n's attack deflects harmlessly off $N's adamantite skin.", ch, NULL, victim, TO_NOTVICT, false);
+            act("$n's attack deflects harmlessly off your adamantite skin.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("Your attack deflects harmlessly off $N's adamantite skin.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n's attack deflects harmlessly off $N's adamantite skin.",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             if (--paf->duration < 0) {
                 affect_remove(victim, paf, APPLY_BOTH);
-                act("Your skin becomes flesh again.", victim, NULL, NULL, TO_CHAR, false);
-                act("$n's skin becomes flesh again.", victim, NULL, NULL, TO_ROOM, false);
+                act("Your skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n's skin becomes flesh again.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             return true;
         }
 
         if ((paf = affect_find(victim->affected, gsn_acclimate)) != NULL) {
             affect_remove(victim, paf, APPLY_BOTH);
-            act("You are no longer attuned to your environment.", victim, NULL, NULL, TO_CHAR, false);
-            act("$n is no longer attuned to $s environment.", victim, NULL, NULL, TO_ROOM, false);
+            act("You are no longer attuned to your environment.",
+                victim,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+            act("$n is no longer attuned to $s environment.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
 
         /*
@@ -2177,9 +2578,18 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                         if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
                             act("$n's attack misses you, striking only your "
                                 "shadow.",
-                                ch, NULL, victim, TO_VICT, false);
+                                ch,
+                                NULL,
+                                victim,
+                                TO_VICT,
+                                false);
                         if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-                            act("You swing but only strike empty shadow.", ch, NULL, victim, TO_CHAR, false);
+                            act("You swing but only strike empty shadow.",
+                                ch,
+                                NULL,
+                                victim,
+                                TO_CHAR,
+                                false);
                         tail_chain();
                         return false;
                     }
@@ -2260,7 +2670,13 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                     bug("Wound transfer: gch is_affected()", 0);
                     continue;
                 } else
-                    damage(ch, gch, dam, dt, dam_type, true, iOld);
+                    damage(ch,
+                           gch,
+                           dam,
+                           dt,
+                           dam_type,
+                           true,
+                           iOld);
             }
         }
     } /* wound transfer spell */
@@ -2278,9 +2694,17 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
 
     if (show) {
         if (iOld)
-            dam_message(ch, victim, dam, dt, immune);
+            dam_message(ch,
+                        victim,
+                        dam,
+                        dt,
+                        immune);
         else
-            dam_message_new(ch, victim, dam, dt, immune);
+            dam_message_new(ch,
+                            victim,
+                            dam,
+                            dt,
+                            immune);
     }
 
     if (dam == 0)
@@ -2293,9 +2717,24 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if (!IS_NPC(ch) && !IS_NPC(victim) && (extra = extra - ch->hit) > 0)
             damage_add(victim, ch, extra,
                        5); // Reversed, the victim is hurting the attacker
-        act("$n is injured by a shield of thorns protecting $N.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You are injured by a shield of thorns protecting $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n is injured by a shield of thorns protecting you.", ch, NULL, victim, TO_VICT, false);
+        act("$n is injured by a shield of thorns protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You are injured by a shield of thorns protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n is injured by a shield of thorns protecting you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
     if (is_affected(victim, gsn_shield_of_brambles) && dt >= TYPE_HIT) {
@@ -2304,9 +2743,24 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if (!IS_NPC(ch) && !IS_NPC(victim) && (extra = extra - ch->hit) > 0)
             damage_add(victim, ch, extra,
                        5); // Reversed, the victim is hurting the attacker
-        act("$n is injured by a shield of brambles protecting $N.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You are injured by a shield of brambles protecting $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n is injured by a shield of brambles protecting you.", ch, NULL, victim, TO_VICT, false);
+        act("$n is injured by a shield of brambles protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You are injured by a shield of brambles protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n is injured by a shield of brambles protecting you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
     if (is_affected(victim, gsn_shield_of_spikes) && dt >= TYPE_HIT) {
@@ -2315,9 +2769,24 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if (!IS_NPC(ch) && !IS_NPC(victim) && (extra = extra - ch->hit) > 0)
             damage_add(victim, ch, extra,
                        5); // Reversed, the victim is hurting the attacker
-        act("$n is injured by a shield of spikes protecting $N.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You are injured by a shield of spikes protecting $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n is injured by a shield of spikes protecting you.", ch, NULL, victim, TO_VICT, false);
+        act("$n is injured by a shield of spikes protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You are injured by a shield of spikes protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n is injured by a shield of spikes protecting you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
     if (is_affected(victim, gsn_shield_of_blades) && dt >= TYPE_HIT) {
@@ -2326,9 +2795,24 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if (!IS_NPC(ch) && !IS_NPC(victim) && (extra = extra - ch->hit) > 0)
             damage_add(victim, ch, extra,
                        5); // Reversed, the victim is hurting the attacker
-        act("$n is injured by a shield of blades protecting $N.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You are injured by a shield of blades protecting $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n is injured by a shield of blades protecting you.", ch, NULL, victim, TO_VICT, false);
+        act("$n is injured by a shield of blades protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You are injured by a shield of blades protecting $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n is injured by a shield of blades protecting you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
     /*
@@ -2366,7 +2850,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         AFFECT_DATA *light = affect_find(victim->affected, gsn_light_blast);
         if (light) {
             if (light->duration < 1) {
-                act("$n looks a little more solid.", victim, NULL, NULL, TO_ROOM, false);
+                act("$n looks a little more solid.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 send_to_char("The light re-solidifies your shadow.\n\r", victim);
                 light->duration = UMAX(1, light->duration);
             }
@@ -2381,7 +2870,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
             af.bitvector = 0;
             af.caster_id = ch->id;
             affect_to_char(victim, &af);
-            act("$n looks much more solid.", victim, NULL, NULL, TO_ROOM, false);
+            act("$n looks much more solid.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             send_to_char("The light solidifies your shadow.\n\r", victim);
         }
     }
@@ -2402,15 +2896,28 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
 
     switch (victim->position) {
     case POS_MORTAL:
-        act("$n is mortally wounded, and will die soon, if not aided.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n is mortally wounded, and will die soon, if not aided.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("You are mortally wounded, and will die soon, if not aided.\n\r", victim);
         send_to_char("You may type 'die' to end it if you don't think you will "
                      "be saved.\n\r",
                      victim);
         if (!is_clan(victim)) {
-            sprintf(cdbuf, "%s has been mortally wounded by %s at %s.\n\r", victim->name, ch->short_descr,
+            sprintf(cdbuf,
+                    "%s has been mortally wounded by %s at %s.\n\r",
+                    victim->name,
+                    ch->short_descr,
                     victim->in_room->name);
-            pnet(cdbuf, NULL, NULL, PNET_MATOOK, 0, 0);
+            pnet(cdbuf,
+                 NULL,
+                 NULL,
+                 PNET_MATOOK,
+                 0,
+                 0);
 
             stop_fighting(victim, true);
 
@@ -2433,15 +2940,28 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         break;
 
     case POS_INCAP:
-        act("$n is incapacitated and will slowly die, if not aided.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n is incapacitated and will slowly die, if not aided.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("You are incapacitated and will slowly die, if not aided.\n\r", victim);
         send_to_char("You may type 'die' to end it if you don't think you will "
                      "be saved.\n\r",
                      victim);
         if (!is_clan(victim)) {
-            sprintf(cdbuf, "%s has been incapacitated by %s at %s.\n\r", victim->name, ch->short_descr,
+            sprintf(cdbuf,
+                    "%s has been incapacitated by %s at %s.\n\r",
+                    victim->name,
+                    ch->short_descr,
                     victim->in_room->name);
-            pnet(cdbuf, NULL, NULL, PNET_MATOOK, 0, 0);
+            pnet(cdbuf,
+                 NULL,
+                 NULL,
+                 PNET_MATOOK,
+                 0,
+                 0);
 
             stop_fighting(victim, true);
 
@@ -2464,11 +2984,21 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         break;
 
     case POS_STUNNED:
-        act("$n is stunned, but will probably recover.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n is stunned, but will probably recover.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("You are stunned, but will probably recover.\n\r", victim);
         break;
     case POS_DEAD:
-        act("$n is {RDEAD{x!!", victim, 0, 0, TO_ROOM, false);
+        act("$n is {RDEAD{x!!",
+            victim,
+            0,
+            0,
+            TO_ROOM,
+            false);
         send_to_char("You have been {RKILLED{x!!\n\r\n\r", victim);
         break;
 
@@ -2504,16 +3034,33 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         if (IS_SET(ch->in_room->room_flags, ROOM_NODIE)) {
             if (!is_affected(victim, skill_lookup("withstand death"))) {
                 died_in_room = ch->in_room;
-                sprintf(log_buf, "%s got toasted by %s at %s [room %d]",
-                        (IS_NPC(victim) ? victim->short_descr : victim->name),
-                        (IS_NPC(ch) ? ch->short_descr : ch->name), died_in_room->name, died_in_room->vnum);
+                sprintf(log_buf,
+                        "%s got toasted by %s at %s [room %d]", (IS_NPC(victim) ? victim->short_descr : victim->name),
+                        (IS_NPC(ch) ? ch->short_descr : ch->name),
+                        died_in_room->name,
+                        died_in_room->vnum);
                 log_info(log_buf);
                 if (IS_NPC(victim))
-                    wiznet(log_buf, NULL, NULL, WIZ_MOBDEATHS, 0, 0);
+                    wiznet(log_buf,
+                           NULL,
+                           NULL,
+                           WIZ_MOBDEATHS,
+                           0,
+                           0);
                 else {
-                    wiznet(log_buf, NULL, NULL, WIZ_DEATHS, 0, 0);
+                    wiznet(log_buf,
+                           NULL,
+                           NULL,
+                           WIZ_DEATHS,
+                           0,
+                           0);
                     if (!is_clan(victim)) {
-                        pnet("$N died.", victim, NULL, PNET_DEATHS, 0, 0);
+                        pnet("$N died.",
+                             victim,
+                             NULL,
+                             PNET_DEATHS,
+                             0,
+                             0);
                     }
                 }
                 raw_kill(victim, ch);
@@ -2576,8 +3123,18 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
 
                                 if ((weapon = get_eq_char(kch, WEAR_WIELD)) != NULL) {
                                     SET_BIT(weapon->value[4], WEAPON_NETHER);
-                                    act("$p {Yflashes{x with a {Dblack{x aura.", kch, weapon, NULL, TO_CHAR, false);
-                                    act("$p {Yflashes{x with a {Dblack{x aura.", kch, weapon, NULL, TO_ROOM, false);
+                                    act("$p {Yflashes{x with a {Dblack{x aura.",
+                                        kch,
+                                        weapon,
+                                        NULL,
+                                        TO_CHAR,
+                                        false);
+                                    act("$p {Yflashes{x with a {Dblack{x aura.",
+                                        kch,
+                                        weapon,
+                                        NULL,
+                                        TO_ROOM,
+                                        false);
                                 }
                             }
 
@@ -2647,7 +3204,10 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                          else*/
                                 {
                                     kch->trumps += 1;
-                                    sprintf(cdbuf, "%s trump++ killing %s at %d", kch->name, victim->name,
+                                    sprintf(cdbuf,
+                                            "%s trump++ killing %s at %d",
+                                            kch->name,
+                                            victim->name,
                                             kch->in_room->vnum);
                                 }
                             }
@@ -2665,7 +3225,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                                 SET_BIT(kch->act, PLR_KILLER);
                                 send_to_char("*** You are now a KILLER! ***\n\r", kch);
                                 sprintf(wdbuf, "$N got a (KILLER) by murdering %s", victim->name);
-                                wiznet(wdbuf, kch, NULL, WIZ_FLAGS, 0, 0);
+                                wiznet(wdbuf,
+                                       kch,
+                                       NULL,
+                                       WIZ_FLAGS,
+                                       0,
+                                       0);
                             }
 
                             if (IS_SET(victim->act, PLR_THIEF)) {
@@ -2703,11 +3268,29 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
 
                             if (victim->pcdata->bounty > 0) {
                                 kch->gold += victim->pcdata->bounty;
-                                act("You collect the bounty on $N.", kch, NULL, victim, TO_CHAR, false);
-                                sprintf(log_buf, "%s collects a %ld gold bounty on %s.", kch->name,
-                                        victim->pcdata->bounty, victim->name);
-                                wiznet(log_buf, NULL, NULL, WIZ_DEATHS, 0, 0);
-                                pnet(log_buf, NULL, NULL, PNET_BOUNTY, 0, 0);
+                                act("You collect the bounty on $N.",
+                                    kch,
+                                    NULL,
+                                    victim,
+                                    TO_CHAR,
+                                    false);
+                                sprintf(log_buf,
+                                        "%s collects a %ld gold bounty on %s.",
+                                        kch->name,
+                                        victim->pcdata->bounty,
+                                        victim->name);
+                                wiznet(log_buf,
+                                       NULL,
+                                       NULL,
+                                       WIZ_DEATHS,
+                                       0,
+                                       0);
+                                pnet(log_buf,
+                                     NULL,
+                                     NULL,
+                                     PNET_BOUNTY,
+                                     0,
+                                     0);
                                 log_info(log_buf);
                                 victim->pcdata->bounty = 0;
                             }
@@ -2739,11 +3322,18 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                         sprintf(cdbuf,
                                 "%s{W%s{x got %s by {W%s{x controlled by "
                                 "{W%s{x\n\r",
-                                victim->desc == NULL ? "({YLinkdead{x) " : "", victim->name, toast, ch->name,
+                                victim->desc == NULL ? "({YLinkdead{x) " : "",
+                                victim->name,
+                                toast,
+                                ch->name,
                                 kch->name);
                     else
-                        sprintf(cdbuf, "%s{W%s{x got %s by {W%s{x\n\r", victim->desc == NULL ? "({YLinkdead{x) " : "",
-                                victim->name, toast, kch->name);
+                        sprintf(cdbuf,
+                                "%s{W%s{x got %s by {W%s{x\n\r",
+                                victim->desc == NULL ? "({YLinkdead{x) " : "",
+                                victim->name,
+                                toast,
+                                kch->name);
 
                     for (d = descriptor_list; d != NULL; d = d->next) {
                         CHAR_DATA *victm;
@@ -2779,11 +3369,21 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                     char buf[255];
                     OBJ_DATA *ear;
                     int tribute = 0, complete_level = bounty_complete;
-                    act("$n claims an ear from $N.", killer, NULL, victim, TO_ROOM, false);
+                    act("$n claims an ear from $N.",
+                        killer,
+                        NULL,
+                        victim,
+                        TO_ROOM,
+                        false);
                     send_to_char("A voice {gwhispers{x to you, 'Excellent work, bring "
                                  "this to me to be {Yrewarded{x.'\n\r",
                                  killer);
-                    act("You get an ear from $N.", killer, NULL, victim, TO_CHAR, false);
+                    act("You get an ear from $N.",
+                        killer,
+                        NULL,
+                        victim,
+                        TO_CHAR,
+                        false);
                     killer->pcdata->quest_wins[QUEST_BOUNTY_KILL]++;
                     ear = create_object(get_obj_index(OBJ_VNUM_BOUNTY_EAR), 0, false);
                     sprintf(buf, ear->name, victim->short_descr);
@@ -2858,8 +3458,14 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                             killer->pcdata->clan_info->merit += tribute;
                         }
                     }
-                    sprintf(buf, "%s killed %s(%d) for a bounty (%d merit) (%d %d %d%s)", killer->name,
-                            victim->short_descr, victim->pIndexData->vnum, tribute, bounty_type, bounty_timer,
+                    sprintf(buf,
+                            "%s killed %s(%d) for a bounty (%d merit) (%d %d %d%s)",
+                            killer->name,
+                            victim->short_descr,
+                            victim->pIndexData->vnum,
+                            tribute,
+                            bounty_type,
+                            bounty_timer,
                             complete_level,
                             bounty_downgrade                               ? " down"
                             : IS_SET(ear->value[3], BOUNTY_AWARD_UPGRADED) ? " up"
@@ -2874,7 +3480,12 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
                         bounty_timer--;
                     if (number_percent() < bounty_complete)
                         bounty_timer--;
-                    pnet("A shadow bounty has been claimed.", ch, NULL, PNET_SHADEBOUNTY, 0, 0);
+                    pnet("A shadow bounty has been claimed.",
+                         ch,
+                         NULL,
+                         PNET_SHADEBOUNTY,
+                         0,
+                         0);
                 }
             }
             group_gain(ch, victim);
@@ -2906,16 +3517,34 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         } /* Victim was a NPC */
 
         /* Now do things that need to be done with both */
-        sprintf(log_buf, "%s got toasted by %s at %s [room %d]", (IS_NPC(victim) ? victim->short_descr : victim->name),
-                (IS_NPC(ch) ? ch->short_descr : ch->name), died_in_room->name, died_in_room->vnum);
+        sprintf(log_buf,
+                "%s got toasted by %s at %s [room %d]", (IS_NPC(victim) ? victim->short_descr : victim->name),
+                (IS_NPC(ch) ? ch->short_descr : ch->name),
+                died_in_room->name,
+                died_in_room->vnum);
 
         log_info(log_buf);
         if (IS_NPC(victim))
-            wiznet(log_buf, NULL, NULL, WIZ_MOBDEATHS, 0, 0);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_MOBDEATHS,
+                   0,
+                   0);
         else {
-            wiznet(log_buf, NULL, NULL, WIZ_DEATHS, 0, 0);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_DEATHS,
+                   0,
+                   0);
             if (!is_clan(victim)) {
-                pnet("$N died.", victim, NULL, PNET_DEATHS, 0, 0);
+                pnet("$N died.",
+                     victim,
+                     NULL,
+                     PNET_DEATHS,
+                     0,
+                     0);
             }
         }
 
@@ -3060,9 +3689,21 @@ void dam_message_new(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool imm
             sprintf(buf1, "$n fumbles and hits $melf!");
             sprintf(buf2, "You fumble and hit yourself!");
         } else {
-            sprintf(buf1, "$n's %s strike %s $N%s", vp1, vp2, vp3);
-            sprintf(buf2, "Your %s strike %s $N%s", vp1, vp2, vp3);
-            sprintf(buf3, "$n's %s strike %s you%s", vp1, vp2, vp3);
+            sprintf(buf1,
+                    "$n's %s strike %s $N%s",
+                    vp1,
+                    vp2,
+                    vp3);
+            sprintf(buf2,
+                    "Your %s strike %s $N%s",
+                    vp1,
+                    vp2,
+                    vp3);
+            sprintf(buf3,
+                    "$n's %s strike %s you%s",
+                    vp1,
+                    vp2,
+                    vp3);
         }
     } else {
         if (dt >= 0 && dt < MAX_SKILL)
@@ -3087,27 +3728,77 @@ void dam_message_new(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool imm
             }
         } else {
             if (ch == victim) {
-                sprintf(buf1, "$n's %s %s %s $m%s", vp1, attack, vp2, vp3);
-                sprintf(buf2, "Your %s %s %s you%s", vp1, attack, vp2, vp3);
+                sprintf(buf1,
+                        "$n's %s %s %s $m%s",
+                        vp1,
+                        attack,
+                        vp2,
+                        vp3);
+                sprintf(buf2,
+                        "Your %s %s %s you%s",
+                        vp1,
+                        attack,
+                        vp2,
+                        vp3);
 
             } else {
-                sprintf(buf1, "$n's %s %s %s $N%s", vp1, attack, vp2, vp3);
-                sprintf(buf2, "Your %s %s %s $N%s", vp1, attack, vp2, vp3);
-                sprintf(buf3, "$n's %s %s %s you%s", vp1, attack, vp2, vp3);
+                sprintf(buf1,
+                        "$n's %s %s %s $N%s",
+                        vp1,
+                        attack,
+                        vp2,
+                        vp3);
+                sprintf(buf2,
+                        "Your %s %s %s $N%s",
+                        vp1,
+                        attack,
+                        vp2,
+                        vp3);
+                sprintf(buf3,
+                        "$n's %s %s %s you%s",
+                        vp1,
+                        attack,
+                        vp2,
+                        vp3);
             }
         }
     }
 
     if (ch == victim) {
-        act(buf1, ch, NULL, NULL, TO_ROOM, false);
+        act(buf1,
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         if (!(IS_SET(ch->display, DISP_BRIEF_COMBAT) && dam == 0))
-            act(buf2, ch, NULL, NULL, TO_CHAR, false);
+            act(buf2,
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
     } else {
-        act(buf1, ch, NULL, victim, TO_NOTVICT, false);
+        act(buf1,
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         if (!(IS_SET(ch->display, DISP_BRIEF_COMBAT) && dam == 0))
-            act(buf2, ch, NULL, victim, TO_CHAR, false);
+            act(buf2,
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         if (!(IS_SET(victim->display, DISP_BRIEF_COMBAT) && dam == 0))
-            act(buf3, ch, NULL, victim, TO_VICT, false);
+            act(buf3,
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
     }
     return;
 }
@@ -3393,7 +4084,12 @@ void check_killer(CHAR_DATA *ch, CHAR_DATA *victim) {
             if (d->connected != CON_PLAYING || !is_same_clan(d->character, victim))
                 continue;
 
-            act("Your clanmate $N is being attacked!", d->character, NULL, victim, TO_CHAR, true);
+            act("Your clanmate $N is being attacked!",
+                d->character,
+                NULL,
+                victim,
+                TO_CHAR,
+                true);
         }
     }
 
@@ -3434,7 +4130,12 @@ we'll find another solution to it -corey */
             {
                 if (ch->position != POS_FIGHTING && victim->position != POS_FIGHTING) {
                     sprintf(buf, "$N is attempting to kill %s", victim->name);
-                    wiznet(buf, ch, NULL, WIZ_TRANSGRESSION, 0, 0);
+                    wiznet(buf,
+                           ch,
+                           NULL,
+                           WIZ_TRANSGRESSION,
+                           0,
+                           0);
                     ch->pcdata->last_combat_date = current_time;
                     ch->pcdata->logins_without_combat = 0;
                     ch->pcdata->combats_since_last_login++;
@@ -3448,10 +4149,19 @@ we'll find another solution to it -corey */
                     //{
                     SET_BIT(ch->wiznet, PLR_RUFFIAN);
                     ch->pcdata->ruffT = 500;
-                    sprintf(log_buf, "%s got a RUFFIAN attacking %s at %d", ch->name, victim->name, ch->in_room->vnum);
+                    sprintf(log_buf,
+                            "%s got a RUFFIAN attacking %s at %d",
+                            ch->name,
+                            victim->name,
+                            ch->in_room->vnum);
                     log_info(log_buf);
                     sprintf(buf, "$N got a RUFFIAN by attacking %s", victim->name);
-                    wiznet(buf, ch, NULL, WIZ_TRANSGRESSION, 0, 0);
+                    wiznet(buf,
+                           ch,
+                           NULL,
+                           WIZ_TRANSGRESSION,
+                           0,
+                           0);
                     //}
                 }
             }
@@ -3507,7 +4217,12 @@ we'll find another solution to it -corey */
         send_to_char("*** You are now a KILLER!! ***\n\r", ch);
         SET_BIT(ch->act, PLR_KILLER);
         sprintf(buf, "$N got a (KILLER) attempting to murder %s", victim->name);
-        wiznet(buf, ch, NULL, WIZ_FLAGS, 0, 0);
+        wiznet(buf,
+               ch,
+               NULL,
+               WIZ_FLAGS,
+               0,
+               0);
         save_char_obj(ch);
         return;
     }
@@ -3543,9 +4258,19 @@ bool check_parry(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         */
     if (check_hai_ruki(victim) && number_percent() < 10) {
         if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-            act("You parry $n's attack.", ch, NULL, victim, TO_VICT, false);
+            act("You parry $n's attack.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
         if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-            act("$N parries your attack.", ch, NULL, victim, TO_CHAR, false);
+            act("$N parries your attack.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         check_improve(victim, gsn_parry, true, 6);
         return true;
     }
@@ -3652,9 +4377,19 @@ bool check_parry(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         return false;
 
     if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-        act("You parry $n's attack.", ch, NULL, victim, TO_VICT, false);
+        act("You parry $n's attack.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-        act("$N parries your attack.", ch, NULL, victim, TO_CHAR, false);
+        act("$N parries your attack.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     check_improve(victim, gsn_parry, true, 6);
     return true;
 }
@@ -3718,9 +4453,19 @@ bool check_shield_block(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         return false;
 
     if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-        act("You block $n's attack with your shield.", ch, NULL, victim, TO_VICT, false);
+        act("You block $n's attack with your shield.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-        act("$N blocks your attack with a shield.", ch, NULL, victim, TO_CHAR, false);
+        act("$N blocks your attack with a shield.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     check_improve(victim, gsn_shield_block, true, 6);
 
     if (weapon && weapon->value[0] == WEAPON_AXE && !IS_SET(victim->mhs, MHS_GLADIATOR)) {
@@ -3743,12 +4488,32 @@ bool check_shield_block(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         if (number_percent() < split) { /*splittheshield*/
             shield->damaged = UMIN(shield->damaged + number_range(34, 50), 100);
             if (shield->damaged >= 100) {
-                act("$N's shield splits in two!", ch, NULL, victim, TO_CHAR, false);
-                act("Your shield splits in two!", ch, NULL, victim, TO_VICT, false);
+                act("$N's shield splits in two!",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
+                act("Your shield splits in two!",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_VICT,
+                    false);
                 remove_bonuses(shield->carried_by, shield);
             } else {
-                act("$N's shield is chopped through, but still usable.", ch, NULL, victim, TO_CHAR, false);
-                act("Your shield is chopped through, but still usable.", ch, NULL, victim, TO_VICT, false);
+                act("$N's shield is chopped through, but still usable.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
+                act("Your shield is chopped through, but still usable.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_VICT,
+                    false);
             }
 
             /*              act("$N's shield splits in two!",ch,NULL,victim,TO_CHAR,false);
@@ -3792,9 +4557,19 @@ bool check_scales(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         return false;
 
     if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-        act("Your attack is deflected harmlessly off $N's scales.", ch, NULL, victim, TO_CHAR, false);
+        act("Your attack is deflected harmlessly off $N's scales.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-        act("$n's attack is deflected off your scales.", ch, NULL, victim, TO_VICT, false);
+        act("$n's attack is deflected off your scales.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
 
     return true;
 }
@@ -3821,7 +4596,12 @@ bool check_mistform(CHAR_DATA *ch, CHAR_DATA *victim) {
     if (paf->duration == 0) {
         send_to_char(skill_table[paf->type].msg_off, victim);
         send_to_char("\n\r", victim);
-        act("$n's misty form becomes more corporeal.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n's misty form becomes more corporeal.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         affect_remove(victim, paf, APPLY_BOTH);
         return false; /* paf is no longer valid */
     }
@@ -3829,8 +4609,18 @@ bool check_mistform(CHAR_DATA *ch, CHAR_DATA *victim) {
     chance += (paf->duration / 2);
 
     if (number_percent() < chance) {
-        act("Your attack passes through $N ineffectually.", ch, NULL, victim, TO_CHAR, false);
-        act("$n's attack passes ineffectually through you.", ch, NULL, victim, TO_VICT, false);
+        act("Your attack passes through $N ineffectually.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n's attack passes ineffectually through you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         return true;
     }
 
@@ -3857,9 +4647,19 @@ bool check_dodge(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         */
     if (check_hai_ruki(victim) && number_percent() < 10) {
         if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-            act("You dodge $n's attack.", ch, NULL, victim, TO_VICT, false);
+            act("You dodge $n's attack.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
         if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-            act("$N dodges your attack.", ch, NULL, victim, TO_CHAR, false);
+            act("$N dodges your attack.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         check_improve(victim, gsn_dodge, true, 6);
         return true;
     }
@@ -3937,8 +4737,18 @@ bool check_dodge(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
     if (number_percent() >= chance + victim->level - ch->level) {
         if (is_affected(victim, gsn_fumble) &&
             number_percent() > ((get_curr_stat(victim, STAT_DEX) * 2) + (get_skill(victim, gsn_dodge) / 2))) {
-            act("$N trips and falls while trying to dodge!", ch, NULL, victim, TO_CHAR, false);
-            act("You trip and fall while trying to dodge!", ch, NULL, victim, TO_VICT, false);
+            act("$N trips and falls while trying to dodge!",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("You trip and fall while trying to dodge!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             DAZE_STATE(victim, PULSE_VIOLENCE / 2);
             victim->position = POS_RESTING;
             victim->move = (UMAX(0, victim->move - 5));
@@ -3947,9 +4757,19 @@ bool check_dodge(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
     }
 
     if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-        act("You dodge $n's attack.", ch, NULL, victim, TO_VICT, false);
+        act("You dodge $n's attack.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-        act("$N dodges your attack.", ch, NULL, victim, TO_CHAR, false);
+        act("$N dodges your attack.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     check_improve(victim, gsn_dodge, true, 6);
     return true;
 }
@@ -3977,8 +4797,18 @@ bool check_kailindo(CHAR_DATA *ch, CHAR_DATA *victim) {
     if (number_percent() >= chance + victim->level - ch->level)
         return false;
 
-    act("You evade $n's attack and strike back.", ch, NULL, victim, TO_VICT, false);
-    act("$N evades your attack and strikes back.", ch, NULL, victim, TO_CHAR, false);
+    act("You evade $n's attack and strike back.",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N evades your attack and strikes back.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
     one_hit(victim, ch, TYPE_UNDEFINED);
     check_improve(victim, gsn_kailindo, true, 6);
     return true;
@@ -4382,21 +5212,36 @@ void make_corpse(CHAR_DATA *ch, CHAR_DATA *killer) {
                 if (obj->contains != NULL) {
                     OBJ_DATA *in, *in_next;
 
-                    act("$p evaporates,scattering its contents.", ch, obj, NULL, TO_ROOM, false);
+                    act("$p evaporates,scattering its contents.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     for (in = obj->contains; in != NULL; in = in_next) {
                         in_next = in->next_content;
                         obj_from_obj(in);
                         obj_to_room(in, ch->in_room);
                     }
                 } else
-                    act("$p evaporates.", ch, obj, NULL, TO_ROOM, false);
+                    act("$p evaporates.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_ROOM,
+                        false);
                 extract_obj(obj);
             } else {
                 if (obj->link_name && str_cmp(obj->link_name, ch->name)) {
                     obj->wear_loc = WEAR_HIDDEN;
                     obj_to_char(obj, ch);
                 } else { /* What? */
-                    act("$p falls to the floor.", ch, obj, NULL, TO_ROOM, false);
+                    act("$p falls to the floor.",
+                        ch,
+                        obj,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     obj_to_room(obj, ch->in_room);
                 }
             }
@@ -4409,7 +5254,12 @@ void make_corpse(CHAR_DATA *ch, CHAR_DATA *killer) {
     if (!IS_SET(ch->form, FORM_INSTANT_DECAY))
         obj_to_room(corpse, ch->in_room);
     else
-        act("The corpse crumbles into dust.", ch, NULL, NULL, TO_ROOM, false);
+        act("The corpse crumbles into dust.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     if (clan_kill) {
         remove_all_objs(ch, false);
         sort_clanner_items(ch, corpse, &corpse->loot_next, true);
@@ -4423,8 +5273,16 @@ void highlander_die(CHAR_DATA *ch, CHAR_DATA *victim) {
     sprintf(buf,
             "%s kills %s in Highlander, %s before %d/%d/%ld/%d/%d/%d with "
             "all=%d and real=%d",
-            ch->name, victim->name, ch->name, ch->pcdata->perm_hit, ch->pcdata->perm_mana, ch->pcdata->perm_move,
-            ch->max_hit, ch->max_mana, ch->max_move, ch->pcdata->highlander_data[ALL_KILLS],
+            ch->name,
+            victim->name,
+            ch->name,
+            ch->pcdata->perm_hit,
+            ch->pcdata->perm_mana,
+            ch->pcdata->perm_move,
+            ch->max_hit,
+            ch->max_mana,
+            ch->max_move,
+            ch->pcdata->highlander_data[ALL_KILLS],
             ch->pcdata->highlander_data[REAL_KILLS]);
     log_info(buf);
     /* Add Victims Kills to ALL_KILLS */
@@ -4450,8 +5308,16 @@ void highlander_die(CHAR_DATA *ch, CHAR_DATA *victim) {
     sprintf(buf,
             "%s kills %s in Highlander, %s after %d/%d/%ld/%d/%d/%d with "
             "all=%d and real=%d",
-            ch->name, victim->name, ch->name, ch->pcdata->perm_hit, ch->pcdata->perm_mana, ch->pcdata->perm_move,
-            ch->max_hit, ch->max_mana, ch->max_move, ch->pcdata->highlander_data[ALL_KILLS],
+            ch->name,
+            victim->name,
+            ch->name,
+            ch->pcdata->perm_hit,
+            ch->pcdata->perm_mana,
+            ch->pcdata->perm_move,
+            ch->max_hit,
+            ch->max_mana,
+            ch->max_move,
+            ch->pcdata->highlander_data[ALL_KILLS],
             ch->pcdata->highlander_data[REAL_KILLS]);
     log_info(buf);
 
@@ -4521,7 +5387,12 @@ void death_cry(CHAR_DATA *ch) {
         vnum = OBJ_VNUM_SEVERED_HEAD;
     }
 
-    act(msg, ch, NULL, NULL, TO_ROOM, false);
+    act(msg,
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     if (vnum != 0) {
         char buf[MAX_STRING_LENGTH];
@@ -4565,7 +5436,12 @@ void death_cry(CHAR_DATA *ch) {
         if ((pexit = was_in_room->exit[door]) != NULL && pexit->u1.to_room != NULL &&
             pexit->u1.to_room != was_in_room) {
             ch->in_room = pexit->u1.to_room;
-            act(msg, ch, NULL, NULL, TO_ROOM, false);
+            act(msg,
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
     }
 
@@ -4616,7 +5492,12 @@ void raw_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
         //         || (ch->clan == clan_lookup("smurf")
         //             || victim->clan == clan_lookup("smurf")))
         {
-            act("$n disintegrates into dust.", victim, NULL, NULL, TO_ROOM, false);
+            act("$n disintegrates into dust.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             char_from_room(victim);
             clear_mount(victim);
             if (IS_SET(victim->mhs, MHS_GLADIATOR) && (gladiator_info.type == 2 || gladiator_info.type == 3)) {
@@ -4644,7 +5525,12 @@ void raw_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
                 else
                     char_to_room(victim, get_room_index(clan_table[victim->clan].hall));
                 send_to_char("You are blasted with the {GQuickening{x!\n\r", ch);
-                act("$n is blasted by the {GQuickening{x.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n is blasted by the {GQuickening{x.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             } else {
                 make_corpse(victim, ch);
                 extract_char(victim, false);
@@ -4701,7 +5587,12 @@ void raw_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
         victim->hit = victim->max_hit / 8;
         //COREY WITHSTAND FIX HERE
         stop_fighting(victim, true);
-        act("$n twitches a bit then stands up.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n twitches a bit then stands up.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("A chilling wave passes over as you withstand death.\n\r", victim);
         WAIT_STATE(victim, 4);
         /* Gladiator Spectator Channel */
@@ -4786,8 +5677,18 @@ void group_gain(CHAR_DATA *ch, CHAR_DATA *victim) {
             if ((IS_OBJ_STAT(obj, ITEM_ANTI_EVIL) && IS_EVIL(gch)) ||
                 (IS_OBJ_STAT(obj, ITEM_ANTI_GOOD) && IS_GOOD(gch)) ||
                 (IS_OBJ_STAT(obj, ITEM_ANTI_NEUTRAL) && IS_NEUTRAL(gch))) {
-                act("You are zapped by $p.", gch, obj, NULL, TO_CHAR, false);
-                act("$n is zapped by $p.", gch, obj, NULL, TO_ROOM, false);
+                act("You are zapped by $p.",
+                    gch,
+                    obj,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n is zapped by $p.",
+                    gch,
+                    obj,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 obj_from_char(obj);
                 obj_to_char(obj, gch);
             }
@@ -5093,60 +5994,117 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                 do_spreward(gch, "all 1");
                 break;
             case 2:
-                act("You feel a rejuvenating rush.", gch, NULL, NULL, TO_CHAR, false);
+                act("You feel a rejuvenating rush.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 gch->pcdata->skill_point_timer = 0;
                 gch->pcdata->skill_point_tracker = 0;
                 break;
             case 3:
-                act("You have been rewarded by the gods instead.", gch, NULL, NULL, TO_CHAR, false);
+                act("You have been rewarded by the gods instead.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 gch->skill_points += 5;
                 gch->pcdata->skill_point_tracker += 5;
                 break;
             case 4:
-                act("Boogums gives you a great big hulking Bear Hug!", gch, NULL, NULL, TO_CHAR, false);
+                act("Boogums gives you a great big hulking Bear Hug!",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 3;
                 break;
             case 5:
-                act("This space for rent, pester Slodhian alot for details.", gch, NULL, NULL, TO_CHAR, false);
+                act("This space for rent, pester Slodhian alot for details.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 gch->skill_points += 10;
                 xp *= 2;
                 break;
             case 6:
                 act("A shard has fallen out of the sky and bonks you on the "
                     "head.",
-                    gch, NULL, NULL, TO_CHAR, false);
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 obj_to_char(create_object(get_obj_index(OBJ_VNUM_SHARD), 0, false), gch);
                 break;
             case 7:
                 act("Kuno, the Blue Wombat, has given you the power to heal "
                     "all.",
-                    gch, NULL, NULL, TO_CHAR, false);
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 do_restore(gch, "all");
                 break;
             case 9:
                 act("Alagaster asks 'HOW can you have any pudding if you don't "
                     "eat your meat???",
-                    gch, NULL, NULL, TO_CHAR, false);
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 2;
                 break;
             case 10:
-                act("KD says Quit Killing the Diploma Beast...Damn it.", gch, NULL, NULL, TO_CHAR, false);
+                act("KD says Quit Killing the Diploma Beast...Damn it.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 2;
                 break;
             case 17:
-                act("Matook smiles down upon you!", gch, NULL, NULL, TO_CHAR, false);
+                act("Matook smiles down upon you!",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 3;
                 break;
             case 18:
-                act("Rusty hits you with his Clue Sitck.", gch, NULL, NULL, TO_CHAR, false);
+                act("Rusty hits you with his Clue Sitck.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 2;
                 break;
             case 19:
-                act("KallaLilly plays her fiddle to a crowd of turtles...", gch, NULL, NULL, TO_CHAR, false);
+                act("KallaLilly plays her fiddle to a crowd of turtles...",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 2;
                 break;
             case 21:
-                act("*Squish* goes the Communion bug and the crowd cheers!", gch, NULL, NULL, TO_CHAR, false);
+                act("*Squish* goes the Communion bug and the crowd cheers!",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 xp *= 3;
                 gch->gold += 100;
                 break;
@@ -5157,47 +6115,96 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                     break; // Qualified before this, don't reward xp
 
                 if (gch->exp + xp > (exp_per_level(gch, gch->pcdata->points) * (gch->level + 1)) && gch->level < 50) {
-                    act("Nightdagger thinks you deserve an extra level!", gch, NULL, NULL, TO_CHAR, false);
+                    act("Nightdagger thinks you deserve an extra level!",
+                        gch,
+                        NULL,
+                        NULL,
+                        TO_CHAR,
+                        false);
                     gch->exp += exp_per_level(gch, gch->pcdata->points);
                 }
                 break;
             case 24:
                 xp *= 4;
-                act("You are a beautiful person.", gch, NULL, NULL, TO_CHAR, false);
+                act("You are a beautiful person.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 25:
                 xp *= 2;
-                act("Buy scrolls from Enchantrem.", gch, NULL, NULL, TO_CHAR, false);
+                act("Buy scrolls from Enchantrem.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 26:
                 xp *= 2;
-                act("Ravenclaw says, 'I wasn't cheating!'.", gch, NULL, NULL, TO_CHAR, false);
+                act("Ravenclaw says, 'I wasn't cheating!'.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 30:
                 xp *= 3;
-                act("Fjornir is awesome.", gch, NULL, NULL, TO_CHAR, false);
+                act("Fjornir is awesome.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 31:
                 xp *= 5;
-                act("You heard we're going to yank all the clans right?", gch, NULL, NULL, TO_CHAR, false);
+                act("You heard we're going to yank all the clans right?",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 32:
                 xp *= 2;
                 act("I suppose you want me to say something witty... just take "
                     "the double exp.",
-                    gch, NULL, NULL, TO_CHAR, false);
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 33:
                 xp *= 3;
-                act("BriarRose really likes color restrings..", gch, NULL, NULL, TO_CHAR, false);
+                act("BriarRose really likes color restrings..",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 35:
                 xp *= 3;
-                act("*sigh* I've run out of witty things to say.", gch, NULL, NULL, TO_CHAR, false);
+                act("*sigh* I've run out of witty things to say.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 break;
             case 36:
                 xp *= 2;
-                act("Have a drink on me.", gch, NULL, NULL, TO_CHAR, false);
+                act("Have a drink on me.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 obj_to_char(create_object(get_obj_index(4822), 0, false), gch);
                 break;
             case 37:
@@ -5212,8 +6219,18 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                 af.modifier = 0;
                 af.bitvector = AFF_SANCTUARY;
                 affect_to_char(gch, &af);
-                act("Nightdagger slams the door and says 'Another one.'", gch, NULL, NULL, TO_CHAR, false);
-                act("$n is surrounded by a white aura.", gch, NULL, NULL, TO_ROOM, false);
+                act("Nightdagger slams the door and says 'Another one.'",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n is surrounded by a white aura.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 send_to_char("You are surrounded by a white aura.\n\r", gch);
                 break;
             case 38:
@@ -5230,9 +6247,18 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                 affect_to_char(gch, &af);
                 act("BriarRose asks, 'Do you have any french fried faerie "
                     "wings?'",
-                    gch, NULL, NULL, TO_CHAR, false);
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 send_to_char("You feel yourself moving more quickly.\n\r", gch);
-                act("$n is moving more quickly.", gch, NULL, NULL, TO_ROOM, false);
+                act("$n is moving more quickly.",
+                    gch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 break;
             default:
                 double_bonus = false;
@@ -5279,8 +6305,10 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                         xp += (xp * bonus) / 100;
                         do_deity_msg("%s enhances your experience.", gch);
 #ifdef DEITY_TRIAL_DEBUG_CODE
-                        sprintf(buf, "Old xp: %d New xp: %d Boost: %f%%\n\r", old_xp, xp,
-                                (xp / (float)old_xp) * 100.0f);
+                        sprintf(buf,
+                                "Old xp: %d New xp: %d Boost: %f%%\n\r",
+                                old_xp,
+                                xp, (xp / (float)old_xp) * 100.0f);
                         send_to_char(buf, gch);
 #endif
                     } else if (
@@ -5335,8 +6363,18 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                         do_deity_msg("%s does not favor those who are not clanners.", gch);
                     } else {
                         sprintf(buf, "$p flares {Ybrilliantly{x and vanishes!");
-                        act(buf, gch, focus, NULL, TO_CHAR, false);
-                        act("$n's $p flares {Ybrilliantly{x and vanishes!", gch, focus, NULL, TO_ROOM, false);
+                        act(buf,
+                            gch,
+                            focus,
+                            NULL,
+                            TO_CHAR,
+                            false);
+                        act("$n's $p flares {Ybrilliantly{x and vanishes!",
+                            gch,
+                            focus,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         do_deity_msg("You feel %s's gaze turn to you.", gch);
                         gch->pcdata->deity_favor = 0; // Set just in case
                         gch->pcdata->deity_favor_timer = 90;
@@ -5384,12 +6422,17 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                 sprintf(buf,
                         "You receive {G%d{x (%d) experience above level and "
                         "{W%d{xmerit (%d initiation).\n\r",
-                        xp, orig_xp, tribute, gch->pcdata->clan_info->clan->initiation);
+                        xp,
+                        orig_xp,
+                        tribute,
+                        gch->pcdata->clan_info->clan->initiation);
             else
                 sprintf(buf,
                         "You receive {G%d{x (%d) experience points above level "
                         "and {W%d{x merit.\n\r",
-                        xp, orig_xp, tribute);
+                        xp,
+                        orig_xp,
+                        tribute);
         } else
             sprintf(buf, "You receive {G%d{x (%d) experience points above level.\n\r", xp, orig_xp);
     } else {
@@ -5398,7 +6441,9 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int total_levels) {
                 sprintf(buf,
                         "You receive {G%d{x experience points and {W%d{x merit "
                         "(%d initiation remains)\n\r",
-                        xp, tribute, gch->pcdata->clan_info->clan->initiation);
+                        xp,
+                        tribute,
+                        gch->pcdata->clan_info->clan->initiation);
             else
                 sprintf(buf,
                         "You receive {G%d{x experience points and {W%d{x "
@@ -5521,23 +6566,68 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune)
             }
         } else {
             if (ch == victim) {
-                sprintf(buf1, "$n's %s %s $m%c", attack, vp, punct);
-                sprintf(buf2, "Your %s %s you%c", attack, vp, punct);
+                sprintf(buf1,
+                        "$n's %s %s $m%c",
+                        attack,
+                        vp,
+                        punct);
+                sprintf(buf2,
+                        "Your %s %s you%c",
+                        attack,
+                        vp,
+                        punct);
             } else {
-                sprintf(buf1, "$n's %s %s $N%c", attack, vp, punct);
-                sprintf(buf2, "Your %s %s $N%c", attack, vp, punct);
-                sprintf(buf3, "$n's %s %s you%c", attack, vp, punct);
+                sprintf(buf1,
+                        "$n's %s %s $N%c",
+                        attack,
+                        vp,
+                        punct);
+                sprintf(buf2,
+                        "Your %s %s $N%c",
+                        attack,
+                        vp,
+                        punct);
+                sprintf(buf3,
+                        "$n's %s %s you%c",
+                        attack,
+                        vp,
+                        punct);
             }
         }
     }
 
     if (ch == victim) {
-        act(buf1, ch, NULL, NULL, TO_ROOM, false);
-        act(buf2, ch, NULL, NULL, TO_CHAR, false);
+        act(buf1,
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act(buf2,
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
     } else {
-        act(buf1, ch, NULL, victim, TO_NOTVICT, false);
-        act(buf2, ch, NULL, victim, TO_CHAR, false);
-        act(buf3, ch, NULL, victim, TO_VICT, false);
+        act(buf1,
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act(buf2,
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act(buf3,
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
     return;
@@ -5566,9 +6656,23 @@ void disarm(CHAR_DATA *ch, CHAR_DATA *victim) {
         if (IS_OBJ_STAT(obj, ITEM_NOREMOVE)) {
             act("$n {GDISARMS{x you, but your weapon won't budge!\n\rYou feel "
                 "a shattering pain as your wrist sprains.",
-                ch, NULL, victim, TO_VICT, false);
-            act("You disarm $N but $S weapon won't budge!  $N cringes in pain.", ch, NULL, victim, TO_CHAR, false);
-            act("$n disarms $N but $S weapon won't budge!  $N cringes in pain.", ch, NULL, victim, TO_NOTVICT, false);
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+            act("You disarm $N but $S weapon won't budge!  $N cringes in pain.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n disarms $N but $S weapon won't budge!  $N cringes in pain.",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             af.duration = 3;
             flash_affect_to_char(victim, &af);
             af.location = APPLY_DAMROLL;
@@ -5579,13 +6683,25 @@ void disarm(CHAR_DATA *ch, CHAR_DATA *victim) {
             act("$n {GDISARMS{x you, adding a savage twist as $e breaks your "
                 "grip!\n\rYou feel a shattering pain as your wrist sprains, "
                 "but still recover your weapon.",
-                ch, NULL, victim, TO_VICT, false);
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             act("You disarm $N with a vicious flourish!\n\r$N cringes in pain, "
                 "but scoops $S weapon back up.",
-                ch, NULL, victim, TO_CHAR, false);
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             act("$n disarms $N with a vicious flourish!\n\r$N cringes in pain, "
                 "but scoops $S weapon back up.",
-                ch, NULL, victim, TO_NOTVICT, false);
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             af.modifier *= 2; /* Hammer their hit and damroll */
             af.duration = 3;
             flash_affect_to_char(victim, &af);
@@ -5595,9 +6711,23 @@ void disarm(CHAR_DATA *ch, CHAR_DATA *victim) {
         }
         act("$n {GDISARMS{x you, leaving your wrist stinging!\n\rYou quickly "
             "recover your weapon.",
-            ch, NULL, victim, TO_VICT, false);
-        act("You disarm $N but $E quickly recovers $S weapon.", ch, NULL, victim, TO_CHAR, false);
-        act("$n disarms $N but $E quickly recovers $S weapon.", ch, NULL, victim, TO_NOTVICT, false);
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You disarm $N but $E quickly recovers $S weapon.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n disarms $N but $E quickly recovers $S weapon.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
 
         flash_affect_to_char(victim, &af);
         af.location = APPLY_DAMROLL;
@@ -5606,18 +6736,48 @@ void disarm(CHAR_DATA *ch, CHAR_DATA *victim) {
     }
 
     if (IS_OBJ_STAT(obj, ITEM_NOREMOVE)) {
-        act("$S weapon won't budge!", ch, NULL, victim, TO_CHAR, false);
-        act("$n tries to disarm you, but your weapon won't budge!", ch, NULL, victim, TO_VICT, false);
-        act("$n tries to disarm $N, but fails.", ch, NULL, victim, TO_NOTVICT, false);
+        act("$S weapon won't budge!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n tries to disarm you, but your weapon won't budge!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n tries to disarm $N, but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         return;
     }
 
     /* Blademasters */
     if (number_percent() < (get_skill(ch, gsn_disarm) / 10) && !IS_OBJ_STAT(obj, ITEM_NODROP) &&
         ch->class == class_lookup("blademaster") && (!IS_NPC(ch) && !IS_SET(ch->mhs, MHS_GLADIATOR))) {
-        act("$n {GDISARMS{x you, and sends your weapon into $s own hands!", ch, NULL, victim, TO_VICT, false);
-        act("You disarm $N and send $S weapon into your own hands!", ch, NULL, victim, TO_CHAR, false);
-        act("$n disarms $N and catches the weapon!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n {GDISARMS{x you, and sends your weapon into $s own hands!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You disarm $N and send $S weapon into your own hands!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n disarms $N and catches the weapon!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         obj_from_char(obj);
         obj_to_char(obj, ch);
 
@@ -5631,9 +6791,24 @@ void disarm(CHAR_DATA *ch, CHAR_DATA *victim) {
        }
        */
     } else {
-        act("$n {GDISARMS{x you and sends your weapon flying!", ch, NULL, victim, TO_VICT, false);
-        act("You disarm $N!", ch, NULL, victim, TO_CHAR, false);
-        act("$n disarms $N!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n {GDISARMS{x you and sends your weapon flying!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You disarm $N!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n disarms $N!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
 
         obj_from_char(obj);
         if (IS_OBJ_STAT(obj, ITEM_NODROP) || IS_OBJ_STAT(obj, ITEM_INVENTORY) ||
@@ -5701,7 +6876,12 @@ void do_dae_tok(CHAR_DATA *ch, char *argument) {
     affect_to_char(ch, &af);
 
     send_to_char("You put yourself into a state of combat readiness.\n\r", ch);
-    act("$n quietly utters a yinnish mantra.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n quietly utters a yinnish mantra.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -5760,7 +6940,12 @@ void do_berserk(CHAR_DATA *ch, char *argument) {
         ch->hit = UMIN(ch->hit, ch->max_hit);
 
         send_to_char("Your pulse races as you are consumed by rage!\n\r", ch);
-        act("$n gets a wild look in $s eyes.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n gets a wild look in $s eyes.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         check_improve(ch, gsn_berserk, true, 2);
 
         af.where = TO_AFFECTS;
@@ -5826,8 +7011,13 @@ void do_grenade_affect(CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *grenade, int 
         af.bitvector = AFF_BLIND;
         af.caster_id = ch->id;
         if (single_target) {
-            damage(ch, victim, number_range(1, 2), grenade->value[4] + TYPE_HIT, attack_table[grenade->value[4]].damage,
-                   true, false);
+            damage(ch,
+                   victim,
+                   number_range(1, 2),
+                   grenade->value[4] + TYPE_HIT,
+                   attack_table[grenade->value[4]].damage,
+                   true,
+                   false);
             if (IS_SET(victim->mhs, MHS_GLADIATOR))
                 af.duration = 1;
             else
@@ -5842,12 +7032,27 @@ void do_grenade_affect(CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *grenade, int 
                 if (is_safe_spell(ch, vch, true, gsn_sunburst) ||
                     (IS_NPC(vch) && IS_NPC(ch) && (ch->fighting != vch || vch->fighting != ch)))
                     continue;
-                damage(ch, vch, number_range(1, 2), grenade->value[4] + TYPE_HIT,
-                       attack_table[grenade->value[4]].damage, false, false);
+                damage(ch,
+                       vch,
+                       number_range(1, 2),
+                       grenade->value[4] + TYPE_HIT,
+                       attack_table[grenade->value[4]].damage,
+                       false,
+                       false);
                 if (!IS_AFFECTED(vch, AFF_BLIND) && !saves_spell(ch->level / 2, vch, DAM_LIGHT)) { // Boom
                     affect_to_char(vch, &af);
-                    act("You are blinded by the burst of light!", vch, NULL, NULL, TO_CHAR, false);
-                    act("$n is blinded by the burst of light!", vch, NULL, NULL, TO_ROOM, false);
+                    act("You are blinded by the burst of light!",
+                        vch,
+                        NULL,
+                        NULL,
+                        TO_CHAR,
+                        false);
+                    act("$n is blinded by the burst of light!",
+                        vch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     apply_mala_damage(ch, vch, MALA_NORMAL_DAMAGE);
                 }
             }
@@ -5913,7 +7118,12 @@ void do_grenade(CHAR_DATA *ch, char *argument) {
         }
 
         if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-            act("But $N is your friend!", ch, NULL, victim, TO_CHAR, false);
+            act("But $N is your friend!",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             return;
         }
 
@@ -5931,22 +7141,56 @@ void do_grenade(CHAR_DATA *ch, char *argument) {
         chance = UMIN(95, chance); // Always a 5% chance of hitting
         /* Miss */
         if (number_percent() < chance) {
-            act("$n lobs $p at $N, but misses.", ch, grenade, victim, TO_NOTVICT, false);
-            act("You lob $p at $N but miss.", ch, grenade, victim, TO_CHAR, false);
-            act("$n lobs $p at you, but misses.", ch, grenade, victim, TO_VICT, false);
+            act("$n lobs $p at $N, but misses.",
+                ch,
+                grenade,
+                victim,
+                TO_NOTVICT,
+                false);
+            act("You lob $p at $N but miss.",
+                ch,
+                grenade,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n lobs $p at you, but misses.",
+                ch,
+                grenade,
+                victim,
+                TO_VICT,
+                false);
             /* Add handling for spaslh here */
             iMiss = TARGET_ROOM;
         } else {
-            act("You hit $N with $p!", ch, grenade, victim, TO_CHAR, false);
-            act("$n hits you with $p!", ch, grenade, victim, TO_VICT, false);
-            act("$n hits $N with $p!", ch, grenade, victim, TO_NOTVICT, false);
+            act("You hit $N with $p!",
+                ch,
+                grenade,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n hits you with $p!",
+                ch,
+                grenade,
+                victim,
+                TO_VICT,
+                false);
+            act("$n hits $N with $p!",
+                ch,
+                grenade,
+                victim,
+                TO_NOTVICT,
+                false);
             /* add handling for special effects here */
             iMiss = TARGET_CHAR;
             if (attack_table[grenade->value[4]].damage == DAM_LIGHT) {
                 if (IS_SET(victim->affected_by_ext, AFF_EXT_SHADED) && !is_affected(victim, gsn_light_blast)) {
                     act("$n shudders in pain and solidifies as the {Wlight{x "
                         "explodes inside $m",
-                        victim, NULL, NULL, TO_ROOM, false);
+                        victim,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     send_to_char("You shudder in pain as the {Wlight{x "
                                  "explodes inside your body!\n\r",
                                  victim);
@@ -5965,12 +7209,32 @@ void do_grenade(CHAR_DATA *ch, char *argument) {
                 }
             }
             // Problem: If a second shade has the room shaded this does no damage
-            damage(ch, victim, dam, grenade->value[4] + TYPE_HIT, attack_table[grenade->value[4]].damage, true, false);
-            do_grenade_affect(ch, victim, grenade, dam, true);
+            damage(ch,
+                   victim,
+                   dam,
+                   grenade->value[4] + TYPE_HIT,
+                   attack_table[grenade->value[4]].damage,
+                   true,
+                   false);
+            do_grenade_affect(ch,
+                              victim,
+                              grenade,
+                              dam,
+                              true);
         }
     } else {
-        act("You smash $p into the ground!", ch, grenade, victim, TO_CHAR, false);
-        act("$n smashes $p into the ground!", ch, grenade, NULL, TO_ROOM, false);
+        act("You smash $p into the ground!",
+            ch,
+            grenade,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n smashes $p into the ground!",
+            ch,
+            grenade,
+            NULL,
+            TO_ROOM,
+            false);
         iMiss = TARGET_ROOM;
     }
     if (iMiss == TARGET_ROOM) {
@@ -5984,10 +7248,18 @@ void do_grenade(CHAR_DATA *ch, char *argument) {
                 }
                 act("The darkness in the room shatters in the blast of "
                     "{WLIGHT{x!",
-                    ch, NULL, NULL, TO_ALL, false);
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ALL,
+                    false);
             }
         }
-        do_grenade_affect(ch, victim, grenade, dam, false);
+        do_grenade_affect(ch,
+                          victim,
+                          grenade,
+                          dam,
+                          false);
     }
     WAIT_STATE(ch, PULSE_VIOLENCE);
     obj_from_char(grenade);
@@ -6024,7 +7296,12 @@ void do_throw(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->position < POS_FIGHTING) {
-        act("You'll have to let $M get back up first.", ch, NULL, victim, TO_CHAR, false);
+        act("You'll have to let $M get back up first.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6053,7 +7330,12 @@ void do_throw(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("But $N is your friend!", ch, NULL, victim, TO_CHAR, false);
+        act("But $N is your friend!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6097,8 +7379,18 @@ void do_throw(CHAR_DATA *ch, char *argument) {
         chance = 1;
 
     if (victim->race == race_lookup("kender") && number_percent() <= victim->level) {
-        act("You roll out of the way of $n's throw.", ch, NULL, victim, TO_VICT, false);
-        act("$N rolls to safety, you fall flat on your face.", ch, NULL, victim, TO_CHAR, false);
+        act("You roll out of the way of $n's throw.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$N rolls to safety, you fall flat on your face.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         if (IS_AFFECTED(ch, AFF_SLOW))
             WAIT_STATE(ch, skill_table[gsn_throw].beats + 12);
         else
@@ -6109,9 +7401,24 @@ void do_throw(CHAR_DATA *ch, char *argument) {
     /* now the attack */
     if (number_percent() <= chance) {
 
-        act("$n flips you to the ground with an amazing throw!", ch, NULL, victim, TO_VICT, false);
-        act("You flip $N with a throw and send $M to the ground!", ch, NULL, victim, TO_CHAR, false);
-        act("$n throws $N to the ground.", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n flips you to the ground with an amazing throw!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You flip $N with a throw and send $M to the ground!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n throws $N to the ground.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, gsn_throw, true, 1);
 
         /* Gladiator Spectator Channel */
@@ -6122,17 +7429,48 @@ void do_throw(CHAR_DATA *ch, char *argument) {
         DAZE_STATE(victim, 3 * PULSE_VIOLENCE);
         WAIT_STATE(ch, skill_table[gsn_throw].beats);
         victim->position = POS_RESTING;
-        damage(ch, victim, number_range(2, 2 + 2 * ch->size + chance / 20), gsn_throw, DAM_BASH, false, false);
+        damage(ch,
+               victim,
+               number_range(2, 2 + 2 * ch->size + chance / 20),
+               gsn_throw,
+               DAM_BASH,
+               false,
+               false);
 
     } else {
-        damage(ch, victim, 0, gsn_throw, DAM_BASH, false, false);
-        act("You fall flat on your face!", ch, NULL, victim, TO_CHAR, false);
-        act("$n falls flat on $s face.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You evade $n's throw, causing $m to fall flat on $s face.", ch, NULL, victim, TO_VICT, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_throw,
+               DAM_BASH,
+               false,
+               false);
+        act("You fall flat on your face!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n falls flat on $s face.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You evade $n's throw, causing $m to fall flat on $s face.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         check_improve(ch, gsn_throw, false, 1);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
-            sprintf(buf, "%s tried to throw %s to the ground, %s eats dirt instead.", ch->name, victim->name, ch->name);
+            sprintf(buf,
+                    "%s tried to throw %s to the ground, %s eats dirt instead.",
+                    ch->name,
+                    victim->name,
+                    ch->name);
             gladiator_talk(buf);
         }
         ch->position = POS_RESTING;
@@ -6195,7 +7533,12 @@ void do_tail_slap(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("$N is your beloved master.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is your beloved master.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6225,9 +7568,24 @@ void do_tail_slap(CHAR_DATA *ch, char *argument) {
     chance = URANGE(10, chance, 90);
 
     if (number_percent() < chance) {
-        act("$n sends you to the ground with a tail slap!", ch, NULL, victim, TO_VICT, false);
-        act("You knock $N to the ground with your tail!", ch, NULL, victim, TO_CHAR, false);
-        act("$n knocks $N to the ground with $s tail!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n sends you to the ground with a tail slap!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You knock $N to the ground with your tail!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n knocks $N to the ground with $s tail!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
 
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -6236,16 +7594,43 @@ void do_tail_slap(CHAR_DATA *ch, char *argument) {
         }
         DAZE_STATE(victim, 2 * PULSE_VIOLENCE);
         WAIT_STATE(ch, 2 * PULSE_VIOLENCE);
-        damage(ch, victim, dice(ch->level / 10 + 1, 8), gsn_bash, DAM_BASH, false, false);
+        damage(ch,
+               victim,
+               dice(ch->level / 10 + 1, 8),
+               gsn_bash,
+               DAM_BASH,
+               false,
+               false);
         /*
         victim->position = POS_RESTING;
         */
     } else {
         WAIT_STATE(ch, 2 * PULSE_VIOLENCE);
-        act("You attempt to whip $N with your tail, but {ymiss{x.", ch, NULL, victim, TO_CHAR, false);
-        act("$n attempts to whip you with $s tail, but {ymisses{x.", ch, NULL, victim, TO_VICT, false);
-        act("$n attempts to whip $N with $s tail, but {ymisses{x.", ch, NULL, victim, TO_NOTVICT, false);
-        damage(ch, victim, 0, gsn_bash, DAM_BASH, false, false);
+        act("You attempt to whip $N with your tail, but {ymiss{x.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n attempts to whip you with $s tail, but {ymisses{x.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n attempts to whip $N with $s tail, but {ymisses{x.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        damage(ch,
+               victim,
+               0,
+               gsn_bash,
+               DAM_BASH,
+               false,
+               false);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
             sprintf(buf,
@@ -6291,7 +7676,12 @@ void do_bash(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->position < POS_FIGHTING) {
-        act("You'll have to let $M get back up first.", ch, NULL, victim, TO_CHAR, false);
+        act("You'll have to let $M get back up first.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6324,7 +7714,12 @@ void do_bash(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("But $N is your friend!", ch, NULL, victim, TO_CHAR, false);
+        act("But $N is your friend!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6394,8 +7789,18 @@ void do_bash(CHAR_DATA *ch, char *argument) {
     if (!IS_NPC(victim) && !is_mounted(victim) &&
         ((get_skill(victim, gsn_tumbling) > 0 && (number_percent() + chance / 2) < get_skill(victim, gsn_tumbling)) ||
          (victim->race == race_lookup("kender") && number_percent() <= victim->level))) {
-        act("You roll out of the way of $n's bash.", ch, NULL, victim, TO_VICT, false);
-        act("$N rolls to safety, you fall flat on your face.", ch, NULL, victim, TO_CHAR, false);
+        act("You roll out of the way of $n's bash.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$N rolls to safety, you fall flat on your face.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         check_improve(victim, gsn_tumbling, true, 3);
         if (IS_AFFECTED(ch, AFF_SLOW))
             WAIT_STATE(ch, skill_table[gsn_bash].beats + 12);
@@ -6410,9 +7815,24 @@ void do_bash(CHAR_DATA *ch, char *argument) {
 
     /* now the attack */
     if (number_percent() < chance) {
-        act("$n sends you sprawling with a powerful bash!", ch, NULL, victim, TO_VICT, false);
-        act("You slam into $N, and send $M flying!", ch, NULL, victim, TO_CHAR, false);
-        act("$n sends $N sprawling with a powerful bash.", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n sends you sprawling with a powerful bash!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You slam into $N, and send $M flying!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n sends $N sprawling with a powerful bash.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, gsn_bash, true, 1);
         victim->position = POS_RESTING;
         if (IS_AFFECTED(ch, AFF_SLOW))
@@ -6432,29 +7852,77 @@ void do_bash(CHAR_DATA *ch, char *argument) {
         if (is_mounted(victim)) /* knocked off horse */
         {
             if (number_percent() < get_skill(victim, gsn_riding / 3)) {
-                act("You manage to stay on your mount.", victim, NULL, NULL, TO_CHAR, false);
-                act("$n manages to stay mounted.", victim, NULL, NULL, TO_ROOM, false);
+                act("You manage to stay on your mount.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
+                act("$n manages to stay mounted.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 DAZE_STATE(victim, PULSE_VIOLENCE);
-                damage(ch, victim, number_range(2, 2 + 2 * ch->size + chance / 20), gsn_bash, DAM_BASH, false, true);
+                damage(ch,
+                       victim,
+                       number_range(2, 2 + 2 * ch->size + chance / 20),
+                       gsn_bash,
+                       DAM_BASH,
+                       false,
+                       true);
                 return;
             } else {
-                act("$n falls from $s mount!", victim, NULL, NULL, TO_ROOM, false);
-                act("You fall from your mount!", victim, NULL, NULL, TO_CHAR, false);
+                act("$n falls from $s mount!",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
+                act("You fall from your mount!",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_CHAR,
+                    false);
                 victim->riding->passenger = NULL;
                 victim->riding = NULL;
                 DAZE_STATE(victim, PULSE_VIOLENCE * 4);
-                damage(ch, victim, number_range(2, 2 + 2 * ch->size + chance / 20), gsn_bash, DAM_BASH, false, true);
+                damage(ch,
+                       victim,
+                       number_range(2, 2 + 2 * ch->size + chance / 20),
+                       gsn_bash,
+                       DAM_BASH,
+                       false,
+                       true);
                 return;
             }
         }
 
         if (number_percent() + chance < get_skill(victim, gsn_tumbling) && get_skill(victim, gsn_tumbling) > 0) {
-            act("$n rolls to $s feet!", victim, NULL, NULL, TO_ROOM, false);
-            act("You roll to your feet.", victim, NULL, NULL, TO_CHAR, false);
+            act("$n rolls to $s feet!",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            act("You roll to your feet.",
+                victim,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
             victim->position = POS_STANDING;
             check_improve(ch, gsn_tumbling, true, 3);
             DAZE_STATE(victim, PULSE_VIOLENCE);
-            damage(ch, victim, number_range(2, 2 + 2 * ch->size + chance / 20), gsn_bash, DAM_BASH, false, true);
+            damage(ch,
+                   victim,
+                   number_range(2, 2 + 2 * ch->size + chance / 20),
+                   gsn_bash,
+                   DAM_BASH,
+                   false,
+                   true);
             return;
         }
 
@@ -6466,13 +7934,40 @@ void do_bash(CHAR_DATA *ch, char *argument) {
             DAZE_STATE(victim, PULSE_VIOLENCE * 3);
         else
             DAZE_STATE(victim, PULSE_VIOLENCE * 5 / 2);
-        damage(ch, victim, number_range(2, 2 + 2 * ch->size + chance / 20), gsn_bash, DAM_BASH, false, true);
+        damage(ch,
+               victim,
+               number_range(2, 2 + 2 * ch->size + chance / 20),
+               gsn_bash,
+               DAM_BASH,
+               false,
+               true);
 
     } else {
-        damage(ch, victim, 0, gsn_bash, DAM_BASH, false, false);
-        act("You fall flat on your face!", ch, NULL, victim, TO_CHAR, false);
-        act("$n falls flat on $s face.", ch, NULL, victim, TO_NOTVICT, false);
-        act("You evade $n's bash, causing $m to fall flat on $s face.", ch, NULL, victim, TO_VICT, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_bash,
+               DAM_BASH,
+               false,
+               false);
+        act("You fall flat on your face!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n falls flat on $s face.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You evade $n's bash, causing $m to fall flat on $s face.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         check_improve(ch, gsn_bash, false, 1);
         ch->position = POS_RESTING;
         if (IS_AFFECTED(ch, AFF_SLOW))
@@ -6510,7 +8005,12 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(victim, AFF_BLIND)) {
-        act("$E's already been blinded.", ch, NULL, victim, TO_CHAR, false);
+        act("$E's already been blinded.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6537,7 +8037,12 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("But $N is such a good friend!", ch, NULL, victim, TO_CHAR, false);
+        act("But $N is such a good friend!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6622,9 +8127,25 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
     /* now the attack */
     if (number_percent() < chance) {
         AFFECT_DATA af;
-        act("$n is blinded by the dirt in $s eyes!", victim, NULL, NULL, TO_ROOM, false);
-        act("$n kickes dirt in your eyes!", ch, NULL, victim, TO_VICT, false);
-        damage(ch, victim, number_range(2, 5), gsn_dirt, DAM_NONE, false, false);
+        act("$n is blinded by the dirt in $s eyes!",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("$n kickes dirt in your eyes!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        damage(ch,
+               victim,
+               number_range(2, 5),
+               gsn_dirt,
+               DAM_NONE,
+               false,
+               false);
         send_to_char("You can't see a thing!\n\r", victim);
         check_improve(ch, gsn_dirt, true, 2);
         WAIT_STATE(ch, skill_table[gsn_dirt].beats);
@@ -6647,7 +8168,13 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
 
         affect_to_char(victim, &af);
     } else {
-        damage(ch, victim, 0, gsn_dirt, DAM_NONE, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_dirt,
+               DAM_NONE,
+               true,
+               false);
         check_improve(ch, gsn_dirt, false, 2);
         WAIT_STATE(ch, skill_table[gsn_dirt].beats);
     }
@@ -6707,19 +8234,34 @@ void do_trip(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->position < POS_FIGHTING) {
-        act("$N is already down.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is already down.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
     if (victim == ch) {
         send_to_char("You fall flat on your face!\n\r", ch);
         WAIT_STATE(ch, 2 * skill_table[gsn_trip].beats);
-        act("$n trips over $s own feet!", ch, NULL, NULL, TO_ROOM, false);
+        act("$n trips over $s own feet!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         return;
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("$N is your beloved master.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is your beloved master.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6760,9 +8302,24 @@ void do_trip(CHAR_DATA *ch, char *argument) {
 
     /* now the attack */
     if (number_percent() < chance) {
-        act("$n trips you and you go down!", ch, NULL, victim, TO_VICT, false);
-        act("You trip $N and $N goes down!", ch, NULL, victim, TO_CHAR, false);
-        act("$n trips $N, sending $M to the ground.", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n trips you and you go down!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You trip $N and $N goes down!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n trips $N, sending $M to the ground.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, gsn_trip, true, 1);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -6773,9 +8330,21 @@ void do_trip(CHAR_DATA *ch, char *argument) {
         DAZE_STATE(victim, 2 * PULSE_VIOLENCE);
         WAIT_STATE(ch, skill_table[gsn_trip].beats);
         victim->position = POS_RESTING;
-        damage(ch, victim, number_range(2, 2 + 2 * victim->size), gsn_trip, DAM_BASH, true, false);
+        damage(ch,
+               victim,
+               number_range(2, 2 + 2 * victim->size),
+               gsn_trip,
+               DAM_BASH,
+               true,
+               false);
     } else {
-        damage(ch, victim, 0, gsn_trip, DAM_BASH, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_trip,
+               DAM_BASH,
+               true,
+               false);
         WAIT_STATE(ch, skill_table[gsn_trip].beats * 2 / 3);
         check_improve(ch, gsn_trip, false, 1);
     }
@@ -6886,7 +8455,12 @@ void kill(CHAR_DATA *ch, char *argument, bool canChange) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("$N is your beloved master.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is your beloved master.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -6896,9 +8470,24 @@ void kill(CHAR_DATA *ch, char *argument, bool canChange) {
             return;
         } else {
             ch->fighting = victim;
-            act("$n focuses %s attack on $N", ch, NULL, victim, TO_NOTVICT, false);
-            act("You focus your attack on $N", ch, NULL, victim, TO_CHAR, false);
-            act("$n focuses %s attack on you!", ch, NULL, victim, TO_VICT, false);
+            act("$n focuses %s attack on $N",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
+            act("You focus your attack on $N",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
+            act("$n focuses %s attack on you!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
         }
     }
 
@@ -6975,7 +8564,12 @@ void do_murder(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("$N is your beloved master.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is your beloved master.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -7072,7 +8666,12 @@ void do_backstab(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->hit < victim->max_hit / 3) {
-        act("$N is hurt and suspicious ... you can't sneak up.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is hurt and suspicious ... you can't sneak up.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -7107,7 +8706,13 @@ void do_backstab(CHAR_DATA *ch, char *argument) {
         }
     } else {
         check_improve(ch, gsn_backstab, false, 1);
-        damage(ch, victim, 0, gsn_backstab, DAM_NONE, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_backstab,
+               DAM_NONE,
+               true,
+               false);
     }
 
     return;
@@ -7169,14 +8774,24 @@ void flee(CHAR_DATA *ch, char *argument, bool fWimpy) {
             continue;
 
         ch->in_room = was_in;
-        act("$n has fled!", ch, NULL, NULL, TO_ROOM, false);
+        act("$n has fled!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         ch->in_room = now_in;
 
         ch->move -= apply_chi(ch, 10);
 
         if (number_percent() < get_skill(ch, gsn_tumbling) || HAS_KIT(ch, "ninja")) {
             check_improve(ch, gsn_tumbling, true, 3);
-            act("You flee $T!", ch, NULL, dir_name[door], TO_CHAR, false);
+            act("You flee $T!",
+                ch,
+                NULL,
+                dir_name[door],
+                TO_CHAR,
+                false);
         } else
             send_to_char("You flee from combat!\n\r", ch);
 
@@ -7283,9 +8898,24 @@ void do_rescue(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("You rescue $N!", ch, NULL, victim, TO_CHAR, false);
-    act("$n rescues you!", ch, NULL, victim, TO_VICT, false);
-    act("$n rescues $N!", ch, NULL, victim, TO_NOTVICT, false);
+    act("You rescue $N!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("$n rescues you!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$n rescues $N!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
         sprintf(buf,
@@ -7345,7 +8975,13 @@ void do_kick(CHAR_DATA *ch, char *argument) {
 
     WAIT_STATE(ch, skill_table[gsn_kick].beats);
     if (get_skill(ch, gsn_kick) > number_percent()) {
-        damage(ch, victim, number_range(2, (3 * ch->level) / 2), gsn_kick, DAM_BASH, true, false);
+        damage(ch,
+               victim,
+               number_range(2, (3 * ch->level) / 2),
+               gsn_kick,
+               DAM_BASH,
+               true,
+               false);
         check_improve(ch, gsn_kick, true, 1);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -7353,7 +8989,13 @@ void do_kick(CHAR_DATA *ch, char *argument) {
             gladiator_talk(buf);
         }
     } else {
-        damage(ch, victim, 0, gsn_kick, DAM_BASH, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_kick,
+               DAM_BASH,
+               true,
+               false);
         check_improve(ch, gsn_kick, false, 1);
     }
     return;
@@ -7389,18 +9031,60 @@ void do_insanity(CHAR_DATA *ch, char *argument) {
 
     WAIT_STATE(ch, skill_table[gsn_insanity].beats);
     if (get_skill(ch, gsn_insanity) > number_percent()) {
-        act("$n goes into a fit of rage directed at you!", ch, NULL, victim, TO_VICT, false);
-        act("You charge madly at $N, and flay $M!", ch, NULL, victim, TO_CHAR, false);
-        act("$n charges $N looking crazed.", ch, NULL, victim, TO_NOTVICT, false);
-        damage(ch, victim, number_range(10, 3 * ch->level), gsn_insanity, DAM_BASH, true, false);
+        act("$n goes into a fit of rage directed at you!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You charge madly at $N, and flay $M!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n charges $N looking crazed.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        damage(ch,
+               victim,
+               number_range(10, 3 * ch->level),
+               gsn_insanity,
+               DAM_BASH,
+               true,
+               false);
         DAZE_STATE(victim, 2 * PULSE_VIOLENCE / 3);
         check_improve(ch, gsn_insanity, true, 1);
     } else {
-        act("You swing wildly and hurt yourself!", ch, NULL, victim, TO_CHAR, false);
-        act("$n flails widly hurting $mself.", ch, NULL, victim, TO_NOTVICT, false);
+        act("You swing wildly and hurt yourself!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n flails widly hurting $mself.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-            act("You narrowly escape $n's fit of insanity.", ch, NULL, victim, TO_VICT, false);
-        damage(ch, ch, number_range(10, 3 * ch->level), gsn_insanity, DAM_BASH, true, false);
+            act("You narrowly escape $n's fit of insanity.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+        damage(ch,
+               ch,
+               number_range(10, 3 * ch->level),
+               gsn_insanity,
+               DAM_BASH,
+               true,
+               false);
         DAZE_STATE(ch, 2 * PULSE_VIOLENCE / 3);
         check_improve(ch, gsn_insanity, false, 2);
     }
@@ -7484,9 +9168,21 @@ void do_dbite(CHAR_DATA *ch, char *argument) {
     chance = URANGE(5, chance, 95);
 
     if (number_percent() < chance || !IS_AWAKE(victim))
-        damage(ch, victim, bite_damage, gsn_bite, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               bite_damage,
+               gsn_bite,
+               DAM_PIERCE,
+               true,
+               false);
     else
-        damage(ch, victim, 0, gsn_bite, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_bite,
+               DAM_PIERCE,
+               true,
+               false);
 
     return;
 }
@@ -7537,12 +9233,23 @@ void do_bite(CHAR_DATA *ch, char *argument) {
 
     WAIT_STATE(ch, skill_table[gsn_bite].beats);
     if (get_skill(ch, gsn_bite) > number_percent()) {
-        damage(ch, victim, number_range(ch->level / 4, ch->level), gsn_bite, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               number_range(ch->level / 4, ch->level),
+               gsn_bite,
+               DAM_PIERCE,
+               true,
+               false);
         if (saves_spell(ch->level - 2, victim, DAM_DISEASE) || (IS_NPC(victim) && IS_SET(victim->act, ACT_UNDEAD))) {
             if (ch == victim)
                 send_to_char("You feel momentarily ill, but it passes.\n\r", ch);
             else
-                act("$N seems to be unaffected.", ch, NULL, victim, TO_CHAR, false);
+                act("$N seems to be unaffected.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
         } else {
             sn = skill_lookup("plague");
             af.where = TO_AFFECTS;
@@ -7565,7 +9272,13 @@ void do_bite(CHAR_DATA *ch, char *argument) {
         }
         check_improve(ch, gsn_bite, true, 1);
     } else {
-        damage(ch, victim, 0, gsn_bite, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_bite,
+               DAM_PIERCE,
+               true,
+               false);
         check_improve(ch, gsn_bite, false, 1);
     }
     return;
@@ -7660,7 +9373,13 @@ void do_bleed(CHAR_DATA *ch, char *argument) {
             break;
         }
 
-        damage(ch, victim, dam, gsn_bleed, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               dam,
+               gsn_bleed,
+               DAM_PIERCE,
+               true,
+               false);
         ch->mana += 4 * dam / 5;
         send_to_char("You feel your lifeblood seeping from your neck.\n\r", victim);
         send_to_char("Your heart beats strong with life.\n\r", ch);
@@ -7686,7 +9405,13 @@ void do_bleed(CHAR_DATA *ch, char *argument) {
 
     } else {
         send_to_char("Your teeth gnash together, {ymissing{x their target.\n\r", ch);
-        damage(ch, victim, 0, gsn_bleed, DAM_PIERCE, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_bleed,
+               DAM_PIERCE,
+               true,
+               false);
         check_improve(ch, gsn_bite, false, 1);
     }
     return;
@@ -7754,7 +9479,12 @@ void do_hex(CHAR_DATA *ch, char *argument) {
         if (saves_spell(ch->level, victim, DAM_OTHER)) {
             send_to_char("Your hex fails.\n\r", ch);
             send_to_char("You ward off a hex.\n\r", victim);
-            act("$n makes a sign with $s fingers and wards off the hex.", victim, NULL, victim, TO_ROOM, false);
+            act("$n makes a sign with $s fingers and wards off the hex.",
+                victim,
+                NULL,
+                victim,
+                TO_ROOM,
+                false);
             return;
         } else {
             af.where = TO_AFFECTS;
@@ -7771,8 +9501,19 @@ void do_hex(CHAR_DATA *ch, char *argument) {
             affect_to_char(victim, &af);
 
             send_to_char("You have been hexed!\n\r", victim);
-            act("$n has been hexed.", victim, NULL, victim, TO_ROOM, false);
-            damage(ch, victim, 0, gsn_hex, DAM_OTHER, false, false);
+            act("$n has been hexed.",
+                victim,
+                NULL,
+                victim,
+                TO_ROOM,
+                false);
+            damage(ch,
+                   victim,
+                   0,
+                   gsn_hex,
+                   DAM_OTHER,
+                   false,
+                   false);
             /* Gladiator Spectator Channel */
             if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
                 sprintf(buf,
@@ -7822,7 +9563,12 @@ void do_fear(CHAR_DATA *ch, char *argument) {
     WAIT_STATE(ch, skill_table[gsn_fear].beats);
 
     if (number_percent() < get_skill(ch, gsn_fear)) {
-        act("$n spreads fear through the room!", ch, NULL, NULL, TO_ROOM, false);
+        act("$n spreads fear through the room!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
             sprintf(buf, "%s is scaring everyone away!", ch->name);
@@ -7864,7 +9610,12 @@ void do_fear(CHAR_DATA *ch, char *argument) {
                         continue;
 
                     victim->in_room = was_in;
-                    act("$n runs in fear!", victim, NULL, NULL, TO_ROOM, false);
+                    act("$n runs in fear!",
+                        victim,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     victim->in_room = now_in;
                     send_to_char("You run in fear.\n\r", victim);
                     check_killer(ch, victim);
@@ -7932,12 +9683,23 @@ void do_breathe(CHAR_DATA *ch, char *argument) {
     WAIT_STATE(ch, skill_table[gsn_breathe].beats);
 
     if (get_skill(ch, gsn_breathe) > number_percent()) {
-        damage(ch, victim, number_range(ch->level / 4, ch->level), gsn_breathe, DAM_POISON, true, false);
+        damage(ch,
+               victim,
+               number_range(ch->level / 4, ch->level),
+               gsn_breathe,
+               DAM_POISON,
+               true,
+               false);
         if (saves_spell(ch->level - 2, victim, DAM_POISON) || (IS_NPC(victim) && IS_SET(victim->act, ACT_UNDEAD))) {
             if (ch == victim)
                 send_to_char("You feel momentarily ill, but it passes.\n\r", ch);
             else
-                act("$N seems to be unaffected.", ch, NULL, victim, TO_CHAR, false);
+                act("$N seems to be unaffected.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
         } else {
             sn = skill_lookup("poison");
             af.where = TO_AFFECTS;
@@ -7959,7 +9721,13 @@ void do_breathe(CHAR_DATA *ch, char *argument) {
         }
         check_improve(ch, gsn_breathe, true, 1);
     } else {
-        damage(ch, victim, 0, gsn_breathe, DAM_POISON, true, false);
+        damage(ch,
+               victim,
+               0,
+               gsn_breathe,
+               DAM_POISON,
+               true,
+               false);
         check_improve(ch, gsn_breathe, false, 1);
     }
     return;
@@ -8068,9 +9836,24 @@ void do_disarm(CHAR_DATA *ch, char *argument) {
         }
     } else {
         WAIT_STATE(ch, skill_table[gsn_disarm].beats);
-        act("You fail to disarm $N.", ch, NULL, victim, TO_CHAR, false);
-        act("$n tries to disarm you, but fails.", ch, NULL, victim, TO_VICT, false);
-        act("$n tries to disarm $N, but fails.", ch, NULL, victim, TO_NOTVICT, false);
+        act("You fail to disarm $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n tries to disarm you, but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n tries to disarm $N, but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, gsn_disarm, false, 1);
     }
     check_killer(ch, victim);
@@ -8107,9 +9890,24 @@ void do_slay(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("You slay $M in cold blood!", ch, NULL, victim, TO_CHAR, false);
-    act("$n slays you in cold blood!", ch, NULL, victim, TO_VICT, false);
-    act("$n slays $N in cold blood!", ch, NULL, victim, TO_NOTVICT, false);
+    act("You slay $M in cold blood!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("$n slays you in cold blood!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$n slays $N in cold blood!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     raw_kill(victim, ch);
     return;
 }
@@ -8129,9 +9927,24 @@ void do_cutpurse(CHAR_DATA *ch, CHAR_DATA *victim) {
     chance += (ch->level - victim->level) * 2;
 
     if (number_percent() <= chance) {
-        act("You rip apart $N's purse and steal their gold!", ch, NULL, victim, TO_CHAR, false);
-        act("$n rips open your purse and scoops up the coins!", ch, NULL, victim, TO_VICT, false);
-        act("$n rips open $N's purse, and scoops up the coins!", ch, NULL, victim, TO_ROOM, false);
+        act("You rip apart $N's purse and steal their gold!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n rips open your purse and scoops up the coins!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n rips open $N's purse, and scoops up the coins!",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
         gold = victim->gold / 25;
         victim->gold -= gold;
         ch->gold += gold;
@@ -8278,7 +10091,12 @@ void do_garotte(CHAR_DATA *ch, char *argument) {
 
                 if (IS_AWAKE(victim)) {
                     send_to_char("You feel very lightheaded.....\n\r", victim);
-                    act("$n passes out from sufocation.", victim, NULL, NULL, TO_ROOM, false);
+                    act("$n passes out from sufocation.",
+                        victim,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     WAIT_STATE(ch, 24);
                     victim->position = POS_SLEEPING;
 
@@ -8324,7 +10142,12 @@ void do_garotte(CHAR_DATA *ch, char *argument) {
 
         if (failroll >= 95) {
             send_to_char("{DUhoh,{R NOW{D you've done it!!{x\n\r", ch);
-            act("$n just tried to garotte you!", ch, NULL, victim, TO_VICT, false);
+            act("$n just tried to garotte you!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
             sprintf(buf, "{YHelp!{C  %s{x just tried to{R garotte{x me!!", ch->name);
             do_yell(victim, buf);
         }
@@ -8442,7 +10265,12 @@ void do_bladesong(CHAR_DATA *ch, char *argument) {
     if (str_cmp(arg, "stop") && is_affected(ch, gsn_bladesong)) {
         affect_strip(ch, gsn_bladesong);
         send_to_char("You stop performing the bladesong.\n\r", ch);
-        act("$n ends his dancing blades!", ch, NULL, NULL, TO_ROOM, false);
+        act("$n ends his dancing blades!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         return;
     }
 
@@ -8508,7 +10336,12 @@ void do_bladesong(CHAR_DATA *ch, char *argument) {
     check_improve(ch, gsn_bladesong, true, 5);
 
     send_to_char("You begin to perform the bladesong.\n\r", ch);
-    act("$n begins to make his blades dance!", ch, NULL, NULL, TO_ROOM, false);
+    act("$n begins to make his blades dance!",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
         sprintf(buf,
@@ -8631,9 +10464,19 @@ bool check_nether(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         return false;
     }
     if (!IS_SET(victim->display, DISP_BRIEF_COMBAT))
-        act("You fade to the nether plane and avoid $n's blow.", ch, NULL, victim, TO_VICT, false);
+        act("You fade to the nether plane and avoid $n's blow.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     if (!IS_SET(ch->display, DISP_BRIEF_COMBAT))
-        act("$N fades to the nether plane and avoids your attack.", ch, NULL, victim, TO_CHAR, false);
+        act("$N fades to the nether plane and avoids your attack.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     victim->mana -= 20;
     return true;
 }
@@ -8740,7 +10583,13 @@ void do_kcharge(CHAR_DATA *ch, char *argument) {
             switch (number_range(0, 1)) {
             case 0:
                 check_improve(ch, gsn_kcharge, true, 1);
-                damage(ch, victim, 0, gsn_kcharge, DAM_NONE, true, false);
+                damage(ch,
+                       victim,
+                       0,
+                       gsn_kcharge,
+                       DAM_NONE,
+                       true,
+                       false);
                 door = number_door();
                 if ((pexit = victim->in_room->exit[door]) == 0 || pexit->u1.to_room == NULL ||
                     pexit->u1.to_room->clan || IS_SET(pexit->exit_info, EX_CLOSED) ||
@@ -8748,15 +10597,35 @@ void do_kcharge(CHAR_DATA *ch, char *argument) {
                     /* should stop combat only if the room is clear to move in to */
                     stop_fighting(ch, true);
                 stop_fighting(victim, true);
-                act("ROFL!!! $n charges right out of the room.", ch, NULL, victim, TO_ROOM, false);
-                act("You charge right out of the room.", ch, NULL, victim, TO_CHAR, false);
+                act("ROFL!!! $n charges right out of the room.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_ROOM,
+                    false);
+                act("You charge right out of the room.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
                 move_char(ch, door, false);
                 WAIT_STATE(ch, skill_table[gsn_kcharge].beats * 2);
                 WAIT_STATE(victim, skill_table[gsn_kcharge].beats / 2);
                 break;
             case 1:
-                act("$n tries to perform a beautiful charge but fails.\r\n", ch, NULL, victim, TO_ROOM, false);
-                act("Your charge fails.\r\n", ch, NULL, victim, TO_CHAR, false);
+                act("$n tries to perform a beautiful charge but fails.\r\n",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_ROOM,
+                    false);
+                act("Your charge fails.\r\n",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
                 WAIT_STATE(ch, skill_table[gsn_kcharge].beats);
                 break;
             default:
@@ -8902,7 +10771,12 @@ void do_hamstring(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("But $N is your friend!", ch, NULL, victim, TO_CHAR, false);
+        act("But $N is your friend!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -8926,9 +10800,24 @@ void do_hamstring(CHAR_DATA *ch, char *argument) {
     if (number_percent() < chance) {
         AFFECT_DATA af;
 
-        act("$n cuts through your hamstring!  You can barely move!", ch, NULL, victim, TO_VICT, false);
-        act("You slice $N's hamstring, $E can barely move!", ch, NULL, victim, TO_CHAR, false);
-        act("$n slices $N's hamstring, $E can barely move!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n cuts through your hamstring!  You can barely move!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You slice $N's hamstring, $E can barely move!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n slices $N's hamstring, $E can barely move!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, gsn_hamstring, true, 1);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -8953,15 +10842,42 @@ void do_hamstring(CHAR_DATA *ch, char *argument) {
 
         affect_to_char(victim, &af);
 
-        damage(ch, victim, ch->level, gsn_hamstring, DAM_SLASH, false, false);
+        damage(ch,
+               victim,
+               ch->level,
+               gsn_hamstring,
+               DAM_SLASH,
+               false,
+               false);
         victim->move /= 2;
         check_improve(ch, gsn_hamstring, true, 1);
     } else {
         check_improve(ch, gsn_hamstring, false, 1);
-        act("You attempt to hamstring $N but fail.", ch, NULL, victim, TO_CHAR, false);
-        act("$n tries to hamstring you but fails.", ch, NULL, victim, TO_VICT, false);
-        act("$n tries to hamstring $N but fails.", ch, NULL, victim, TO_NOTVICT, false);
-        damage(ch, victim, ch->level, gsn_hamstring, DAM_SLASH, false, false);
+        act("You attempt to hamstring $N but fail.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n tries to hamstring you but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n tries to hamstring $N but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        damage(ch,
+               victim,
+               ch->level,
+               gsn_hamstring,
+               DAM_SLASH,
+               false,
+               false);
     }
 
     /* Wait states */
@@ -9045,7 +10961,12 @@ void do_shieldbash(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master == victim) {
-        act("But $N is your friend!", ch, NULL, victim, TO_CHAR, false);
+        act("But $N is your friend!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -9072,9 +10993,24 @@ void do_shieldbash(CHAR_DATA *ch, char *argument) {
     if (number_percent() < chance) {
         AFFECT_DATA af;
 
-        act("$n smacks you in the face with $s shield!", ch, NULL, victim, TO_VICT, false);
-        act("You smack $N in the face with your shield!", ch, NULL, victim, TO_CHAR, false);
-        act("$n smacks $N in the face with $s shield!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$n smacks you in the face with $s shield!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You smack $N in the face with your shield!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n smacks $N in the face with $s shield!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         check_improve(ch, sn, true, 1);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -9095,15 +11031,42 @@ void do_shieldbash(CHAR_DATA *ch, char *argument) {
 
         affect_to_char(victim, &af);
 
-        damage(ch, victim, ch->level, sn, DAM_SLASH, false, false);
+        damage(ch,
+               victim,
+               ch->level,
+               sn,
+               DAM_SLASH,
+               false,
+               false);
         victim->move /= 2;
         check_improve(ch, sn, true, 1);
     } else {
         check_improve(ch, sn, false, 1);
-        act("You miss!", ch, NULL, victim, TO_CHAR, false);
-        act("$n tries to shield bash you but fails.", ch, NULL, victim, TO_VICT, false);
-        act("$n tries to shield bash $N but fails.", ch, NULL, victim, TO_NOTVICT, false);
-        damage(ch, victim, 0, sn, DAM_SLASH, false, false);
+        act("You miss!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$n tries to shield bash you but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$n tries to shield bash $N but fails.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        damage(ch,
+               victim,
+               0,
+               sn,
+               DAM_SLASH,
+               false,
+               false);
     }
 
     /* Wait states */

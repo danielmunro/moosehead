@@ -39,7 +39,11 @@ static bool write_deployment_fixture(const char *path, const char *version, cons
     if (!fp) {
         return false;
     }
-    bool ok = fprintf(fp, "%s %s\n%s", version, event, text) >= 0;
+    bool ok = fprintf(fp,
+                      "%s %s\n%s",
+                      version,
+                      event,
+                      text) >= 0;
     if (fclose(fp) != 0) {
         ok = false;
     }

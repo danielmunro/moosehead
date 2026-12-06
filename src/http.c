@@ -77,13 +77,15 @@ void close_http_socket() { close(server_fd); }
 
 void build_response(const char *status, const char *buffer, char *response, size_t response_size,
                     size_t *response_len) {
-    snprintf(response, response_size,
+    snprintf(response,
+             response_size,
              "HTTP/1.1 %s\r\n"
              "Content-Type: application/json\r\n"
              "Cache-Control: max-age=60\r\n"
              "\r\n"
              "%s",
-             status, buffer);
+             status,
+             buffer);
     *response_len = strlen(response);
 }
 
@@ -263,7 +265,11 @@ void handle_client(int client_fd) {
     char buffer[16385];
     size_t used = 0;
     struct timeval timeout = {.tv_sec = 2, .tv_usec = 0};
-    setsockopt(client_fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+    setsockopt(client_fd,
+               SOL_SOCKET,
+               SO_SNDTIMEO,
+               &timeout,
+               sizeof(timeout));
 
     struct timespec start, now;
     clock_gettime(CLOCK_MONOTONIC, &start);
@@ -297,7 +303,11 @@ void handle_client(int client_fd) {
         return;
     }
     regmatch_t matches[4];
-    if (regexec(&regex, buffer, 4, matches, 0) == 0) {
+    if (regexec(&regex,
+                buffer,
+                4,
+                matches,
+                0) == 0) {
         int method_len = matches[1].rm_eo - matches[1].rm_so;
         char method[method_len + 1];
         memcpy(method, &buffer[matches[1].rm_so], method_len);
@@ -330,7 +340,10 @@ void handle_client(int client_fd) {
                 close(client_fd);
                 return;
             }
-            build_response(found ? "200 OK" : "404 Not Found", output ? output : "", response, response_size,
+            build_response(found ? "200 OK" : "404 Not Found",
+                           output ? output : "",
+                           response,
+                           response_size,
                            &response_len);
             size_t sent = 0;
             while (sent < response_len) {

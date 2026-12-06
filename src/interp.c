@@ -675,7 +675,12 @@ void interpret(CHAR_DATA *ch, char *argument) {
         *ps = 0;
         /* Lets see if this works...NIGHTDAGGER */
         if (cmd_table[cmd].log != LOG_NEVER) {
-            wiznet(log_buf, ch, NULL, WIZ_SECURE, 0, get_trust(ch));
+            wiznet(log_buf,
+                   ch,
+                   NULL,
+                   WIZ_SECURE,
+                   0,
+                   get_trust(ch));
         }
         log_info(log_buf);
     }
@@ -747,8 +752,18 @@ void interpret(CHAR_DATA *ch, char *argument) {
     if (!IS_NPC(ch)) {
         if (ch->pcdata->wraith_timer > 0) {
             ch->pcdata->wraith_timer = 0;
-            act("You failed to go to wraithform!", ch, NULL, NULL, TO_CHAR, false);
-            act("$n failed to go to wraithform!", ch, NULL, NULL, TO_ROOM, false);
+            act("You failed to go to wraithform!",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+            act("$n failed to go to wraithform!",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         if (ch->pcdata->pulse_timer > 0) {
             end_pulse_command(ch, false, false);
@@ -760,8 +775,18 @@ void interpret(CHAR_DATA *ch, char *argument) {
 
         paf = affect_find(ch->affected, gsn_acclimate);
         affect_remove(ch, paf, APPLY_BOTH);
-        act("You no longer are attuned with your environment.", ch, NULL, NULL, TO_CHAR, false);
-        act("$n is no longer attuned with $s environment.", ch, NULL, NULL, TO_ROOM, false);
+        act("You no longer are attuned with your environment.",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n is no longer attuned with $s environment.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
 
     /*
@@ -773,12 +798,22 @@ void interpret(CHAR_DATA *ch, char *argument) {
 
     if (strings < nAllocString) {
         sprintf(buf, "Memory: String allocation increase (%s/%s)", ch->name, commc);
-        wiznet(buf, NULL, NULL, WIZ_DEBUG, 0, 0);
+        wiznet(buf,
+               NULL,
+               NULL,
+               WIZ_DEBUG,
+               0,
+               0);
     }
 
     if (permc < nAllocPerm) {
         sprintf(buf, "Memory: nAllocerm increase (%s/%s)", ch->name, commc);
-        wiznet(buf, NULL, NULL, WIZ_DEBUG, 0, 0);
+        wiznet(buf,
+               NULL,
+               NULL,
+               WIZ_DEBUG,
+               0,
+               0);
     }
 
     /*
@@ -846,17 +881,52 @@ bool check_social(CHAR_DATA *ch, char *command, char *argument) {
     one_argument(argument, arg);
     victim = NULL;
     if (arg[0] == '\0') {
-        act(social_table[cmd].others_no_arg, ch, NULL, victim, TO_ROOM, false);
-        act(social_table[cmd].char_no_arg, ch, NULL, victim, TO_CHAR, false);
+        act(social_table[cmd].others_no_arg,
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act(social_table[cmd].char_no_arg,
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     } else if ((victim = get_char_room(ch, arg)) == NULL) {
         send_to_char("They aren't here.\n\r", ch);
     } else if (victim == ch) {
-        act(social_table[cmd].others_auto, ch, NULL, victim, TO_ROOM, false);
-        act(social_table[cmd].char_auto, ch, NULL, victim, TO_CHAR, false);
+        act(social_table[cmd].others_auto,
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act(social_table[cmd].char_auto,
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     } else {
-        act(social_table[cmd].others_found, ch, NULL, victim, TO_NOTVICT, false);
-        act(social_table[cmd].char_found, ch, NULL, victim, TO_CHAR, false);
-        act(social_table[cmd].vict_found, ch, NULL, victim, TO_VICT, false);
+        act(social_table[cmd].others_found,
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act(social_table[cmd].char_found,
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act(social_table[cmd].vict_found,
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
 
         if (!IS_NPC(ch) && IS_NPC(victim) && !IS_AFFECTED(victim, AFF_CHARM) && IS_AWAKE(victim) &&
             victim->desc == NULL) {
@@ -864,11 +934,23 @@ bool check_social(CHAR_DATA *ch, char *command, char *argument) {
                 if (!victim->qchar || victim->qchar != ch)
                     return true;            // He ignores socials from people he's not duelling
                 if (cmd == victim->qnum2) { // Continue the duel
-                    quest_handler(victim, ch, NULL, QUEST_MIME, QSTEP_WIN);
+                    quest_handler(victim,
+                                  ch,
+                                  NULL,
+                                  QUEST_MIME,
+                                  QSTEP_WIN);
                 } else if (victim->qnum > 0) { // Violent failure, the duel is in progress and the player got it wrong
-                    quest_handler(victim, ch, NULL, QUEST_MIME, QSTEP_LOSE);
+                    quest_handler(victim,
+                                  ch,
+                                  NULL,
+                                  QUEST_MIME,
+                                  QSTEP_LOSE);
                 } else { // Shrug and leave, the player didn't accept the duel but did social back
-                    quest_handler(victim, ch, NULL, QUEST_MIME, QSTEP_MOVE);
+                    quest_handler(victim,
+                                  ch,
+                                  NULL,
+                                  QUEST_MIME,
+                                  QSTEP_MOVE);
                 }
                 return true;
             }
@@ -884,18 +966,48 @@ bool check_social(CHAR_DATA *ch, char *command, char *argument) {
             case 6:
             case 7:
             case 8:
-                act(social_table[cmd].others_found, victim, NULL, ch, TO_NOTVICT, false);
-                act(social_table[cmd].char_found, victim, NULL, ch, TO_CHAR, false);
-                act(social_table[cmd].vict_found, victim, NULL, ch, TO_VICT, false);
+                act(social_table[cmd].others_found,
+                    victim,
+                    NULL,
+                    ch,
+                    TO_NOTVICT,
+                    false);
+                act(social_table[cmd].char_found,
+                    victim,
+                    NULL,
+                    ch,
+                    TO_CHAR,
+                    false);
+                act(social_table[cmd].vict_found,
+                    victim,
+                    NULL,
+                    ch,
+                    TO_VICT,
+                    false);
                 break;
 
             case 9:
             case 10:
             case 11:
             case 12:
-                act("$n slaps $N.", victim, NULL, ch, TO_NOTVICT, false);
-                act("You slap $N.", victim, NULL, ch, TO_CHAR, false);
-                act("$n slaps you.", victim, NULL, ch, TO_VICT, false);
+                act("$n slaps $N.",
+                    victim,
+                    NULL,
+                    ch,
+                    TO_NOTVICT,
+                    false);
+                act("You slap $N.",
+                    victim,
+                    NULL,
+                    ch,
+                    TO_CHAR,
+                    false);
+                act("$n slaps you.",
+                    victim,
+                    NULL,
+                    ch,
+                    TO_VICT,
+                    false);
                 break;
             }
         }

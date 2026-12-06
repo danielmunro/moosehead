@@ -192,7 +192,11 @@ int run(const int mud_port, const int http_port) {
 
     sprintf(greeting_message, help_greeting, build_version);
 
-    sprintf(log_buf, "MHS is ready :: mud port %d, http port %d, build %-6.6s", mud_port, http_port, build_version);
+    sprintf(log_buf,
+            "MHS is ready :: mud port %d, http port %d, build %-6.6s",
+            mud_port,
+            http_port,
+            build_version);
     log_info(log_buf);
 
     game_loop_unix(control);
@@ -219,7 +223,10 @@ int init_socket(int port) {
         exit(1);
     }
 
-    if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char *)&x, sizeof(x)) < 0) {
+    if (setsockopt(fd,
+                   SOL_SOCKET,
+                   SO_REUSEADDR, (char *)&x,
+                   sizeof(x)) < 0) {
         perror("Init_socket: SO_REUSEADDR");
         shutdown(fd, 2);
         close(fd);
@@ -231,7 +238,10 @@ int init_socket(int port) {
     ld.l_onoff = 1;
     ld.l_linger = 0;
 
-    if (setsockopt(fd, SOL_SOCKET, SO_LINGER, (char *)&ld, sizeof(ld)) < 0) {
+    if (setsockopt(fd,
+                   SOL_SOCKET,
+                   SO_LINGER, (char *)&ld,
+                   sizeof(ld)) < 0) {
         perror("Init_socket: SO_LINGER");
         shutdown(fd, 2);
         close(fd);
@@ -318,7 +328,11 @@ void game_loop_unix(int control) {
             FD_SET(d->descriptor, &exc_set);
         }
 
-        if (select(maxdesc + 1, &in_set, &out_set, &exc_set, &null_time) < 0) {
+        if (select(maxdesc + 1,
+                   &in_set,
+                   &out_set,
+                   &exc_set,
+                   &null_time) < 0) {
             perror("Game_loop: select: poll");
             exit(1);
         }
@@ -375,7 +389,12 @@ void game_loop_unix(int control) {
                         if (--d->character->pcdata->wraith_timer <= 0)
                             action_wraithform(d->character, "");
                         else if (d->character->pcdata->wraith_timer % 12 == 0)
-                            act("Your form shimmers and fades...", d->character, NULL, NULL, TO_CHAR, false);
+                            act("Your form shimmers and fades...",
+                                d->character,
+                                NULL,
+                                NULL,
+                                TO_CHAR,
+                                false);
                     }
                 }
                 tick_pulse_command(d->character);
@@ -476,7 +495,11 @@ void game_loop_unix(int control) {
 
                 stall_time.tv_usec = usecDelta;
                 stall_time.tv_sec = secDelta;
-                if (select(0, NULL, NULL, NULL, &stall_time) < 0) {
+                if (select(0,
+                           NULL,
+                           NULL,
+                           NULL,
+                           &stall_time) < 0) {
                     perror("Game_loop: select: stall");
                     exit(1);
                 }
@@ -556,7 +579,8 @@ void init_descriptor(int control) {
         int addr;
 
         addr = ntohl(sock.sin_addr.s_addr);
-        sprintf(buf, "%d.%d.%d.%d", (addr >> 24) & 0xFF, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, (addr) & 0xFF);
+        sprintf(buf,
+                "%d.%d.%d.%d", (addr >> 24) & 0xFF, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, (addr) & 0xFF);
         dnew->port = ntohs(sock.sin_port);
         dnew->host = str_dup(from ? from->h_name : buf);
     }
@@ -630,8 +654,18 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
         sprintf(log_buf, "Closing link to %s.", ch->name);
         log_info(log_buf);
         if (dclose->connected == CON_PLAYING && !merc_down) {
-            act("$n has lost $s link.", ch, NULL, NULL, TO_ROOM, false);
-            wiznet("Net death has claimed $N.", ch, NULL, WIZ_LINKS, 0, 0);
+            act("$n has lost $s link.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            wiznet("Net death has claimed $N.",
+                   ch,
+                   NULL,
+                   WIZ_LINKS,
+                   0,
+                   0);
             ch->desc = NULL;
         } else {
             free_char(dclose->original ? dclose->original : dclose->character);
@@ -687,7 +721,12 @@ bool read_from_descriptor(DESCRIPTOR_DATA *d) {
             break;
         else {
             sprintf(log_buf, "RFD: connection timed out on %s::%d", d->host, errno);
-            wiznet(log_buf, NULL, NULL, WIZ_DEBUG, 0, 0);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_DEBUG,
+                   0,
+                   0);
             perror("Read_from_descriptor");
             return false;
         }
@@ -1019,14 +1058,28 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
             if (++d->repeat >= 25 && d->character && d->connected == CON_PLAYING) {
                 sprintf(log_buf, "%s@%s input spamming!", d->character->name, d->host);
                 log_info(log_buf);
-                wiznet("Spam spam spam $N spam spam spam spam spam!", d->character, NULL, WIZ_SPAM, 0,
+                wiznet("Spam spam spam $N spam spam spam spam spam!",
+                       d->character,
+                       NULL,
+                       WIZ_SPAM,
+                       0,
                        get_trust(d->character));
                 if (d->incomm[0] == '!') {
-                    wiznet(d->inlast, d->character, NULL, WIZ_SPAM, 0, get_trust(d->character));
+                    wiznet(d->inlast,
+                           d->character,
+                           NULL,
+                           WIZ_SPAM,
+                           0,
+                           get_trust(d->character));
                     sprintf(log_buf, "%s", d->inlast);
                     log_info(log_buf);
                 } else {
-                    wiznet(d->incomm, d->character, NULL, WIZ_SPAM, 0, get_trust(d->character));
+                    wiznet(d->incomm,
+                           d->character,
+                           NULL,
+                           WIZ_SPAM,
+                           0,
+                           get_trust(d->character));
                     sprintf(log_buf, "%s", d->incomm);
                     log_info(log_buf);
                 }
@@ -1159,7 +1212,12 @@ void bust_a_prompt(CHAR_DATA *ch) {
     char doors[MAX_INPUT_LENGTH];
     EXIT_DATA *pexit;
     bool found;
-    const char *dir_name[] = {"N", "E", "S", "W", "U", "D"};
+    const char *dir_name[] = {"N",
+                              "E",
+                              "S",
+                              "W",
+                              "U",
+                              "D"};
     register int door;
 
     point = buf;
@@ -1248,9 +1306,17 @@ void bust_a_prompt(CHAR_DATA *ch) {
                         } else if (group->short_descr[0] == 't' && group->short_descr[1] == 'h' &&
                                    group->short_descr[2] == 'e' && group->short_descr[3] == ' ')
                             offset = 4;
-                        sprintf(transfer, "%.4s:{%c%3d%%{x ", PERS(group, ch, true) + offset, hit_color, hit_perc);
+                        sprintf(transfer,
+                                "%.4s:{%c%3d%%{x ",
+                                PERS(group, ch, true) + offset,
+                                hit_color,
+                                hit_perc);
                     } else // Only apply capitalization to player names
-                        sprintf(transfer, "%.4s:{%c%3d%%{x ", capitalize(PERS(group, ch, true)), hit_color, hit_perc);
+                        sprintf(transfer,
+                                "%.4s:{%c%3d%%{x ",
+                                capitalize(PERS(group, ch, true)),
+                                hit_color,
+                                hit_perc);
                     strcat(buf, transfer);
                 }
                 if (first) {
@@ -1267,7 +1333,11 @@ void bust_a_prompt(CHAR_DATA *ch) {
 
     str = ch->prompt;
     if (str == NULL || str[0] == '\0') {
-        sprintf(buf, "{x<%dhp %dm %dmv> ", ch->hit, ch->mana, ch->move);
+        sprintf(buf,
+                "{x<%dhp %dm %dmv> ",
+                ch->hit,
+                ch->mana,
+                ch->move);
         send_to_char(buf, ch);
         return;
     }
@@ -2067,8 +2137,18 @@ void creation_finalize(DESCRIPTOR_DATA *d,
     if (!IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_SET(ch->act, PLR_RECLASS)) {
         sprintf(log_buf, "%s@%s new player.", ch->name, d->host);
         log_info(log_buf);
-        wiznet("Newbie alert!  $N sighted.", ch, NULL, WIZ_NEWBIE, 0, 0);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet("Newbie alert!  $N sighted.",
+               ch,
+               NULL,
+               WIZ_NEWBIE,
+               0,
+               0);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
 
         SET_BIT(ch->comm, COMM_NOBITCH);
         SET_BIT(ch->comm, COMM_NOAUCTION);
@@ -2084,8 +2164,18 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         int newLevel;
         sprintf(log_buf, "%s@%s pfresh player.", ch->name, d->host);
         log_info(log_buf);
-        wiznet("Pfresh alert!  $N sighted.", ch, NULL, WIZ_NEWBIE, 0, 0);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet("Pfresh alert!  $N sighted.",
+               ch,
+               NULL,
+               WIZ_NEWBIE,
+               0,
+               0);
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
         /* calculate number of debit levels to give refresh chars */
         newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
         /* remove the free level "1" */
@@ -2606,7 +2696,12 @@ void do_version_up(CHAR_DATA *ch) {
             int refund = ch->perm_stat[STAT_END] - pc_race_table[ch->race].stats[STAT_END];
             if (refund > 0) {
                 sprintf(buf, "$N is removing endurance. Old value: %d, refund: %d", ch->perm_stat[STAT_END], refund);
-                wiznet(buf, ch, NULL, WIZ_NOTES, WIZ_SECURE, get_trust(ch));
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_NOTES,
+                       WIZ_SECURE,
+                       get_trust(ch));
                 ch->train += refund;
                 sprintf(buf,
                         "\n\r{W*** Endurance has been removed. You are "
@@ -2623,7 +2718,12 @@ void do_version_up(CHAR_DATA *ch) {
             int refund = ch->perm_stat[STAT_AGT] - pc_race_table[ch->race].stats[STAT_AGT];
             if (refund > 0) {
                 sprintf(buf, "$N is removing agility. Old value: %d, refund: %d", ch->perm_stat[STAT_AGT], refund);
-                wiznet(buf, ch, NULL, WIZ_NOTES, WIZ_SECURE, get_trust(ch));
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_NOTES,
+                       WIZ_SECURE,
+                       get_trust(ch));
                 ch->train += refund;
                 sprintf(buf,
                         "\n\r{W*** Agility has been removed. You are refunded "
@@ -2844,7 +2944,12 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         sprintf(log_buf, "%s@%s has connected.", ch->name, d->host);
         log_info(log_buf);
-        wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+        wiznet(log_buf,
+               NULL,
+               NULL,
+               WIZ_SITES,
+               0,
+               get_trust(ch));
 
         if (ch->race == race_lookup("smurf")) {
             close_socket(d);
@@ -3320,13 +3425,28 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 char_to_room(ch, (ROOM_INDEX_DATA *)ch->pcdata->clan_info->clan->hall->to_place);
         }
 
-        act("$n has entered the game.", ch, NULL, NULL, TO_ROOM, false);
+        act("$n has entered the game.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
 
         do_look(ch, "auto");
 
-        wiznet("$N has left real life behind.", ch, NULL, WIZ_LOGINS, WIZ_SITES, get_trust(ch));
+        wiznet("$N has left real life behind.",
+               ch,
+               NULL,
+               WIZ_LOGINS,
+               WIZ_SITES,
+               get_trust(ch));
         if ((!IS_IMMORTAL(ch) || (ch->incog_level == 0 && ch->invis_level == 0)) && ch->desc != NULL) {
-            pnet("$N has entered Boinga.", ch, NULL, PNET_LOGINS, 0, IS_IMMORTAL(ch) ? get_trust(ch) : 1);
+            pnet("$N has entered Boinga.",
+                 ch,
+                 NULL,
+                 PNET_LOGINS,
+                 0,
+                 IS_IMMORTAL(ch) ? get_trust(ch) : 1);
         }
         do_version_up(ch);
 
@@ -3351,7 +3471,12 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         if (ch->pet != NULL) {
             char_to_room(ch->pet, ch->in_room);
-            act("$n has entered the game.", ch->pet, NULL, NULL, TO_ROOM, false);
+            act("$n has entered the game.",
+                ch->pet,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
 #ifdef GAME_VERSION
         do_unread(ch, "");
@@ -3463,7 +3588,12 @@ bool check_parse_name(char *name) {
         }
         if (count) {
             sprintf(log_buf, "Double newbie alert (%s)", name);
-            wiznet(log_buf, NULL, NULL, WIZ_LOGINS, 0, 0);
+            wiznet(log_buf,
+                   NULL,
+                   NULL,
+                   WIZ_LOGINS,
+                   0,
+                   0);
 
             return false;
         }
@@ -3591,15 +3721,30 @@ bool check_reconnect(DESCRIPTOR_DATA *d, char *name, bool fConn) {
                     char_list = d->character;
                 }
                 send_to_char("Reconnecting. Type replay to see missed tells.\n\r", ch);
-                act("$n has reconnected.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n has reconnected.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
                     --ch->in_room->light;
 
                 sprintf(log_buf, "%s@%s reconnected.", ch->name, d->host);
                 log_info(log_buf);
-                wiznet("$N groks the fullness of $S link.", ch, NULL, WIZ_LINKS, 0, get_trust(ch));
+                wiznet("$N groks the fullness of $S link.",
+                       ch,
+                       NULL,
+                       WIZ_LINKS,
+                       0,
+                       get_trust(ch));
                 if (!IS_IMMORTAL(ch))
-                    pnet("$N groks the fullness of $S link.", ch, NULL, PNET_LINKS, 0, 1);
+                    pnet("$N groks the fullness of $S link.",
+                         ch,
+                         NULL,
+                         PNET_LINKS,
+                         0,
+                         1);
                 d->connected = CON_PLAYING;
             }
             return true;
@@ -3655,7 +3800,12 @@ void stop_idling(CHAR_DATA *ch) {
         char_to_room(ch->riding, ch->was_in_room);
     }
     ch->was_in_room = NULL;
-    act("$n has returned from the void.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n has returned from the void.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -3826,7 +3976,13 @@ void fix_sex(CHAR_DATA *ch) {
 
 void act(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, bool ooc) {
     /* to be compatible with older code */
-    act_new(format, ch, arg1, arg2, type, POS_RESTING, ooc);
+    act_new(format,
+            ch,
+            arg1,
+            arg2,
+            type,
+            POS_RESTING,
+            ooc);
 }
 
 void act_new(const char *format, CHAR_DATA *ch, const void *arg1, const void *arg2, int type, int min_pos, bool ooc) {

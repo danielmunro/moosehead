@@ -330,7 +330,18 @@ long perm_mem_count = 0;
 #define MAX_MEM_LIST 12
 
 void *rgFreeList[MAX_MEM_LIST];
-const long rgSizeList[MAX_MEM_LIST] = {16, 32, 64, 128, 256, 1024, 2048, 4096, 8192, 16384, 32768, 65536 - 64};
+const long rgSizeList[MAX_MEM_LIST] = {16,
+                                       32,
+                                       64,
+                                       128,
+                                       256,
+                                       1024,
+                                       2048,
+                                       4096,
+                                       8192,
+                                       16384,
+                                       32768,
+                                       65536 - 64};
 
 int nAllocString;
 int sAllocString;
@@ -548,7 +559,11 @@ void rename_area(char *strArea) {
     if (strArea[0] == '/')
         snprintf(filename, sizeof(filename), "%s", strArea);
     else
-        snprintf(filename, sizeof(filename), "%s/area/%s", DATA_DIR, strArea);
+        snprintf(filename,
+                 sizeof(filename),
+                 "%s/area/%s",
+                 DATA_DIR,
+                 strArea);
 
     sprintf(log_buf, "rename_area: attempting to load area file :: %s", filename);
     log_info(log_buf);
@@ -1323,7 +1338,11 @@ int load_new_helps(HELP_DATA **first, HELP_DATA **last) {
             }
         }
 
-        int count = fscanf(fp, "%ld %d %s", &pHelp->modified, &pHelp->status, buf);
+        int count = fscanf(fp,
+                           "%ld %d %s",
+                           &pHelp->modified,
+                           &pHelp->status,
+                           buf);
         if (count < 3) {
             sprintf(log_buf, "load_new_helps: fscanf returned %d (less than 3)", count);
             log_error(log_buf);
@@ -2108,7 +2127,12 @@ void area_update(void) {
             ROOM_INDEX_DATA *zealot2Index;
 
             reset_area(pArea);
-            wiznet(buf, NULL, NULL, WIZ_RESETS, 0, 0);
+            wiznet(buf,
+                   NULL,
+                   NULL,
+                   WIZ_RESETS,
+                   0,
+                   0);
 
             pArea->age = number_range(0, 3);
             pRoomIndex = get_room_index(ROOM_VNUM_SCHOOL);
@@ -2768,7 +2792,10 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level, boo
      */
     switch (obj->item_type) {
     default:
-        sprintf(log_buf, "bad object item_type :: name %s, vnum %d, item_type %d", pObjIndex->name, pObjIndex->vnum,
+        sprintf(log_buf,
+                "bad object item_type :: name %s, vnum %d, item_type %d",
+                pObjIndex->name,
+                pObjIndex->vnum,
                 obj->item_type);
         log_error(log_buf);
         break;
@@ -2845,7 +2872,11 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level, boo
                 if (obj->value[4] == 0 && (obj->value[1] > 1 && obj->value[2] > 1)) {
                     SET_BIT(obj->value[4], WEAPON_VORPAL);
                 }
-                sprintf(log_buf, "Vorpal: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf,
+                        "Vorpal: %s vnum %d after %d",
+                        obj->name,
+                        obj->pIndexData->vnum,
+                        weapons_popped);
                 break;
             case 4:
             case 5:
@@ -2853,11 +2884,19 @@ void ObjIndexToInstance(OBJ_DATA *obj, OBJ_INDEX_DATA *pObjIndex, int level, boo
             case 7:
             case 8:
                 SET_BIT(obj->value[4], WEAPON_HOLY);
-                sprintf(log_buf, "Holy: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf,
+                        "Holy: %s vnum %d after %d",
+                        obj->name,
+                        obj->pIndexData->vnum,
+                        weapons_popped);
                 break;
             default:
                 SET_BIT(obj->value[4], WEAPON_FAVORED);
-                sprintf(log_buf, "Favored: %s vnum %d after %d", obj->name, obj->pIndexData->vnum, weapons_popped);
+                sprintf(log_buf,
+                        "Favored: %s vnum %d after %d",
+                        obj->name,
+                        obj->pIndexData->vnum,
+                        weapons_popped);
             }
             log_debug(log_buf);
             weapons_popped = 0;
@@ -3504,7 +3543,11 @@ void do_areas(CHAR_DATA *ch, char *argument) {
 
             min = get_area_min_vnum(area);
             max = get_area_max_vnum(area);
-            sprintf(buf, "%-39s [%5d] - [%5d]\n\r", area->name, min, max);
+            sprintf(buf,
+                    "%-39s [%5d] - [%5d]\n\r",
+                    area->name,
+                    min,
+                    max);
             strcat(bigbuf, buf);
             area = area->next;
         }
@@ -3562,7 +3605,11 @@ void do_memory(CHAR_DATA *ch, char *argument) {
     sprintf(buf, "Shops   %5d\n\r", top_shop);
     send_to_char(buf, ch);
 
-    sprintf(buf, "Strings %5d strings of %7d bytes (max %d).\n\r", nAllocString, sAllocString, MAX_STRING);
+    sprintf(buf,
+            "Strings %5d strings of %7d bytes (max %d).\n\r",
+            nAllocString,
+            sAllocString,
+            MAX_STRING);
     send_to_char(buf, ch);
 
 #ifdef OLC_VERSION
@@ -3677,9 +3724,18 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                         fprintf(fp,
                                 "%d %d \"%s\" wear=%s w=%d v=%d EF(%s) "
                                 "%d/%d/%d/%d AF(%s) a=\"%s\"\n",
-                                pObjIndex->vnum, pObjIndex->level, pObjIndex->short_descr, wtype, pObjIndex->weight,
-                                pObjIndex->cost, extra_bit_name(pObjIndex->extra_flags), pObjIndex->value[0],
-                                pObjIndex->value[1], pObjIndex->value[2], pObjIndex->value[3], buf,
+                                pObjIndex->vnum,
+                                pObjIndex->level,
+                                pObjIndex->short_descr,
+                                wtype,
+                                pObjIndex->weight,
+                                pObjIndex->cost,
+                                extra_bit_name(pObjIndex->extra_flags),
+                                pObjIndex->value[0],
+                                pObjIndex->value[1],
+                                pObjIndex->value[2],
+                                pObjIndex->value[3],
+                                buf,
                                 pObjIndex->area->name);
                     }
                 }
@@ -3758,11 +3814,19 @@ void do_eqlist(CHAR_DATA *ch, char *argument) {
                                     "%d %d \"%s\" w=%d v=%d madeof=\"%s\" "
                                     "damtype=%d EF(%s) AF(%s) WF(%s) %dD%d(%d) "
                                     "a=\"%s\"\n",
-                                    pObjIndex->vnum, pObjIndex->level, pObjIndex->short_descr, pObjIndex->weight,
-                                    pObjIndex->cost, pObjIndex->material, pObjIndex->value[3],
-                                    extra_bit_name(pObjIndex->extra_flags), buf, weapon_bit_name(pObjIndex->value[4]),
-                                    pObjIndex->value[1], pObjIndex->value[2],
-                                    ((1 + pObjIndex->value[2]) * pObjIndex->value[1] / 2), pObjIndex->area->name);
+                                    pObjIndex->vnum,
+                                    pObjIndex->level,
+                                    pObjIndex->short_descr,
+                                    pObjIndex->weight,
+                                    pObjIndex->cost,
+                                    pObjIndex->material,
+                                    pObjIndex->value[3],
+                                    extra_bit_name(pObjIndex->extra_flags),
+                                    buf,
+                                    weapon_bit_name(pObjIndex->value[4]),
+                                    pObjIndex->value[1],
+                                    pObjIndex->value[2], ((1 + pObjIndex->value[2]) * pObjIndex->value[1] / 2),
+                                    pObjIndex->area->name);
                         }
                     }
             } /* IF NO_INDENT */
@@ -3812,7 +3876,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (fch = char_free; fch != NULL; fch = fch->next)
         count2++;
 
-    fprintf(fp, "Mobs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*fch)), count2,
+    fprintf(fp,
+            "Mobs  %4d (%8ld bytes), %2d free (%ld bytes)\n",
+            count,
+            count * (sizeof(*fch)),
+            count2,
             count2 * (sizeof(*fch)));
 
     /* pcdata */
@@ -3820,7 +3888,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (pc = pcdata_free; pc != NULL; pc = pc->next)
         count++;
 
-    fprintf(fp, "Pcdata  %4d (%8ld bytes), %2d free (%ld bytes)\n", num_pcs, num_pcs * (sizeof(*pc)), count,
+    fprintf(fp,
+            "Pcdata  %4d (%8ld bytes), %2d free (%ld bytes)\n",
+            num_pcs,
+            num_pcs * (sizeof(*pc)),
+            count,
             count * (sizeof(*pc)));
 
     /* descriptors */
@@ -3831,7 +3903,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (d = descriptor_free; d != NULL; d = d->next)
         count2++;
 
-    fprintf(fp, "Descs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*d)), count2,
+    fprintf(fp,
+            "Descs  %4d (%8ld bytes), %2d free (%ld bytes)\n",
+            count,
+            count * (sizeof(*d)),
+            count2,
             count2 * (sizeof(*d)));
 
     /* object prototypes */
@@ -3855,7 +3931,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (obj = obj_free; obj != NULL; obj = obj->next)
         count2++;
 
-    fprintf(fp, "Objs  %4d (%8ld bytes), %2d free (%ld bytes)\n", count, count * (sizeof(*obj)), count2,
+    fprintf(fp,
+            "Objs  %4d (%8ld bytes), %2d free (%ld bytes)\n",
+            count,
+            count * (sizeof(*obj)),
+            count2,
             count2 * (sizeof(*obj)));
 
     /* affects */
@@ -3863,7 +3943,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (af = affect_free; af != NULL; af = af->next)
         count++;
 
-    fprintf(fp, "Affects %4d (%8ld bytes), %2d free (%ld bytes)\n", aff_count, aff_count * (sizeof(*af)), count,
+    fprintf(fp,
+            "Affects %4d (%8ld bytes), %2d free (%ld bytes)\n",
+            aff_count,
+            aff_count * (sizeof(*af)),
+            count,
             count * (sizeof(*af)));
 
     /* rooms */
@@ -3883,7 +3967,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (vnum = 0; nMatch < top_mob_index; vnum++)
         if ((pMobIndex = get_mob_index(vnum)) != NULL) {
             nMatch++;
-            fprintf(fp, "#%-4d %3d active %3d killed     %s\n", pMobIndex->vnum, pMobIndex->count, pMobIndex->killed,
+            fprintf(fp,
+                    "#%-4d %3d active %3d killed     %s\n",
+                    pMobIndex->vnum,
+                    pMobIndex->count,
+                    pMobIndex->killed,
                     pMobIndex->short_descr);
         }
     fclose(fp);
@@ -3897,7 +3985,11 @@ void do_dump(CHAR_DATA *ch, char *argument) {
     for (vnum = 0; nMatch < top_obj_index; vnum++)
         if ((pObjIndex = get_obj_index(vnum)) != NULL) {
             nMatch++;
-            fprintf(fp, "#%-4d %3d active %3d reset      %s\n", pObjIndex->vnum, pObjIndex->count, pObjIndex->reset_num,
+            fprintf(fp,
+                    "#%-4d %3d active %3d reset      %s\n",
+                    pObjIndex->vnum,
+                    pObjIndex->count,
+                    pObjIndex->reset_num,
                     pObjIndex->short_descr);
         }
 
@@ -4037,7 +4129,11 @@ void append_file(CHAR_DATA *ch, char *file, char *str) {
         perror(file);
         send_to_char("Could not open the file!\n\r", ch);
     } else {
-        fprintf(fp, "[%5d] %s: %s\n", ch->in_room ? ch->in_room->vnum : 0, ch->name, str);
+        fprintf(fp,
+                "[%5d] %s: %s\n",
+                ch->in_room ? ch->in_room->vnum : 0,
+                ch->name,
+                str);
         fclose(fp);
     }
 

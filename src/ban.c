@@ -52,7 +52,11 @@ void save_bans(void) {
     for (pban = ban_list; pban != NULL; pban = pban->next) {
         if (IS_SET(pban->ban_flags, BAN_PERMANENT)) {
             found = true;
-            fprintf(fp, "%-20s %-2d %s\n", pban->name, pban->level, print_flags(pban->ban_flags));
+            fprintf(fp,
+                    "%-20s %-2d %s\n",
+                    pban->name,
+                    pban->level,
+                    print_flags(pban->ban_flags));
         }
     }
 
@@ -141,9 +145,15 @@ void ban_site(CHAR_DATA *ch, char *argument, bool fPerm) {
 
         add_buf(buffer, "Banned sites  level  type     status\n\r");
         for (pban = ban_list; pban != NULL; pban = pban->next) {
-            sprintf(buf2, "%s%s%s", IS_SET(pban->ban_flags, BAN_PREFIX) ? "*" : "", pban->name,
+            sprintf(buf2,
+                    "%s%s%s",
+                    IS_SET(pban->ban_flags, BAN_PREFIX) ? "*" : "",
+                    pban->name,
                     IS_SET(pban->ban_flags, BAN_SUFFIX) ? "*" : "");
-            sprintf(buf, "%-12s    %-3d  %-7s  %s\n\r", buf2, pban->level,
+            sprintf(buf,
+                    "%-12s    %-3d  %-7s  %s\n\r",
+                    buf2,
+                    pban->level,
                     IS_SET(pban->ban_flags, BAN_NEWBIES)  ? "newbies"
                     : IS_SET(pban->ban_flags, BAN_PERMIT) ? "permit"
                     : IS_SET(pban->ban_flags, BAN_ALL)    ? "all"

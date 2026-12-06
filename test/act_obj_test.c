@@ -100,22 +100,38 @@ void test_check_repair_obj() {
 
     // Test case 1: Undamaged item
     OBJ_DATA *undamaged_obj = create_mock_obj(ITEM_WEAPON, -1, 0);
-    int cost = check_repair_obj(undamaged_obj, ch, weapon_smith, armor_smith, false);
+    int cost = check_repair_obj(undamaged_obj,
+                                ch,
+                                weapon_smith,
+                                armor_smith,
+                                false);
     ok(cost == 0, "Undamaged item should have repair cost of 0");
 
     // Test case 2: Slightly damaged weapon
     OBJ_DATA *damaged_weapon = create_mock_obj(ITEM_WEAPON, -1, 50);
-    cost = check_repair_obj(damaged_weapon, ch, weapon_smith, armor_smith, false);
+    cost = check_repair_obj(damaged_weapon,
+                            ch,
+                            weapon_smith,
+                            armor_smith,
+                            false);
     ok(cost > 0, "Damaged weapon should have repair cost > 0");
 
     // Test case 3: Heavily damaged armor
     OBJ_DATA *damaged_armor = create_mock_obj(ITEM_ARMOR, -1, 150);
-    cost = check_repair_obj(damaged_armor, ch, weapon_smith, armor_smith, false);
+    cost = check_repair_obj(damaged_armor,
+                            ch,
+                            weapon_smith,
+                            armor_smith,
+                            false);
     ok(cost > 0, "Damaged armor should have repair cost > 0");
 
     // Test case 4: Item that can't be repaired
     OBJ_DATA *unrepairable = create_mock_obj(ITEM_FOOD, -1, 50);
-    cost = check_repair_obj(unrepairable, ch, weapon_smith, armor_smith, false);
+    cost = check_repair_obj(unrepairable,
+                            ch,
+                            weapon_smith,
+                            armor_smith,
+                            false);
     ok(cost == 0, "Unrepairable item should have repair cost of 0");
 }
 

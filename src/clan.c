@@ -655,7 +655,11 @@ void do_cinfo(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "%s info:\n\rLeaders: %d\n\rRecruiters: %d\n\rTotal Members: "
             "%d\n\rNumber of Alliances: %d\n\r",
-            clan->name, leaders, recruiters, count, allies);
+            clan->name,
+            leaders,
+            recruiters,
+            count,
+            allies);
     send_to_char(buf, ch);
     if (clan->initiation) {
         sprintf(buf, "Currently in initiation, %d merit remaining to complete.\n\r", clan->initiation);
@@ -738,7 +742,11 @@ void do_cmembers(CHAR_DATA *ch, char *argument) {
         cchar = ch->pcdata->clan_info->clan->members;
     for (; cchar != NULL; cchar = cchar->next) {
         if (IS_IMMORTAL(ch) || ch->pcdata->clan_info->rank == 5) {
-            sprintf(buf, "%s. Rank: %d. Tribute: %d.\n\r", cchar->name, cchar->rank, cchar->donated / 100);
+            sprintf(buf,
+                    "%s. Rank: %d. Tribute: %d.\n\r",
+                    cchar->name,
+                    cchar->rank,
+                    cchar->donated / 100);
         } else
             sprintf(buf, "%s. Rank: %d.\n\r", cchar->name, cchar->rank);
         add_buf(output, buf);
@@ -779,14 +787,26 @@ void do_callies(CHAR_DATA *ch, char *argument) {
         if (ally->pending && !IS_IMMORTAL(ch) && ch->pcdata->clan_info->rank != 5)
             continue;
         if (ally->duration < 90)
-            sprintf(buf, "%s. Duration: %d minute%s.%s\n\r", ally->clan->name, ally->duration * 2 / 3,
-                    ally->duration == 2 ? "" : "s", ally->pending ? " (Pending)" : "");
+            sprintf(buf,
+                    "%s. Duration: %d minute%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration * 2 / 3,
+                    ally->duration == 2 ? "" : "s",
+                    ally->pending ? " (Pending)" : "");
         else if (ally->duration < 2160)
-            sprintf(buf, "%s. Duration: %d hour%s.%s\n\r", ally->clan->name, ally->duration / 90,
-                    ally->duration < 180 ? "" : "s", ally->pending ? " (Pending)" : "");
+            sprintf(buf,
+                    "%s. Duration: %d hour%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration / 90,
+                    ally->duration < 180 ? "" : "s",
+                    ally->pending ? " (Pending)" : "");
         else
-            sprintf(buf, "%s. Duration: %d day%s.%s\n\r", ally->clan->name, ally->duration / 2160,
-                    ally->duration < 5320 ? "" : "s", ally->pending ? " (Pending)" : "");
+            sprintf(buf,
+                    "%s. Duration: %d day%s.%s\n\r",
+                    ally->clan->name,
+                    ally->duration / 2160,
+                    ally->duration < 5320 ? "" : "s",
+                    ally->pending ? " (Pending)" : "");
         add_buf(output, buf);
     }
     page_to_char(buf_string(output), ch);
@@ -850,12 +870,17 @@ void do_ally(CHAR_DATA *ch, char *argument) {
                             sprintf(buf,
                                     "Offer from %s for %d days. Cost: %d "
                                     "tribute. Bribe: %d tribute.\n\r",
-                                    ally->clan->name, ally->offer_duration, ally->to_pay / 100, ally->bribe / 100);
+                                    ally->clan->name,
+                                    ally->offer_duration,
+                                    ally->to_pay / 100,
+                                    ally->bribe / 100);
                         else
                             sprintf(buf,
                                     "Offer from %s for %d days. Cost: %d "
                                     "tribute.\n\r",
-                                    ally->clan->name, ally->offer_duration, ally->to_pay / 100);
+                                    ally->clan->name,
+                                    ally->offer_duration,
+                                    ally->to_pay / 100);
                         send_to_char(buf, ch);
                         return;
                     }
@@ -973,12 +998,16 @@ void do_ally(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "Your clan pays 5 tribute to offer %s an alliance for %d "
             "days.\n\r%d tribute is reserved until they accept or reject.\n\r",
-            target->name, duration, (cost - 500) / 100);
+            target->name,
+            duration, (cost - 500) / 100);
     send_to_char(buf, ch);
     ch->pcdata->clan_info->clan->tribute -= cost; /* Reserved */
     if (bribe > 0)
-        sprintf(buf, "%s offers your clan an alliance for %d days with %d bribe.\n\r",
-                ch->pcdata->clan_info->clan->name, duration, bribe / 100);
+        sprintf(buf,
+                "%s offers your clan an alliance for %d days with %d bribe.\n\r",
+                ch->pcdata->clan_info->clan->name,
+                duration,
+                bribe / 100);
     else
         sprintf(buf, "%s offers your clan an alliance for %d days.\n\r", ch->pcdata->clan_info->clan->name, duration);
     if (other_cost)
@@ -1081,13 +1110,25 @@ void remove_clan_member(CLAN_CHAR *cchar) {
                 }
                 /* Back it up to this member's name, fairly protected backup this way */
                 sprintf(save_old, "%s%s.clan", CLAN_DIR, capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.clanbak", CLAN_BAK_DIR, capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_new,
+                        "%s%s_%s.clanbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
                 sprintf(save_old, "%s%s.hall", CLAN_DIR, capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.hallbak", CLAN_BAK_DIR, capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_new,
+                        "%s%s_%s.hallbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
                 sprintf(save_old, "%s%s.msgs", CLAN_DIR, capitalize(cchar->clan->name));
-                sprintf(save_new, "%s%s_%s.msgsbak", CLAN_BAK_DIR, capitalize(cchar->clan->name), cchar->name);
+                sprintf(save_new,
+                        "%s%s_%s.msgsbak",
+                        CLAN_BAK_DIR,
+                        capitalize(cchar->clan->name),
+                        cchar->name);
                 rename(save_old, save_new);
 
                 /* Save the clan list */
@@ -1151,7 +1192,11 @@ int calculate_bonus_merit(CHAR_DATA *ch, bool new_join) {
         hours = 0;
     if (rank < 0 || rank > 5)
         rank = 0;
-    sprintf(buf, "Starting stats: %d clan %d hours %d rank", clan, hours, rank);
+    sprintf(buf,
+            "Starting stats: %d clan %d hours %d rank",
+            clan,
+            hours,
+            rank);
     log_info(buf);
 
     /* Assign them reward merit based on current clan, rank, and hours */
@@ -1182,7 +1227,13 @@ int calculate_bonus_merit(CHAR_DATA *ch, bool new_join) {
     /* Leaders get 100%, everyone else is 3% less per less rank */
     hold5 = bonus_merit;
     bonus_merit = bonus_merit * (ch->pcdata->rank * 3 + 85) / 100;
-    sprintf(buf, "%d start %d mult %d htotal %d hresult %d hbonus %d final", hold1, hold2, hold3, hold4, hold5,
+    sprintf(buf,
+            "%d start %d mult %d htotal %d hresult %d hbonus %d final",
+            hold1,
+            hold2,
+            hold3,
+            hold4,
+            hold5,
             bonus_merit);
     log_info(buf);
     return bonus_merit;
@@ -1549,8 +1600,11 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 }
 
                 if (new_enemy)
-                    sprintf(buf, "Your clan type has been changed to %s with %s %s.\n\r", type,
-                            new_type == CLAN_TYPE_LAW ? "enemy type" : "deity", arg);
+                    sprintf(buf,
+                            "Your clan type has been changed to %s with %s %s.\n\r",
+                            type,
+                            new_type == CLAN_TYPE_LAW ? "enemy type" : "deity",
+                            arg);
                 else
                     sprintf(buf, "Your clan type has been changed to %s.\n\r", arg);
                 send_to_char(buf, ch);
@@ -1563,8 +1617,11 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 }
             } else {
                 if (new_enemy)
-                    sprintf(buf, "Your clan type has been set to %s with %s %s.\n\r", type,
-                            new_type == CLAN_TYPE_LAW ? "enemy type" : "deity", arg);
+                    sprintf(buf,
+                            "Your clan type has been set to %s with %s %s.\n\r",
+                            type,
+                            new_type == CLAN_TYPE_LAW ? "enemy type" : "deity",
+                            arg);
                 else
                     sprintf(buf, "Your clan type has been set to %s.\n\r", arg);
                 send_to_char(buf, ch);
@@ -1636,7 +1693,9 @@ void do_establish(CHAR_DATA *ch, char *argument) {
                 sprintf(buf,
                         "Your clan will be {%c%s{x. Use 'establish color %c "
                         "set' to finalize.\n\r",
-                        color, ch->pcdata->clan_info->clan->name, color);
+                        color,
+                        ch->pcdata->clan_info->clan->name,
+                        color);
                 send_to_char(buf, ch);
                 if (ch->pcdata->clan_info->clan->color[0]) {
                     send_to_char("It is currently free to switch colors but "
@@ -2031,8 +2090,14 @@ void load_clan(char *clan_name, int def_clan) {
                 } else
                     clan->allies = ally;
                 ally->clan = target;
-                if (fscanf(fp, "%d %d %d %d %d %d", &ally->cost, &ally->bribe, &ally->to_pay, &in_int,
-                           &ally->offer_duration, &ally->duration) < 6) {
+                if (fscanf(fp,
+                           "%d %d %d %d %d %d",
+                           &ally->cost,
+                           &ally->bribe,
+                           &ally->to_pay,
+                           &in_int,
+                           &ally->offer_duration,
+                           &ally->duration) < 6) {
                     log_error("load_clan: error reading Ally");
                 }
                 if (in_int)
@@ -2451,8 +2516,15 @@ void do_save_clan(CLAN_DATA *clan) {
     if (clan->allies) {
         ALLIANCE_DATA *ally;
         for (ally = clan->allies; ally != NULL; ally = ally->next) {
-            fprintf(fp, "Ally %s %d %d %d %d %d %d\n", ally->clan->name, ally->cost, ally->bribe, ally->to_pay,
-                    ally->pending ? 1 : 0, ally->offer_duration, ally->duration);
+            fprintf(fp,
+                    "Ally %s %d %d %d %d %d %d\n",
+                    ally->clan->name,
+                    ally->cost,
+                    ally->bribe,
+                    ally->to_pay,
+                    ally->pending ? 1 : 0,
+                    ally->offer_duration,
+                    ally->duration);
         }
     }
     fprintf(fp, "#End\n");
@@ -2464,7 +2536,11 @@ bool save_hall(char *clan_name, PLAN_DATA *plans, bool save_immediately) {
     char hsave[255];
     PLAN_DATA *obj;
     FILE *fp = NULL;
-    sprintf(hsave, "%s%s%s", CLAN_DIR, capitalize(clan_name), ".hall");
+    sprintf(hsave,
+            "%s%s%s",
+            CLAN_DIR,
+            capitalize(clan_name),
+            ".hall");
     if ((fp = fopen(TEMP_FILE, "w")) == NULL) {
         bug("Save_clan hall: fopen", 0);
         perror(hsave);
@@ -2499,7 +2575,11 @@ void save_clan(CHAR_DATA *ch, bool save_c, bool save_h, bool hedit) { /* If hedi
         //FILE *fp = NULL;
         char hsave[256];
         if (save_h) {
-            sprintf(hsave, "%s%s%s", CLAN_DIR, capitalize(ch->pcdata->clan_info->clan->name), ".hall");
+            sprintf(hsave,
+                    "%s%s%s",
+                    CLAN_DIR,
+                    capitalize(ch->pcdata->clan_info->clan->name),
+                    ".hall");
             ch->pcdata->edits_made = false;
             if (!save_hall(ch->pcdata->clan_info->clan->name, START_OBJ(ch, hedit), false))
                 return;

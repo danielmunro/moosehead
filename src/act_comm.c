@@ -86,8 +86,13 @@ void send_timestamp(CHAR_DATA *ch, bool send_now, bool global) {
     offset = current_time + (time_t)((ch->pcdata->timestamps & TIMESTAMP_MASK) * 3600);
 
     if (ch->pcdata->timestamp_color && strlen(ch->pcdata->timestamp_color) >= 3) {
-        sprintf(display, "{%c[{%c%%H{%c:{%c%%M{%c]{x ", ch->pcdata->timestamp_color[0], ch->pcdata->timestamp_color[1],
-                ch->pcdata->timestamp_color[2], ch->pcdata->timestamp_color[1], ch->pcdata->timestamp_color[0]);
+        sprintf(display,
+                "{%c[{%c%%H{%c:{%c%%M{%c]{x ",
+                ch->pcdata->timestamp_color[0],
+                ch->pcdata->timestamp_color[1],
+                ch->pcdata->timestamp_color[2],
+                ch->pcdata->timestamp_color[1],
+                ch->pcdata->timestamp_color[0]);
     } else
         strcpy(display, "{y[{y%H{y:{y%M{y]{x ");
 
@@ -199,8 +204,12 @@ void do_timestamps(CHAR_DATA *ch, char *argument) {
             }
         }
         clear_string(&ch->pcdata->timestamp_color, argument);
-        sprintf(buf, "Your timestamps are now colored {%c[{%c##{%c:{%c##{%c]{x\n\r", ch->pcdata->timestamp_color[0],
-                ch->pcdata->timestamp_color[1], ch->pcdata->timestamp_color[2], ch->pcdata->timestamp_color[1],
+        sprintf(buf,
+                "Your timestamps are now colored {%c[{%c##{%c:{%c##{%c]{x\n\r",
+                ch->pcdata->timestamp_color[0],
+                ch->pcdata->timestamp_color[1],
+                ch->pcdata->timestamp_color[2],
+                ch->pcdata->timestamp_color[1],
                 ch->pcdata->timestamp_color[0]);
         send_to_char(buf, ch);
         ch->pcdata->timestamps |= TIMESTAMP_SHOW;
@@ -244,7 +253,12 @@ void do_delete(CHAR_DATA *ch, char *argument) {
             return;
         } else {
             sprintf(strsave, "{R$N at level %d turns $Mself into line noise.{x", ch->level);
-            wiznet(strsave, ch, NULL, 0, 0, 0);
+            wiznet(strsave,
+                   ch,
+                   NULL,
+                   0,
+                   0,
+                   0);
             sprintf(strsave, "%s%s", PLAYER_DIR, capitalize(ch->name));
             if (ch->pcdata->clan_info) {
                 remove_clan_member(ch->pcdata->clan_info);
@@ -266,7 +280,12 @@ void do_delete(CHAR_DATA *ch, char *argument) {
     send_to_char("{RWARNING:{x this command is irreversible.\n\r", ch);
     send_to_char("Typing delete with an argument will undo delete status.\n\r", ch);
     ch->pcdata->confirm_delete = true;
-    wiznet("$N is contemplating deletion.", ch, NULL, 0, 0, get_trust(ch));
+    wiznet("$N is contemplating deletion.",
+           ch,
+           NULL,
+           0,
+           0,
+           get_trust(ch));
 }
 
 void do_reclas(CHAR_DATA *ch, char *argument) {
@@ -717,11 +736,21 @@ void do_afk(CHAR_DATA *ch, char *argument) {
             }
             send_to_char(buf, ch);
         }
-        act("$n returns from {CAFK{x.", ch, NULL, NULL, TO_ROOM, true);
+        act("$n returns from {CAFK{x.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            true);
         REMOVE_BIT(ch->comm, COMM_AFK);
     } else {
         send_to_char("You are now in AFK mode.\n\r", ch);
-        act("$n goes {CAFK{x.", ch, NULL, NULL, TO_ROOM, true);
+        act("$n goes {CAFK{x.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            true);
         SET_BIT(ch->comm, COMM_AFK);
     }
 }
@@ -788,7 +817,13 @@ void do_auction(CHAR_DATA *ch, char *argument) {
             {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Rclan gossips{x '$t'", ch, argument, d->character, TO_VICT, POS_DEAD, true);
+                act_new("$n {Rclan gossips{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_DEAD,
+                        true);
             }
         }
     }
@@ -834,7 +869,13 @@ void do_bitch(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Mbitches{x '$t'", ch, argument, d->character, TO_VICT, POS_DEAD, true);
+                act_new("$n {Mbitches{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_DEAD,
+                        true);
             }
         }
     }
@@ -884,7 +925,13 @@ void do_gossip(CHAR_DATA *ch, char *argument) {
                 (!IS_SET(victim->comm, COMM_QUIET)) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Wgossips{x '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n {Wgossips{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -933,7 +980,13 @@ void do_ooc(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {COOC's{x '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n {COOC's{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -980,7 +1033,13 @@ void do_grats(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Ygrats{x '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n {Ygrats{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -1029,7 +1088,13 @@ void do_quest(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n quests '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n quests '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -1079,7 +1144,13 @@ void do_question(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Bquestions{x '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n {Bquestions{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -1126,7 +1197,13 @@ void do_answer(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n {Banswers{x '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n {Banswers{x '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -1175,7 +1252,13 @@ void do_music(CHAR_DATA *ch, char *argument) {
                 !IS_SET(victim->comm, COMM_QUIET) && (victim->ignoring != ch)) {
                 send_timestamp(victim, true, true);
                 channel_vis_status(ch, victim);
-                act_new("$n MUSIC: '$t'", ch, argument, d->character, TO_VICT, POS_SLEEPING, true);
+                act_new("$n MUSIC: '$t'",
+                        ch,
+                        argument,
+                        d->character,
+                        TO_VICT,
+                        POS_SLEEPING,
+                        true);
             }
         }
     }
@@ -1257,7 +1340,13 @@ void do_clantalk(CHAR_DATA *ch, char *argument) {
             }
 
             channel_vis_status(ch, d->character);
-            act_new("$n {Gclans{x '$t'", ch, argument, d->character, TO_VICT, POS_DEAD, true);
+            act_new("$n {Gclans{x '$t'",
+                    ch,
+                    argument,
+                    d->character,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         }
     }
 
@@ -1283,14 +1372,26 @@ void do_immtalk(CHAR_DATA *ch, char *argument) {
 
     send_timestamp(ch, true, true);
     sprintf(buf, "$n: %s", argument);
-    act_new("$n: $t", ch, argument, NULL, TO_CHAR, POS_DEAD, true);
+    act_new("$n: $t",
+            ch,
+            argument,
+            NULL,
+            TO_CHAR,
+            POS_DEAD,
+            true);
     for (d = descriptor_list; d != NULL; d = d->next) {
         if ((d->connected == CON_PLAYING) && (IS_IMMORTAL(d->character)) && (!IS_SET(d->character->comm, COMM_NOWIZ))) {
             if (d->character == ch)
                 continue;
             send_timestamp(d->character, true, true);
             channel_vis_status(ch, d->character);
-            act_new("$n: $t", ch, argument, d->character, TO_VICT, POS_DEAD, true);
+            act_new("$n: $t",
+                    ch,
+                    argument,
+                    d->character,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         }
     }
 
@@ -1315,9 +1416,24 @@ void do_whisper(CHAR_DATA *ch, char *argument) {
     if (is_affected(ch, gsn_cone_of_silence))
         return;
 
-    act("$n whispers to you '$t'", ch, argument, victim, TO_VICT, false);
-    act("$n whispers something to $N.", ch, argument, victim, TO_NOTVICT, false);
-    act("You whisper to $N '$t'", ch, argument, victim, TO_CHAR, false);
+    act("$n whispers to you '$t'",
+        ch,
+        argument,
+        victim,
+        TO_VICT,
+        false);
+    act("$n whispers something to $N.",
+        ch,
+        argument,
+        victim,
+        TO_NOTVICT,
+        false);
+    act("You whisper to $N '$t'",
+        ch,
+        argument,
+        victim,
+        TO_CHAR,
+        false);
 }
 
 void do_sayto(CHAR_DATA *ch, char *argument) {
@@ -1338,9 +1454,24 @@ void do_sayto(CHAR_DATA *ch, char *argument) {
     if (is_affected(ch, gsn_cone_of_silence))
         return;
 
-    act("$n says to you '$t'", ch, argument, victim, TO_VICT, false);
-    act("$n says to $N '$t'", ch, argument, victim, TO_NOTVICT, false);
-    act("You say to $N '$t'", ch, argument, victim, TO_CHAR, false);
+    act("$n says to you '$t'",
+        ch,
+        argument,
+        victim,
+        TO_VICT,
+        false);
+    act("$n says to $N '$t'",
+        ch,
+        argument,
+        victim,
+        TO_NOTVICT,
+        false);
+    act("You say to $N '$t'",
+        ch,
+        argument,
+        victim,
+        TO_CHAR,
+        false);
 }
 
 void do_say(CHAR_DATA *ch, char *argument) {
@@ -1352,8 +1483,18 @@ void do_say(CHAR_DATA *ch, char *argument) {
     if (is_affected(ch, gsn_cone_of_silence))
         return;
 
-    act("$n says '$T'", ch, NULL, argument, TO_ROOM, false);
-    act("You say '$T'", ch, NULL, argument, TO_CHAR, false);
+    act("$n says '$T'",
+        ch,
+        NULL,
+        argument,
+        TO_ROOM,
+        false);
+    act("You say '$T'",
+        ch,
+        NULL,
+        argument,
+        TO_CHAR,
+        false);
     if (ch->in_room && ch->in_room->vnum == ROOM_VNUM_BOUNTY_PULL) {
         if (str_cmp(argument, "so")) {
             send_to_char("A voice {gwhispers{x in your ear, 'So? So, what? Are "
@@ -1365,16 +1506,31 @@ void do_say(CHAR_DATA *ch, char *argument) {
                              "return when you are more powerful.'\n\r",
                              ch);
             else {
-                act("$n sinks into the shadow on the floor.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n sinks into the shadow on the floor.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 if (ch->pet != NULL && ch->in_room == ch->pet->in_room) {
-                    act("$n sinks into the shadow on the floor.", ch->pet, NULL, NULL, TO_ROOM, false);
+                    act("$n sinks into the shadow on the floor.",
+                        ch->pet,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     send_to_char("You sink into the shadow on the floor and "
                                  "find yourself somewhere else...\n\r\n\r",
                                  ch->pet);
                     char_from_room(ch->pet);
                     clear_mount(ch->pet);
                     char_to_room(ch->pet, get_room_index(ROOM_VNUM_BOUNTY_ROOM));
-                    act("$n appears in the room from a flicker of shadow.", ch, NULL, NULL, TO_ROOM, false);
+                    act("$n appears in the room from a flicker of shadow.",
+                        ch,
+                        NULL,
+                        NULL,
+                        TO_ROOM,
+                        false);
                     do_look(ch->pet, "auto");
                 }
                 send_to_char("You sink into the shadow on the floor and find "
@@ -1383,7 +1539,12 @@ void do_say(CHAR_DATA *ch, char *argument) {
                 char_from_room(ch);
                 clear_mount(ch);
                 char_to_room(ch, get_room_index(ROOM_VNUM_BOUNTY_ROOM));
-                act("$n appears in the room from a flicker of shadow.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n appears in the room from a flicker of shadow.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 do_look(ch, "auto");
             }
         }
@@ -1526,7 +1687,12 @@ void do_tell(CHAR_DATA *ch, char *argument) {
 
     send_timestamp(ch, true, false);
     if (victim->desc == NULL && !IS_NPC(victim)) {
-        act("$N seems to have misplaced $S link...try again later.", ch, NULL, victim, TO_CHAR, true);
+        act("$N seems to have misplaced $S link...try again later.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            true);
         send_timestamp(victim, false, false);
         if (IS_SET(victim->display, DISP_COLOR))
             add_buf(victim->pcdata->buffer, BOLD);
@@ -1550,18 +1716,33 @@ void do_tell(CHAR_DATA *ch, char *argument) {
      */
     if ((IS_SET(victim->comm, COMM_QUIET) || IS_SET(victim->comm, COMM_DEAF) || (victim->ignoring == ch)) &&
         !IS_IMMORTAL(ch)) {
-        act("$E is not receiving tells.", ch, 0, victim, TO_CHAR, true);
+        act("$E is not receiving tells.",
+            ch,
+            0,
+            victim,
+            TO_CHAR,
+            true);
         return;
     }
 
     if (IS_SET(victim->comm, COMM_AFK)) {
         if (IS_NPC(victim)) {
-            act("$E is AFK, and not receiving tells.", ch, NULL, victim, TO_CHAR, true);
+            act("$E is AFK, and not receiving tells.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                true);
             return;
         }
 
         send_timestamp(victim, false, false);
-        act("You tell [{CAFK{x] $N '$t'", ch, argument, victim, TO_CHAR, true);
+        act("You tell [{CAFK{x] $N '$t'",
+            ch,
+            argument,
+            victim,
+            TO_CHAR,
+            true);
         /*act("$E is AFK, but your tell will go through when $E returns.",
             ch,NULL,victim,TO_CHAR,true);*/
         victim->pcdata->afk_counter = victim->pcdata->afk_counter + 1;
@@ -1579,19 +1760,53 @@ void do_tell(CHAR_DATA *ch, char *argument) {
     if (victim != ch)
         send_timestamp(victim, true, false);
     if (IS_NPC(victim))
-        act("You tell (mob)$N '$t'", ch, argument, victim, TO_CHAR, true);
+        act("You tell (mob)$N '$t'",
+            ch,
+            argument,
+            victim,
+            TO_CHAR,
+            true);
     else
-        act("You tell $N '$t'", ch, argument, victim, TO_CHAR, true);
+        act("You tell $N '$t'",
+            ch,
+            argument,
+            victim,
+            TO_CHAR,
+            true);
     if (IS_SET(victim->comm, COMM_TELL_BEEP)) {
         if (IS_SET(victim->display, DISP_COLOR))
-            act_new(BOLD "\x07$n tells you" NORMAL " '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new(BOLD "\x07$n tells you" NORMAL " '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         else
-            act_new("\x07$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new("\x07$n tells you '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
     } else {
         if (IS_SET(victim->display, DISP_COLOR))
-            act_new(BOLD "$n tells you" NORMAL " '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new(BOLD "$n tells you" NORMAL " '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         else
-            act_new("$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new("$n tells you '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
     }
     /*if(!IS_NPC(victim) && IS_SET(victim->pcdata->new_opt_flags,
     OPT_REPLYLOCK))
@@ -1690,7 +1905,12 @@ void do_reply(CHAR_DATA *ch, char *argument) {
     send_timestamp(ch, true, false);
 
     if (victim->desc == NULL && !IS_NPC(victim)) {
-        act("$N seems to have misplaced $S link...try again later.", ch, NULL, victim, TO_CHAR, true);
+        act("$N seems to have misplaced $S link...try again later.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            true);
         send_timestamp(victim, false, false);
         if (IS_SET(victim->display, DISP_COLOR))
             add_buf(victim->pcdata->buffer, BOLD);
@@ -1713,7 +1933,13 @@ void do_reply(CHAR_DATA *ch, char *argument) {
      **/
     if ((IS_SET(victim->comm, COMM_QUIET) || IS_SET(victim->comm, COMM_DEAF) || (victim->ignoring == ch)) &&
         !IS_IMMORTAL(ch) && !IS_IMMORTAL(victim)) {
-        act_new("$E is not receiving tells.", ch, 0, victim, TO_CHAR, POS_DEAD, true);
+        act_new("$E is not receiving tells.",
+                ch,
+                0,
+                victim,
+                TO_CHAR,
+                POS_DEAD,
+                true);
         return;
     }
 
@@ -1727,12 +1953,24 @@ void do_reply(CHAR_DATA *ch, char *argument) {
 
     if (IS_SET(victim->comm, COMM_AFK)) {
         if (IS_NPC(victim)) {
-            act_new("$E is AFK, and not receiving tells.", ch, NULL, victim, TO_CHAR, POS_DEAD, true);
+            act_new("$E is AFK, and not receiving tells.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    POS_DEAD,
+                    true);
             return;
         }
 
         send_timestamp(victim, false, false);
-        act_new("You tell [{CAFK{x] $N '$t'", ch, argument, victim, TO_CHAR, POS_DEAD, true);
+        act_new("You tell [{CAFK{x] $N '$t'",
+                ch,
+                argument,
+                victim,
+                TO_CHAR,
+                POS_DEAD,
+                true);
         /*  act_new("$E is AFK, but your tell will go through when $E returns.",
               ch,NULL,victim,TO_CHAR,POS_DEAD,true);*/
         victim->pcdata->afk_counter = victim->pcdata->afk_counter + 1;
@@ -1751,17 +1989,47 @@ void do_reply(CHAR_DATA *ch, char *argument) {
     if (victim != ch)
         send_timestamp(victim, true, false);
 
-    act_new("You tell $N '$t'", ch, argument, victim, TO_CHAR, POS_DEAD, true);
+    act_new("You tell $N '$t'",
+            ch,
+            argument,
+            victim,
+            TO_CHAR,
+            POS_DEAD,
+            true);
     if (IS_SET(victim->comm, COMM_TELL_BEEP)) {
         if (IS_SET(victim->display, DISP_COLOR))
-            act_new(BOLD "\x07$n tells you" NORMAL " '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new(BOLD "\x07$n tells you" NORMAL " '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         else
-            act_new("\x07$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new("\x07$n tells you '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
     } else {
         if (IS_SET(victim->display, DISP_COLOR))
-            act_new(BOLD "$n tells you" NORMAL " '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new(BOLD "$n tells you" NORMAL " '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
         else
-            act_new("$n tells you '$t'", ch, argument, victim, TO_VICT, POS_DEAD, true);
+            act_new("$n tells you '$t'",
+                    ch,
+                    argument,
+                    victim,
+                    TO_VICT,
+                    POS_DEAD,
+                    true);
     }
     /* if(!IS_NPC(victim) && IS_SET(victim->pcdata->new_opt_flags,
      OPT_REPLYLOCK))
@@ -1807,7 +2075,12 @@ void do_yell(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("You yell '$t'", ch, argument, NULL, TO_CHAR, false);
+    act("You yell '$t'",
+        ch,
+        argument,
+        NULL,
+        TO_CHAR,
+        false);
     for (d = descriptor_list; d != NULL; d = d->next) {
         if (d->connected == CON_PLAYING && d->character != ch && d->character->in_room != NULL &&
             d->character->in_room->area == ch->in_room->area && !IS_SET(d->character->comm, COMM_QUIET) &&
@@ -1815,7 +2088,12 @@ void do_yell(CHAR_DATA *ch, char *argument) {
             !IS_SET(d->character->in_room->room_flags,
                     ROOM_ISOLATED)) // New isolated code
         {
-            act("$n yells '$t'", ch, argument, d->character, TO_VICT, false);
+            act("$n yells '$t'",
+                ch,
+                argument,
+                d->character,
+                TO_VICT,
+                false);
         }
     }
 
@@ -1836,8 +2114,18 @@ void do_emote(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("$n $T", ch, NULL, argument, TO_ROOM, false);
-    act("$n $T", ch, NULL, argument, TO_CHAR, false);
+    act("$n $T",
+        ch,
+        NULL,
+        argument,
+        TO_ROOM,
+        false);
+    act("$n $T",
+        ch,
+        NULL,
+        argument,
+        TO_CHAR,
+        false);
     return;
 }
 
@@ -1859,14 +2147,24 @@ void do_pmote(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    act("$n $t", ch, argument, NULL, TO_CHAR, false);
+    act("$n $t",
+        ch,
+        argument,
+        NULL,
+        TO_CHAR,
+        false);
 
     for (vch = ch->in_room->people; vch != NULL; vch = vch->next_in_room) {
         if (vch->desc == NULL || vch == ch)
             continue;
 
         if ((letter = strstr(argument, vch->name)) == NULL) {
-            act("$N $t", vch, argument, ch, TO_CHAR, false);
+            act("$N $t",
+                vch,
+                argument,
+                ch,
+                TO_CHAR,
+                false);
             continue;
         }
 
@@ -1910,7 +2208,12 @@ void do_pmote(CHAR_DATA *ch, char *argument) {
             name = vch->name;
         }
 
-        act("$N $t", vch, temp, ch, TO_CHAR, false);
+        act("$N $t",
+            vch,
+            temp,
+            ch,
+            TO_CHAR,
+            false);
     }
 
     return;
@@ -2201,8 +2504,18 @@ void do_pose(CHAR_DATA *ch, char *argument) {
         }
     }
 
-    act(pose_table[pose].message[2 * class + 0], ch, NULL, NULL, TO_CHAR, false);
-    act(pose_table[pose].message[2 * class + 1], ch, NULL, NULL, TO_ROOM, false);
+    act(pose_table[pose].message[2 * class + 0],
+        ch,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act(pose_table[pose].message[2 * class + 1],
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -2311,7 +2624,12 @@ void do_quit(CHAR_DATA *ch, char *argument) {
     edit_stop(ch);
     end_long_edit(ch, NULL); /* Handles its own safety checks */
     send_to_char("Alas, all good things must come to an end.\n\r", ch);
-    act("$n has left the game.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n has left the game.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     sprintf(log_buf, "%s has quit.", ch->name);
     log_info(log_buf);
     if (ch->desc == NULL) {
@@ -2319,12 +2637,27 @@ void do_quit(CHAR_DATA *ch, char *argument) {
     } else {
         strcpy(host, ch->desc->host);
     }
-    wiznet("$N rejoins the real world.", ch, NULL, WIZ_LOGINS, WIZ_SITES, get_trust(ch));
+    wiznet("$N rejoins the real world.",
+           ch,
+           NULL,
+           WIZ_LOGINS,
+           WIZ_SITES,
+           get_trust(ch));
     if ((!IS_IMMORTAL(ch) || (ch->incog_level == 0 && ch->invis_level == 0)) && str_cmp(arg, "")) {
-        pnet("$N leaves Boinga.", ch, NULL, PNET_LOGINS, 0, IS_IMMORTAL(ch) ? get_trust(ch) : 1);
+        pnet("$N leaves Boinga.",
+             ch,
+             NULL,
+             PNET_LOGINS,
+             0,
+             IS_IMMORTAL(ch) ? get_trust(ch) : 1);
     }
     sprintf(buf, "%s@%s has quit.", ch->name, host);
-    wiznet(buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
+    wiznet(buf,
+           NULL,
+           NULL,
+           WIZ_SITES,
+           0,
+           get_trust(ch));
 
     /* Send Departure of a Highlander to all Highlanders(with certain kills) */
     if (IS_SET(ch->mhs, MHS_HIGHLANDER)) {
@@ -2428,7 +2761,12 @@ void do_follow(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && ch->master != NULL) {
-        act("But you'd rather follow $N!", ch, NULL, ch->master, TO_CHAR, false);
+        act("But you'd rather follow $N!",
+            ch,
+            NULL,
+            ch->master,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -2442,7 +2780,12 @@ void do_follow(CHAR_DATA *ch, char *argument) {
     }
 
     if (!IS_NPC(victim) && IS_SET(victim->act, PLR_NOFOLLOW) && !IS_IMMORTAL(ch)) {
-        act("$N doesn't seem to want any followers.\n\r", ch, NULL, victim, TO_CHAR, false);
+        act("$N doesn't seem to want any followers.\n\r",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -2493,9 +2836,19 @@ void add_follower(CHAR_DATA *ch, CHAR_DATA *master) {
     remove_from_group(ch);
 
     if (can_see(master, ch, false))
-        act("$n now follows you.", ch, NULL, master, TO_VICT, false);
+        act("$n now follows you.",
+            ch,
+            NULL,
+            master,
+            TO_VICT,
+            false);
 
-    act("You now follow $N.", ch, NULL, master, TO_CHAR, false);
+    act("You now follow $N.",
+        ch,
+        NULL,
+        master,
+        TO_CHAR,
+        false);
 
     return;
 }
@@ -2512,8 +2865,18 @@ void stop_follower(CHAR_DATA *ch) {
     }
 
     if (can_see(ch->master, ch, false) && ch->in_room != NULL) {
-        act("$n stops following you.", ch, NULL, ch->master, TO_VICT, false);
-        act("You stop following $N.", ch, NULL, ch->master, TO_CHAR, false);
+        act("$n stops following you.",
+            ch,
+            NULL,
+            ch->master,
+            TO_VICT,
+            false);
+        act("You stop following $N.",
+            ch,
+            NULL,
+            ch->master,
+            TO_CHAR,
+            false);
     }
     if (ch->master->pet == ch)
         ch->master->pet = NULL;
@@ -2531,7 +2894,12 @@ void nuke_pets(CHAR_DATA *ch) {
     if ((pet = ch->pet) != NULL) {
         stop_follower(pet);
         if (pet->in_room != NULL)
-            act("$N slowly fades away.", ch, NULL, pet, TO_NOTVICT, false);
+            act("$N slowly fades away.",
+                ch,
+                NULL,
+                pet,
+                TO_NOTVICT,
+                false);
         extract_char(pet, true);
     }
     ch->pet = NULL;
@@ -2640,7 +3008,12 @@ void do_order(CHAR_DATA *ch, char *argument) {
             if (IS_NPC(och) || cmd_table[cmd].order != 2) {
                 found = true;
                 sprintf(buf, "$n orders you to '%s'.", argument);
-                act(buf, ch, NULL, och, TO_VICT, false);
+                act(buf,
+                    ch,
+                    NULL,
+                    och,
+                    TO_VICT,
+                    false);
                 strcpy(kludge_string, "order");
                 interpret(och, argument);
                 strcpy(kludge_string, "");
@@ -2731,15 +3104,30 @@ void do_gprompt(CHAR_DATA *ch, char *argument) {
 
 void display_group_member(CHAR_DATA *ch, CHAR_DATA *gch) {
     char buf[256], buf2[256];
-    sprintf(buf, "[%2d %s] %-16s ", gch->level, IS_NPC(gch) ? "Mob" : class_table[gch->class].who_name,
+    sprintf(buf,
+            "[%2d %s] %-16s ",
+            gch->level,
+            IS_NPC(gch) ? "Mob" : class_table[gch->class].who_name,
             capitalize(PERS(gch, ch, true)));
     if (is_affected(gch, gsn_rage))
-        sprintf(buf2, "H: {c????{x M: %d/%d V: %d/%d %6d xp\n\r", gch->mana, gch->max_mana, gch->move, gch->max_move,
+        sprintf(buf2,
+                "H: {c????{x M: %d/%d V: %d/%d %6d xp\n\r",
+                gch->mana,
+                gch->max_mana,
+                gch->move,
+                gch->max_move,
                 gch->exp);
     //              strcat(buf,"{c???? {xM:");
     else
-        sprintf(buf2, "H: %d/%d M: %d/%d V: %d/%d %6d xp\n\r", gch->hit, gch->max_hit, gch->mana, gch->max_mana,
-                gch->move, gch->max_move, gch->exp);
+        sprintf(buf2,
+                "H: %d/%d M: %d/%d V: %d/%d %6d xp\n\r",
+                gch->hit,
+                gch->max_hit,
+                gch->mana,
+                gch->max_mana,
+                gch->move,
+                gch->max_move,
+                gch->exp);
     /*      if ( gch->hit >= UMAX((9*gch->max_hit)/10,1) )
                     strcat(buf,"{W**** {xM:");
                 else
@@ -2858,7 +3246,12 @@ void do_group(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->master != ch && ch != victim) {
-        act("$N isn't following you.", ch, NULL, victim, TO_CHAR, false);
+        act("$N isn't following you.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -2868,7 +3261,12 @@ void do_group(CHAR_DATA *ch, char *argument) {
     }
 
     if (IS_AFFECTED(ch, AFF_CHARM) && !IS_NPC(victim)) {
-        act("You like your master too much to leave $m!", ch, NULL, victim, TO_VICT, false);
+        act("You like your master too much to leave $m!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         return;
     }
 
@@ -2890,10 +3288,25 @@ void do_group(CHAR_DATA *ch, char *argument) {
     if (is_same_group(victim, ch) && ch != victim) {
         remove_from_group(victim);
         //  victim->leader = NULL;
-        act("$n removes $N from $s group.", ch, NULL, victim, TO_NOTVICT, true);
+        act("$n removes $N from $s group.",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            true);
         if (!IS_NPC(victim))
-            act("$n removes you from $s group.", ch, NULL, victim, TO_VICT, true);
-        act("You remove $N from your group.", ch, NULL, victim, TO_CHAR, true);
+            act("$n removes you from $s group.",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                true);
+        act("You remove $N from your group.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            true);
         return;
     }
 
@@ -2903,10 +3316,25 @@ void do_group(CHAR_DATA *ch, char *argument) {
     }
     //    victim->leader = ch;
     add_to_group(victim, ch);
-    act("$N joins $n's group.", ch, NULL, victim, TO_NOTVICT, false);
+    act("$N joins $n's group.",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     if (!IS_NPC(victim))
-        act("You join $n's group.", ch, NULL, victim, TO_VICT, false);
-    act("$N joins your group.", ch, NULL, victim, TO_CHAR, false);
+        act("You join $n's group.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+    act("$N joins your group.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
     return;
 }
 
@@ -2996,17 +3424,30 @@ void do_split(CHAR_DATA *ch, char *argument) {
         sprintf(buf,
                 "$n splits %d silver and %d gold coins, giving you %d silver "
                 "and %d gold.\n\r",
-                amount_silver, amount_gold, share_silver, share_gold);
+                amount_silver,
+                amount_gold,
+                share_silver,
+                share_gold);
     }
 
     for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room) {
         if (gch != ch && is_same_group(gch, ch) && !IS_AFFECTED(gch, AFF_CHARM)) {
             if ((get_carry_weight(gch) + share_silver / 10 + share_gold * 2 / 5) > can_carry_w(gch)) {
-                act("$N can't carry that much weight.", ch, NULL, gch, TO_CHAR, false);
+                act("$N can't carry that much weight.",
+                    ch,
+                    NULL,
+                    gch,
+                    TO_CHAR,
+                    false);
                 ch->gold += share_gold;
                 ch->silver += share_silver;
             } else {
-                act(buf, ch, NULL, gch, TO_VICT, false);
+                act(buf,
+                    ch,
+                    NULL,
+                    gch,
+                    TO_VICT,
+                    false);
                 gch->gold += share_gold;
                 gch->silver += share_silver;
             }
@@ -3036,7 +3477,13 @@ void do_gtell(CHAR_DATA *ch, char *argument) {
      * Note use of send_to_char, so gtell works on sleepers.
      */
     sprintf(buf, "%s tells the group '%s'\n\r", ch->name, argument);
-    sprintf(bufc, "%s%s%s tells the group%s '%s'\n\r", BOLD, ch->name, BLUE, NORMAL, argument);
+    sprintf(bufc,
+            "%s%s%s tells the group%s '%s'\n\r",
+            BOLD,
+            ch->name,
+            BLUE,
+            NORMAL,
+            argument);
     for (gch = char_list; gch != NULL; gch = gch->next) {
         if (is_same_group(gch, ch)) {
             send_timestamp(gch, true, false);
@@ -3292,12 +3739,22 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
             send_to_char("You now have sanctioning priveledges.\n\r", victim);
             SET_BIT(victim->pcdata->clan_flags, CLAN_ALLOW_SANC);
             sprintf(buf, "$N enables %s's sanctioning ability.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         } else {
             send_to_char("Your sanctioning priveledges have been revoked.\n\r", victim);
             REMOVE_BIT(victim->pcdata->clan_flags, CLAN_ALLOW_SANC);
             sprintf(buf, "$N revokes %s's sanctioning ability.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         }
 
         break;
@@ -3307,12 +3764,22 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
             send_to_char("You have been forbidden to use the clan channel.\n\r", victim);
             SET_BIT(victim->pcdata->clan_flags, CLAN_NO_CHANNEL);
             sprintf(buf, "$N sanctions %s's with no clan channel.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         } else {
             send_to_char("You are once more permitted to use the clan channel.\n\r", victim);
             REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_CHANNEL);
             sprintf(buf, "$N removes %s's sanctions of no clan channel.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         }
         break;
 
@@ -3322,7 +3789,12 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
                 send_to_char("You have been forbidden entrance to your clan hall.\n\r", victim);
                 SET_BIT(victim->pcdata->clan_flags, CLAN_NO_HALL);
                 sprintf(buf, "$N sanctions %s's with no clan hall.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
                 if (victim->in_room->clan && victim->in_room->clan == victim->clan) {
                     send_to_char("You have been forcefully ejected from your "
                                  "clan hall.\n\r",
@@ -3336,7 +3808,12 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
                 send_to_char("You are once more permitted to enter the clan hall.\n\r", victim);
                 REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_HALL);
                 sprintf(buf, "$N removes %s's sanctions of no clan hall.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             }
         }
 
@@ -3347,14 +3824,24 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
                              victim);
                 SET_BIT(victim->pcdata->clan_flags, CLAN_NO_HEALER);
                 sprintf(buf, "$N sanctions %s's with no clan healer.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             } else {
                 send_to_char("The clan healer will once more provide his "
                              "services to you.\n\r",
                              victim);
                 REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_HEALER);
                 sprintf(buf, "$N removes %s's sanctions of no clan healer.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             }
         }
 
@@ -3365,12 +3852,22 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
             send_to_char("You have been forbidden to use the clan portals.\n\r", victim);
             SET_BIT(victim->pcdata->clan_flags, CLAN_NO_PORTALS);
             sprintf(buf, "$N sanctions %s's with no clan portals.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         } else {
             send_to_char("You are once more permitted to use the clan portals.\n\r", victim);
             REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_PORTALS);
             sprintf(buf, "$N removes %s's sanctions of no clan portals.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         }
         break;
 
@@ -3379,14 +3876,24 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
             send_to_char("You will receive no benefit from the clan regen room.\n\r", victim);
             SET_BIT(victim->pcdata->clan_flags, CLAN_NO_REGEN);
             sprintf(buf, "$N sanctions %s's with no clan regen.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         } else {
             send_to_char("You will once again receive the benefits of the clan "
                          "regen room.\n\r",
                          victim);
             REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_REGEN);
             sprintf(buf, "$N removes %s's sanctions of no clan regen.", victim->name);
-            wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+            wiznet(buf,
+                   ch,
+                   NULL,
+                   WIZ_PENALTIES,
+                   WIZ_SECURE,
+                   0);
         }
         break;
 
@@ -3396,12 +3903,22 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
                 send_to_char("You may no longer purchase items at the clan store.\n\r", victim);
                 SET_BIT(victim->pcdata->clan_flags, CLAN_NO_STORE);
                 sprintf(buf, "$N sanctions %s's with no clan store.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             } else {
                 send_to_char("You may once more purchase items at the clan store.\n\r", victim);
                 REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_STORE);
                 sprintf(buf, "$N removes %s's sanctions of no clan store.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             }
         }
 
@@ -3410,12 +3927,22 @@ void do_sanction(CHAR_DATA *ch, char *argument) {
                 send_to_char("You have been forbidden to use your clan skills.\n\r", victim);
                 SET_BIT(victim->pcdata->clan_flags, CLAN_NO_SKILL_1);
                 sprintf(buf, "$N sanctions %s's with no clan skill.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             } else {
                 send_to_char("You are once more permitted to use your clan skills.\n\r", victim);
                 REMOVE_BIT(victim->pcdata->clan_flags, CLAN_NO_SKILL_1);
                 sprintf(buf, "$N removes %s's sanctions of no clan skill.", victim->name);
-                wiznet(buf, ch, NULL, WIZ_PENALTIES, WIZ_SECURE, 0);
+                wiznet(buf,
+                       ch,
+                       NULL,
+                       WIZ_PENALTIES,
+                       WIZ_SECURE,
+                       0);
             }
         }
         if (str_prefix(arg2, "show")) {
@@ -3520,13 +4047,37 @@ void do_bounty(CHAR_DATA *ch, char *argument) {
     victim->pcdata->bounty += amt;
     ch->gold -= amt;
 
-    act("You set a bounty on $N!", ch, NULL, victim, TO_CHAR, false);
+    act("You set a bounty on $N!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
     if (!IS_SET(victim->comm, COMM_SILENCE))
-        act("The bounty on your head has been raised.", ch, NULL, victim, TO_VICT, false);
-    sprintf(log_buf, "%s sets a bounty of %ld on %s.", ch->name, amt, victim->name);
+        act("The bounty on your head has been raised.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+    sprintf(log_buf,
+            "%s sets a bounty of %ld on %s.",
+            ch->name,
+            amt,
+            victim->name);
     log_info(log_buf);
-    wiznet(log_buf, NULL, NULL, WIZ_SECURE, 0, 0);
+    wiznet(log_buf,
+           NULL,
+           NULL,
+           WIZ_SECURE,
+           0,
+           0);
     sprintf(log_buf, "A bounty of %ld has been placed on %s.", amt, victim->name);
-    pnet(log_buf, NULL, NULL, PNET_BOUNTY, 0, 0);
+    pnet(log_buf,
+         NULL,
+         NULL,
+         PNET_BOUNTY,
+         0,
+         0);
     return;
 }

@@ -28,7 +28,11 @@ static bool handoff_path(char *path, size_t size, const char *name) {
     const char *dir = getenv("MHS_HANDOFF_DIR");
     if (!dir || !*dir)
         return false;
-    int len = snprintf(path, size, "%s/%s", dir, name);
+    int len = snprintf(path,
+                       size,
+                       "%s/%s",
+                       dir,
+                       name);
     return len >= 0 && (size_t)len < size;
 }
 
@@ -37,7 +41,12 @@ void handoff_client_address(DESCRIPTOR_DATA *d) {
     char filename[128], path[1024], client[INET6_ADDRSTRLEN];
     unsigned char address[sizeof(struct in6_addr)];
     unsigned int port;
-    if (!d->host || snprintf(filename, sizeof(filename), "peers/%s_%d", d->host, d->port) >= (int)sizeof(filename) ||
+    if (!d->host ||
+        snprintf(filename,
+                 sizeof(filename),
+                 "peers/%s_%d",
+                 d->host,
+                 d->port) >= (int)sizeof(filename) ||
         !handoff_path(path, sizeof(path), filename))
         return;
     FILE *fp = fopen(path, "r");
@@ -125,7 +134,11 @@ bool handoff_poll(const char *player_directory) {
             }
             if (d->proxy_port) {
                 char token[HANDOFF_TOKEN_LENGTH + 1];
-                if (!random_token(token) || fprintf(fp, "%d %s %s\n", d->proxy_port, token, ch->name) < 0) {
+                if (!random_token(token) || fprintf(fp,
+                                                    "%d %s %s\n",
+                                                    d->proxy_port,
+                                                    token,
+                                                    ch->name) < 0) {
                     ok = false;
                     break;
                 }
@@ -166,7 +179,11 @@ bool handoff_restore(DESCRIPTOR_DATA *d, const char *token) {
     if (!fp)
         return false;
     bool found = false;
-    while (fscanf(fp, "%d %32s %255s", &port, saved_token, name) == 3) {
+    while (fscanf(fp,
+                  "%d %32s %255s",
+                  &port,
+                  saved_token,
+                  name) == 3) {
         if (!strcmp(token, saved_token)) {
             found = true;
             break;

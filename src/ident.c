@@ -60,7 +60,12 @@ void do_ident(CHAR_DATA *ch, char *argument) {
     }
 
     if (victim->desc == NULL) {
-        act("$N doesn't have a descriptor.", ch, NULL, victim, TO_CHAR, true);
+        act("$N doesn't have a descriptor.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            true);
         return;
     }
 
@@ -140,7 +145,11 @@ void do_ident(CHAR_DATA *ch, char *argument) {
     /*name[24] = '\0';*/
     sprintf(buf, "%s\n\r@%s", name, host);
 
-    sprintf(stder, "%s = %s@%s\n\r", victim->name, name, host);
+    sprintf(stder,
+            "%s = %s@%s\n\r",
+            victim->name,
+            name,
+            host);
     log_info(stder);
 
     strcat(buf, "\n\r");

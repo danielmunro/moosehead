@@ -109,13 +109,19 @@ void do_unread(CHAR_DATA *ch, char *argument) {
 
     if ((count = count_spool(ch, news_list)) > 0) {
         found = true;
-        sprintf(buf, "There %s %d new news article%s waiting.\n\r", count > 1 ? "are" : "is", count,
+        sprintf(buf,
+                "There %s %d new news article%s waiting.\n\r",
+                count > 1 ? "are" : "is",
+                count,
                 count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
     if ((count = count_spool(ch, changes_list)) > 0) {
         found = true;
-        sprintf(buf, "There %s %d change%s waiting to be read.\n\r", count > 1 ? "are" : "is", count,
+        sprintf(buf,
+                "There %s %d change%s waiting to be read.\n\r",
+                count > 1 ? "are" : "is",
+                count,
                 count > 1 ? "s" : "");
         send_to_char(buf, ch);
     }
@@ -422,7 +428,12 @@ bool import_deployment_note(const char *pending_path, const char *notes_path, co
     }
     line[strcspn(line, "\r\n")] = '\0';
     char extra;
-    if (sscanf(line, "%128[0-9A-Za-z_.-] %20[0-9]%c", target, event, &extra) != 2 || strcmp(target, version) != 0) {
+    if (sscanf(line,
+               "%128[0-9A-Za-z_.-] %20[0-9]%c",
+               target,
+               event,
+               &extra) != 2 ||
+        strcmp(target, version) != 0) {
         fclose(pending);
         return false;
     }
@@ -516,7 +527,9 @@ bool import_deployment_note(const char *pending_path, const char *notes_path, co
     if (written && fprintf(output,
                            "\nSender  Moosehead~\nDate    %s~\nStamp   %ld\nTo      all~\n"
                            "Subject %s~\nText\n%s~\n",
-                           date, (long)stamp, subject, text) < 0) {
+                           date, (long)stamp,
+                           subject,
+                           text) < 0) {
         written = false;
     }
     if (fflush(output) != 0 || fsync(fd) != 0) {
@@ -996,7 +1009,12 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                     strcpy(Asender, pnote->sender);
 
                 if (!hide_note(ch, pnote)) {
-                    sprintf(buf, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r", vnum, Asender, pnote->subject, pnote->date,
+                    sprintf(buf,
+                            "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r",
+                            vnum,
+                            Asender,
+                            pnote->subject,
+                            pnote->date,
                             pnote->to_list);
                     send_to_char(buf, ch);
                     page_to_char(pnote->text, ch);
@@ -1026,7 +1044,12 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                 strcpy(Asender, pnote->sender);
 
             if (is_note_to(ch, pnote) && (vnum++ == anum || fAll)) {
-                sprintf(buf, "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r", vnum - 1, Asender, pnote->subject, pnote->date,
+                sprintf(buf,
+                        "[%3d] %s: %s\n\r%s\n\rTo: %s\n\r\n\r",
+                        vnum - 1,
+                        Asender,
+                        pnote->subject,
+                        pnote->date,
                         pnote->to_list);
                 send_to_char(buf, ch);
                 page_to_char(pnote->text, ch);
@@ -1054,10 +1077,22 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
                      ((is_clan(ch) || (ch->clan == nonclan_lookup("matook"))) &&
                       is_exact_name(clan_table[ch->clan].name, pnote->to_list))) &&
                     IS_SET(ch->display, DISP_COLOR)) {
-                    sprintf(buf, "%s[%3d%s]%s %s: %s\n\r", MAGENTA, vnum, hide_note(ch, pnote) ? " " : "N", NORMAL,
-                            Asender, pnote->subject);
+                    sprintf(buf,
+                            "%s[%3d%s]%s %s: %s\n\r",
+                            MAGENTA,
+                            vnum,
+                            hide_note(ch, pnote) ? " " : "N",
+                            NORMAL,
+                            Asender,
+                            pnote->subject);
                 } else {
-                    sprintf(buf, "%s[%3d%s]%s %s: %s\n\r", "", vnum, hide_note(ch, pnote) ? " " : "N", "", Asender,
+                    sprintf(buf,
+                            "%s[%3d%s]%s %s: %s\n\r",
+                            "",
+                            vnum,
+                            hide_note(ch, pnote) ? " " : "N",
+                            "",
+                            Asender,
                             pnote->subject);
                 }
 
@@ -1255,7 +1290,11 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
             return;
         }
 
-        sprintf(buf, "%s: %s\n\rTo: %s\n\r\n\r", ch->pnote->sender, ch->pnote->subject, ch->pnote->to_list);
+        sprintf(buf,
+                "%s: %s\n\rTo: %s\n\r\n\r",
+                ch->pnote->sender,
+                ch->pnote->subject,
+                ch->pnote->to_list);
         send_to_char(buf, ch);
         //  send_to_char( ch->pnote->text, ch );
         if (ch->pcdata && ch->pcdata->edit_str)
@@ -1342,11 +1381,21 @@ void parse_note(CHAR_DATA *ch, char *argument, int type) {
         append_note(ch->pnote);
 
         if (is_exact_name("all", ch->pnote->to_list)) {
-            pnet("New post by $N.", ch, NULL, PNET_NOTES, 0, get_trust(ch));
+            pnet("New post by $N.",
+                 ch,
+                 NULL,
+                 PNET_NOTES,
+                 0,
+                 get_trust(ch));
         }
         ch->pnote = NULL;
 
-        wiznet("New post by $N.", ch, NULL, WIZ_NOTES, 0, get_trust(ch));
+        wiznet("New post by $N.",
+               ch,
+               NULL,
+               WIZ_NOTES,
+               0,
+               get_trust(ch));
         send_to_char("Thank you for contributing.\n\r", ch);
         return;
     }

@@ -771,7 +771,16 @@ long get_mob_id(void) {
 BUFFER *buf_free = NULL;
 
 /* buffer sizes */
-const int buf_size[MAX_BUF_LIST] = {16, 32, 64, 128, 256, 1024, 2048, 4096, 8192, 16384};
+const int buf_size[MAX_BUF_LIST] = {16,
+                                    32,
+                                    64,
+                                    128,
+                                    256,
+                                    1024,
+                                    2048,
+                                    4096,
+                                    8192,
+                                    16384};
 
 /* local procedure for finding the next acceptable size */
 /* -1 indicates out-of-boundary error */

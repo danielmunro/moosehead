@@ -4,3 +4,6 @@ SortIncludes: Never
 InsertBraces: false
 ReflowComments: false
 ColumnLimit: 120
+PackArguments:
+  BinPack: UseBreakAfter
+  BreakAfter: 4

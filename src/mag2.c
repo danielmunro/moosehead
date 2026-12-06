@@ -66,8 +66,18 @@ void spell_restore_mana(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
 
     restore = dice(level, 2);
     victim->mana = UMIN(victim->mana + restore, victim->max_mana);
-    act("You feel energized.", victim, NULL, NULL, TO_CHAR, false);
-    act("$n appears energized.", victim, NULL, NULL, TO_ROOM, false);
+    act("You feel energized.",
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n appears energized.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -84,13 +94,23 @@ void spell_speed(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         if (victim == ch)
             send_to_char("You are already moving as fast as you can.\n\r", ch);
         else
-            act("$N is already hasted.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already hasted.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
     if (is_affected(victim, sn)) {
         send_to_char("Your motions begin to speed up.\n\r", victim);
         if (victim != ch)
-            act("$N's motions begin to speed up.", ch, NULL, victim, TO_CHAR, false);
+            act("$N's motions begin to speed up.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, level / 17, level);
         return;
     }
@@ -106,7 +126,12 @@ void spell_speed(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your motions begin to speed up.\n\r", victim);
     if (victim != ch)
-        act("$N's motions begin to speed up.", ch, NULL, victim, TO_CHAR, false);
+        act("$N's motions begin to speed up.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -140,17 +165,41 @@ void spell_cone_of_silence(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     }
 
     if (number_percent() > get_skill(ch, gsn_cone_of_silence) - number_range(10, 30)) {
-        act("$n asks $N for some quiet and fails!", ch, NULL, victim, TO_ROOM, false);
+        act("$n asks $N for some quiet and fails!",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
         act("$n chants and mumbles something about quiet.  You feel a brief "
             "tingling senstaion.",
-            ch, NULL, victim, TO_VICT, false);
-        act("You failed to wrap $N in a Cone of Silence.", ch, NULL, victim, TO_CHAR, false);
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You failed to wrap $N in a Cone of Silence.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         //failed
         check_improve(ch, gsn_cone_of_silence, false, 8);
         if (number_percent() < number_range(1, 10)) {
             send_to_char("{YBACKLASH!!! Your cone of silence hits YOU!!!{x\r\n", ch);
-            act("$n is enveloped in a cone of silence.", ch, NULL, victim, TO_ROOM, false);
-            act("$n is enveloped in a cone of silence.", ch, NULL, victim, TO_CHAR, false);
+            act("$n is enveloped in a cone of silence.",
+                ch,
+                NULL,
+                victim,
+                TO_ROOM,
+                false);
+            act("$n is enveloped in a cone of silence.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
             af.where = TO_AFFECTS;
             af.type = sn;
             af.level = level;
@@ -177,8 +226,18 @@ void spell_cone_of_silence(int sn, int level, CHAR_DATA *ch, void *vo, int targe
         affect_to_char(victim, &af);
         send_to_char("The silence is deafening to your ears.\n\r", victim);
         if (victim != ch) {
-            act("$N looks confused and shrouded by silence.", ch, NULL, victim, TO_ROOM, false);
-            act("$N looks confused and shrouded by silence.", ch, NULL, victim, TO_CHAR, false);
+            act("$N looks confused and shrouded by silence.",
+                ch,
+                NULL,
+                victim,
+                TO_ROOM,
+                false);
+            act("$N looks confused and shrouded by silence.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         }
     }
     return;
@@ -194,8 +253,18 @@ void spell_creeping_doom(int sn, int level, CHAR_DATA *ch, void *vo, int target)
     }
 
     if (victim != ch) {
-        act("$n unleashes a stream of biting, venomous spiders at $N!", ch, NULL, victim, TO_ROOM, false);
-        act("$n unleashes a stream of biting, venomous spiders at you!", ch, NULL, victim, TO_VICT, false);
+        act("$n unleashes a stream of biting, venomous spiders at $N!",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("$n unleashes a stream of biting, venomous spiders at you!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         send_to_char("You unleash a stream of venemous spiders at your foe!\n\r", ch);
     }
 
@@ -214,9 +283,18 @@ void spell_creeping_doom(int sn, int level, CHAR_DATA *ch, void *vo, int target)
         dam /= 2;
 
     /* Now poison the poor spiderbitten fool */
-    spell_poison(gsn_poison, 3 * level / 4, ch, (void *)victim, TARGET_CHAR);
+    spell_poison(gsn_poison,
+                 3 * level / 4,
+                 ch, (void *)victim,
+                 TARGET_CHAR);
 
-    damage(ch, victim, dam, sn, DAM_POISON, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_POISON,
+           true,
+           true);
 }
 
 void spell_magic_resistance(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
@@ -226,7 +304,12 @@ void spell_magic_resistance(int sn, int level, CHAR_DATA *ch, void *vo, int targ
     if (is_affected(victim, sn)) {
         send_to_char("You are protected from magic.\n\r", victim);
         if (victim != ch)
-            act("$N is protected from magic.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is protected from magic.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, 24 + level / 4, level);
         return;
     }
@@ -242,7 +325,12 @@ void spell_magic_resistance(int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
     send_to_char("You are protected from magic.\n\r", victim);
     if (victim != ch)
-        act("$N is protected from magic.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is protected from magic.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     return;
 }
 
@@ -253,7 +341,12 @@ void spell_vision(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (is_affected(victim, sn)) {
         send_to_char("You are bestowed with the gift of vision.\n\r", victim);
         if (victim != ch)
-            act("$N is betstowed with the gift of vision.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is betstowed with the gift of vision.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, 25, level);
         return;
     }
@@ -273,7 +366,12 @@ void spell_vision(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("You are bestowed with the gift of vision.\n\r", victim);
     if (victim != ch)
-        act("$N is betstowed with the gift of vision.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is betstowed with the gift of vision.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -285,7 +383,12 @@ void spell_accuracy(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (is_affected(victim, sn)) {
         send_to_char("Your accuracy is vastly improved.\n\r", victim);
         if (victim != ch)
-            act("$N is able to hit more often.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is able to hit more often.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, 1 + level / 10, level);
         return;
     }
@@ -301,7 +404,12 @@ void spell_accuracy(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
     send_to_char("Your accuracy is vastly improved.\n\r", victim);
     if (victim != ch)
-        act("$N is able to hit more often.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is able to hit more often.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -342,8 +450,18 @@ void spell_call_mount(int sn, int level, CHAR_DATA *ch, void *vo,
         return;
     }
     victim = create_mobile(get_mob_index(MOB_VNUM_WARHORSE));
-    act("The neighing of a horse gets your attention.", ch, NULL, victim, TO_ROOM, false);
-    act("You call forth a magestic warhorse.", ch, NULL, victim, TO_CHAR, false);
+    act("The neighing of a horse gets your attention.",
+        ch,
+        NULL,
+        victim,
+        TO_ROOM,
+        false);
+    act("You call forth a magestic warhorse.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
 
     char_to_room(victim, ch->in_room);
     victim->size = UMAX(pc_race_table[ch->race].size + 1, SIZE_GIANT);
@@ -440,8 +558,18 @@ void spell_summon_elemental(int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
     if (number < 3) {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_SPIRIT));
-        act("A shining hole opens to the Elemental Plane of Spirit.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Spirit.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Spirit.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Spirit.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
         if (!(IS_SET(ch->res_flags, RES_MAGIC))) {
             af.where = TO_RESIST;
             af.type = sn;
@@ -454,8 +582,18 @@ void spell_summon_elemental(int sn, int level, CHAR_DATA *ch, void *vo, int targ
         }
     } else if (number < 5) {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_ENERGY));
-        act("A shining hole opens to the Elemental Plane of Energy.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Energy.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Energy.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Energy.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
         if (!(IS_SET(ch->res_flags, RES_WEAPON))) {
             af.where = TO_RESIST;
@@ -469,20 +607,60 @@ void spell_summon_elemental(int sn, int level, CHAR_DATA *ch, void *vo, int targ
         }
     } else if (number < 25) {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_AIR));
-        act("A shining hole opens to the Elemental Plane of Air.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Air.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Air.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Air.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     } else if (number < 50) {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_EARTH));
-        act("A shining hole opens to the Elemental Plane of Earth.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Earth.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Earth.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Earth.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     } else if (number < 75) {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_WATER));
-        act("A shining hole opens to the Elemental Plane of Water.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Water.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Water.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Water.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     } else {
         victim = create_mobile(get_mob_index(MOB_VNUM_ELEM_FIRE));
-        act("A shining hole opens to the Elemental Plane of Fire.", ch, NULL, victim, TO_ROOM, false);
-        act("You summon an elemental from the Elemental Plane of Fire.", ch, NULL, victim, TO_CHAR, false);
+        act("A shining hole opens to the Elemental Plane of Fire.",
+            ch,
+            NULL,
+            victim,
+            TO_ROOM,
+            false);
+        act("You summon an elemental from the Elemental Plane of Fire.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     }
 
     char_to_room(victim, ch->in_room);
@@ -583,7 +761,13 @@ void spell_wrath(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = number_range(90, 100) * dam / 100;
 
-    damage(ch, victim, dam, sn, DAM_OTHER, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_OTHER,
+           true,
+           true);
 
     if (saves_spell(level, victim, DAM_OTHER))
         return;
@@ -639,8 +823,18 @@ void spell_knock(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         }
 
         REMOVE_BIT(obj->value[1], CONT_LOCKED);
-        act("You knock open $p!", ch, obj, NULL, TO_CHAR, false);
-        act("$n knocks open $p.", ch, obj, NULL, TO_ROOM, false);
+        act("You knock open $p!",
+            ch,
+            obj,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n knocks open $p.",
+            ch,
+            obj,
+            NULL,
+            TO_ROOM,
+            false);
         return;
     }
 
@@ -668,7 +862,12 @@ void spell_knock(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
         REMOVE_BIT(pexit->exit_info, EX_LOCKED);
         send_to_char("You knock the door open!\n\r", ch);
-        act("$n knocks the $d open!", ch, NULL, pexit->keyword, TO_ROOM, false);
+        act("$n knocks the $d open!",
+            ch,
+            NULL,
+            pexit->keyword,
+            TO_ROOM,
+            false);
 
         /* pick the other side */
         if ((to_room = pexit->u1.to_room) != NULL && (pexit_rev = to_room->exit[rev_dir[door]]) != NULL &&
@@ -692,7 +891,12 @@ void spell_enervation(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (is_affected(victim, sn)) {
         send_to_char("Your magical prowess wavers and falters.\n\r", victim);
         if (victim != ch)
-            act("$N's magical ability falters.", ch, NULL, victim, TO_CHAR, false);
+            act("$N's magical ability falters.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, 2 + level / 10, level);
         return;
     }
@@ -708,7 +912,12 @@ void spell_enervation(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your magical prowess wavers and falters.\n\r", victim);
     if (victim != ch)
-        act("$N's magical ability falters.", ch, NULL, victim, TO_CHAR, false);
+        act("$N's magical ability falters.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
@@ -736,11 +945,20 @@ void spell_fumble(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     send_to_char("You feel awkward.\n\r", victim);
 
     if (victim != ch) {
-        act("$N stumbles clumsily.", ch, NULL, victim, TO_CHAR, false);
+        act("$N stumbles clumsily.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     }
 
     if (check_annointment(victim, ch)) {
-        spell_fumble(sn, level + 2, victim, ch, target);
+        spell_fumble(sn,
+                     level + 2,
+                     victim,
+                     ch,
+                     target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -768,10 +986,19 @@ void spell_feeblemind(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your willpower and intellect flicker and fade.\n\r", victim);
     if (victim != ch)
-        act("$N's willpower fades away.", ch, NULL, victim, TO_CHAR, false);
+        act("$N's willpower fades away.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     if (check_annointment(victim, ch)) {
-        spell_feeblemind(sn, level + 2, victim, ch, target);
+        spell_feeblemind(sn,
+                         level + 2,
+                         victim,
+                         ch,
+                         target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -799,10 +1026,19 @@ void spell_forget(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your skills feel unpracticed and unfamiliar.\n\r", victim);
     if (victim != ch)
-        act("$N appears to have forgotten something.", ch, NULL, victim, TO_CHAR, false);
+        act("$N appears to have forgotten something.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     if (check_annointment(victim, ch)) {
-        spell_forget(sn, level + 2, victim, ch, target);
+        spell_forget(sn,
+                     level + 2,
+                     victim,
+                     ch,
+                     target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -817,7 +1053,12 @@ void spell_blur(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (is_affected(victim, sn)) {
         send_to_char("Your form begins to blur and shift.\n\r", victim);
         if (victim != ch)
-            act("$N begins to blur and shift before your eyes.", ch, NULL, victim, TO_CHAR, false);
+            act("$N begins to blur and shift before your eyes.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, level / 5, level);
         return;
     }
@@ -833,7 +1074,12 @@ void spell_blur(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your form begins to blur and shift.\n\r", victim);
     if (victim != ch)
-        act("$N begins to blur and shift before your eyes.", ch, NULL, victim, TO_CHAR, false);
+        act("$N begins to blur and shift before your eyes.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     return;
 }
 
@@ -872,13 +1118,27 @@ void spell_hold_person(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     victim->position = POS_RESTING;
-    act("$N stops moving!", ch, NULL, victim, TO_NOTVICT, false);
+    act("$N stops moving!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     send_to_char("Your muscles freeze and refuse to respond!\n\r", victim);
     if (victim != ch)
-        act("$N stops moving.", ch, NULL, victim, TO_CHAR, false);
+        act("$N stops moving.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     if (check_annointment(victim, ch)) {
-        spell_hold_person(sn, level + 2, victim, ch, target);
+        spell_hold_person(sn,
+                          level + 2,
+                          victim,
+                          ch,
+                          target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -910,7 +1170,12 @@ void spell_endure_cold(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your body is able to endure cold.\n\r", victim);
     if (victim != ch)
-        act("$N is able to endure cold.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is able to endure cold.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -922,7 +1187,12 @@ void spell_sacred_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     if (is_affected(victim, sn)) {
         send_to_char("You are being watched by the gods.\n\r", victim);
         if (victim != ch)
-            act("$N is being watched over by the gods.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is being watched over by the gods.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, level / 3, level);
         return;
     }
@@ -938,7 +1208,12 @@ void spell_sacred_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     send_to_char("You are being watched by the gods.\n\r", victim);
     if (victim != ch)
-        act("$N is being watched over by the gods.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is being watched over by the gods.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -967,7 +1242,12 @@ void spell_endure_heat(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your body is able to resist heat.\n\r", victim);
     if (victim != ch)
-        act("$N is able to resist heat.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is able to resist heat.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -979,7 +1259,12 @@ void spell_aid(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (is_affected(victim, sn)) {
         send_to_char("Your vitality is blessed by the gods.\n\r", victim);
         if (victim != ch)
-            act("$N's vitality is blessed by the gods.", ch, NULL, victim, TO_CHAR, false);
+            act("$N's vitality is blessed by the gods.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, (level / 5) + 5, level);
         return;
     }
@@ -995,7 +1280,12 @@ void spell_aid(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your vitality is blessed by the gods.\n\r", victim);
     if (victim != ch)
-        act("$N's vitality is blessed by the gods.", ch, NULL, victim, TO_CHAR, false);
+        act("$N's vitality is blessed by the gods.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     return;
 }
 
@@ -1029,7 +1319,12 @@ void spell_bestow_holiness(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     af.location = 0;
     if (number_percent() == number_percent()) {
         if (number_percent() >= number_percent()) {
-            act("$p is consumed by the Gods and disappears!", ch, obj, NULL, TO_ROOM, false);
+            act("$p is consumed by the Gods and disappears!",
+                ch,
+                obj,
+                NULL,
+                TO_ROOM,
+                false);
             send_to_char("{RZOUNDS!!!{x Forsooth and {YYea Verily{x that was a little "
                          "too much praying over the weapon.  It's toast now.\r\n",
                          ch);
@@ -1046,8 +1341,18 @@ void spell_bestow_holiness(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     af.bitvector = WEAPON_HOLY;
     affect_to_obj(obj, &af);
 
-    act("$p radiates with holiness.", ch, obj, NULL, TO_CHAR, false);
-    act("$p radiates with holiness.", ch, obj, NULL, TO_ROOM, false);
+    act("$p radiates with holiness.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$p radiates with holiness.",
+        ch,
+        obj,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1081,8 +1386,18 @@ void spell_flamesword(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.modifier = -2;
     affect_to_char(ch, &af);
 
-    act("$p flares brightly with an aura of fire.", ch, obj, NULL, TO_CHAR, false);
-    act("$p flares brightly with an aura of fire.", ch, obj, NULL, TO_ROOM, false);
+    act("$p flares brightly with an aura of fire.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$p flares brightly with an aura of fire.",
+        ch,
+        obj,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1116,8 +1431,18 @@ void spell_frostsword(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.modifier = -2;
     affect_to_char(ch, &af);
 
-    act("$p freezes brightly with an aura of ice.", ch, obj, NULL, TO_CHAR, false);
-    act("$p freezes brightly with an aura of ice.", ch, obj, NULL, TO_ROOM, false);
+    act("$p freezes brightly with an aura of ice.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$p freezes brightly with an aura of ice.",
+        ch,
+        obj,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1151,8 +1476,18 @@ void spell_electricsword(int sn, int level, CHAR_DATA *ch, void *vo, int target)
     af.modifier = -2;
     affect_to_char(ch, &af);
 
-    act("$p sizzles brightly with an aura of lightning.", ch, obj, NULL, TO_CHAR, false);
-    act("$p sizzles brightly with an aura of lightning.", ch, obj, NULL, TO_ROOM, false);
+    act("$p sizzles brightly with an aura of lightning.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$p sizzles brightly with an aura of lightning.",
+        ch,
+        obj,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1175,7 +1510,13 @@ void spell_asphyxiate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     dam = level + ((ch->level > 20) * 3) + ((ch->level > 35) * 3) + ((ch->level > 50) * 3);
     dam = dice(dam, 12);
 
-    damage(ch, victim, dam, sn, DAM_OTHER, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_OTHER,
+           true,
+           true);
 
     if (IS_AFFECTED(victim, AFF_HASTE))
         affect_strip(victim, skill_lookup("haste"));
@@ -1189,12 +1530,31 @@ void spell_asphyxiate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = AFF_SLOW;
     affect_to_char(victim, &af);
 
-    act("$N gasps in pain as $S throat constricts!", ch, NULL, victim, TO_CHAR, false);
-    act("You gasp in pain as your throat constricts!", ch, NULL, victim, TO_VICT, false);
-    act("$N gasps in pain as $S throat constricts!", ch, NULL, victim, TO_NOTVICT, false);
+    act("$N gasps in pain as $S throat constricts!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("You gasp in pain as your throat constricts!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N gasps in pain as $S throat constricts!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
 
     if (check_annointment(victim, ch)) {
-        spell_asphyxiate(sn, level + 2, victim, ch, target);
+        spell_asphyxiate(sn,
+                         level + 2,
+                         victim,
+                         ch,
+                         target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -1215,7 +1575,12 @@ void spell_create_node(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     ch->pcdata->node = ch->in_room->vnum;
     send_to_char("Node created.\n\r", ch);
-    act("An aura of magical energy lingers.", ch, NULL, NULL, TO_ROOM, false);
+    act("An aura of magical energy lingers.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1225,8 +1590,18 @@ void spell_mistform(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (is_affected(victim, sn)) {
         if (ch == victim)
-            act("Your body becomes insubstantial.", ch, NULL, NULL, TO_CHAR, false);
-        act("$n becomes insubstantial.", victim, NULL, NULL, TO_ROOM, false);
+            act("Your body becomes insubstantial.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
+        act("$n becomes insubstantial.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         reup_affect(victim, sn, (level / 2) + 10, level);
         return;
     }
@@ -1242,8 +1617,18 @@ void spell_mistform(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(ch, &af);
 
     if (ch == victim)
-        act("Your body becomes insubstantial.", ch, NULL, NULL, TO_CHAR, false);
-    act("$n becomes insubstantial.", ch, NULL, NULL, TO_ROOM, false);
+        act("Your body becomes insubstantial.",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
+    act("$n becomes insubstantial.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -1271,13 +1656,23 @@ void spell_visit_node(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     ch->pcdata->node = 0;
 
-    act("$n vanishes from sight!", ch, NULL, NULL, TO_ROOM, false);
+    act("$n vanishes from sight!",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     char_from_room(ch);
     clear_mount(ch);
     stop_fighting(ch, true);
     char_to_room(ch, pRoom);
     do_look(ch, "");
-    act("$n materializes before you.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n materializes before you.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1355,12 +1750,32 @@ void spell_rust_weapon(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     /* Large variance but it should take it out after two - three casts land*/
     obj->damaged = UMIN(obj->damaged + number_range(level / 5, level * 2), 100);
     if (obj->damaged >= 100) {
-        act("$p rusts completely through!", ch, obj, victim, TO_CHAR, false);
-        act("$p rusts completely through!", ch, obj, victim, TO_ROOM, false);
+        act("$p rusts completely through!",
+            ch,
+            obj,
+            victim,
+            TO_CHAR,
+            false);
+        act("$p rusts completely through!",
+            ch,
+            obj,
+            victim,
+            TO_ROOM,
+            false);
         remove_bonuses(obj->carried_by, obj);
     } else {
-        act("Spots of rust appear on $p.", ch, obj, victim, TO_CHAR, false);
-        act("Spots of rust appear on $p.", ch, obj, victim, TO_ROOM, false);
+        act("Spots of rust appear on $p.",
+            ch,
+            obj,
+            victim,
+            TO_CHAR,
+            false);
+        act("Spots of rust appear on $p.",
+            ch,
+            obj,
+            victim,
+            TO_ROOM,
+            false);
     }
 
     /*    act("$p whithers and rusts away!",ch,obj,victim,TO_CHAR,false);
@@ -1429,12 +1844,32 @@ void spell_rust_armor(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         /* Large variance but it should take it out after two - three casts land */
         obj->damaged = UMIN(obj->damaged + number_range(level / 5, level * 2), 100);
         if (obj->damaged >= 100) {
-            act("$p rusts completely through!", ch, obj, victim, TO_CHAR, false);
-            act("$p rusts completely through!", ch, obj, victim, TO_ROOM, false);
+            act("$p rusts completely through!",
+                ch,
+                obj,
+                victim,
+                TO_CHAR,
+                false);
+            act("$p rusts completely through!",
+                ch,
+                obj,
+                victim,
+                TO_ROOM,
+                false);
             remove_bonuses(obj->carried_by, obj);
         } else {
-            act("Spots of rust appear on $p.", ch, obj, victim, TO_CHAR, false);
-            act("Spots of rust appear on $p.", ch, obj, victim, TO_ROOM, false);
+            act("Spots of rust appear on $p.",
+                ch,
+                obj,
+                victim,
+                TO_CHAR,
+                false);
+            act("Spots of rust appear on $p.",
+                ch,
+                obj,
+                victim,
+                TO_ROOM,
+                false);
         }
 
         /*act("$p whithers and rusts away!",ch,obj,victim,TO_CHAR,false);
@@ -1455,9 +1890,19 @@ void spell_irradiate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (is_affected(victim, sn)) {
         if (ch != victim)
-            act("$N is already affected.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already affected.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         else
-            act("You're plenty sick as it is.", ch, NULL, victim, TO_CHAR, false);
+            act("You're plenty sick as it is.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -1481,9 +1926,24 @@ void spell_irradiate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.location = APPLY_CON;
     affect_to_char(victim, &af);
 
-    act("$N appears to be stricken with sickness.", ch, NULL, victim, TO_CHAR, false);
-    act("You suddenly feel sick and nauseated.", ch, NULL, victim, TO_VICT, false);
-    act("$N appears to be sick and nauseated.", ch, NULL, victim, TO_NOTVICT, false);
+    act("$N appears to be stricken with sickness.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("You suddenly feel sick and nauseated.",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N appears to be sick and nauseated.",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
@@ -1511,8 +1971,18 @@ void spell_travel_fog(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     obj_to_room(fog, ch->in_room);
 
-    act("$p shimmers into being.", ch, fog, NULL, TO_CHAR, false);
-    act("$p shimmers into being.", ch, fog, NULL, TO_ROOM, false);
+    act("$p shimmers into being.",
+        ch,
+        fog,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$p shimmers into being.",
+        ch,
+        fog,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -1524,9 +1994,19 @@ void spell_earthbind(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (is_affected(victim, sn)) {
         if (victim != ch)
-            act("$N is already bound to the earth.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already bound to the earth.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         else
-            act("Your feet are already bound.", ch, NULL, victim, TO_CHAR, false);
+            act("Your feet are already bound.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
     /*
@@ -1564,7 +2044,12 @@ void spell_earthbind(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     }
 
     if (saves_spell(level, victim, DAM_OTHER)) {
-        act("You failed.", ch, NULL, NULL, TO_CHAR, false);
+        act("You failed.",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         return;
     }
 
@@ -1583,12 +2068,31 @@ void spell_earthbind(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = 0;
     affect_to_char(victim, &af);
 
-    act("Your feet sink into the ground, you can barely move!", ch, NULL, victim, TO_VICT, false);
-    act("$N's feet sink into the earth!", ch, NULL, victim, TO_CHAR, false);
-    act("$N's feet sink into the earth!", ch, NULL, victim, TO_NOTVICT, false);
+    act("Your feet sink into the ground, you can barely move!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N's feet sink into the earth!",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
+    act("$N's feet sink into the earth!",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
 
     if (check_annointment(victim, ch)) {
-        spell_earthbind(sn, level + 2, victim, ch, target);
+        spell_earthbind(sn,
+                        level + 2,
+                        victim,
+                        ch,
+                        target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -1602,9 +2106,19 @@ void spell_stonefist(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (is_affected(victim, sn)) {
         if (victim == ch)
-            act("You're already sporting some rocky hands.", ch, NULL, NULL, TO_CHAR, false);
+            act("You're already sporting some rocky hands.",
+                ch,
+                NULL,
+                NULL,
+                TO_CHAR,
+                false);
         else
-            act("$N is already sporting some rocky hands.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already sporting some rocky hands.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -1619,7 +2133,12 @@ void spell_stonefist(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     send_to_char("Your hands harden into stone.\n\r", victim);
     if (victim != ch)
-        act("$N's hands harden into stone.", ch, NULL, victim, TO_CHAR, false);
+        act("$N's hands harden into stone.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -1628,22 +2147,58 @@ void spell_wall_of_wind(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     CHAR_DATA *victim = (CHAR_DATA *)vo;
     CHAR_DATA *vch, *vch_next;
 
-    act("$n summons forth a powerful gale!", ch, NULL, NULL, TO_ROOM, false);
-    act("You summon forth a powerful gale!", ch, NULL, NULL, TO_CHAR, false);
+    act("$n summons forth a powerful gale!",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
+    act("You summon forth a powerful gale!",
+        ch,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
 
     /* Hit primary victim */
     /* Give them some credit for being big */
     level += (ch->level / 10);
 
     if (saves_spell(level - victim->size, victim, DAM_BASH))
-        act("$N appears to be unaffected.", ch, NULL, victim, TO_CHAR, false);
+        act("$N appears to be unaffected.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     else {
-        act("$N is blown to the ground!", ch, NULL, victim, TO_CHAR, false);
-        act("$N is blown to the ground!", ch, NULL, victim, TO_NOTVICT, false);
-        act("You are blown to the ground!", ch, NULL, victim, TO_VICT, false);
+        act("$N is blown to the ground!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("$N is blown to the ground!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("You are blown to the ground!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         victim->position = POS_RESTING;
         DAZE_STATE(victim, 24);
-        damage(ch, victim, dice(2, 4), sn, DAM_BASH, false, true);
+        damage(ch,
+               victim,
+               dice(2, 4),
+               sn,
+               DAM_BASH,
+               false,
+               true);
     }
 
     /* Now hit friends and neighbours */
@@ -1655,14 +2210,40 @@ void spell_wall_of_wind(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
             continue;
 
         if (saves_spell(level - vch->size, vch, DAM_BASH))
-            act("$N appears to be unaffected.", ch, NULL, vch, TO_CHAR, false);
+            act("$N appears to be unaffected.",
+                ch,
+                NULL,
+                vch,
+                TO_CHAR,
+                false);
         else {
-            act("$N is blown to the ground!", ch, NULL, vch, TO_CHAR, false);
-            act("You are blown to the ground!", ch, NULL, vch, TO_VICT, false);
-            act("$N is blown to the ground!", ch, NULL, vch, TO_NOTVICT, false);
+            act("$N is blown to the ground!",
+                ch,
+                NULL,
+                vch,
+                TO_CHAR,
+                false);
+            act("You are blown to the ground!",
+                ch,
+                NULL,
+                vch,
+                TO_VICT,
+                false);
+            act("$N is blown to the ground!",
+                ch,
+                NULL,
+                vch,
+                TO_NOTVICT,
+                false);
             vch->position = POS_RESTING;
             DAZE_STATE(vch, 24);
-            damage(ch, vch, dice(2, 4), sn, DAM_BASH, false, true);
+            damage(ch,
+                   vch,
+                   dice(2, 4),
+                   sn,
+                   DAM_BASH,
+                   false,
+                   true);
         }
     }
     return;
@@ -1680,8 +2261,18 @@ void spell_dust_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         return;
     }
 
-    act("$n summons forth a billowing storm of dust!", ch, NULL, NULL, TO_ROOM, false);
-    act("You summon forth a billowing storm of dust!", ch, NULL, NULL, TO_CHAR, false);
+    act("$n summons forth a billowing storm of dust!",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
+    act("You summon forth a billowing storm of dust!",
+        ch,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
 
     af.where = TO_AFFECTS;
     af.type = sn;
@@ -1695,13 +2286,39 @@ void spell_dust_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         af.duration = 1;
     /* Check intended victim first */
     if (saves_spell(level, victim, DAM_OTHER))
-        act("$N appears to be unaffected.", ch, NULL, victim, TO_CHAR, false);
+        act("$N appears to be unaffected.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     else {
-        act("$N is blinded!", ch, NULL, victim, TO_CHAR, false);
-        act("You are blinded!", ch, NULL, victim, TO_VICT, false);
-        act("$N  is blinded!", ch, NULL, victim, TO_NOTVICT, false);
+        act("$N is blinded!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("You are blinded!",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("$N  is blinded!",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         affect_to_char(victim, &af);
-        damage(ch, victim, dice(2, 4), sn, DAM_OTHER, false, true);
+        damage(ch,
+               victim,
+               dice(2, 4),
+               sn,
+               DAM_OTHER,
+               false,
+               true);
         apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
     }
 
@@ -1713,18 +2330,48 @@ void spell_dust_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
             continue;
 
         if (saves_spell(level, vch, DAM_OTHER) || IS_AFFECTED(vch, AFF_BLIND))
-            act("$N appears to be unaffacted.", ch, NULL, vch, TO_CHAR, false);
+            act("$N appears to be unaffacted.",
+                ch,
+                NULL,
+                vch,
+                TO_CHAR,
+                false);
         else {
-            act("$N is blinded!", ch, NULL, vch, TO_CHAR, false);
-            act("You are blinded!", ch, NULL, vch, TO_VICT, false);
-            act("$N is blinded!", ch, NULL, vch, TO_NOTVICT, false);
+            act("$N is blinded!",
+                ch,
+                NULL,
+                vch,
+                TO_CHAR,
+                false);
+            act("You are blinded!",
+                ch,
+                NULL,
+                vch,
+                TO_VICT,
+                false);
+            act("$N is blinded!",
+                ch,
+                NULL,
+                vch,
+                TO_NOTVICT,
+                false);
             affect_to_char(vch, &af);
-            damage(ch, vch, dice(2, 4), sn, DAM_OTHER, false, true);
+            damage(ch,
+                   vch,
+                   dice(2, 4),
+                   sn,
+                   DAM_OTHER,
+                   false,
+                   true);
         }
     }
 
     if (check_annointment(victim, ch)) {
-        spell_dust_storm(sn, level + 2, victim, ch, target);
+        spell_dust_storm(sn,
+                         level + 2,
+                         victim,
+                         ch,
+                         target);
     }
 
     return;
@@ -1737,7 +2384,12 @@ void spell_water_breathing(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     if (is_affected(victim, sn)) {
         send_to_char("Your lungs have the capacity to breathe water.\n\r", victim);
         if (victim != ch)
-            act("$N can now breathe underwater.", ch, NULL, victim, TO_CHAR, false);
+            act("$N can now breathe underwater.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         reup_affect(victim, sn, level / 2, level);
         return;
     }
@@ -1761,7 +2413,12 @@ void spell_water_breathing(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     send_to_char("Your lungs have the capacity to breathe water.\n\r", victim);
 
     if (victim != ch)
-        act("$N can now breathe underwater.", ch, NULL, victim, TO_CHAR, false);
+        act("$N can now breathe underwater.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -1772,9 +2429,19 @@ void spell_body_of_stone(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     if (victim->race == race_lookup("rockbiter")) {
         if (victim != ch)
-            act("$N is already affected.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already affected.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         else
-            act("You are already made of stone.", ch, NULL, victim, TO_CHAR, false);
+            act("You are already made of stone.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -1782,7 +2449,12 @@ void spell_body_of_stone(int sn, int level, CHAR_DATA *ch, void *vo, int target)
         reup_affect(victim, sn, level, level);
         send_to_char("Your body hardens to stone!\n\r", victim);
         if (victim != ch)
-            act("$N's body hardens to stone!", ch, NULL, victim, TO_CHAR, false);
+            act("$N's body hardens to stone!",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -1812,7 +2484,12 @@ void spell_body_of_stone(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     send_to_char("Your body hardens to stone!\n\r", victim);
     if (victim != ch)
-        act("$N's body hardens to stone!", ch, NULL, victim, TO_CHAR, false);
+        act("$N's body hardens to stone!",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -1826,9 +2503,21 @@ void spell_ice_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     dam = dice(level, ch->level / 3);
 
     if (saves_spell(level, victim, DAM_COLD))
-        damage(ch, victim, dam / 2, sn, DAM_COLD, true, true);
+        damage(ch,
+               victim,
+               dam / 2,
+               sn,
+               DAM_COLD,
+               true,
+               true);
     else
-        damage(ch, victim, dam, sn, DAM_COLD, true, true);
+        damage(ch,
+               victim,
+               dam,
+               sn,
+               DAM_COLD,
+               true,
+               true);
 
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {
@@ -1843,9 +2532,21 @@ void spell_ice_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
             continue;
 
         if (saves_spell(level, vch, DAM_COLD))
-            damage(ch, vch, dam / 2, sn, DAM_COLD, true, true);
+            damage(ch,
+                   vch,
+                   dam / 2,
+                   sn,
+                   DAM_COLD,
+                   true,
+                   true);
         else
-            damage(ch, vch, dam, sn, DAM_COLD, true, true);
+            damage(ch,
+                   vch,
+                   dam,
+                   sn,
+                   DAM_COLD,
+                   true,
+                   true);
     }
 
     return;
@@ -1881,9 +2582,11 @@ void spell_portal(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         IS_SET(victim->in_room->room_flags, ROOM_NO_RECALL) || IS_SET(ch->in_room->room_flags, ROOM_NO_RECALL) ||
         victim->level >= ch->level + 3 || (!IS_NPC(victim) && victim->level >= LEVEL_HERO) /* NOT trust */
         || (IS_NPC(victim) && IS_SET(victim->imm_flags, IMM_SUMMON)) ||
-        (IS_NPC(victim) && saves_spell(level, victim, DAM_NONE)) || (is_clan(victim) && !is_same_clan(ch, victim)) ||
-        victim->in_room->area->under_develop || victim->in_room->area->no_transport ||
-        ch->in_room->area->no_transport) {
+        (IS_NPC(victim) && saves_spell(level,
+                                       victim,
+                                       DAM_NONE)) ||
+        (is_clan(victim) && !is_same_clan(ch, victim)) || victim->in_room->area->under_develop ||
+        victim->in_room->area->no_transport || ch->in_room->area->no_transport) {
         send_to_char("You failed.\n\r", ch);
         return;
     }
@@ -1900,8 +2603,18 @@ void spell_portal(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     }
 
     if (stone != NULL && stone->item_type == ITEM_WARP_STONE) {
-        act("You draw upon the power of $p.", ch, stone, NULL, TO_CHAR, false);
-        act("It flares brightly and vanishes!", ch, stone, NULL, TO_CHAR, false);
+        act("You draw upon the power of $p.",
+            ch,
+            stone,
+            NULL,
+            TO_CHAR,
+            false);
+        act("It flares brightly and vanishes!",
+            ch,
+            stone,
+            NULL,
+            TO_CHAR,
+            false);
         extract_obj(stone);
     }
 
@@ -1911,8 +2624,18 @@ void spell_portal(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     obj_to_room(portal, ch->in_room);
 
-    act("$p rises up from the ground.", ch, portal, NULL, TO_ROOM, false);
-    act("$p rises up before you.", ch, portal, NULL, TO_CHAR, false);
+    act("$p rises up from the ground.",
+        ch,
+        portal,
+        NULL,
+        TO_ROOM,
+        false);
+    act("$p rises up before you.",
+        ch,
+        portal,
+        NULL,
+        TO_CHAR,
+        false);
 }
 
 void spell_nexus(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
@@ -1940,9 +2663,11 @@ void spell_nexus(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         IS_SET(to_room->room_flags, ROOM_NO_RECALL) || IS_SET(from_room->room_flags, ROOM_NO_RECALL) ||
         victim->level >= ch->level + 3 || (!IS_NPC(victim) && victim->level >= LEVEL_HERO) /* NOT trust */
         || (IS_NPC(victim) && IS_SET(victim->imm_flags, IMM_SUMMON)) ||
-        (IS_NPC(victim) && saves_spell(level, victim, DAM_NONE)) || (is_clan(victim) && !is_same_clan(ch, victim)) ||
-        victim->in_room->area->under_develop || victim->in_room->area->no_transport ||
-        ch->in_room->area->no_transport) {
+        (IS_NPC(victim) && saves_spell(level,
+                                       victim,
+                                       DAM_NONE)) ||
+        (is_clan(victim) && !is_same_clan(ch, victim)) || victim->in_room->area->under_develop ||
+        victim->in_room->area->no_transport || ch->in_room->area->no_transport) {
         send_to_char("You failed.\n\r", ch);
         return;
     }
@@ -1959,8 +2684,18 @@ void spell_nexus(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     }
 
     if (stone != NULL && stone->item_type == ITEM_WARP_STONE) {
-        act("You draw upon the power of $p.", ch, stone, NULL, TO_CHAR, false);
-        act("It flares brightly and vanishes!", ch, stone, NULL, TO_CHAR, false);
+        act("You draw upon the power of $p.",
+            ch,
+            stone,
+            NULL,
+            TO_CHAR,
+            false);
+        act("It flares brightly and vanishes!",
+            ch,
+            stone,
+            NULL,
+            TO_CHAR,
+            false);
         extract_obj(stone);
     }
 
@@ -1971,8 +2706,18 @@ void spell_nexus(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     obj_to_room(portal, from_room);
 
-    act("$p rises up from the ground.", ch, portal, NULL, TO_ROOM, false);
-    act("$p rises up before you.", ch, portal, NULL, TO_CHAR, false);
+    act("$p rises up from the ground.",
+        ch,
+        portal,
+        NULL,
+        TO_ROOM,
+        false);
+    act("$p rises up before you.",
+        ch,
+        portal,
+        NULL,
+        TO_CHAR,
+        false);
 
     /* no second portal if rooms are the same */
     if (to_room == from_room)
@@ -1986,8 +2731,18 @@ void spell_nexus(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     obj_to_room(portal, to_room);
 
     if (to_room->people != NULL) {
-        act("$p rises up from the ground.", to_room->people, portal, NULL, TO_ROOM, false);
-        act("$p rises up from the ground.", to_room->people, portal, NULL, TO_CHAR, false);
+        act("$p rises up from the ground.",
+            to_room->people,
+            portal,
+            NULL,
+            TO_ROOM,
+            false);
+        act("$p rises up from the ground.",
+            to_room->people,
+            portal,
+            NULL,
+            TO_CHAR,
+            false);
     }
 }
 
@@ -2079,7 +2834,12 @@ void do_shapemorph(CHAR_DATA *ch, char *argument) {
         if (IS_SET(ch->mhs, MHS_SHAPEMORPHED)) {
             REMOVE_BIT(ch->mhs, MHS_SHAPEMORPHED);
             send_to_char("You return to your regular appearance. How boring!\n\r", ch);
-            act("$n returns to $s regular appearance.", ch, NULL, ch, TO_ROOM, false);
+            act("$n returns to $s regular appearance.",
+                ch,
+                NULL,
+                ch,
+                TO_ROOM,
+                false);
             return;
         } else {
             send_to_char("You are not Morphed.\n\r", ch);
@@ -2139,7 +2899,12 @@ void do_shapemorph(CHAR_DATA *ch, char *argument) {
 
     sprintf(buf, "You morph into %s.\n\r", ch->long_descr);
     send_to_char(buf, ch);
-    act("$n morphs into $r.", ch, NULL, ch->long_descr, TO_ROOM, false);
+    act("$n morphs into $r.",
+        ch,
+        NULL,
+        ch->long_descr,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -2303,11 +3068,21 @@ void do_shapeshift(CHAR_DATA *ch, char *argument) {
     if (str_prefix(race_table[race].name, "elf")) {
         sprintf(buf, "You transform into an %s.\n\r", race_table[race].name);
         send_to_char(buf, ch);
-        act("$n transforms into an $r.", ch, NULL, race_table[race].name, TO_ROOM, false);
+        act("$n transforms into an $r.",
+            ch,
+            NULL,
+            race_table[race].name,
+            TO_ROOM,
+            false);
     } else {
         sprintf(buf, "You transform into a %s.\n\r", race_table[race].name);
         send_to_char(buf, ch);
-        act("$n transforms into a $r.", ch, NULL, race_table[race].name, TO_ROOM, false);
+        act("$n transforms into a $r.",
+            ch,
+            NULL,
+            race_table[race].name,
+            TO_ROOM,
+            false);
     }
     SET_BIT(ch->mhs, MHS_SHAPESHIFTED);
     return;
@@ -2355,8 +3130,18 @@ void shapeshift_remove(CHAR_DATA *ch) {
         ch->mana = ch->mana / 2;
 
     /* Display return to CH and Room */
-    act("You return to your natural form.\n\r", ch, NULL, NULL, TO_CHAR, false);
-    act("$n returns to $s natural form.", ch, NULL, ch, TO_ROOM, false);
+    act("You return to your natural form.\n\r",
+        ch,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n returns to $s natural form.",
+        ch,
+        NULL,
+        ch,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -2386,8 +3171,18 @@ void spell_smoke_screen(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
     if (IS_AFFECTED(victim, AFF_BLIND))
         return;
 
-    act("$n is blinded by the smoke in $s eyes!", victim, NULL, NULL, TO_ROOM, false);
-    act("$n's smoke cloud gets in your eyes!", ch, NULL, victim, TO_VICT, false);
+    act("$n is blinded by the smoke in $s eyes!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
+    act("$n's smoke cloud gets in your eyes!",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
     send_to_char("You can't see a thing!\n\r", victim);
 
     af.where = TO_AFFECTS;
@@ -2426,7 +3221,12 @@ void spell_orb_of_touch(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
         if (victim == ch)
             send_to_char("You are already surrounded by that orb.\n\r", ch);
         else
-            act("$N is already surrounded by that orb.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already surrounded by that orb.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2446,7 +3246,12 @@ void spell_orb_of_touch(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by an orb of touch.\n\r", victim);
     if (ch != victim)
-        act("$N is surrounded by an orb of touch.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is surrounded by an orb of touch.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -2459,7 +3264,12 @@ void spell_orb_of_surprise(int sn, int level, CHAR_DATA *ch, void *vo, int targ)
         if (victim == ch)
             send_to_char("You are already surrounded by that orb.\n\r", ch);
         else
-            act("$N is already surrounded by that orb.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already surrounded by that orb.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2479,7 +3289,12 @@ void spell_orb_of_surprise(int sn, int level, CHAR_DATA *ch, void *vo, int targ)
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by an orb of surprise.\n\r", victim);
     if (ch != victim)
-        act("$N is surrounded by an orb of surprise.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is surrounded by an orb of surprise.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -2492,7 +3307,12 @@ void spell_orb_of_awakening(int sn, int level, CHAR_DATA *ch, void *vo, int targ
         if (victim == ch)
             send_to_char("You are already surrounded by that orb.\n\r", ch);
         else
-            act("$N is already surrounded by that orb.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already surrounded by that orb.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2512,7 +3332,12 @@ void spell_orb_of_awakening(int sn, int level, CHAR_DATA *ch, void *vo, int targ
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by an orb of awakening.\n\r", victim);
     if (ch != victim)
-        act("$N is surrounded by an orb of awakening.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is surrounded by an orb of awakening.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -2525,7 +3350,12 @@ void spell_orb_of_turning(int sn, int level, CHAR_DATA *ch, void *vo, int targ) 
         if (victim == ch)
             send_to_char("You are already surrounded by that orb.\n\r", ch);
         else
-            act("$N is already surrounded by that orb.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already surrounded by that orb.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2545,7 +3375,12 @@ void spell_orb_of_turning(int sn, int level, CHAR_DATA *ch, void *vo, int targ) 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by an orb of turning.\n\r", victim);
     if (ch != victim)
-        act("$N is surrounded by an orb of turning.", ch, NULL, victim, TO_CHAR, false);
+        act("$N is surrounded by an orb of turning.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
 
     return;
 }
@@ -2673,7 +3508,12 @@ void spell_holy_silence(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
             sprintf(buf, "You no longer feel the presence of %s.\n\r", deity_table[vch->pcdata->deity].pname);
             send_to_char(buf, vch);
             if (ch != vch)
-                act("$N is lost to their deity.", ch, NULL, vch, TO_CHAR, false);
+                act("$N is lost to their deity.",
+                    ch,
+                    NULL,
+                    vch,
+                    TO_CHAR,
+                    false);
         }
     }
 
@@ -2714,8 +3554,18 @@ void spell_farsee(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
    return;
  }
 */
-    act("You draw upon the power of $p.", ch, obj, NULL, TO_CHAR, false);
-    act("It flares brightly and vanishes!", ch, obj, NULL, TO_CHAR, false);
+    act("You draw upon the power of $p.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("It flares brightly and vanishes!",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
     extract_obj(obj);
 
     if ((victim = get_char_world(ch, target_name)) == NULL || victim == ch || victim->in_room == NULL ||
@@ -2731,7 +3581,12 @@ void spell_farsee(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
         return;
     }
     if (saves_spell(level, victim, DAM_MENTAL)) {
-        act("You feel as though you are being watched.", victim, NULL, NULL, TO_CHAR, false);
+        act("You feel as though you are being watched.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
     }
 
     sprintf(log_buf, "%s casting seer to find %s", ch->name, victim->name);
@@ -2746,11 +3601,20 @@ void spell_tsunami(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
     CHAR_DATA *vch;
     CHAR_DATA *vch_next;
 
-    sprintf(log_buf, "%s casting tsunami in room %d %s", ch->name, ch->in_room->vnum, ch->in_room->name);
+    sprintf(log_buf,
+            "%s casting tsunami in room %d %s",
+            ch->name,
+            ch->in_room->vnum,
+            ch->in_room->name);
     log_info(log_buf);
 
     send_to_char("You summon forth a wall of water!\n\r", ch);
-    act("$n summons forth a wall of water.", ch, NULL, NULL, TO_ROOM, false);
+    act("$n summons forth a wall of water.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     for (vch = char_list; vch != NULL; vch = vch_next) {
         vch_next = vch->next;
@@ -2762,7 +3626,13 @@ void spell_tsunami(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
                     send_to_char("Some water splashes at your ankles.\n\r", vch);
                 continue;
             } else {
-                damage(ch, vch, 2 * level + dice(3, 8), sn, DAM_DROWNING, true, true);
+                damage(ch,
+                       vch,
+                       2 * level + dice(3, 8),
+                       sn,
+                       DAM_DROWNING,
+                       true,
+                       true);
 
                 /* CAREFUL, they may have died.  Don't want to play with
 		moving a non-existant (NULL) vch as in a dead NPC
@@ -2846,7 +3716,13 @@ void spell_enhance(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = 0;
     affect_to_char(victim, &af);
 
-    damage(ch, ch, level, 0, DAM_MENTAL, false, false);
+    damage(ch,
+           ch,
+           level,
+           0,
+           DAM_MENTAL,
+           false,
+           false);
     send_to_char("You improve your ", ch);
     send_to_char(buf, ch);
 
@@ -2862,7 +3738,12 @@ void spell_flame_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
         if (victim == ch)
             send_to_char("You're already protected with an element shield.\n\r", ch);
         else
-            act("$N is already protected by an element shield.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already protected by an element shield.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2890,11 +3771,26 @@ void spell_flame_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     if (victim == ch)
         send_to_char("A flame shield flickers around you.\n\r", ch);
     else {
-        act("A flame shield flickers around $N.", ch, NULL, victim, TO_CHAR, false);
-        act("A flame shield flickers around you.", ch, NULL, victim, TO_VICT, false);
+        act("A flame shield flickers around $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
+        act("A flame shield flickers around you.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
     }
 
-    act("A flame shield flickers around $N.", ch, NULL, victim, TO_NOTVICT, false);
+    act("A flame shield flickers around $N.",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     return;
 }
 
@@ -2907,7 +3803,12 @@ void spell_frost_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
         if (victim == ch)
             send_to_char("You're already protected with an element shield.\n\r", ch);
         else
-            act("$N is already protected by an element shield.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already protected by an element shield.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2933,7 +3834,12 @@ void spell_frost_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     affect_to_char(victim, &af);
 
     send_to_char("A frost shield freezes around you.\n\r", ch);
-    act("A frost shield freezes around $N.", ch, NULL, victim, TO_NOTVICT, false);
+    act("A frost shield freezes around $N.",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     return;
 }
 
@@ -2946,7 +3852,12 @@ void spell_electric_shield(int sn, int level, CHAR_DATA *ch, void *vo, int targe
         if (victim == ch)
             send_to_char("You're already protected with an element shield.\n\r", ch);
         else
-            act("$N is already protected by an element shield.", ch, NULL, victim, TO_CHAR, false);
+            act("$N is already protected by an element shield.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
@@ -2972,7 +3883,12 @@ void spell_electric_shield(int sn, int level, CHAR_DATA *ch, void *vo, int targe
     affect_to_char(victim, &af);
 
     send_to_char("An electric shield energizes around you.\n\r", ch);
-    act("An electric shield energizes around $N.", ch, NULL, victim, TO_NOTVICT, false);
+    act("An electric shield energizes around $N.",
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
     return;
 }
 
@@ -3008,7 +3924,12 @@ void spell_confusion(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     send_to_char("The ground spins beneath your feet.\n\r", victim);
-    act("$n appears to be confused.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n appears to be confused.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
         sprintf(buf, "%s confuses the hell out of %s, they are walking in circles!", ch->name, victim->name);
@@ -3046,7 +3967,12 @@ void spell_cuffs_of_justice(int sn, int level, CHAR_DATA *ch, void *vo, int targ
     affect_to_char(victim, &af);
     affect_to_char(ch, &af);
     send_to_char("You put the smackdown on them.\r\n", ch);
-    act("$n screams \"Respect my authority!\" and puts the smack down on $N.", ch, NULL, victim, TO_ROOM, false);
+    act("$n screams \"Respect my authority!\" and puts the smack down on $N.",
+        ch,
+        NULL,
+        victim,
+        TO_ROOM,
+        false);
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
         sprintf(buf, "%s makes  %s respect his authorita!", ch->name, victim->name);
@@ -3078,7 +4004,12 @@ void spell_restrain(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
     affect_to_char(ch, &af);
     send_to_char("You put the smackdown on them.\r\n", ch);
-    act("$n screams \"Respect my authority!\" and puts the smack down on $N.", ch, NULL, victim, TO_ROOM, false);
+    act("$n screams \"Respect my authority!\" and puts the smack down on $N.",
+        ch,
+        NULL,
+        victim,
+        TO_ROOM,
+        false);
     /* Gladiator Spectator Channel */
     /* Gladiator Spectator Channel */
     if (IS_SET(ch->mhs, MHS_GLADIATOR)) {
@@ -3107,7 +4038,12 @@ void spell_nether_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     shield->timer = ch->level - number_range(0, ch->level / 3);
 
-    act("$n has created a shield from the nether plane.\n\r", ch, NULL, NULL, TO_ROOM, false);
+    act("$n has created a shield from the nether plane.\n\r",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     send_to_char("You create a shield from the nether plane.\n\r", ch);
     obj_to_char(shield, ch);
     wear_obj(ch, shield, true);
@@ -3135,7 +4071,12 @@ void spell_cure_vision(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         if (victim == ch)
             send_to_char("You aren't blind.\n\r", ch);
         else
-            act("$N doesn't appear to be blinded.", ch, NULL, victim, TO_CHAR, false);
+            act("$N doesn't appear to be blinded.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
     /* Everyone casts at their actual level or casting level, which ever is higher */
@@ -3143,7 +4084,12 @@ void spell_cure_vision(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (check_dispel(level, victim, gsn_blindness)) {
         send_to_char("Your vision returns!\n\r", victim);
-        act("$n is no longer blinded.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n is no longer blinded.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     } else
         send_to_char("Spell failed.\n\r", ch);
 }
@@ -3243,7 +4189,12 @@ void spell_charm_animal(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     affect_to_char(victim, &af);
 
     if (ch != victim) {
-        act("You have quelled the beast within $N.", ch, NULL, victim, TO_CHAR, false);
+        act("You have quelled the beast within $N.",
+            ch,
+            NULL,
+            victim,
+            TO_CHAR,
+            false);
     }
     return;
 } /*end brace for spell_charm_animal */
@@ -3271,14 +4222,29 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
 
     switch (number_range(0, 6)) {
     case 1: /* Bees - Poison */
-        act("BZZZZZZZZZZZZZZZ! It's Killer Bees!\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("BZZZZZZZZZZZZZZZ! Someone's stirred up a hornets nest.\r\n", ch, NULL, victim, TO_VICT, false);
+        act("BZZZZZZZZZZZZZZZ! It's Killer Bees!\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("BZZZZZZZZZZZZZZZ! Someone's stirred up a hornets nest.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
         send_to_char("Your Africanized wasps swarm about them.\r\n", ch);
 
         if ((saves_spell(level, victim, DAM_POISON) || is_affected(victim, sn)) ||
             (IS_NPC(victim) && IS_SET(victim->act, ACT_UNDEAD))) {
             damage_attack = 1;
-            act("WASPS!!! RUN!!!", victim, NULL, NULL, TO_ROOM, false);
+            act("WASPS!!! RUN!!!",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             send_to_char("You feel momentarily ill, but it passes.\n\r", victim);
             return;
         } else {
@@ -3293,22 +4259,46 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
 
             damage_attack = 1;
             send_to_char("DOH!  You're not feeling to well right now.\n\r", victim);
-            act("$n looks very ill.", victim, NULL, NULL, TO_ROOM, false);
+            act("$n looks very ill.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         break;
     case 0: /* Rats - Plague */
-        act("Oh rats...\r\n", ch, NULL, victim, TO_NOTVICT, false);
+        act("Oh rats...\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
         act("$n looks really freaky with those rats swarming out from behind "
             "them.\r\n",
-            ch, NULL, victim, TO_VICT, false);
-        act("Pretty cool Willard, your rats attack!\r\n", ch, NULL, NULL, TO_CHAR, false);
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("Pretty cool Willard, your rats attack!\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         if ((saves_spell(level, victim, DAM_DISEASE) || is_affected(victim, sn)) ||
             (IS_NPC(victim) && IS_SET(victim->act, ACT_UNDEAD))) {
             damage_attack = 1;
             if (ch == victim) {
                 send_to_char("You feel momentarily ill, but it passes.\n\r", ch);
             } else {
-                act("$N seems to be unaffected.", ch, NULL, victim, TO_CHAR, false);
+                act("$N seems to be unaffected.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
             }
         } else {
             damage_attack = 1;
@@ -3321,15 +4311,35 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
             af.bitvector = AFF_PLAGUE;
             affect_join(victim, &af);
             send_to_char("You scream in agony as plague sores erupt from your skin.\n\r", victim);
-            act("$n screams in agony as plague sores erupt from $s skin.", victim, NULL, NULL, TO_ROOM, false);
+            act("$n screams in agony as plague sores erupt from $s skin.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         break;
 
     case 2: /* Butterflies - calm */
         damage_attack = 0;
-        act("$n opens a hole to the elemental plane of butterfly.\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("$n opens a hole to the elemental plane of butterfly.\r\n", ch, NULL, victim, TO_VICT, false);
-        act("You open a portal to the elemental plane of butterfly.\r\n", ch, NULL, NULL, TO_CHAR, false);
+        act("$n opens a hole to the elemental plane of butterfly.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("$n opens a hole to the elemental plane of butterfly.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("You open a portal to the elemental plane of butterfly.\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
 
         if ((saves_spell(level, victim, DAM_MENTAL) || is_affected(victim, sn))) {
             if (ch == victim) {
@@ -3340,7 +4350,11 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
         } else {
             act("Grab your nets!!! $n is summoning butterflies!  Who wants to "
                 "fight anymore?\r\n",
-                ch, NULL, victim, TO_ROOM, false);
+                ch,
+                NULL,
+                victim,
+                TO_ROOM,
+                false);
             if (victim->fighting || victim->position == POS_FIGHTING) {
                 stop_fighting(victim, false);
                 af.where = TO_AFFECTS;
@@ -3362,9 +4376,24 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
 
     case 3: /* Spiders - hold person */
         damage_attack = 1;
-        act("$n spews spiders from their fingertips.\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("$n spews spiders from their fingertips.", ch, NULL, victim, TO_VICT, false);
-        act("Spiders fly from your fingertips!\r\n", ch, NULL, NULL, TO_CHAR, false);
+        act("$n spews spiders from their fingertips.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("$n spews spiders from their fingertips.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("Spiders fly from your fingertips!\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
 
         if ((is_affected(victim, sn)) || saves_spell(level, victim, DAM_OTHER)) {
             send_to_char("Come into my parlor...\r\n", victim);
@@ -3380,23 +4409,53 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
             af.bitvector = 0;
             affect_to_char(victim, &af);
             victim->position = POS_RESTING;
-            act("$N is wrapped up snug as a bug in a rug!", ch, NULL, victim, TO_NOTVICT, false);
+            act("$N is wrapped up snug as a bug in a rug!",
+                ch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
             send_to_char("The spiders wrap you snugly in their web.\n\r", victim);
             if (victim != ch) {
-                act("$N is wrapped in the spider's web..", ch, NULL, victim, TO_CHAR, false);
+                act("$N is wrapped in the spider's web..",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
             }
         }
         break;
 
     case 4: /* Ants - Stun affect */
-        act("Small holes open in the ground and ants stream out.\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("*CRACK* The ground opens and ants pour out.", ch, NULL, victim, TO_VICT, false);
-        act("The whole room is filled with ants.\r\n", ch, NULL, NULL, TO_CHAR, false);
+        act("Small holes open in the ground and ants stream out.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("*CRACK* The ground opens and ants pour out.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("The whole room is filled with ants.\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         if (saves_spell(level, victim, DAM_MENTAL)) {
             damage_attack = 1;
         } else {
             send_to_char("Ants!  Ants with stingers! Ouch!\r\n.", victim);
-            act("$n is stunned by the ants.\r\n", victim, NULL, NULL, TO_ROOM, false);
+            act("$n is stunned by the ants.\r\n",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             damage_attack = 1;
             DAZE_STATE(victim, 2 * PULSE_VIOLENCE);
             victim->position = POS_RESTING;
@@ -3404,13 +4463,33 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
         break;
 
     case 5: /* Locust - blindness */
-        act("A swarm of locusts comes from the sky.\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("A swarm of locusts comes from the sky.\r\n", ch, NULL, victim, TO_VICT, false);
-        act("The whole room is filled with locusts.\r\n", ch, NULL, NULL, TO_CHAR, false);
+        act("A swarm of locusts comes from the sky.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("A swarm of locusts comes from the sky.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("The whole room is filled with locusts.\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
 
         if (is_affected(victim, sn) || saves_spell(level, victim, DAM_OTHER)) {
             damage_attack = 1;
-            act("$n dodges the locusts.\r\n", victim, NULL, NULL, TO_ROOM, false);
+            act("$n dodges the locusts.\r\n",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
             send_to_char("You dodge the locusts.\r\n", victim);
         } else {
             damage_attack = 1;
@@ -3426,15 +4505,35 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
                 af.duration = 1;
             affect_to_char(victim, &af);
             send_to_char("You are {Gblinded{x by the locusts!\n\r", victim);
-            act("$n appears to be {Gblinded{x by the locusts.", victim, NULL, NULL, TO_ROOM, false);
+            act("$n appears to be {Gblinded{x by the locusts.",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
         }
         break;
 
     case 6: /* Fireflys - feeblemind */
         damage_attack = 0;
-        act("$n fills the room with fireflies.\r\n", ch, NULL, victim, TO_NOTVICT, false);
-        act("$n fills the room with fireflies.", ch, NULL, victim, TO_VICT, false);
-        act("The whole room is filled with fireflies.\r\n", ch, NULL, NULL, TO_CHAR, false);
+        act("$n fills the room with fireflies.\r\n",
+            ch,
+            NULL,
+            victim,
+            TO_NOTVICT,
+            false);
+        act("$n fills the room with fireflies.",
+            ch,
+            NULL,
+            victim,
+            TO_VICT,
+            false);
+        act("The whole room is filled with fireflies.\r\n",
+            ch,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         if (is_affected(victim, sn) || saves_spell(level, victim, DAM_MENTAL)) {
             send_to_char("The fireflies you called fly away.\n\r", ch);
             send_to_char("You were distracted momentarily by the firefiles.\n\r", victim);
@@ -3452,7 +4551,12 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
                          "beautiful!  Those fireflies sure are smart.\n\r",
                          victim);
             if (victim != ch) {
-                act("$N's willpower fades away.", ch, NULL, victim, TO_CHAR, false);
+                act("$N's willpower fades away.",
+                    ch,
+                    NULL,
+                    victim,
+                    TO_CHAR,
+                    false);
             }
         }
         break;
@@ -3465,9 +4569,21 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
     if (damage_attack == 1) {
 
         if (saves_spell(level, victim, DAM_HARM)) {
-            damage(ch, victim, dam / 2, sn, DAM_HARM, true, true);
+            damage(ch,
+                   victim,
+                   dam / 2,
+                   sn,
+                   DAM_HARM,
+                   true,
+                   true);
         } else {
-            damage(ch, victim, dam, sn, DAM_HARM, true, true);
+            damage(ch,
+                   victim,
+                   dam,
+                   sn,
+                   DAM_HARM,
+                   true,
+                   true);
         }
     }
     return;
@@ -3492,7 +4608,12 @@ void spell_wraithform(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     /* Set timer */
     if (!IS_NPC(victim)) {
         victim->pcdata->wraith_timer = 48;
-        act("$n begins to fade into shadow...", victim, NULL, NULL, TO_ROOM, false);
+        act("$n begins to fade into shadow...",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         send_to_char("You begin to fade into wraithform...\n\r", victim);
     }
 
@@ -3513,7 +4634,12 @@ void action_wraithform(CHAR_DATA *victim, char *arg) {
     af.modifier = 0;
     af.bitvector = 0;
     affect_to_char(victim, &af);
-    act("$n becomes very shadowy.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n becomes very shadowy.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     send_to_char("You become very wraithlike.\n\r", victim);
     return;
 }
@@ -3527,8 +4653,14 @@ void action_zealot_convert(CHAR_DATA *victim, char *argh) {
 
 /* Support function for wraith form */
 void spell_make_bag(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
-    static char *headers[] = {"corpse of the ", "corpse of The ", "corpse of an ", "corpse of An ", "corpse of a ",
-                              "corpse of A ",   "the corpse of ", "corpse of "}; // (This one must be last)
+    static char *headers[] = {"corpse of the ",
+                              "corpse of The ",
+                              "corpse of an ",
+                              "corpse of An ",
+                              "corpse of a ",
+                              "corpse of A ",
+                              "the corpse of ",
+                              "corpse of "}; // (This one must be last)
     OBJ_DATA *obj = (OBJ_DATA *)vo;
     char buf[MAX_STRING_LENGTH];
     int i;
@@ -3581,8 +4713,18 @@ void spell_make_bag(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     obj->value[4] = 25;                    /* weight % multiplier */
     obj->pIndexData = get_obj_index(1258); /* So it's not a corpse */
 
-    act("Your new $p looks pretty snazzy.", ch, obj, NULL, TO_CHAR, false);
-    act("$n's new $p looks pretty snazzy.", ch, obj, NULL, TO_ROOM, false);
+    act("Your new $p looks pretty snazzy.",
+        ch,
+        obj,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n's new $p looks pretty snazzy.",
+        ch,
+        obj,
+        NULL,
+        TO_ROOM,
+        false);
 
     clear_string(&obj->owner, NULL);
     REMOVE_BIT(obj->extra_flags, ITEM_CLAN_CORPSE);
@@ -3646,7 +4788,12 @@ void spell_spirit_phoenix(int sn, int level, CHAR_DATA *ch, void *vo, int target
     }
 
     if (feather != NULL && feather->pIndexData->vnum == OBJ_VNUM_FEATHER && number_percent() < 25) {
-        act("$p whithers away to ashes.", ch, feather, NULL, TO_CHAR, false);
+        act("$p whithers away to ashes.",
+            ch,
+            feather,
+            NULL,
+            TO_CHAR,
+            false);
         extract_obj(feather);
         /* It's possible to save the ashes */
         if (number_percent() < level / 5) {
@@ -3724,8 +4871,18 @@ void spell_flameseek(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = VULN_FIRE;
     affect_to_char(victim, &af);
 
-    act("You suddenly feel drawn to the flames.", ch, NULL, victim, TO_VICT, false);
-    act("$N suddenly feels drawn to the flames.", ch, NULL, victim, TO_CHAR, false);
+    act("You suddenly feel drawn to the flames.",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N suddenly feels drawn to the flames.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
@@ -3752,7 +4909,13 @@ void spell_wall_of_fire(int sn, int level, CHAR_DATA *ch, void *vo, int traget) 
 
     wall = create_object(get_obj_index(OBJ_VNUM_WALL_FIRE), 0, false);
     obj_to_room(wall, ch->in_room);
-    damage(ch, victim, dam, sn, DAM_FIRE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_FIRE,
+           true,
+           true);
 
     af.where = TO_AFFECTS;
     af.type = gsn_wall_fire;
@@ -3782,7 +4945,13 @@ void spell_boiling_blood(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     dam = dice(level, 9); /* Acid blast is level d 12 */
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_DISEASE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_DISEASE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -3803,7 +4972,11 @@ void spell_boiling_blood(int sn, int level, CHAR_DATA *ch, void *vo, int target)
     send_to_char("You scream in agony as your blood begins to boil!\n\r", victim);
     act("$n screams in unimaginable pain as $s skin blisters and $s blood "
         "boils.",
-        victim, NULL, NULL, TO_ROOM, false);
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -3822,7 +4995,13 @@ void spell_blight(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = number_range(level * 2, level * 4);
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_DISEASE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_DISEASE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -3841,7 +5020,12 @@ void spell_blight(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     send_to_char("Your heart constricts with undescribable pain!\n\r", victim);
-    act("$n doubles over in pain as $s heart constricts with the Blight!", victim, NULL, NULL, TO_ROOM, false);
+    act("$n doubles over in pain as $s heart constricts with the Blight!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -3859,7 +5043,13 @@ void spell_contagion(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = number_range(3 * level / 2, level * 4);
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_DISEASE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_DISEASE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -3885,7 +5075,12 @@ void spell_contagion(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     send_to_char("You feel sick and weak.\n\r", victim);
-    act("$n stumbles about with the contagion.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n stumbles about with the contagion.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -3902,7 +5097,13 @@ void spell_scourge(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = number_range(5 * level / 2, level * 5);
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_DISEASE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_DISEASE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -3921,7 +5122,12 @@ void spell_scourge(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     send_to_char("You begin to sweat as you contract the Scourge.\n\r", victim);
-    act("$n begins to sweat as $e contracts the Scourge.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n begins to sweat as $e contracts the Scourge.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -3940,7 +5146,11 @@ void spell_blade_barrier(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     act("$n surrounds $eself with a barrier of spinning blades summoned from "
         "the Earth itself!\n\r",
-        ch, ch, NULL, TO_ROOM, false);
+        ch,
+        ch,
+        NULL,
+        TO_ROOM,
+        false);
     send_to_char("You call forth a barrier of blades from the earth.\n\r", ch);
 
     return;
@@ -3975,7 +5185,13 @@ void spell_thunderclap(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
         affect_to_char(vch, &af);
         send_to_char("The sound of the thunderclap rings in your ears.\n\r", vch);
-        damage(ch, vch, dam, sn, DAM_SOUND, true, true);
+        damage(ch,
+               vch,
+               dam,
+               sn,
+               DAM_SOUND,
+               true,
+               true);
     }
 
     return;
@@ -3992,7 +5208,13 @@ void spell_venom_of_vhan(int sn, int level, CHAR_DATA *ch, void *vo, int target)
     }
 
     dam = number_range(level * 3, level * 6);
-    damage(ch, victim, dam, sn, DAM_POISON, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_POISON,
+           true,
+           true);
 
     if (ch->fighting != victim)
         return;
@@ -4015,7 +5237,12 @@ void spell_venom_of_vhan(int sn, int level, CHAR_DATA *ch, void *vo, int target)
     affect_to_char(victim, &af);
 
     send_to_char("Your blood turns ice cold as the venom begins to circulate.\n\r", victim);
-    act("$n breaks into a cold sweat as venom enters $s veins.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n breaks into a cold sweat as venom enters $s veins.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -4033,19 +5260,44 @@ void spell_remove_disease(int sn, int level, CHAR_DATA *ch, void *vo, int target
         if (victim == ch)
             send_to_char("You aren't diseased.\n\r", ch);
         else
-            act("$N isn't diseased.", ch, NULL, victim, TO_CHAR, false);
+            act("$N isn't diseased.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
     /** Tke down the level **/
     paf->level -= level / 2;
     if (paf->level < 1) {
-        act("$n sighs in relief as the disease fades.", victim, NULL, NULL, TO_ROOM, false);
-        act("You sigh in relief as the disease fades.", victim, NULL, NULL, TO_CHAR, false);
+        act("$n sighs in relief as the disease fades.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("You sigh in relief as the disease fades.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         affect_remove(victim, paf, APPLY_BOTH);
     } else {
-        act("$n regains some strength as the disease weakens.", victim, NULL, NULL, TO_ROOM, false);
-        act("You regain some strength as the disease weakens.", victim, NULL, NULL, TO_CHAR, false);
+        act("$n regains some strength as the disease weakens.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("You regain some strength as the disease weakens.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
     }
 
     return;
@@ -4064,19 +5316,44 @@ void spell_remove_poison(int sn, int level, CHAR_DATA *ch, void *vo, int target)
         if (victim == ch)
             send_to_char("You aren't poisoned.\n\r", ch);
         else
-            act("$N isn't poisoned.", ch, NULL, victim, TO_CHAR, false);
+            act("$N isn't poisoned.",
+                ch,
+                NULL,
+                victim,
+                TO_CHAR,
+                false);
         return;
     }
 
     /** Tke down the level **/
     paf->level -= level / 2;
     if (paf->level < 1) {
-        act("$n sighs in relief as the poison fades.", victim, NULL, NULL, TO_ROOM, false);
-        act("You sigh in relief as the poison fades.", victim, NULL, NULL, TO_CHAR, false);
+        act("$n sighs in relief as the poison fades.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("You sigh in relief as the poison fades.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
         affect_remove(victim, paf, APPLY_BOTH);
     } else {
-        act("$n regains some strength as the poison weakens.", victim, NULL, NULL, TO_ROOM, false);
-        act("You regain some strength as the poison weakens.", victim, NULL, NULL, TO_CHAR, false);
+        act("$n regains some strength as the poison weakens.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
+        act("You regain some strength as the poison weakens.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
     }
 
     return;
@@ -4094,7 +5371,13 @@ void spell_frostbite(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = dice(level, 9); /* Acid blast is level d 12 */
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_COLD, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_COLD,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -4112,8 +5395,18 @@ void spell_frostbite(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
 
-    act("Your skin frosts over as a numbing coldness envelops you.", victim, NULL, NULL, TO_CHAR, false);
-    act("$n's skin frosts over as a numbing coldness evenlops $m.", victim, NULL, NULL, TO_ROOM, false);
+    act("Your skin frosts over as a numbing coldness envelops you.",
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n's skin frosts over as a numbing coldness evenlops $m.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4129,7 +5422,13 @@ void spell_blistering_skin(int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     dam = dice(level, 9); /* Acid blast is level d 12 */
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_FIRE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_FIRE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -4147,8 +5446,18 @@ void spell_blistering_skin(int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     affect_to_char(victim, &af);
 
-    act("Your skin blisters and peels as a heat wave envelops you.", victim, NULL, NULL, TO_CHAR, false);
-    act("$n's skin blisters and peels as a heat wave evenlops $m.", victim, NULL, NULL, TO_ROOM, false);
+    act("Your skin blisters and peels as a heat wave envelops you.",
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n's skin blisters and peels as a heat wave evenlops $m.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4164,7 +5473,13 @@ void spell_electrocution(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     dam = dice(level, 9); /* Acid blast is level d 12 */
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_ENERGY, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_ENERGY,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -4184,8 +5499,17 @@ void spell_electrocution(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     act("Your skin shivers as a shock of electricity courses through your "
         "body.",
-        victim, NULL, NULL, TO_CHAR, false);
-    act("$n shivers as a chock of electricity courses through $s body.", victim, NULL, NULL, TO_VICT, false);
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n shivers as a chock of electricity courses through $s body.",
+        victim,
+        NULL,
+        NULL,
+        TO_VICT,
+        false);
     return;
 }
 
@@ -4234,8 +5558,18 @@ void spell_betray(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
                 gch->fighting = victim;
             }
 
-            act("$n betrays you!\n\r", gch, NULL, NULL, TO_VICT, false);
-            act("$n betrays $N!\n\r", gch, NULL, victim, TO_NOTVICT, false);
+            act("$n betrays you!\n\r",
+                gch,
+                NULL,
+                NULL,
+                TO_VICT,
+                false);
+            act("$n betrays $N!\n\r",
+                gch,
+                NULL,
+                victim,
+                TO_NOTVICT,
+                false);
         }
     }
     return;
@@ -4260,7 +5594,12 @@ void spell_shield_of_faith(int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a shield of faith.\n\r", victim);
-    act("$n is surrounded by a shield of faith.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a shield of faith.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4284,7 +5623,12 @@ void spell_diamond_skin(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
 
     affect_to_char(victim, &af);
     send_to_char("Your skin turns as hard as diamond!\n\r", victim);
-    act("$n's skin turns as hard as diamond!", victim, NULL, NULL, TO_ROOM, false);
+    act("$n's skin turns as hard as diamond!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4308,7 +5652,12 @@ void spell_steel_skin(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("Your skin hardens to steel!\n\r", victim);
-    act("$n's skin hardens to steel!", victim, NULL, NULL, TO_ROOM, false);
+    act("$n's skin hardens to steel!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4323,11 +5672,25 @@ void spell_crushing_grip(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     act("$n summons a hand of solid air that tries to squeeze the life out of "
         "you!\n\r",
-        ch, NULL, victim, TO_VICT, false);
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
     act("$n summons	a hand of solid air that tries to squeeze the life "
         "from $N!\n\r",
-        ch, NULL, victim, TO_NOTVICT, false);
-    damage(ch, victim, dam, sn, DAM_BASH, true, true);
+        ch,
+        NULL,
+        victim,
+        TO_NOTVICT,
+        false);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_BASH,
+           true,
+           true);
 
     return;
 }
@@ -4347,7 +5710,13 @@ void spell_sunburst(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (saves_spell(level, victim, DAM_LIGHT))
         dam /= 2;
 
-    damage(ch, victim, dam, sn, DAM_LIGHT, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_LIGHT,
+           true,
+           true);
 
     /* make sure damage didn't kill 'em.  if not, give a save */
     if (ch->fighting != victim || is_affected(victim, sn) || saves_spell(level, victim, DAM_LIGHT))
@@ -4365,8 +5734,18 @@ void spell_sunburst(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
 
-    act("You are blinded by the light!", victim, NULL, NULL, TO_CHAR, false);
-    act("$n is blinded by the light!", victim, NULL, NULL, TO_ROOM, false);
+    act("You are blinded by the light!",
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n is blinded by the light!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
     return;
@@ -4383,7 +5762,13 @@ void spell_sonic_blast(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (saves_spell(level, victim, DAM_SOUND))
         dam /= 2;
 
-    damage(ch, victim, dam, sn, DAM_SOUND, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_SOUND,
+           true,
+           true);
 
     if (ch->fighting != victim)
         return;
@@ -4398,8 +5783,18 @@ void spell_sonic_blast(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         chance /= 2;
 
     if (number_percent() < chance) {
-        act("You are stunned by the sonic shockwave!", victim, NULL, NULL, TO_CHAR, false);
-        act("$n is stunned by the sonic shockwave!", victim, NULL, NULL, TO_ROOM, false);
+        act("You are stunned by the sonic shockwave!",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n is stunned by the sonic shockwave!",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         if (saved)
             DAZE_STATE(victim, PULSE_VIOLENCE);
         else
@@ -4413,8 +5808,18 @@ void spell_regeneration(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     AFFECT_DATA af;
 
     if (is_affected(victim, sn)) {
-        act("You feel full of vigor and health.", victim, NULL, NULL, TO_CHAR, false);
-        act("$n appears vigorous and healthy.", victim, NULL, NULL, TO_ROOM, false);
+        act("You feel full of vigor and health.",
+            victim,
+            NULL,
+            NULL,
+            TO_CHAR,
+            false);
+        act("$n appears vigorous and healthy.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         reup_affect(victim, sn, 24, level);
         return;
     }
@@ -4428,8 +5833,18 @@ void spell_regeneration(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
     af.bitvector = 0;
 
     affect_to_char(victim, &af);
-    act("You feel full of vigor and health.", victim, NULL, NULL, TO_CHAR, false);
-    act("$n appears vigorous and healthy.", victim, NULL, NULL, TO_ROOM, false);
+    act("You feel full of vigor and health.",
+        victim,
+        NULL,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n appears vigorous and healthy.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4453,7 +5868,12 @@ void spell_adamantite_skin(int sn, int level, CHAR_DATA *ch, void *vo, int targe
 
     affect_to_char(victim, &af);
     send_to_char("Your skin becomes adamantite!\n\r", victim);
-    act("$n's skin becomes adamantite!", victim, NULL, NULL, TO_ROOM, false);
+    act("$n's skin becomes adamantite!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4465,7 +5885,13 @@ void spell_incinerate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (saves_spell(level, victim, DAM_FIRE))
         dam /= 2;
-    damage(ch, victim, dam, sn, DAM_FIRE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_FIRE,
+           true,
+           true);
     return;
 }
 
@@ -4488,7 +5914,12 @@ void spell_acclimate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("You are more attuned to your environment.\n\r", victim);
-    act("$n is more attuned to $s environment.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is more attuned to $s environment.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4519,7 +5950,12 @@ void spell_symbol_1(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("An ancient symbol shines before your eyes.\n\r", victim);
-    act("A symbol glows before $n.", victim, NULL, NULL, TO_ROOM, false);
+    act("A symbol glows before $n.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4550,7 +5986,12 @@ void spell_symbol_2(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("An ancient symbol shines before your eyes.\n\r", victim);
-    act("A symbol glows before $n.", victim, NULL, NULL, TO_ROOM, false);
+    act("A symbol glows before $n.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4581,7 +6022,12 @@ void spell_symbol_3(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("An ancient symbol shines before your eyes.\n\r", victim);
-    act("A symbol glows before $n.", victim, NULL, NULL, TO_ROOM, false);
+    act("A symbol glows before $n.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4612,7 +6058,12 @@ void spell_symbol_4(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("An ancient symbol shines before your eyes.\n\r", victim);
-    act("A symbol glows before $n.", victim, NULL, NULL, TO_ROOM, false);
+    act("A symbol glows before $n.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4642,7 +6093,12 @@ void spell_spirit_of_bear(int sn, int level, CHAR_DATA *ch, void *vo, int target
 
     affect_to_char(victim, &af);
     send_to_char("You are imbued with the Spirit of Bear.\n\r", victim);
-    act("$n is strong as a bear.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is strong as a bear.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4672,7 +6128,12 @@ void spell_spirit_of_boar(int sn, int level, CHAR_DATA *ch, void *vo, int target
 
     affect_to_char(victim, &af);
     send_to_char("You are imbued with the Spirit of Boar.\n\r", victim);
-    act("$n is hardy as a boar.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is hardy as a boar.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4702,7 +6163,12 @@ void spell_spirit_of_cat(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     affect_to_char(victim, &af);
     send_to_char("You are imbued with the Spirit of Cat.\n\r", victim);
-    act("$n is quick as a cat.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is quick as a cat.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4732,7 +6198,12 @@ void spell_spirit_of_owl(int sn, int level, CHAR_DATA *ch, void *vo, int target)
 
     affect_to_char(victim, &af);
     send_to_char("You are imbued with the Spirit of Owl.\n\r", victim);
-    act("$n is wise as an owl.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is wise as an owl.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4763,7 +6234,12 @@ void spell_spirit_of_wolf(int sn, int level, CHAR_DATA *ch, void *vo, int target
 
     affect_to_char(victim, &af);
     send_to_char("You are imbued with the Spirit of Wolf.\n\r", victim);
-    act("$n is cunning as a wolf.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is cunning as a wolf.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4788,9 +6264,27 @@ void spell_scribe_maguswrath(int sn, int level, CHAR_DATA *ch, void *vo, int tar
         dam2 /= 2;
     }
     send_to_char("OUCH!!! So THAT'S the wrath of a mage!!! \r \n", victim);
-    damage(ch, victim, dam, sn, DAM_FIRE, true, true);
-    damage(ch, victim, dam1, sn, DAM_COLD, true, true);
-    damage(ch, victim, dam2, sn, DAM_MENTAL, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_FIRE,
+           true,
+           true);
+    damage(ch,
+           victim,
+           dam1,
+           sn,
+           DAM_COLD,
+           true,
+           true);
+    damage(ch,
+           victim,
+           dam2,
+           sn,
+           DAM_MENTAL,
+           true,
+           true);
 
     return;
 }
@@ -4838,7 +6332,13 @@ void spell_scribe_pox(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     dam = number_range(level * 1, level * 2);
     /* It worked */
-    damage(ch, victim, dam, sn, DAM_DISEASE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_DISEASE,
+           true,
+           true);
 
     /* At this point, ch should be fighting victim.
      * If not, we killed victim.  So quit!  */
@@ -4857,7 +6357,12 @@ void spell_scribe_pox(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     affect_to_char(victim, &af);
 
     send_to_char("This ain't Chicken pox!!!!\n\r", victim);
-    act("$n suddenly is covered with oozing sores!", victim, NULL, NULL, TO_ROOM, false);
+    act("$n suddenly is covered with oozing sores!",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     return;
 }
@@ -4882,7 +6387,12 @@ void spell_shield_of_thorns(int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a shield of thorns.\n\r", victim);
-    act("$n is surrounded by a shield of thorns.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a shield of thorns.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4906,7 +6416,12 @@ void spell_shield_of_brambles(int sn, int level, CHAR_DATA *ch, void *vo, int ta
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a shield of brambles.\n\r", victim);
-    act("$n is surrounded by a shield of brambles.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a shield of brambles.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4930,7 +6445,12 @@ void spell_shield_of_spikes(int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a shield of spikes.\n\r", victim);
-    act("$n is surrounded by a shield of spikes.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a shield of spikes.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4954,7 +6474,12 @@ void spell_shield_of_blades(int sn, int level, CHAR_DATA *ch, void *vo, int targ
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a shield of blades.\n\r", victim);
-    act("$n is surrounded by a shield of blades.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a shield of blades.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -4977,7 +6502,12 @@ void spell_midnight_cloak(int sn, int level, CHAR_DATA *ch, void *vo, int target
 
     affect_to_char(victim, &af);
     send_to_char("You are surrounded by a cloak of darkness.\n\r", victim);
-    act("$n is surrounded by a cloak of darkness.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n is surrounded by a cloak of darkness.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -5000,7 +6530,12 @@ void spell_arcantic_alacrity(int sn, int level, CHAR_DATA *ch, void *vo, int tar
 
     affect_to_char(victim, &af);
     send_to_char("Your magical abilities are enhanced.\n\r", victim);
-    act("$n's magical abilities are enhanced.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n's magical abilities are enhanced.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -5023,7 +6558,12 @@ void spell_arcantic_lethargy(int sn, int level, CHAR_DATA *ch, void *vo, int tar
 
     affect_to_char(victim, &af);
     send_to_char("You feel your magical abilities slip away.\n\r", victim);
-    act("$n appears shocked as $s magical powers fade.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n appears shocked as $s magical powers fade.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
     return;
@@ -5038,7 +6578,13 @@ void spell_immolate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (saves_spell(level, victim, DAM_FIRE))
         dam /= 2;
 
-    damage(ch, victim, dam, sn, DAM_FIRE, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_FIRE,
+           true,
+           true);
     return;
 }
 
@@ -5051,7 +6597,13 @@ void spell_lacerate(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     if (saves_spell(level, victim, DAM_SLASH))
         dam /= 2;
 
-    damage(ch, victim, dam, sn, DAM_SLASH, true, true);
+    damage(ch,
+           victim,
+           dam,
+           sn,
+           DAM_SLASH,
+           true,
+           true);
     return;
 }
 
@@ -5061,7 +6613,12 @@ void spell_clarity(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (is_affected(victim, sn)) {
         send_to_char("You feel relaxed as your mind clears.\n\r", victim);
-        act("$n relaxes as $s mind clears.", victim, NULL, NULL, TO_ROOM, false);
+        act("$n relaxes as $s mind clears.",
+            victim,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         reup_affect(victim, sn, level, level);
         return;
     }
@@ -5076,7 +6633,12 @@ void spell_clarity(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_char(victim, &af);
     send_to_char("You feel relaxed as your mind clears.\n\r", victim);
-    act("$n relaxes as $s mind clears.", victim, NULL, NULL, TO_ROOM, false);
+    act("$n relaxes as $s mind clears.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 void spell_dispel_wall(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
@@ -5104,8 +6666,18 @@ void spell_dispel_wall(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     wall = get_obj_list(ch, targ, ch->in_room->contents);
 
     raffect_remove(ch->in_room, paf);
-    act("$p slowly disappears", ch, wall, NULL, TO_ROOM, false);
-    act("$p slowly disappears", ch, wall, NULL, TO_CHAR, false);
+    act("$p slowly disappears",
+        ch,
+        wall,
+        NULL,
+        TO_ROOM,
+        false);
+    act("$p slowly disappears",
+        ch,
+        wall,
+        NULL,
+        TO_CHAR,
+        false);
     obj_from_room(wall);
     extract_obj(wall);
 }
@@ -5143,8 +6715,18 @@ void spell_wall_of_ice(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     affect_to_room(ch->in_room, &af);
 
-    act("You summon $p!", ch, wall, NULL, TO_CHAR, false);
-    act("$n summons $p!", ch, wall, NULL, TO_ROOM, false);
+    act("You summon $p!",
+        ch,
+        wall,
+        NULL,
+        TO_CHAR,
+        false);
+    act("$n summons $p!",
+        ch,
+        wall,
+        NULL,
+        TO_ROOM,
+        false);
     return;
 }
 
@@ -5208,8 +6790,18 @@ void spell_hydrophilia(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = VULN_DROWNING | VULN_COLD;
     affect_to_char(victim, &af);
 
-    act("You suddenly feel drawn to the waves.", ch, NULL, victim, TO_VICT, false);
-    act("$N suddenly feels drawn to the waves.", ch, NULL, victim, TO_CHAR, false);
+    act("You suddenly feel drawn to the waves.",
+        ch,
+        NULL,
+        victim,
+        TO_VICT,
+        false);
+    act("$N suddenly feels drawn to the waves.",
+        ch,
+        NULL,
+        victim,
+        TO_CHAR,
+        false);
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
 
@@ -5336,11 +6928,20 @@ void spell_hemorrhage(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     af.bitvector = AFF_EXT_BLOODY;
     affect_to_char(victim, &af);
     send_to_char("Blood pours from your wounds, spattering on the floor!\n\r", victim);
-    act("Blood pours from $n's wounds and spatters on the floor.", victim, NULL, NULL, TO_ROOM, false);
+    act("Blood pours from $n's wounds and spatters on the floor.",
+        victim,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
 
     if (check_annointment(victim,
                           ch)) { /* Success triggers the message on its own, just handle the spell itself here */
-        spell_hemorrhage(sn, level + 1, victim, ch, target);
+        spell_hemorrhage(sn,
+                         level + 1,
+                         victim,
+                         ch,
+                         target);
     }
 
     apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
@@ -5430,7 +7031,12 @@ void spell_convert(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         ch->gold += amount / 100;
         sprintf(arg, "You convert %d silver into %d gold.\n\r", amount, amount / 100);
         send_to_char(arg, ch);
-        act("The silver held by $n shimmers into gold.", ch, NULL, NULL, TO_ROOM, false);
+        act("The silver held by $n shimmers into gold.",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
         return;
     }
     send_to_char("Your power is only enough to convert silver to gold.\n\r", ch);
@@ -5439,7 +7045,12 @@ void spell_convert(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 void release_clan_guardian(CHAR_DATA *guardian) {
     if (!IS_NPC(guardian) || !guardian->qchar)
         return;
-    act("$n flares and vanishes as $e is released from service!", guardian, NULL, NULL, TO_ROOM, false);
+    act("$n flares and vanishes as $e is released from service!",
+        guardian,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     if (guardian->qchar) {
         if (!IS_NPC(guardian->qchar))
             guardian->qchar->pcdata->quest_count = UMAX(0, guardian->qchar->pcdata->quest_count - 1);
@@ -5483,10 +7094,20 @@ void spell_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
             if (!guardian->fighting &&
                 guardian->in_room->vnum !=
                     ROOM_VNUM_TEMPLE) { /* Can't move your guardian if it's engaged with someone */
-                act("$n vanishes!", guardian, NULL, NULL, TO_ROOM, false);
+                act("$n vanishes!",
+                    guardian,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 char_from_room(guardian);
                 char_to_room(guardian, get_room_index(ROOM_VNUM_TEMPLE));
-                act("$n appears in the room.", guardian, NULL, NULL, TO_ROOM, false);
+                act("$n appears in the room.",
+                    guardian,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             send_to_char("Okay.\n\r", ch);
         } else if (str_prefix(target_name, "home")) {
@@ -5494,10 +7115,20 @@ void spell_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
                 !ch->pcdata->clan_info->clan->hall) { /* Can't move your guardian if it's engaged with someone */
                 for (i = 0; i < 6; i++) {
                     if (ch->pcdata->clan_info->clan->hall->exits[i].outside) {
-                        act("$n vanishes!", guardian, NULL, NULL, TO_ROOM, false);
+                        act("$n vanishes!",
+                            guardian,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         char_from_room(guardian);
                         char_to_room(guardian, ch->pcdata->clan_info->clan->hall->exits[i].outside);
-                        act("$n appears in the room.", guardian, NULL, NULL, TO_ROOM, false);
+                        act("$n appears in the room.",
+                            guardian,
+                            NULL,
+                            NULL,
+                            TO_ROOM,
+                            false);
                         break;
                     }
                 }
@@ -5506,15 +7137,28 @@ void spell_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         } else if (str_prefix(target_name, "summon")) {
             if (!guardian->fighting &&
                 guardian->in_room != ch->in_room) { /* Can't move your guardian if it's engaged with someone */
-                act("$n vanishes!", guardian, NULL, NULL, TO_ROOM, false);
+                act("$n vanishes!",
+                    guardian,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 char_from_room(guardian);
                 char_to_room(guardian, guardian->qchar->in_room);
-                act("$n appears in the room.", guardian, NULL, NULL, TO_ROOM, false);
+                act("$n appears in the room.",
+                    guardian,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
             send_to_char("Okay.\n\r", ch);
         } else if (str_prefix(target_name,
                               "status")) { /* Higher level guardians can provide details on who they're fighting */
-            sprintf(buf, "Your guardian has %d/%d hit points and is %s.\n\r", guardian->hit, guardian->max_hit,
+            sprintf(buf,
+                    "Your guardian has %d/%d hit points and is %s.\n\r",
+                    guardian->hit,
+                    guardian->max_hit,
                     guardian->fighting ? "in combat" : "not in combat");
             send_to_char(buf, ch);
             if (IS_SET(guardian->qnum, GUARDIAN_ATTACK))
@@ -5631,8 +7275,18 @@ void spell_guardian(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     ch->mana -= cost - 5;
     ch->move -= cost;
     guardian->qnum = GUARDIAN_ATTACK | GUARDIAN_FOLLOW;
-    act("$n explodes into existance with a {Ybrilliant{x flash!", guardian, NULL, NULL, TO_ROOM, false);
+    act("$n explodes into existance with a {Ybrilliant{x flash!",
+        guardian,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     guardian->master = ch;
-    act("$N now follows you.", ch, NULL, guardian, TO_CHAR, false);
+    act("$N now follows you.",
+        ch,
+        NULL,
+        guardian,
+        TO_CHAR,
+        false);
     send_to_char("You feel drained.\n\r", ch);
 }

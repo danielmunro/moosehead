@@ -172,7 +172,9 @@ void do_startgladiator(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "Gladiator started for levels %d to %d, %s %s combat.\n\rType "
             "'GLADIATOR' to join. Read 'help gladiator' for more info.",
-            gladiator_info.min_level, gladiator_info.max_level, (gladiator_info.type / 2 ? "team" : "single"), arg5);
+            gladiator_info.min_level,
+            gladiator_info.max_level, (gladiator_info.type / 2 ? "team" : "single"),
+            arg5);
     do_echo(ch, buf);
     log_info(buf);
     for (d = descriptor_list; d != NULL; d = d->next) {
@@ -535,7 +537,12 @@ void do_gladiator(CHAR_DATA *ch, char *argument) {
     }
 
     location = get_room_index(ROOM_VNUM_SINGLE_GLADIATOR);
-    act("$n goes to spill some blood in Gladiator Combat!", ch, NULL, NULL, TO_ROOM, false);
+    act("$n goes to spill some blood in Gladiator Combat!",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        false);
     ch->mana = ch->max_mana; // Not hp so you can't jump here to heal, then quit
     while (ch->damaged)
         damage_remove(ch, ch->damaged);
@@ -550,16 +557,30 @@ void do_gladiator(CHAR_DATA *ch, char *argument) {
     ch->pcdata->gladiator_team = 0;
     if (!is_clan(ch))
         ch->clan = nonclan_lookup("temp");
-    sprintf(buf, "%s (Level %d %s) joins the Gladiators!", ch->name, ch->level, class_table[ch->class].name);
+    sprintf(buf,
+            "%s (Level %d %s) joins the Gladiators!",
+            ch->name,
+            ch->level,
+            class_table[ch->class].name);
     gladiator_talk_ooc(buf);
     if (gladiator_info.blind) {
         str_free(ch->long_descr);
         /* NEVER go past this length */
         ch->long_descr = str_dup("An extra long Gladiator string is here, taking up space.");
         set_glad_name(ch);
-        act("$l arrives to prove his worth!", ch, NULL, NULL, TO_ROOM, false);
+        act("$l arrives to prove his worth!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     } else {
-        act("$n arrives to prove his worth!", ch, NULL, NULL, TO_ROOM, false);
+        act("$n arrives to prove his worth!",
+            ch,
+            NULL,
+            NULL,
+            TO_ROOM,
+            false);
     }
     gladiator_info.playing++;
     gladiator_info.num_of_glads++;
@@ -682,7 +703,11 @@ void do_gbet(CHAR_DATA *ch, char *argument)
 
     sprintf(buf, "You have placed a bet of %d gold on %s.\n\r", amount, victim->name);
     send_to_char(buf, ch);
-    sprintf(buf, "%s bet %d on %s", ch->name, amount, victim->name);
+    sprintf(buf,
+            "%s bet %d on %s",
+            ch->name,
+            amount,
+            victim->name);
     log_info(buf);
     return;
 }
@@ -717,7 +742,10 @@ void gladiator_bet_resolve(CHAR_DATA *winner, CHAR_DATA *bettor) {
 
         payout = bettor->pcdata->glad_bet_amt * this_odds;
 
-        sprintf(buf, "Your bet on %s came through, at %d odds.  You won %d gold!!!!\n\r", winner->name, this_odds,
+        sprintf(buf,
+                "Your bet on %s came through, at %d odds.  You won %d gold!!!!\n\r",
+                winner->name,
+                this_odds,
                 payout);
         bettor->gold += payout;
     } else {
@@ -728,7 +756,11 @@ void gladiator_bet_resolve(CHAR_DATA *winner, CHAR_DATA *bettor) {
     }
 
     send_to_char(buf, bettor);
-    sprintf(buf, "Paid out %d to %s, on bet of %d, winner: %s", payout, bettor->name, bettor->pcdata->glad_bet_amt,
+    sprintf(buf,
+            "Paid out %d to %s, on bet of %d, winner: %s",
+            payout,
+            bettor->name,
+            bettor->pcdata->glad_bet_amt,
             winner->name);
     log_info(buf);
     return;
@@ -802,8 +834,11 @@ void gladiator_start_countdown(void) {
             }
         }
 
-        sprintf(buf, "%d %s %s signed up to fight in the Arena so far.", gladiator_info.playing,
-                gladiator_info.playing == 1 ? "Gladiator" : "Gladiators", gladiator_info.playing == 1 ? "is" : "are");
+        sprintf(buf,
+                "%d %s %s signed up to fight in the Arena so far.",
+                gladiator_info.playing,
+                gladiator_info.playing == 1 ? "Gladiator" : "Gladiators",
+                gladiator_info.playing == 1 ? "is" : "are");
         gladiator_talk_ooc(buf);
 
         if (gladiator_info.blind) {
@@ -1057,7 +1092,9 @@ void do_gtscore(CHAR_DATA *ch, char *argument) {
     sprintf(buf,
             "The current score is: Gladiators %d - Barbarians %d. With %d "
             "ticks remaining\n\r",
-            gladiator_info.gladiator_score, gladiator_info.barbarian_score, gladiator_info.team_counter);
+            gladiator_info.gladiator_score,
+            gladiator_info.barbarian_score,
+            gladiator_info.team_counter);
     send_to_char(buf, ch);
 }
 
@@ -1068,9 +1105,12 @@ void do_gscore(CHAR_DATA *ch, char *argument) {
         sprintf(buf,
                 "Single Events Played: %d  Victories: %d  Kills: %d \n\r "
                 "Team Events Played: %d  Victories: %d  Kills: %d\n\r",
-                ch->pcdata->gladiator_data[GLADIATOR_PLAYS], ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
-                ch->pcdata->gladiator_data[GLADIATOR_KILLS], ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS],
-                ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES], ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS]);
+                ch->pcdata->gladiator_data[GLADIATOR_PLAYS],
+                ch->pcdata->gladiator_data[GLADIATOR_VICTORIES],
+                ch->pcdata->gladiator_data[GLADIATOR_KILLS],
+                ch->pcdata->gladiator_data[GLADIATOR_TEAM_PLAYS],
+                ch->pcdata->gladiator_data[GLADIATOR_TEAM_VICTORIES],
+                ch->pcdata->gladiator_data[GLADIATOR_TEAM_KILLS]);
         send_to_char(buf, ch);
     }
     return;
@@ -1150,7 +1190,12 @@ void gladiator_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
                 }
             }
             if (afp == NULL) { // Give them a long sanctuary at their level, couldn't find an existing one
-                act("$n is surrounded by a white aura.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n is surrounded by a white aura.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
                 send_to_char("You are surrounded by a white aura.\n\r", ch);
                 af.where = TO_AFFECTS;
                 af.type = gsn_sanctuary;
@@ -1184,7 +1229,12 @@ void gladiator_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
                 af.bitvector = AFF_WITHSTAND_DEATH;
                 affect_to_char(ch, &af);
                 send_to_char("You feel like you can withstand death itself.\n\r", ch);
-                act("$n looks more powerful than death.", ch, NULL, NULL, TO_ROOM, false);
+                act("$n looks more powerful than death.",
+                    ch,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             }
         }
         for (damages = victim->damaged; damages != NULL; damages = damages->next)
@@ -1303,7 +1353,12 @@ void do_odds(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    sprintf(buf, "%-12s\t%-10s\t%-10s\t%-10s\n\r", "NAME", "ODDS", "PLAYED", "WON");
+    sprintf(buf,
+            "%-12s\t%-10s\t%-10s\t%-10s\n\r",
+            "NAME",
+            "ODDS",
+            "PLAYED",
+            "WON");
     avg_level = (gladiator_info.total_levels * 100) / gladiator_info.num_of_glads;
 
     for (d = descriptor_list; d != NULL; d = d->next) {
@@ -1329,7 +1384,10 @@ void do_odds(CHAR_DATA *ch, char *argument) {
                     sprintf(buf2, "%7d :1", odds);
                 }
 
-                sprintf(buf1, "%-12s\t%-10s\t%-10d\t%-10d\n\r", d->character->name, buf2,
+                sprintf(buf1,
+                        "%-12s\t%-10s\t%-10d\t%-10d\n\r",
+                        d->character->name,
+                        buf2,
                         d->character->pcdata->gladiator_data[GLADIATOR_PLAYS],
                         d->character->pcdata->gladiator_data[GLADIATOR_VICTORIES]);
 

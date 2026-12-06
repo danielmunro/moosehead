@@ -297,7 +297,10 @@ int count_edit_obj(CHAR_DATA *ch, int flag, bool verbose, bool hedit) {
                     strcpy(word, "Unknown");
                     break;
                 }
-                sprintf(buf, "%s: %s, %s, Cost: %d points.\n\r", word, obj->label,
+                sprintf(buf,
+                        "%s: %s, %s, Cost: %d points.\n\r",
+                        word,
+                        obj->label,
                         (obj->type & PLAN_PLACED) == PLAN_PLACED
                             ? "placed"
                             : ((obj->type & PLAN_PREVIEWED) == PLAN_PREVIEWED ? "previewed" : "planned"),
@@ -1309,9 +1312,19 @@ void respawn_plan_obj(PLAN_DATA *obj, PLAN_DATA *start, bool show_creation) {
         char_to_room(victim, (ROOM_INDEX_DATA *)dest->to_place);
         if (show_creation) {
             if (IS_SET(obj->type, PLAN_PREVIEWED))
-                act("$n forms from thin air.", victim, NULL, NULL, TO_ROOM, false);
+                act("$n forms from thin air.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
             else
-                act("$n looks much more solid.", victim, NULL, NULL, TO_ROOM, false);
+                act("$n looks much more solid.",
+                    victim,
+                    NULL,
+                    NULL,
+                    TO_ROOM,
+                    false);
         }
     } else {
         char buf[256];
@@ -1465,8 +1478,18 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj, bool hedit) { /* Remove an ob
                             while (on_ground != NULL) {
                                 next_on_ground = on_ground->next_content;
                                 if (on_ground->pIndexData == obj->to_place) {
-                                    act("$p dissolves into thin air.", ch, on_ground, NULL, TO_ROOM, false);
-                                    act("$p dissolves into thin air.", ch, on_ground, NULL, TO_CHAR, false);
+                                    act("$p dissolves into thin air.",
+                                        ch,
+                                        on_ground,
+                                        NULL,
+                                        TO_ROOM,
+                                        false);
+                                    act("$p dissolves into thin air.",
+                                        ch,
+                                        on_ground,
+                                        NULL,
+                                        TO_CHAR,
+                                        false);
                                     extract_obj(on_ground);
                                 }
                                 on_ground = next_on_ground;
@@ -1488,7 +1511,12 @@ int remove_hall_obj(CHAR_DATA *ch, PLAN_DATA *obj, bool hedit) { /* Remove an ob
                         while (in_room != NULL) {
                             next_in_room = in_room->next;
                             if (in_room->pIndexData == obj->to_place) {
-                                act("$n dissolves into the air.", in_room, NULL, NULL, TO_ROOM, false);
+                                act("$n dissolves into the air.",
+                                    in_room,
+                                    NULL,
+                                    NULL,
+                                    TO_ROOM,
+                                    false);
                                 extract_char(in_room, true);
                             }
                             in_room = next_in_room;
@@ -1730,7 +1758,13 @@ bool fread_plan_obj(FILE *fp, PLAN_DATA *obj) {
 bool fread_plan_exit(FILE *fp, PLAN_DATA *first, CLAN_DATA *clan) {
     int dir, index, link_index, exit_index, outside_index;
     PLAN_DATA *room = NULL;
-    if (fscanf(fp, "%d %d %d %d %d", &dir, &index, &link_index, &exit_index, &outside_index) < 5) {
+    if (fscanf(fp,
+               "%d %d %d %d %d",
+               &dir,
+               &index,
+               &link_index,
+               &exit_index,
+               &outside_index) < 5) {
         log_error("error reading exit information");
     }
     room = find_edit_obj_by_index(first, PLAN_ROOM, index);
@@ -1785,7 +1819,10 @@ void fwrite_room_exits(FILE *fp, PLAN_DATA *obj) {
         return;
     for (i = 0; i < 6; i++) {
         if (obj->exits[i].link || obj->exits[i].outside) {
-            fprintf(fp, "Exit %d %d %d %d %d\n", i, obj->plan_index,
+            fprintf(fp,
+                    "Exit %d %d %d %d %d\n",
+                    i,
+                    obj->plan_index,
                     obj->exits[i].link ? obj->exits[i].link->plan_index : -1,
                     obj->exits[i].exit ? obj->exits[i].exit->plan_index : -1,
                     obj->exits[i].outside ? obj->exits[i].outside->vnum : -1);
@@ -1890,7 +1927,11 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
     if (ch == NULL || ch->pcdata == NULL || obj == NULL)
         return; /* Can't do anything */
     /* fp takes precedent */
-    sprintf(buf, "Label: %s\n\rName: %s\n\rCost: %d\n\r", obj->label, obj->name, obj->cost);
+    sprintf(buf,
+            "Label: %s\n\rName: %s\n\rCost: %d\n\r",
+            obj->label,
+            obj->name,
+            obj->cost);
     send_to_char(buf, ch);
     switch (obj->type & PLAN_MASK_TYPE) {
     case PLAN_ROOM:
@@ -1944,7 +1985,10 @@ void display_obj(CHAR_DATA *ch, PLAN_DATA *obj) {
                         strcpy(exit, "nowhere");
                         break;
                     }
-                    sprintf(buf, "Exit %s to %s with exit %s\n", exit, obj->exits[i].link->label,
+                    sprintf(buf,
+                            "Exit %s to %s with exit %s\n",
+                            exit,
+                            obj->exits[i].link->label,
                             obj->exits[i].exit ? obj->exits[i].exit->label : "default");
                     send_to_char(buf, ch);
                 }
@@ -2283,8 +2327,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             else
                 REMOVE_BIT(obj->flags, PLAN_ROOM_REGEN);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "Hit regen value set to %d (%d%% regen), cost set to %d %s", obj->opt[0],
-                    GET_REGEN(obj->opt[0], 0), COST_STR(obj->cost, hedit));
+            sprintf(buf,
+                    "Hit regen value set to %d (%d%% regen), cost set to %d %s",
+                    obj->opt[0],
+                    GET_REGEN(obj->opt[0], 0),
+                    COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -2323,8 +2370,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             else
                 REMOVE_BIT(obj->flags, PLAN_ROOM_REGEN);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "Mana regen value set to %d (%d%% regen), cost set to %d %s", obj->opt[1],
-                    GET_REGEN(obj->opt[1], 0), COST_STR(obj->cost, hedit));
+            sprintf(buf,
+                    "Mana regen value set to %d (%d%% regen), cost set to %d %s",
+                    obj->opt[1],
+                    GET_REGEN(obj->opt[1], 0),
+                    COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
             return;
@@ -2610,7 +2660,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 obj->opt[0] = value;
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(buf, "Discount value set to %d (%d%%), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] * 10,
+                sprintf(buf,
+                        "Discount value set to %d (%d%%), cost set to %d %s.\n\r",
+                        obj->opt[0],
+                        obj->opt[0] * 10,
                         COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
@@ -2637,7 +2690,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                 }
                 obj->opt[0] = value;
                 set_obj_cost(ch, obj, hedit, false);
-                sprintf(buf, "Level set to %d (Level %d), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] + 40,
+                sprintf(buf,
+                        "Level set to %d (Level %d), cost set to %d %s.\n\r",
+                        obj->opt[0],
+                        obj->opt[0] + 40,
                         COST_STR(obj->cost, hedit));
                 send_to_char(buf, ch);
                 ch->pcdata->edits_made = true;
@@ -2815,7 +2871,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             }
             obj->opt[0] = value;
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "Regen value set to %d (%d%%), cost set to %d %s.\n\r", obj->opt[0], obj->opt[0] * 5,
+            sprintf(buf,
+                    "Regen value set to %d (%d%%), cost set to %d %s.\n\r",
+                    obj->opt[0],
+                    obj->opt[0] * 5,
                     COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
@@ -2940,7 +2999,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
             obj->opt[0] = key->pIndexData->vnum;
             SET_BIT(obj->flags, PLAN_EXIT_LOCKABLE);
             set_obj_cost(ch, obj, hedit, false);
-            sprintf(buf, "%s is now lockable with key %s, cost is %d %s.\n\r", obj->label, key->short_descr,
+            sprintf(buf,
+                    "%s is now lockable with key %s, cost is %d %s.\n\r",
+                    obj->label,
+                    key->short_descr,
                     COST_STR(obj->cost, hedit));
             send_to_char(buf, ch);
             ch->pcdata->edits_made = true;
@@ -3423,8 +3485,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         sprintf(buf,
                                 "Regen: Upgrade hit regen to %d%% for %d %s, mana "
                                 "regen to %d%% for %d %s.\n\r",
-                                GET_REGEN(obj->opt[0], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit),
-                                GET_REGEN(obj->opt[1], 1), PRICE_STR((PRICE_R_REGEN + obj->opt[1]), hedit));
+                                GET_REGEN(obj->opt[0], 1),
+                                PRICE_STR((PRICE_R_REGEN + obj->opt[0]), hedit),
+                                GET_REGEN(obj->opt[1], 1),
+                                PRICE_STR((PRICE_R_REGEN + obj->opt[1]), hedit));
                         send_to_char(buf, ch);
                     }
                 } else
@@ -3462,7 +3526,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         sprintf(buf,
                                 "Discount: %d%% for %d %s.\n\rItems: %d %s per "
                                 "item.\n\r",
-                                (obj->opt[0] + 1) * 10, PRICE_STR((PRICE_M_DISCOUNT + obj->opt[0]), hedit),
+                                (obj->opt[0] + 1) * 10,
+                                PRICE_STR((PRICE_M_DISCOUNT + obj->opt[0]), hedit),
                                 PRICE_STR(PRICE_M_ITEM, hedit));
                     }
                 }
@@ -3517,8 +3582,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         if (!pay_hall_cost(ch, GET_PRICE(PRICE_R_REGEN + obj->opt[0], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(buf, "Room %s hit regen enhanced to %d%% for %d %s.\n\r", obj->label,
-                                GET_REGEN(obj->opt[0], 0), PRICE_STR((PRICE_R_REGEN + obj->opt[0] - 1), hedit));
+                        sprintf(buf,
+                                "Room %s hit regen enhanced to %d%% for %d %s.\n\r",
+                                obj->label,
+                                GET_REGEN(obj->opt[0], 0),
+                                PRICE_STR((PRICE_R_REGEN + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         SET_BIT(obj->flags, PLAN_ROOM_REGEN);
                         load_plan_obj(obj, false); /* Just reset the values, no strings changed */
@@ -3541,7 +3609,8 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         sprintf(buf,
                                 "Room %s mana regen enhanced to %d%% for %d "
                                 "%s.\n\r",
-                                obj->label, GET_REGEN(obj->opt[1], 0),
+                                obj->label,
+                                GET_REGEN(obj->opt[1], 0),
                                 PRICE_STR((PRICE_R_REGEN + obj->opt[1] - 1), hedit));
                         send_to_char(buf, ch);
                         SET_BIT(obj->flags, PLAN_ROOM_REGEN);
@@ -3566,7 +3635,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         if (!pay_hall_cost(ch, GET_PRICE(PRICE_LAB + obj->opt[0], hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(buf, "Room %s magelab: Upgraded to %d for %d %s.\n\r", obj->label, obj->opt[0],
+                        sprintf(buf,
+                                "Room %s magelab: Upgraded to %d for %d %s.\n\r",
+                                obj->label,
+                                obj->opt[0],
                                 PRICE_STR((PRICE_LAB + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         obj->flags |= PLAN_ROOM_LAB;
@@ -3589,7 +3661,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         if (!pay_hall_cost(ch, GET_PRICE((PRICE_ALTAR + obj->opt[0]), hedit), true, hedit))
                             return; /* It handles error messages if told to actually buy */
                         obj->opt[0]++;
-                        sprintf(buf, "Room %s altar: Upgraded to %d for %d %s.\n\r", obj->label, obj->opt[0],
+                        sprintf(buf,
+                                "Room %s altar: Upgraded to %d for %d %s.\n\r",
+                                obj->label,
+                                obj->opt[0],
                                 PRICE_STR((PRICE_ALTAR + obj->opt[0] - 1), hedit));
                         send_to_char(buf, ch);
                         obj->flags |= PLAN_ROOM_ALTAR;
@@ -3617,7 +3692,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     if (!pay_hall_cost(ch, GET_PRICE(PRICE_M_DISCOUNT + obj->opt[0], hedit), true, hedit))
                         return; /* It handles error messages if told to actually buy */
                     obj->opt[0]++;
-                    sprintf(buf, "Mob %s discount increased to %d%% for %d %s.\n\r", obj->label, obj->opt[0] * 10,
+                    sprintf(buf,
+                            "Mob %s discount increased to %d%% for %d %s.\n\r",
+                            obj->label,
+                            obj->opt[0] * 10,
                             PRICE_STR(PRICE_M_DISCOUNT + obj->opt[0] - 1, hedit));
                     send_to_char(buf, ch);
                     load_plan_obj(obj, false); /* Just reset the values, no strings changed */
@@ -3659,7 +3737,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     drink->loc = obj->plan_index;
                     REMOVE_BIT(drink->type, PLAN_PLANNED);
                     SET_BIT(drink->type, PLAN_PLACED);
-                    sprintf(buf, "%s is now sold by %s, added for %d %s.\n\r", drink->label, obj->label,
+                    sprintf(buf,
+                            "%s is now sold by %s, added for %d %s.\n\r",
+                            drink->label,
+                            obj->label,
                             PRICE_STR(PRICE_M_ITEM, hedit));
                     send_to_char(buf, ch);
                     load_plan_obj(obj, true);
@@ -3683,7 +3764,10 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                     if (!pay_hall_cost(ch, GET_PRICE(PRICE_H_LEVEL + obj->opt[0], hedit), true, hedit))
                         return; /* It handles error messages if told to actually buy */
                     obj->opt[0]++;
-                    sprintf(buf, "%s's level increased to %d for %d %s.\n\r", obj->label, obj->opt[0] + 40,
+                    sprintf(buf,
+                            "%s's level increased to %d for %d %s.\n\r",
+                            obj->label,
+                            obj->opt[0] + 40,
                             PRICE_STR(PRICE_H_LEVEL + obj->opt[0] - 1, hedit));
                     send_to_char(buf, ch);
                     load_plan_obj(obj, false); /* Just reset the values, no strings changed */
@@ -3714,7 +3798,9 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
                         sprintf(buf,
                                 "Item %s hit and mana regen enhanced to %d%% for "
                                 "%d %s.\n\r\n\r",
-                                obj->label, obj->opt[0] * 5, PRICE_STR(PRICE_F_REGEN + obj->opt[0] - 1, hedit));
+                                obj->label,
+                                obj->opt[0] * 5,
+                                PRICE_STR(PRICE_F_REGEN + obj->opt[0] - 1, hedit));
                         send_to_char(buf, ch);
                         load_plan_obj(obj, false); /* Just reset the values, no strings changed */
                         respawn_plan_obj(obj, START_OBJ(ch, hedit), false);
@@ -4273,7 +4359,11 @@ void player_edit(CHAR_DATA *ch, char *argument, bool hedit) {
         obj->exits[rev_dir[dir]].link = room;
         room->exits[dir].link = obj;
         set_room_exits(obj);
-        sprintf(buf, "%s has been linked to %s for %d %s.\n\r", obj->label, room->label, PRICE_STR(PRICE_LINK, hedit));
+        sprintf(buf,
+                "%s has been linked to %s for %d %s.\n\r",
+                obj->label,
+                room->label,
+                PRICE_STR(PRICE_LINK, hedit));
         save_clan(ch, true, true, hedit);
         return;
     } /* end link */

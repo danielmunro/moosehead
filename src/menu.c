@@ -81,7 +81,10 @@ void do_menu(CHAR_DATA *ch, char *arg) {
                     send_to_char(">  ", ch);
                     return;
                 } else {
-                    sprintf(buf, format, choice, items[choice].text, (choice < 10) ? " " : "");
+                    sprintf(buf,
+                            format,
+                            choice,
+                            items[choice].text, (choice < 10) ? " " : "");
                     send_to_char(buf, ch);
                     if (items[choice + t / 2].text != NULL) {
                         sprintf(buf, "%d.  %s\n\r", choice + t / 2, items[choice + t / 2].text);

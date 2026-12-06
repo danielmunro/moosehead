@@ -82,7 +82,12 @@ void do_line_editor(CHAR_DATA *ch, char *arg, DO_FUN *call_back) {
     char buf[MAX_STRING_LENGTH];
     CHAR_DATA *prev, *temp;
 
-    act("$n enters the line editor.", ch, NULL, NULL, TO_ROOM, true);
+    act("$n enters the line editor.",
+        ch,
+        NULL,
+        NULL,
+        TO_ROOM,
+        true);
     ch->was_in_room = ch->in_room;
     char_from_room(ch);
     temp = ch;
@@ -351,7 +356,12 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             char_list = ch;
             ch->desc->connected = CON_PLAYING;
             char_to_room(ch, ch->was_in_room);
-            act("$n comes back from the line editor.", ch, NULL, NULL, TO_ROOM, true);
+            act("$n comes back from the line editor.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                true);
 
             line = ch->pcdata->line_edit->line;
             bigbuf[0] = '\0';
@@ -414,7 +424,12 @@ void insert_line_callback(CHAR_DATA *ch, char *arg) {
             char_list = ch;
             ch->desc->connected = CON_PLAYING;
             char_to_room(ch, ch->was_in_room);
-            act("$N comes back from the line editor.", ch, NULL, NULL, TO_ROOM, true);
+            act("$N comes back from the line editor.",
+                ch,
+                NULL,
+                NULL,
+                TO_ROOM,
+                true);
 
             ch->pcdata->menu = ch->pcdata->line_edit->prev_menu;
             clear_buffer(ch);
