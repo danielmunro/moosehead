@@ -316,6 +316,262 @@ uint64_t __wrap_account_mail_submit(const char *recipient, const char *code) {
     return ++registration_test_mail_count;
 }
 
+static bool recovery_test_clock_enabled;
+static time_t recovery_test_now;
+
+time_t __real_time(time_t *value);
+time_t __wrap_time(time_t *value) {
+    if (!recovery_test_clock_enabled) {
+        return __real_time(value);
+    }
+    if (value) {
+        *value = recovery_test_now;
+    }
+    return recovery_test_now;
+}
+
+static unsigned recovery_test_mail_count;
+static char recovery_test_code[33];
+static bool recovery_test_poll_fake;
+static uint64_t recovery_test_pending_mail;
+
+bool __real_account_mail_poll(uint64_t *request, bool *sent);
+bool __wrap_account_mail_poll(uint64_t *request, bool *sent) {
+    if (!recovery_test_poll_fake) {
+        return __real_account_mail_poll(request, sent);
+    }
+    if (!recovery_test_pending_mail) {
+        return false;
+    }
+    *request = recovery_test_pending_mail;
+    *sent = true;
+    recovery_test_pending_mail = 0;
+    return true;
+}
+
+uint64_t __wrap_account_mail_recovery_submit(const char *recipient, const char *code) {
+    if (!recipient || !code) {
+        return 0;
+    }
+    snprintf(recovery_test_code, sizeof(recovery_test_code), "%s", code);
+    uint64_t request = ++recovery_test_mail_count + 1000;
+    if (recovery_test_poll_fake) {
+        recovery_test_pending_mail = request;
+    }
+    return request;
+}
+
+static int account_recovery_case(int mode) {
+    char directory[] = "/tmp/mhs-recovery-XXXXXX", path[512], hash[256];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    const char *old_password = "old account password";
+    const char *new_password = "  new account password  ";
+    const char *salt = "fixed-test-salt!";
+    if (!mkdtemp(directory) ||
+        argon2id_hash_encoded(2,
+                              19456,
+                              1,
+                              old_password,
+                              strlen(old_password),
+                              salt,
+                              strlen(salt),
+                              32,
+                              hash,
+                              sizeof(hash)) != ARGON2_OK ||
+        !account_store_load(&accounts, directory)) {
+        return 2;
+    }
+    char *characters[] = {"Rauen"};
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "player@example.com",
+                       .password_hash = hash,
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = 1};
+    if (!account_store_save(&accounts, &account)) {
+        return 2;
+    }
+    accounts_ready = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    DESCRIPTOR_DATA *other = NULL;
+    d->host = str_dup("192.0.2.60");
+    d->connected = CON_GET_NAME;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    descriptor_list = d;
+    if (mode == 9 || mode == 13) {
+        d->input_received = true;
+        if (mode == 13) {
+            d->connected = CON_RECOVERY_PASSWORD;
+            strcpy(d->inlast, "previous command");
+            strcpy(d->inbuf, "!pass~word\n");
+        } else {
+            strcpy(d->inbuf, "@recover\nplayer@example.com\n!pass~word\n");
+        }
+        read_from_buffer(d);
+        bool success = mode == 13 ? d->inlast[0] == '\0' && strcmp(d->incomm, "!pass~word") == 0
+                                  : strcmp(d->incomm, "@recover") == 0 &&
+                                        strcmp(d->inbuf, "player@example.com\n!pass~word\n") == 0;
+        descriptor_list = NULL;
+        free_descriptor(d);
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s.acct",
+                 directory,
+                 id);
+        unlink(path);
+        account_store_clear(&accounts);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 11 || mode == 15) {
+        recovery_test_clock_enabled = true;
+        recovery_test_now = 100000;
+        recovery_test_poll_fake = mode == 15;
+    }
+    char command[] = "@recover", email[64];
+    snprintf(email, sizeof(email), "%s", mode == 2 ? "unknown@example.com" : "PLAYER@example.com");
+    nanny(d, command);
+    nanny(d, email);
+    bool started = d->connected == CON_RECOVERY_CODE && strstr(d->outbuf, "If the account exists") != NULL;
+    if (mode == 1 || mode == 2 || mode == 3 || mode == 10 || mode == 15) {
+        if (mode == 15) {
+            process_account_auth();
+        }
+        int attempts = mode == 3 || mode == 10 || mode == 15 ? 5 : 1;
+        for (int i = 0; i < attempts; i++) {
+            char wrong[] = "incorrect";
+            nanny(d, wrong);
+        }
+        if (mode == 10 || mode == 15) {
+            if (mode == 15) {
+                recovery_test_now += 61;
+            }
+            char retry[] = "@recover", same_email[] = "player@example.com";
+            nanny(d, retry);
+            nanny(d, same_email);
+            if (mode == 10 && d->connected == CON_RECOVERY_CODE) {
+                char old_code[33];
+                snprintf(old_code, sizeof(old_code), "%s", recovery_test_code);
+                nanny(d, old_code);
+            }
+        }
+    } else {
+        char code[33], replay[33];
+        snprintf(code, sizeof(code), "%s", recovery_test_code);
+        snprintf(replay, sizeof(replay), "%s", code);
+        if (mode == 11) {
+            recovery_test_now += 901;
+        }
+        nanny(d, code);
+        if (mode == 4) {
+            other = new_descriptor();
+            other->host = str_dup("192.0.2.61");
+            other->connected = CON_RECOVERY_CODE;
+            other->outsize = 2048;
+            other->outbuf = GC_MALLOC(other->outsize);
+            memcpy(other->account_candidate, d->account_candidate, sizeof(other->account_candidate));
+            other->next = d;
+            descriptor_list = other;
+            nanny(other, replay);
+        } else if (mode == 7) {
+            char short_password[] = "short";
+            nanny(d, short_password);
+        } else if (d->connected == CON_RECOVERY_PASSWORD) {
+            if (mode == 6 || mode == 12) {
+                const ACCOUNT *existing = account_find_id(&accounts, id);
+                ACCOUNT changed = *existing;
+                if (mode == 6) {
+                    changed.password_hash = "$changed";
+                } else {
+                    changed.email = "new@example.com";
+                }
+                if (!account_store_save(&accounts, &changed)) {
+                    return 2;
+                }
+            }
+            if (mode == 8) {
+                free(accounts.directory);
+                accounts.directory = strdup("/nonexistent-mhs-account-store");
+            }
+            char password[64];
+            snprintf(password, sizeof(password), "%s", new_password);
+            nanny(d, password);
+            started = started && password[0] == '\0';
+            if (mode == 5) {
+                descriptor_list = NULL;
+            }
+            for (int i = 0; i < 500; i++) {
+                struct timespec delay = {.tv_nsec = 10000000};
+                nanosleep(&delay, NULL);
+                process_account_auth();
+                if (mode != 5 && d->connected != CON_RECOVERY_HASHING) {
+                    break;
+                }
+                if (mode == 5 && i >= 100) {
+                    break;
+                }
+            }
+        }
+    }
+    if (mode == 14 && d->connected == CON_GET_NAME) {
+        char login[] = "@account", login_email[] = "player@example.com", login_password[64];
+        snprintf(login_password, sizeof(login_password), "%s", new_password);
+        nanny(d, login);
+        nanny(d, login_email);
+        nanny(d, login_password);
+        for (int i = 0; i < 500 && d->connected == CON_ACCOUNT_AUTH_PENDING; i++) {
+            struct timespec delay = {.tv_nsec = 10000000};
+            nanosleep(&delay, NULL);
+            process_account_auth();
+        }
+    }
+    const ACCOUNT *result = account_find_id(&accounts, id);
+    bool old_ok = result && argon2id_verify(result->password_hash, old_password, strlen(old_password)) == ARGON2_OK;
+    bool success =
+        started && result && result->character_count == 1 && strcmp(result->characters[0], "Rauen") == 0 &&
+        (mode == 0   ? d->connected == CON_GET_NAME &&
+                           argon2id_verify(result->password_hash, new_password, strlen(new_password)) == ARGON2_OK
+         : mode == 2 ? d->connected == CON_RECOVERY_CODE && recovery_test_mail_count == 0 && old_ok
+         : mode == 3 ? d->connected == CON_GET_NAME && old_ok
+         : mode == 4 ? other && other->connected == CON_RECOVERY_CODE && d->connected == CON_RECOVERY_PASSWORD && old_ok
+         : mode == 6 ? d->connected == CON_GET_NAME && strcmp(result->password_hash, "$changed") == 0
+         : mode == 7 ? d->connected == CON_GET_NAME && old_ok
+         : mode == 8 ? d->connected == CON_GET_NAME && old_ok
+         : mode == 11 ? d->connected == CON_GET_NAME && old_ok
+         : mode == 12 ? d->connected == CON_GET_NAME && old_ok && strcmp(result->email, "new@example.com") == 0
+         : mode == 15 ? d->connected == CON_RECOVERY_CODE && recovery_test_mail_count == 2 && old_ok
+         : mode == 14 ? d->connected == CON_ACCOUNT_MENU && strcmp(d->account_id, id) == 0 &&
+                            argon2id_verify(result->password_hash, new_password, strlen(new_password)) == ARGON2_OK
+         : mode == 10 ? d->connected == CON_GET_NAME && recovery_test_mail_count == 1 && old_ok
+         : mode == 1  ? d->connected == CON_RECOVERY_CODE && old_ok
+                      : old_ok);
+    descriptor_list = NULL;
+    if (other) {
+        free_descriptor(other);
+    }
+    free_descriptor(d);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             directory,
+             id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(directory);
+    return success ? 0 : 1;
+}
+
+static int run_account_recovery_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_recovery_case(mode));
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
 static int account_registration_case(int mode) {
     char directory[] = "/tmp/mhs-registration-XXXXXX";
     if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
@@ -578,6 +834,22 @@ static void test_account_password_hash(void) {
 
 static void run_account_login_tests(void) {
     test_account_password_hash();
+    ok(run_account_recovery_case(0) == 0, "email recovery replaces the password and preserves characters");
+    ok(run_account_recovery_case(1) == 0, "an incorrect recovery code leaves the password unchanged");
+    ok(run_account_recovery_case(2) == 0, "unknown recovery emails receive the same response without a message");
+    ok(run_account_recovery_case(3) == 0, "recovery code attempts are bounded");
+    ok(run_account_recovery_case(4) == 0, "a recovery code cannot be reused");
+    ok(run_account_recovery_case(5) == 0, "disconnecting during password hashing does not change the password");
+    ok(run_account_recovery_case(6) == 0, "recovery does not overwrite a password changed in another session");
+    ok(run_account_recovery_case(7) == 0, "invalid new passwords do not change the account");
+    ok(run_account_recovery_case(8) == 0, "a failed password save leaves the previous password intact");
+    ok(run_account_recovery_case(9) == 0, "pipelined recovery input preserves later lines");
+    ok(run_account_recovery_case(10) == 0, "failed guesses cannot bypass the per-email resend limit");
+    ok(run_account_recovery_case(11) == 0, "expired recovery codes cannot change the password");
+    ok(run_account_recovery_case(12) == 0, "a code sent to an old email cannot reset the account");
+    ok(run_account_recovery_case(13) == 0, "recovery passwords bypass command history and substitution");
+    ok(run_account_recovery_case(14) == 0, "the new password signs into the recovered account");
+    ok(run_account_recovery_case(15) == 0, "a new recovery code can be requested after the cooldown");
     ok(run_account_creation_menu_case(0) == 0, "account menu starts character creation");
     ok(run_account_creation_menu_case(1) == 0, "character creation can be cancelled before naming");
     ok(run_account_creation_menu_case(2) == 0, "account character creation starts without a separate password");

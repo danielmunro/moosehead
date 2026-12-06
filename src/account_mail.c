@@ -16,6 +16,7 @@ typedef struct mail_job {
     char *recipient;
     char *code;
     bool sent;
+    bool recovery;
     struct mail_job *next;
 } MAIL_JOB;
 
@@ -46,14 +47,17 @@ static void *send_mail(void *value) {
     MAIL_JOB *job = value;
     CURL *curl = curl_easy_init();
     char body[256];
-    snprintf(body, sizeof(body), "Your Moosehead verification code is %s. It expires in 15 minutes.", job->code);
+    snprintf(body, sizeof(body),
+             job->recovery ? "Your Moosehead password reset code is %s. It expires in 15 minutes."
+                           : "Your Moosehead verification code is %s. It expires in 15 minutes.",
+             job->code);
     json_t *message = json_pack("{s:s,s:s,s:s,s:s}",
                                 "from",
                                 sender,
                                 "to",
                                 job->recipient,
                                 "subject",
-                                "Moosehead account verification",
+                                job->recovery ? "Moosehead password reset" : "Moosehead account verification",
                                 "text",
                                 body);
     char *payload = message ? json_dumps(message, JSON_COMPACT) : NULL;
@@ -105,7 +109,7 @@ static void *send_mail(void *value) {
     return NULL;
 }
 
-uint64_t account_mail_submit(const char *recipient, const char *code) {
+static uint64_t submit(const char *recipient, const char *code, bool recovery) {
     if (!ready || !recipient || !*recipient || !code || !*code || strlen(recipient) > 254 || strlen(code) > 32) {
         return 0;
     }
@@ -113,6 +117,7 @@ uint64_t account_mail_submit(const char *recipient, const char *code) {
     if (!job) {
         return 0;
     }
+    job->recovery = recovery;
     job->recipient = strdup(recipient);
     job->code = strdup(code);
     if (!job->recipient || !job->code) {
@@ -151,6 +156,10 @@ uint64_t account_mail_submit(const char *recipient, const char *code) {
     pthread_detach(thread);
     return request;
 }
+
+uint64_t account_mail_submit(const char *recipient, const char *code) { return submit(recipient, code, false); }
+
+uint64_t account_mail_recovery_submit(const char *recipient, const char *code) { return submit(recipient, code, true); }
 
 bool account_mail_poll(uint64_t *request, bool *sent) {
     pthread_mutex_lock(&lock);

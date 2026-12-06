@@ -641,7 +641,10 @@ void init_descriptor(int control) {
      * Send the greeting.
      */
     write_to_buffer(dnew, greeting_message, 0);
-    write_to_buffer(dnew, "\n\rFor account login, enter @account; to register, enter @signup.\n\rName: ", 0);
+    write_to_buffer(dnew,
+                    "\n\rFor account login, enter @account; to register, enter @signup; to reset a password, enter "
+                    "@recover.\n\rName: ",
+                    0);
 
     return;
 }
@@ -1003,14 +1006,16 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
     while (*first == ' ') {
         first++;
     }
-    bool account_input = d->connected == CON_CREATE_NAME || d->connected == CON_CLAIM_NAME ||
+    bool account_input = (d->connected >= CON_RECOVERY_EMAIL && d->connected <= CON_RECOVERY_HASHING) ||
+                         d->connected == CON_CREATE_NAME || d->connected == CON_CLAIM_NAME ||
                          d->connected == CON_CLAIM_PASSWORD ||
                          (d->connected >= CON_REGISTER_EMAIL && d->connected <= CON_REGISTER_CODE) ||
                          d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
                          d->connected == CON_ACCOUNT_AUTH_PENDING || d->connected == CON_ACCOUNT_MENU ||
                          (d->connected == CON_GET_NAME &&
                           ((strncasecmp(first, "@account", 8) == 0 && (first[8] == '\n' || first[8] == '\r')) ||
-                           (strncasecmp(first, "@signup", 7) == 0 && (first[7] == '\n' || first[7] == '\r'))));
+                           (strncasecmp(first, "@signup", 7) == 0 && (first[7] == '\n' || first[7] == '\r')) ||
+                           (strncasecmp(first, "@recover", 8) == 0 && (first[8] == '\n' || first[8] == '\r'))));
     if (!account_input && (d->input_received = read_ooc_from_buffer(d)) == true) {
         return;
     }
@@ -1081,7 +1086,8 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
 
     if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING ||
         d->connected == CON_REGISTER_PASSWORD || d->connected == CON_REGISTER_HASHING ||
-        d->connected == CON_REGISTER_CODE || d->connected == CON_CLAIM_PASSWORD) {
+        d->connected == CON_REGISTER_CODE || d->connected == CON_CLAIM_PASSWORD || d->connected == CON_RECOVERY_CODE ||
+        d->connected == CON_RECOVERY_PASSWORD || d->connected == CON_RECOVERY_HASHING) {
         d->inlast[0] = '\0';
         d->repeat = 0;
     } else {
@@ -2901,6 +2907,70 @@ static bool registration_random(PENDING_REGISTRATION *r) {
     return true;
 }
 
+#define RECOVERY_LIMIT 128
+
+typedef struct pending_recovery {
+    char id[33];
+    char email[255];
+    char account_id[33];
+    char original_hash[256];
+    char code[9];
+    time_t expires;
+    time_t last_send;
+    unsigned attempts;
+    uint64_t grant;
+    uint64_t hash_request;
+    uint64_t mail_request;
+} PENDING_RECOVERY;
+
+static PENDING_RECOVERY recoveries[RECOVERY_LIMIT];
+
+static PENDING_RECOVERY *recovery_by_id(const char *id) {
+    for (size_t i = 0; i < RECOVERY_LIMIT; i++) {
+        if (recoveries[i].id[0] && strcmp(recoveries[i].id, id) == 0) {
+            return &recoveries[i];
+        }
+    }
+    return NULL;
+}
+
+static PENDING_RECOVERY *recovery_by_email(const char *email) {
+    time_t now = time(NULL);
+    for (size_t i = 0; i < RECOVERY_LIMIT; i++) {
+        PENDING_RECOVERY *r = &recoveries[i];
+        if (r->id[0] && now >= r->expires && !r->hash_request) {
+            memset(r, 0, sizeof(*r));
+        }
+        if (r->id[0] && strcasecmp(r->email, email) == 0) {
+            return r;
+        }
+    }
+    return NULL;
+}
+
+static bool recovery_code_random(PENDING_RECOVERY *r) {
+    PENDING_REGISTRATION random = {0};
+    if (!registration_random(&random)) {
+        return false;
+    }
+    memcpy(r->id, random.id, sizeof(r->id));
+    memcpy(r->code, random.code, sizeof(r->code));
+    memset(&random, 0, sizeof(random));
+    return true;
+}
+
+static void recovery_send(PENDING_RECOVERY *r) {
+    time_t now = time(NULL);
+    if (!r->code[0] || r->mail_request || (r->last_send && (now < r->last_send || now - r->last_send < 60))) {
+        return;
+    }
+    /* Use the same visible response and throttle for unknown addresses. */
+    r->last_send = now;
+    if (r->account_id[0]) {
+        r->mail_request = account_mail_recovery_submit(r->email, r->code);
+    }
+}
+
 static void registration_send(PENDING_REGISTRATION *r) {
     time_t now = time(NULL);
     if (r->mail_request || (r->last_send && now - r->last_send < 60)) {
@@ -2916,6 +2986,12 @@ static void process_registration_mail(void) {
     uint64_t request;
     bool sent;
     while (account_mail_poll(&request, &sent)) {
+        for (size_t i = 0; i < RECOVERY_LIMIT; i++) {
+            if (recoveries[i].id[0] && recoveries[i].mail_request == request) {
+                recoveries[i].mail_request = 0;
+                break;
+            }
+        }
         for (size_t i = 0; i < REGISTRATION_LIMIT; i++) {
             PENDING_REGISTRATION *r = &registrations[i];
             if (r->mail_request != request || !r->id[0]) {
@@ -2941,6 +3017,37 @@ void process_account_auth(void) {
     bool valid;
     process_registration_mail();
     while (account_auth_poll(&request, id, hash, &valid)) {
+        PENDING_RECOVERY *recovery = recovery_by_id(id);
+        if (recovery && recovery->hash_request == request) {
+            DESCRIPTOR_DATA *recipient = NULL;
+            for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+                if (d->connected == CON_RECOVERY_HASHING && d->account_request == request &&
+                    strcmp(d->account_candidate, recovery->id) == 0) {
+                    recipient = d;
+                    break;
+                }
+            }
+            const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, recovery->account_id) : NULL;
+            bool saved = false;
+            if (recipient && valid && time(NULL) < recovery->expires && account && account->verified &&
+                strcmp(account->password_hash, recovery->original_hash) == 0 &&
+                strcasecmp(account->email, recovery->email) == 0) {
+                ACCOUNT updated = *account;
+                updated.password_hash = hash;
+                saved = account_store_save(&accounts, &updated);
+            }
+            memset(recovery, 0, sizeof(*recovery));
+            if (recipient) {
+                recipient->account_request = 0;
+                recipient->account_candidate[0] = '\0';
+                recipient->connected = CON_GET_NAME;
+                write_to_buffer(recipient,
+                                saved ? "Password reset. Use @account to sign in.\n\rName: "
+                                      : "Password reset failed. Start again with @recover.\n\rName: ",
+                                0);
+            }
+            continue;
+        }
         PENDING_REGISTRATION *registration = registration_by_id(id);
         if (registration && registration->hash_request == request) {
             registration->hash_request = 0;
@@ -3107,7 +3214,8 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     OBJ_DATA *obj_next;
     OBJ_DATA *obj_next2;
 
-    if (d->connected != CON_ACCOUNT_PASSWORD && d->connected != CON_REGISTER_PASSWORD) {
+    if (d->connected != CON_ACCOUNT_PASSWORD && d->connected != CON_REGISTER_PASSWORD &&
+        d->connected != CON_RECOVERY_PASSWORD) {
         while (isspace((unsigned char)*argument)) {
             argument++;
         }
@@ -3126,6 +3234,131 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     default:
         bug("Nanny: bad d->connected %d.", d->connected);
         close_socket(d);
+        return;
+    case CON_RECOVERY_EMAIL: {
+        if (!registration_email_valid(argument)) {
+            write_to_buffer(d, "Please enter a valid email address: ", 0);
+            return;
+        }
+        if (!account_auth_allow_attempt(d->host, time(NULL))) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery is busy or rate-limited. Please try later. Name: ", 0);
+            return;
+        }
+        PENDING_RECOVERY *r = recovery_by_email(argument);
+        time_t now = time(NULL);
+        if (r && !r->code[0] &&
+            (r->hash_request || (r->last_send && (now < r->last_send || now - r->last_send < 60)))) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery is busy or rate-limited. Please try later. Name: ", 0);
+            return;
+        }
+        if (r && !r->code[0] && !r->hash_request &&
+            (!r->last_send || (now >= r->last_send && now - r->last_send >= 60))) {
+            time_t previous_send = r->last_send;
+            uint64_t previous_mail = r->mail_request;
+            memset(r, 0, sizeof(*r));
+            r->last_send = previous_send;
+            r->mail_request = previous_mail;
+        }
+        if (!r) {
+            for (size_t i = 0; i < RECOVERY_LIMIT; i++) {
+                if (!recoveries[i].id[0]) {
+                    r = &recoveries[i];
+                    break;
+                }
+            }
+        }
+        if (!r || (!r->id[0] && !recovery_code_random(r))) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery is unavailable. Please try later. Name: ", 0);
+            return;
+        }
+        if (!r->email[0]) {
+            snprintf(r->email, sizeof(r->email), "%s", argument);
+            r->expires = time(NULL) + REGISTRATION_LIFETIME;
+            const ACCOUNT *account = accounts_ready ? account_find_email(&accounts, argument) : NULL;
+            if (account && account->verified) {
+                snprintf(r->account_id, sizeof(r->account_id), "%s", account->id);
+                snprintf(r->original_hash, sizeof(r->original_hash), "%s", account->password_hash);
+            }
+        }
+        recovery_send(r);
+        memcpy(d->account_candidate, r->id, sizeof(d->account_candidate));
+        d->connected = CON_RECOVERY_CODE;
+        write_to_buffer(d, "If the account exists, a reset code will be emailed. Enter the code or type resend: ", 0);
+        return;
+    }
+    case CON_RECOVERY_CODE: {
+        PENDING_RECOVERY *r = recovery_by_id(d->account_candidate);
+        if (!r || time(NULL) >= r->expires) {
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery expired. Start again with @recover. Name: ", 0);
+            return;
+        }
+        if (strcasecmp(argument, "resend") == 0) {
+            if (r->code[0]) {
+                recovery_send(r);
+            }
+            write_to_buffer(d, "If the account exists, a reset code will be emailed. Code: ", 0);
+            return;
+        }
+        bool matches = r->code[0] && r->account_id[0] && strcmp(argument, r->code) == 0;
+        memset(argument, 0, strlen(argument));
+        if (++r->attempts > 5 || !matches) {
+            if (r->attempts >= 5) {
+                memset(r->code, 0, sizeof(r->code));
+                r->grant = 0;
+                d->connected = CON_GET_NAME;
+                write_to_buffer(d, "Too many attempts. Wait a minute, then start again with @recover. Name: ", 0);
+            } else {
+                write_to_buffer(d, "Incorrect code. Try again: ", 0);
+            }
+            return;
+        }
+        uint64_t grant;
+        if (getrandom(&grant, sizeof(grant), 0) != sizeof(grant) || !grant) {
+            memset(r, 0, sizeof(*r));
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery failed. Start again with @recover. Name: ", 0);
+            return;
+        }
+        memset(r->code, 0, sizeof(r->code));
+        r->grant = grant;
+        d->account_request = grant;
+        d->connected = CON_RECOVERY_PASSWORD;
+        write_to_buffer(d, "Choose a new account password (12 to 128 characters): ", 0);
+        write_to_buffer(d, echo_off_str, 0);
+        return;
+    }
+    case CON_RECOVERY_PASSWORD: {
+        PENDING_RECOVERY *r = recovery_by_id(d->account_candidate);
+        size_t length = strlen(argument);
+        if (!r || time(NULL) >= r->expires || !r->grant || r->grant != d->account_request || length < 12 ||
+            length > 128) {
+            memset(argument, 0, length);
+            write_to_buffer(d, echo_on_str, 0);
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery expired or password length was invalid. Start again with @recover. Name: ", 0);
+            return;
+        }
+        r->grant = 0;
+        r->hash_request = account_auth_hash_submit(r->id, argument);
+        memset(argument, 0, length);
+        write_to_buffer(d, echo_on_str, 0);
+        if (!r->hash_request) {
+            memset(r, 0, sizeof(*r));
+            d->connected = CON_GET_NAME;
+            write_to_buffer(d, "Recovery is busy. Start again with @recover. Name: ", 0);
+        } else {
+            d->account_request = r->hash_request;
+            d->connected = CON_RECOVERY_HASHING;
+            write_to_buffer(d, "Updating password...\n\r", 0);
+        }
+        return;
+    }
+    case CON_RECOVERY_HASHING:
+        write_to_buffer(d, "Updating password; please wait.\n\r", 0);
         return;
     case CON_REGISTER_EMAIL: {
         if (!registration_email_valid(argument)) {
@@ -3391,6 +3624,15 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (!accounts_ready) {
             write_to_buffer(d, "Account service is unavailable. Please try again later.\n\r", 0);
             close_socket(d);
+            return;
+        }
+        if (str_cmp(argument, "@recover")) {
+            if (!account_mail_available()) {
+                write_to_buffer(d, "Account recovery is currently unavailable. Name: ", 0);
+                return;
+            }
+            d->connected = CON_RECOVERY_EMAIL;
+            write_to_buffer(d, "Account email: ", 0);
             return;
         }
         if (str_cmp(argument, "@signup")) {
