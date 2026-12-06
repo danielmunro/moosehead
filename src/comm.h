@@ -30,6 +30,7 @@ struct descriptor_data {
     char *name;
     char account_id[33];
     char account_candidate[33];
+    char claim_name[13];
     uint64_t account_request;
     int outsize;
     int outtop;
@@ -81,6 +82,8 @@ struct descriptor_data {
 #define CON_REGISTER_PASSWORD 29
 #define CON_REGISTER_HASHING 30
 #define CON_REGISTER_CODE 31
+#define CON_CLAIM_NAME 32
+#define CON_CLAIM_PASSWORD 33
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128

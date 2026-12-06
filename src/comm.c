@@ -1001,7 +1001,8 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
     while (*first == ' ') {
         first++;
     }
-    bool account_input = (d->connected >= CON_REGISTER_EMAIL && d->connected <= CON_REGISTER_CODE) ||
+    bool account_input = d->connected == CON_CLAIM_NAME || d->connected == CON_CLAIM_PASSWORD ||
+                         (d->connected >= CON_REGISTER_EMAIL && d->connected <= CON_REGISTER_CODE) ||
                          d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
                          d->connected == CON_ACCOUNT_AUTH_PENDING || d->connected == CON_ACCOUNT_MENU ||
                          (d->connected == CON_GET_NAME &&
@@ -1077,7 +1078,7 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
 
     if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING ||
         d->connected == CON_REGISTER_PASSWORD || d->connected == CON_REGISTER_HASHING ||
-        d->connected == CON_REGISTER_CODE) {
+        d->connected == CON_REGISTER_CODE || d->connected == CON_CLAIM_PASSWORD) {
         d->inlast[0] = '\0';
         d->repeat = 0;
     } else {
@@ -2820,7 +2821,7 @@ static void show_account_menu(DESCRIPTOR_DATA *d) {
                  account->characters[i]);
         write_to_buffer(d, line, 0);
     }
-    write_to_buffer(d, "Enter a character number, or Q to quit: ", 0);
+    write_to_buffer(d, "Enter a character number, C to claim a character, or Q to quit: ", 0);
     d->connected = CON_ACCOUNT_MENU;
 }
 
@@ -2980,6 +2981,59 @@ void process_account_auth(void) {
             break;
         }
     }
+}
+
+static bool claim_character_online(const char *name) {
+    for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+        CHAR_DATA *ch = d->original ? d->original : d->character;
+        if (ch && !IS_NPC(ch) && ch->name && str_cmp(ch->name, name)) {
+            return true;
+        }
+    }
+    for (CHAR_DATA *ch = char_list; ch; ch = ch->next) {
+        if (!IS_NPC(ch) && ch->name && str_cmp(ch->name, name)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool claim_name_valid(const char *name) {
+    size_t length = strlen(name);
+    if (length < 2 || length > 12) {
+        return false;
+    }
+    for (const unsigned char *p = (const unsigned char *)name; *p; p++) {
+        if (!isascii(*p) || !isalpha(*p)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool claim_password_valid(char *name, const char *password) {
+    DESCRIPTOR_DATA temporary = {0};
+    bool found = load_char_obj(&temporary, name);
+    CHAR_DATA *ch = temporary.character;
+    bool valid = false;
+    if (found && ch && ch->pcdata && ch->pcdata->pwd && ch->pcdata->pwd[0]) {
+        const char *hash = crypt(password, ch->pcdata->pwd);
+        valid = hash && strcmp(hash, ch->pcdata->pwd) == 0;
+    }
+    if (ch) {
+        ch->desc = NULL;
+        if (ch->pet) {
+            CHAR_DATA *pet = ch->pet;
+            remove_from_group(pet);
+            pet->master = NULL;
+            ch->pet = NULL;
+            ROOM_INDEX_DATA cleanup_room = {0};
+            char_to_room(pet, &cleanup_room);
+            extract_char(pet, true);
+        }
+        free_char(ch);
+    }
+    return valid;
 }
 
 void nanny(DESCRIPTOR_DATA *d, char *argument) {
@@ -3158,7 +3212,61 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     case CON_ACCOUNT_AUTH_PENDING:
         write_to_buffer(d, "Checking account; please wait.\n\r", 0);
         return;
+    case CON_CLAIM_NAME:
+        if (!claim_name_valid(argument)) {
+            write_to_buffer(d, "Please enter a valid character name: ", 0);
+            return;
+        }
+        if (account_find_owner(&accounts, argument) || claim_character_online(argument)) {
+            write_to_buffer(d, "That character is already claimed or currently connected.\n\r", 0);
+            show_account_menu(d);
+            return;
+        }
+        snprintf(d->claim_name, sizeof(d->claim_name), "%s", capitalize(argument));
+        d->connected = CON_CLAIM_PASSWORD;
+        write_to_buffer(d, "Character password: ", 0);
+        write_to_buffer(d, echo_off_str, 0);
+        return;
+    case CON_CLAIM_PASSWORD: {
+        const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_id) : NULL;
+        bool allowed = account && account->verified && !account_find_owner(&accounts, d->claim_name) &&
+                       !claim_character_online(d->claim_name) && account_auth_allow_attempt(d->host, time(NULL));
+        bool valid = allowed && claim_password_valid(d->claim_name, argument);
+        memset(argument, 0, strlen(argument));
+        write_to_buffer(d, echo_on_str, 0);
+        if (!valid) {
+            write_to_buffer(d, "Unable to claim that character. Check the name and password and try again.\n\r", 0);
+            d->claim_name[0] = '\0';
+            show_account_menu(d);
+            return;
+        }
+        char **characters = calloc(account->character_count + 1, sizeof(*characters));
+        if (!characters) {
+            write_to_buffer(d, "Unable to save the claim. Please try again.\n\r", 0);
+        } else {
+            for (size_t i = 0; i < account->character_count; i++) {
+                characters[i] = account->characters[i];
+            }
+            characters[account->character_count] = d->claim_name;
+            ACCOUNT updated = *account;
+            updated.characters = characters;
+            updated.character_count++;
+            bool saved = account_store_save(&accounts, &updated);
+            free(characters);
+            write_to_buffer(
+                d, saved ? "Character claimed successfully.\n\r" : "Unable to save the claim. Please try again.\n\r",
+                0);
+        }
+        d->claim_name[0] = '\0';
+        show_account_menu(d);
+        return;
+    }
     case CON_ACCOUNT_MENU: {
+        if (str_cmp(argument, "c")) {
+            d->connected = CON_CLAIM_NAME;
+            write_to_buffer(d, "Character name to claim: ", 0);
+            return;
+        }
         if (str_cmp(argument, "q")) {
             close_socket(d);
             return;

@@ -1,4 +1,5 @@
 #include <argon2.h>
+#include <crypt.h>
 #include <gc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,11 +11,127 @@
 #include "../src/account.h"
 #include "../src/account_auth.h"
 #include "../src/comm.h"
+#include "../src/character.h"
+#include "../src/db.h"
+#include "../src/act_comm.h"
 #include "../src/recycle.h"
 #include "../src/string_util.h"
 
 void nanny(DESCRIPTOR_DATA *d, char *argument);
 void read_from_buffer(DESCRIPTOR_DATA *d);
+
+static bool claim_test_active;
+static bool claim_test_pet;
+static MOB_INDEX_DATA claim_test_pet_index;
+static int claim_test_loaded;
+
+bool __real_load_char_obj(DESCRIPTOR_DATA *d, char *name);
+
+bool __wrap_load_char_obj(DESCRIPTOR_DATA *d, char *name) {
+    if (!claim_test_active) {
+        return __real_load_char_obj(d, name);
+    }
+    claim_test_loaded++;
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup(name);
+    ch->desc = d;
+    d->character = ch;
+    ch->pcdata->pwd = str_dup(crypt("old password", "$6$fixture$"));
+    if (claim_test_pet) {
+        CHAR_DATA *pet = new_char();
+        pet->act = ACT_IS_NPC;
+        pet->pIndexData = &claim_test_pet_index;
+        pet->name = str_dup("test pet");
+        pet->master = ch;
+        ch->pet = pet;
+        add_to_group(pet, ch);
+        pet->next = char_list;
+        char_list = pet;
+        claim_test_pet_index.count++;
+        mobile_count++;
+    }
+    return strcmp(name, "Existing") == 0;
+}
+
+static int account_claim_case(int mode) {
+    char directory[] = "/tmp/mhs-claim-XXXXXX", path[512];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char *owned[] = {"Existing"};
+    if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
+        return 2;
+    }
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "claim@example.com",
+                       .password_hash = "hash",
+                       .verified = true,
+                       .characters = mode == 2 ? owned : NULL,
+                       .character_count = mode == 2 ? 1 : 0};
+    if (!account_store_save(&accounts, &account)) {
+        return 2;
+    }
+    accounts_ready = true;
+    claim_test_active = true;
+    claim_test_pet = mode == 4;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.111");
+    d->connected = CON_ACCOUNT_MENU;
+    memcpy(d->account_id, id, 33);
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    descriptor_list = d;
+    DESCRIPTOR_DATA *other = NULL;
+    if (mode == 5) {
+        other = new_descriptor();
+        other->character = new_char();
+        other->character->name = str_dup("Existing");
+        other->connected = CON_PLAYING;
+        other->next = d;
+        descriptor_list = other;
+    }
+    char choice[] = "c", name[13], secret[32];
+    snprintf(name, sizeof(name), "%s", mode == 3 ? "absent" : "existing");
+    snprintf(secret, sizeof(secret), "%s", mode == 1 ? "wrong password" : "old password");
+    nanny(d, choice);
+    nanny(d, name);
+    if (d->connected == CON_CLAIM_PASSWORD) {
+        nanny(d, secret);
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, "Existing");
+    bool success =
+        d->connected == CON_ACCOUNT_MENU &&
+        (mode == 0   ? owner && strcmp(owner->id, id) == 0 && claim_test_loaded == 1 && secret[0] == '\0'
+         : mode == 2 ? owner && claim_test_loaded == 0
+         : mode == 4 ? owner && claim_test_loaded == 1 && char_list == NULL && claim_test_pet_index.count == 0
+         : mode == 5 ? !owner && claim_test_loaded == 0
+                     : !owner && claim_test_loaded == 1);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             directory,
+             id);
+    unlink(path);
+    descriptor_list = NULL;
+    if (other) {
+        free_char(other->character);
+        other->character = NULL;
+        free_descriptor(other);
+    }
+    free_descriptor(d);
+    account_store_clear(&accounts);
+    rmdir(directory);
+    return success ? 0 : 1;
+}
+
+static int run_account_claim_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_claim_case(mode));
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
 
 static char registration_test_code[33];
 static unsigned registration_test_mail_count;
@@ -291,6 +408,12 @@ static void test_account_password_hash(void) {
 
 static void run_account_login_tests(void) {
     test_account_password_hash();
+    ok(run_account_claim_case(0) == 0, "a valid character password claims the character");
+    ok(run_account_claim_case(1) == 0, "an incorrect character password cannot claim it");
+    ok(run_account_claim_case(2) == 0, "an already claimed character cannot be claimed again");
+    ok(run_account_claim_case(3) == 0, "a missing character cannot be claimed");
+    ok(run_account_claim_case(4) == 0, "claiming cleans up the temporarily loaded pet");
+    ok(run_account_claim_case(5) == 0, "a connected character cannot be claimed");
     ok(run_account_registration_case(0) == 0, "a valid email code creates a verified account");
     ok(run_account_registration_case(1) == 0, "an incorrect email code does not create an account");
     ok(run_account_registration_case(2) == 0, "a pending registration can be resumed by email");
