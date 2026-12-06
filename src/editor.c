@@ -221,6 +221,19 @@ void clear_buffer(CHAR_DATA *ch) {
     ch->pcdata->line_edit->line = NULL;
 }
 
+void cancel_line_editor_on_disconnect(CHAR_DATA *ch) {
+    if (ch->pcdata && ch->pcdata->line_edit) {
+        ch->pcdata->menu = ch->pcdata->line_edit->prev_menu;
+        clear_buffer(ch);
+        free_edit(ch->pcdata->line_edit);
+        ch->pcdata->line_edit = NULL;
+        ch->pcdata->no_out = false;
+    }
+    ch->next = char_list;
+    char_list = ch;
+    char_to_room(ch, ch->was_in_room);
+}
+
 void insert_info(CHAR_DATA *ch, char *mode, bool marker) {
     char buf[MAX_STRING_LENGTH];
 

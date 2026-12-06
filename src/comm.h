@@ -118,6 +118,7 @@ bool check_parse_name(char *name);
 void count_clanners(void);
 bool check_parse_surname(char *name);
 void close_socket(DESCRIPTOR_DATA *dclose);
+bool should_save_disconnected_character(const DESCRIPTOR_DATA *d);
 void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
 void process_account_auth(void);
 bool commit_account_character(DESCRIPTOR_DATA *d);

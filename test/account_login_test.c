@@ -588,13 +588,36 @@ static int account_registration_case(int mode) {
     nanny(d, command);
     nanny(d, email);
     nanny(d, password);
-    for (int i = 0; i < 500 && d->connected == CON_REGISTER_HASHING; i++) {
-        struct timespec delay = {.tv_nsec = 10000000};
-        nanosleep(&delay, NULL);
-        process_account_auth();
+    bool prepared;
+    if (mode == 5) {
+        descriptor_list = NULL;
+        free_descriptor(d);
+        d = new_descriptor();
+        d->host = str_dup("192.0.2.81");
+        d->connected = CON_GET_NAME;
+        d->outsize = 2048;
+        d->outbuf = GC_MALLOC(d->outsize);
+        descriptor_list = d;
+        for (int i = 0; i < 500 && !registration_test_mail_count; i++) {
+            struct timespec delay = {.tv_nsec = 10000000};
+            nanosleep(&delay, NULL);
+            process_account_auth();
+        }
+        prepared = d->connected == CON_GET_NAME && registration_test_code[0] && password[0] == '\0';
+        char retry[] = "@signup", same_email[] = "new@example.com";
+        nanny(d, retry);
+        nanny(d, same_email);
+    } else {
+        for (int i = 0; i < 500 && d->connected == CON_REGISTER_HASHING; i++) {
+            struct timespec delay = {.tv_nsec = 10000000};
+            nanosleep(&delay, NULL);
+            process_account_auth();
+        }
+        prepared = d->connected == CON_REGISTER_CODE && registration_test_code[0] && password[0] == '\0';
     }
-    bool prepared = d->connected == CON_REGISTER_CODE && registration_test_code[0] && password[0] == '\0';
-    if (mode == 1) {
+    if (mode == 5) {
+        /* Resume without submitting the email code. */
+    } else if (mode == 1) {
         char wrong[] = "wrong-code";
         nanny(d, wrong);
     } else if (mode == 3) {
@@ -619,6 +642,7 @@ static int account_registration_case(int mode) {
                     : mode == 2 ? !account && d->connected == CON_REGISTER_CODE
                     : mode == 3 ? !account && d->connected == CON_GET_NAME
                     : mode == 4 ? !account && d->connected == CON_REGISTER_CODE && registration_test_mail_count == 1
+                    : mode == 5 ? !account && d->connected == CON_REGISTER_CODE
                                 : account && account->verified && d->connected == CON_ACCOUNT_MENU &&
                                       argon2id_verify(account->password_hash, "long enough password", 20) == ARGON2_OK);
     char path[512];
@@ -868,6 +892,8 @@ static void run_account_login_tests(void) {
     ok(run_account_registration_case(2) == 0, "a pending registration can be resumed by email");
     ok(run_account_registration_case(3) == 0, "verification attempts are bounded");
     ok(run_account_registration_case(4) == 0, "verification resends are rate-limited");
+    ok(run_account_registration_case(5) == 0,
+       "signup hashing survives disconnect without affecting a recycled descriptor");
     test_account_login_rate_limit();
     ok(run_account_login_case(0) == 0, "verified account login displays its characters");
     ok(run_account_login_case(1) == 0, "wrong account password is rejected");

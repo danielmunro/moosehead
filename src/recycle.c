@@ -671,6 +671,10 @@ void free_char(CHAR_DATA *ch) {
 
     if (ch->pcdata != NULL)
         free_pcdata(ch->pcdata);
+    if (ch->gen_data != NULL) {
+        free_gen_data(ch->gen_data);
+        ch->gen_data = NULL;
+    }
 
     ch->next = char_free;
     char_free = ch;

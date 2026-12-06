@@ -72,6 +72,15 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
         await self.writer.drain()
         self.assertEqual(await asyncio.wait_for(self.client.readline(), 2), b"echo: look\n")
 
+    async def test_removes_ownership_snapshot_after_copyover(self):
+        self.assertEqual(await self.admin(b"pause"), b"paused\n")
+        token = "0123456789abcdef0123456789abcdef"
+        Path(self.directory.name, "sessions").write_text(f"{self.peer_ports[0]} {token} Player\n")
+        owners = Path(self.directory.name, "owners")
+        owners.write_text(f"{token} -\n")
+        self.assertEqual(await self.admin(b"resume"), b"resumed\n")
+        self.assertFalse(owners.exists())
+
     async def test_creation_session_returns_to_login(self):
         self.assertEqual(await self.admin(b"pause"), b"paused\n")
         Path(self.directory.name, "sessions").write_text(f"{self.peer_ports[0]} - -\n")

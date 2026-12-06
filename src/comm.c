@@ -81,6 +81,7 @@
 #include "gladiator.h"
 #include "handler.h"
 #include "handoff.h"
+#include "editor.h"
 #include "http.h"
 #include "input.h"
 #include "interp.h"
@@ -164,6 +165,7 @@ void creation_message(DESCRIPTOR_DATA *d, bool forward);
 int creation_step(DESCRIPTOR_DATA *d, bool forward, bool accept);
 bool is_creation(DESCRIPTOR_DATA *d);
 void show_string(struct descriptor_data *d, char *input);
+static void discard_loaded_character(CHAR_DATA *ch);
 
 int run(const int mud_port, const int http_port) {
     struct timeval now_time;
@@ -295,6 +297,10 @@ void dummy() {
     return;
 }
 
+bool should_save_disconnected_character(const DESCRIPTOR_DATA *d) {
+    return d->character && (d->connected == CON_PLAYING || d->connected == CON_EDITOR);
+}
+
 void game_loop_unix(int control) {
     static struct timeval null_time;
     struct timeval last_time;
@@ -366,7 +372,7 @@ void game_loop_unix(int control) {
             if (FD_ISSET(d->descriptor, &exc_set)) {
                 FD_CLR(d->descriptor, &in_set);
                 FD_CLR(d->descriptor, &out_set);
-                if (d->character && d->character->level > 1)
+                if (should_save_disconnected_character(d))
                     save_char_obj(d->character);
                 d->outtop = 0;
                 close_socket(d);
@@ -386,7 +392,7 @@ void game_loop_unix(int control) {
                     d->character->timer = 0;
                 if (!read_from_descriptor(d)) {
                     FD_CLR(d->descriptor, &out_set);
-                    if (d->character != NULL && d->character->level > 1)
+                    if (should_save_disconnected_character(d))
                         save_char_obj(d->character);
                     d->outtop = 0;
                     close_socket(d);
@@ -471,7 +477,7 @@ void game_loop_unix(int control) {
 
             if (((d->fcommand) || (d->outtop > 0)) && (FD_ISSET(d->descriptor, &out_set))) {
                 if (!process_output(d, true)) {
-                    if (d->character != NULL && d->character->level > 1)
+                    if (should_save_disconnected_character(d))
                         save_char_obj(d->character);
                     d->outtop = 0;
                     close_socket(d);
@@ -671,7 +677,10 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
     if ((ch = dclose->character) != NULL) {
         sprintf(log_buf, "Closing link to %s.", ch->name);
         log_info(log_buf);
-        if (dclose->connected == CON_PLAYING && !merc_down) {
+        if ((dclose->connected == CON_PLAYING || dclose->connected == CON_EDITOR) && !merc_down) {
+            if (dclose->connected == CON_EDITOR) {
+                cancel_line_editor_on_disconnect(ch);
+            }
             act("$n has lost $s link.",
                 ch,
                 NULL,
@@ -686,7 +695,7 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
                    0);
             ch->desc = NULL;
         } else {
-            free_char(dclose->original ? dclose->original : dclose->character);
+            discard_loaded_character(dclose->original ? dclose->original : dclose->character);
         }
     }
 
