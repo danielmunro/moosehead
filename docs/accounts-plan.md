@@ -1,0 +1,13 @@
+# Account system plan
+
+Players sign in with a verified email and account password, then select, create, or claim a character. Multiple sessions per account are allowed; the same character cannot play twice. Plain Telnet remains the current transport.
+
+1. **Account storage (implemented).** Store one account per flat file on the data volume, with an ID, email, password hash, verification state, and character list. Load accounts and an email lookup at startup. Save through a temporary file and rename; account files are authoritative. Detect duplicate emails and character ownership rather than silently choosing one; failed loads leave account functionality unavailable without stopping the existing game login. The store uses `#ACCOUNT` text files with tilde-terminated fields in `data/accounts`; IDs are 32 lowercase hexadecimal characters. Email and character ownership lookups are case-insensitive. Verify backups include account files.
+2. **Account login and menu.** Add account connection states and a menu for selecting, creating, and claiming characters. Preserve existing character-entry, ban, reconnect, and duplicate-login rules.
+3. **Email verification.** Send a single-use, expiring code through Resend; require verification before using an account. Put the API key in a Kubernetes Secret, handle sending off the game loop, and support resend and reconnect. Bound attempts and prevent abandoned registrations from permanently reserving an email.
+4. **Claim characters.** From the account menu, verify an existing character's current password, reject already-owned characters, and save the account's character list without entering the game. Clean up temporary loaded characters and pets safely.
+5. **Create characters.** Start the existing creation flow from the account menu. Associate completed characters with the account; handle disconnects and crashes without orphaning characters or permanently reserving names.
+6. **Sessions and copyover.** Keep the account ID on authenticated connections. Restore active characters with ownership checked; return connections in account menus, verification, or character creation to account login on copyover. Account session limits can be added later.
+7. **Verify and deploy.** Test persistence, duplicate detection, verification failures, claiming, creation, multiplay, disconnects, copyover, and backups. Use a modern salted password hash for accounts; retain legacy character password checks for claims.
+
+Open decision: whether the in-game `password` command should manage the account password or be replaced by an account-level command. Account recovery and email changes also need explicit flows before release.

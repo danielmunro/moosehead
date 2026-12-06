@@ -1,5 +1,6 @@
 #include <tap.h>
 #include "../src/types.h"
+#include "account_test.c"
 #include "http_visibility_test.c"
 #include "db_test.c"
 #include "deployment_note_test.c"
@@ -17,6 +18,7 @@
 int main(int argc, char **argv) {
     plan(NO_PLAN);
 
+    run_account_tests();
     run_http_visibility_tests();
     run_db_tests();
     run_deployment_note_tests();

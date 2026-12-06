@@ -1,0 +1,390 @@
+#define _POSIX_C_SOURCE 200809L
+#include <ctype.h>
+#include <dirent.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include "account.h"
+
+ACCOUNT_STORE accounts;
+bool accounts_ready;
+
+static unsigned email_bucket(const char *email) {
+    unsigned hash = 0;
+    for (; *email; email++) {
+        hash = (hash * 31 + (unsigned char)tolower((unsigned char)*email)) % ACCOUNT_EMAIL_BUCKETS;
+    }
+    return hash;
+}
+
+static bool valid_text(const char *value, size_t limit) {
+    if (!value || !*value || strlen(value) > limit) {
+        return false;
+    }
+    for (const unsigned char *p = (const unsigned char *)value; *p; p++) {
+        if (*p < 32 || *p >= 127 || *p == '~') {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool valid_account(const ACCOUNT *account) {
+    if (!account || !account->id || strlen(account->id) != ACCOUNT_ID_LENGTH || !valid_text(account->email, 254) ||
+        !valid_text(account->password_hash, 255) || (account->character_count && !account->characters)) {
+        return false;
+    }
+    for (const char *p = account->id; *p; p++) {
+        if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f'))) {
+            return false;
+        }
+    }
+    for (size_t i = 0; i < account->character_count; i++) {
+        if (!valid_text(account->characters[i], 64)) {
+            return false;
+        }
+        for (size_t j = 0; j < i; j++) {
+            if (strcasecmp(account->characters[i], account->characters[j]) == 0) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static void free_account(ACCOUNT *account) {
+    if (!account) {
+        return;
+    }
+    free(account->id);
+    free(account->email);
+    free(account->password_hash);
+    for (size_t i = 0; i < account->character_count; i++) {
+        free(account->characters[i]);
+    }
+    free(account->characters);
+    free(account);
+}
+
+void account_store_clear(ACCOUNT_STORE *store) {
+    ACCOUNT *account = store->accounts;
+    while (account) {
+        ACCOUNT *next = account->next;
+        free_account(account);
+        account = next;
+    }
+    free(store->directory);
+    memset(store, 0, sizeof(*store));
+}
+
+const ACCOUNT *account_find_email(const ACCOUNT_STORE *store, const char *email) {
+    if (!email) {
+        return NULL;
+    }
+    for (ACCOUNT *p = store->emails[email_bucket(email)]; p; p = p->email_next) {
+        if (strcasecmp(p->email, email) == 0) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+const ACCOUNT *account_find_owner(const ACCOUNT_STORE *store, const char *name) {
+    if (!name) {
+        return NULL;
+    }
+    for (ACCOUNT *p = store->accounts; p; p = p->next) {
+        for (size_t i = 0; i < p->character_count; i++) {
+            if (strcasecmp(p->characters[i], name) == 0) {
+                return p;
+            }
+        }
+    }
+    return NULL;
+}
+
+static ACCOUNT *clone_account(const ACCOUNT *source) {
+    ACCOUNT *copy = calloc(1, sizeof(*copy));
+    if (!copy) {
+        return NULL;
+    }
+    copy->id = strdup(source->id);
+    copy->email = strdup(source->email);
+    copy->password_hash = strdup(source->password_hash);
+    copy->verified = source->verified;
+    if (!copy->id || !copy->email || !copy->password_hash) {
+        free_account(copy);
+        return NULL;
+    }
+    if (source->character_count) {
+        copy->characters = calloc(source->character_count, sizeof(*copy->characters));
+        if (!copy->characters) {
+            free_account(copy);
+            return NULL;
+        }
+    }
+    for (size_t i = 0; i < source->character_count; i++) {
+        copy->characters[i] = strdup(source->characters[i]);
+        if (!copy->characters[i]) {
+            free_account(copy);
+            return NULL;
+        }
+        copy->character_count++;
+    }
+    return copy;
+}
+
+static const ACCOUNT *conflicting_account(const ACCOUNT_STORE *store, const ACCOUNT *account) {
+    const ACCOUNT *match = account_find_email(store, account->email);
+    if (match && strcmp(match->id, account->id) != 0) {
+        return match;
+    }
+    for (size_t i = 0; i < account->character_count; i++) {
+        match = account_find_owner(store, account->characters[i]);
+        if (match && strcmp(match->id, account->id) != 0) {
+            return match;
+        }
+    }
+    return NULL;
+}
+
+static void replace_account(ACCOUNT_STORE *store, ACCOUNT *account) {
+    ACCOUNT **link = &store->accounts;
+    while (*link && strcmp((*link)->id, account->id) != 0) {
+        link = &(*link)->next;
+    }
+    if (*link) {
+        ACCOUNT *old = *link;
+        ACCOUNT **email = &store->emails[email_bucket(old->email)];
+        while (*email != old) {
+            email = &(*email)->email_next;
+        }
+        *email = old->email_next;
+        *link = old->next;
+        free_account(old);
+    }
+    account->next = store->accounts;
+    store->accounts = account;
+    unsigned bucket = email_bucket(account->email);
+    account->email_next = store->emails[bucket];
+    store->emails[bucket] = account;
+}
+
+bool account_store_save(ACCOUNT_STORE *store, const ACCOUNT *account) {
+    if (!store || !store->directory || !valid_account(account) || conflicting_account(store, account)) {
+        return false;
+    }
+    ACCOUNT *copy = clone_account(account);
+    if (!copy) {
+        return false;
+    }
+    char path[4096], temp[4096];
+    if (snprintf(path,
+                 sizeof(path),
+                 "%s/%s.acct",
+                 store->directory,
+                 copy->id) >= (int)sizeof(path) ||
+        snprintf(temp, sizeof(temp), "%s/.account-XXXXXX", store->directory) >= (int)sizeof(temp)) {
+        free_account(copy);
+        return false;
+    }
+    int fd = mkstemp(temp);
+    if (fd < 0) {
+        free_account(copy);
+        return false;
+    }
+    FILE *fp = fdopen(fd, "w");
+    if (!fp) {
+        close(fd);
+        unlink(temp);
+        free_account(copy);
+        return false;
+    }
+    fprintf(fp,
+            "#ACCOUNT\nId %s~\nEmail %s~\nPassword %s~\nVerified %d\n",
+            copy->id,
+            copy->email,
+            copy->password_hash,
+            copy->verified ? 1 : 0);
+    for (size_t i = 0; i < copy->character_count; i++) {
+        fprintf(fp, "Character %s~\n", copy->characters[i]);
+    }
+    fprintf(fp, "End\n");
+    bool failed = ferror(fp);
+    if (fclose(fp) != 0) {
+        failed = true;
+    }
+    if (failed || rename(temp, path) != 0) {
+        unlink(temp);
+        free_account(copy);
+        return false;
+    }
+    replace_account(store, copy);
+    return true;
+}
+
+static bool set_field(char **field, const char *value) {
+    if (*field) {
+        return false;
+    }
+    *field = strdup(value);
+    return *field != NULL;
+}
+
+static ACCOUNT *read_account(const char *path) {
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return NULL;
+    }
+    ACCOUNT *account = calloc(1, sizeof(*account));
+    char *line = NULL;
+    size_t capacity = 0;
+    bool header = false, verified = false, ended = false, valid = account != NULL;
+    ssize_t length;
+    while (valid && (length = getline(&line, &capacity, fp)) != -1) {
+        if (length > 1024 || memchr(line, '\0', (size_t)length)) {
+            valid = false;
+            break;
+        }
+        while (length && (line[length - 1] == '\n' || line[length - 1] == '\r')) {
+            line[--length] = '\0';
+        }
+        if (!header) {
+            header = strcmp(line, "#ACCOUNT") == 0;
+            valid = header;
+            continue;
+        }
+        if (ended) {
+            valid = false;
+            break;
+        }
+        if (strcmp(line, "End") == 0) {
+            ended = true;
+            continue;
+        }
+        if (strncmp(line, "Verified ", 9) == 0) {
+            if (verified || (strcmp(line + 9, "0") && strcmp(line + 9, "1"))) {
+                valid = false;
+            } else {
+                verified = true;
+                account->verified = line[9] == '1';
+            }
+            continue;
+        }
+        char *space = strchr(line, ' ');
+        if (!space || length < 2 || line[length - 1] != '~') {
+            valid = false;
+            break;
+        }
+        *space = '\0';
+        line[length - 1] = '\0';
+        const char *value = space + 1;
+        if (strcmp(line, "Id") == 0) {
+            valid = set_field(&account->id, value);
+        } else if (strcmp(line, "Email") == 0) {
+            valid = set_field(&account->email, value);
+        } else if (strcmp(line, "Password") == 0) {
+            valid = set_field(&account->password_hash, value);
+        } else if (strcmp(line, "Character") == 0) {
+            char **items = realloc(account->characters, (account->character_count + 1) * sizeof(*items));
+            if (!items) {
+                valid = false;
+            } else {
+                account->characters = items;
+                items[account->character_count] = strdup(value);
+                if (!items[account->character_count]) {
+                    valid = false;
+                } else {
+                    account->character_count++;
+                }
+            }
+        } else {
+            valid = false;
+        }
+    }
+    if (ferror(fp)) {
+        valid = false;
+    }
+    if (fclose(fp) != 0) {
+        valid = false;
+    }
+    free(line);
+    if (!valid || !header || !verified || !ended || !valid_account(account)) {
+        free_account(account);
+        return NULL;
+    }
+    return account;
+}
+
+bool account_store_load(ACCOUNT_STORE *store, const char *directory) {
+    if (!store || !directory || !*directory) {
+        return false;
+    }
+    if (mkdir(directory, 0700) != 0 && errno != EEXIST) {
+        return false;
+    }
+    DIR *dir = opendir(directory);
+    if (!dir) {
+        return false;
+    }
+    ACCOUNT_STORE loaded = {0};
+    loaded.directory = strdup(directory);
+    bool ok = loaded.directory != NULL;
+    while (ok) {
+        errno = 0;
+        struct dirent *entry = readdir(dir);
+        if (!entry) {
+            if (errno) {
+                ok = false;
+            }
+            break;
+        }
+        size_t n = strlen(entry->d_name);
+        if (n < 5 || strcmp(entry->d_name + n - 5, ".acct") != 0) {
+            continue;
+        }
+        char path[4096];
+        if (snprintf(path,
+                     sizeof(path),
+                     "%s/%s",
+                     directory,
+                     entry->d_name) >= (int)sizeof(path)) {
+            ok = false;
+            break;
+        }
+        ACCOUNT *account = read_account(path);
+        if (!account || n != ACCOUNT_ID_LENGTH + 5 || strncmp(entry->d_name, account->id, ACCOUNT_ID_LENGTH) != 0) {
+            fprintf(stderr, "Invalid account file: %s\n", path);
+            free_account(account);
+            ok = false;
+            break;
+        }
+        const ACCOUNT *other = conflicting_account(&loaded, account);
+        if (other) {
+            fprintf(stderr,
+                    "Conflicting account files: %s and %s/%s.acct\n",
+                    path,
+                    directory,
+                    other->id);
+            free_account(account);
+            ok = false;
+            break;
+        }
+        replace_account(&loaded, account);
+    }
+    if (closedir(dir) != 0) {
+        ok = false;
+    }
+    if (!ok) {
+        account_store_clear(&loaded);
+        return false;
+    }
+    account_store_clear(store);
+    *store = loaded;
+    return true;
+}

@@ -49,6 +49,7 @@
 #include <sys/resource.h>
 #include <fcntl.h>
 
+#include "account.h"
 #include "paths.h"
 #include "types.h"
 #include "color.h"
@@ -179,6 +180,10 @@ int run(const int mud_port, const int http_port) {
     /*
      * Run the game.
      */
+    accounts_ready = account_store_load(&accounts, ACCOUNT_DIR);
+    if (!accounts_ready) {
+        log_error("Could not load account files; account functionality is unavailable.");
+    }
     control = init_socket(mud_port);
     boot_db();
     announce_deployment_notes();
