@@ -1,0 +1,202 @@
+#include <argon2.h>
+#include <gc.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "../src/account.h"
+#include "../src/account_auth.h"
+#include "../src/comm.h"
+#include "../src/recycle.h"
+#include "../src/string_util.h"
+
+void nanny(DESCRIPTOR_DATA *d, char *argument);
+void read_from_buffer(DESCRIPTOR_DATA *d);
+
+static int account_login_case(int mode) {
+    char directory[] = "/tmp/mhs-login-XXXXXX", path[512], hash[256];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    const char *salt = "fixed-test-salt!";
+    const char *password = mode == 6 ? " leading password " : "correct horse";
+    char *characters[] = {"Rauen"};
+    if (!mkdtemp(directory) ||
+        argon2id_hash_encoded(2,
+                              19456,
+                              1,
+                              password,
+                              strlen(password),
+                              salt,
+                              strlen(salt),
+                              32,
+                              hash,
+                              sizeof(hash)) != ARGON2_OK ||
+        !account_store_load(&accounts, directory)) {
+        return 2;
+    }
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "player@example.com",
+                       .password_hash = hash,
+                       .verified = mode != 2,
+                       .characters = characters,
+                       .character_count = 1};
+    if (!account_store_save(&accounts, &account)) {
+        return 2;
+    }
+    accounts_ready = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    DESCRIPTOR_DATA *second_descriptor = NULL;
+    d->host = str_dup("192.0.2.42");
+    d->connected = CON_GET_NAME;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    descriptor_list = d;
+    bool success = false;
+    if (mode == 3) {
+        char name[] = "Rauen";
+        nanny(d, name);
+        success = d->connected == CON_GET_NAME && !d->character && strstr(d->outbuf, "owning account") != NULL;
+    } else if (mode == 8) {
+        d->input_received = true;
+        strcpy(d->inbuf, "  @account\nplayer@example.com\npass~word\n");
+        read_from_buffer(d);
+        success = strcmp(d->incomm, "  @account") == 0 && strcmp(d->inbuf, "player@example.com\npass~word\n") == 0;
+    } else if (mode == 7) {
+        d->connected = CON_ACCOUNT_EMAIL;
+        d->input_received = true;
+        strcpy(d->inbuf, "player@example.com\npass~word\n");
+        read_from_buffer(d);
+        success = strcmp(d->incomm, "player@example.com") == 0 && strcmp(d->inbuf, "pass~word\n") == 0;
+    } else if (mode == 5) {
+        d->connected = CON_ACCOUNT_PASSWORD;
+        strcpy(d->inlast, "previous command");
+        strcpy(d->inbuf, "!pass~word\n");
+        d->input_received = true;
+        read_from_buffer(d);
+        success = d->inlast[0] == '\0' && strcmp(d->incomm, "!pass~word") == 0;
+    } else {
+        char command[] = "@account";
+        char email[64];
+        snprintf(email, sizeof(email), "%s", mode == 10 ? "missing@example.com" : "PLAYER@example.com");
+        char secret[32];
+        snprintf(secret, sizeof(secret), "%s", mode == 1 ? "wrong" : password);
+        nanny(d, command);
+        nanny(d, email);
+        nanny(d, secret);
+        for (int i = 0; i < 500 && d->connected == CON_ACCOUNT_AUTH_PENDING; i++) {
+            struct timespec delay = {.tv_nsec = 10000000};
+            nanosleep(&delay, NULL);
+            process_account_auth();
+        }
+        if (mode == 0 || mode == 6) {
+            success = d->connected == CON_ACCOUNT_MENU && strcmp(d->account_id, id) == 0 &&
+                      strstr(d->outbuf, "Rauen") != NULL;
+        } else if (mode == 1 || mode == 2 || mode == 10) {
+            success = d->connected == CON_ACCOUNT_EMAIL && d->account_id[0] == '\0';
+        } else if (mode == 9) {
+            success = secret[0] == '\0';
+        } else if (mode == 4) {
+            char invalid[] = "2";
+            nanny(d, invalid);
+            success = d->connected == CON_ACCOUNT_MENU && !d->character;
+        } else if (mode == 11) {
+            second_descriptor = new_descriptor();
+            second_descriptor->host = str_dup("192.0.2.42");
+            second_descriptor->connected = CON_GET_NAME;
+            second_descriptor->outsize = 2048;
+            second_descriptor->outbuf = GC_MALLOC(second_descriptor->outsize);
+            second_descriptor->next = d;
+            descriptor_list = second_descriptor;
+            char second_command[] = "@account";
+            char second_email[] = "player@example.com";
+            char second_password[] = "correct horse";
+            nanny(second_descriptor, second_command);
+            nanny(second_descriptor, second_email);
+            nanny(second_descriptor, second_password);
+            for (int i = 0; i < 500 && second_descriptor->connected == CON_ACCOUNT_AUTH_PENDING; i++) {
+                struct timespec delay = {.tv_nsec = 10000000};
+                nanosleep(&delay, NULL);
+                process_account_auth();
+            }
+            success = d->connected == CON_ACCOUNT_MENU && second_descriptor->connected == CON_ACCOUNT_MENU &&
+                      strcmp(d->account_id, second_descriptor->account_id) == 0;
+        } else if (mode == 12) {
+            bool signed_in = d->connected == CON_ACCOUNT_MENU && strcmp(d->account_id, id) == 0;
+            char *other_characters[] = {"Another"};
+            ACCOUNT other = {.id = "fedcba9876543210fedcba9876543210",
+                             .email = "other@example.com",
+                             .password_hash = hash,
+                             .verified = true,
+                             .characters = other_characters,
+                             .character_count = 1};
+            bool saved = account_store_save(&accounts, &other);
+            char other_name[] = "Another";
+            d->connected = CON_GET_NAME;
+            nanny(d, other_name);
+            success =
+                signed_in && saved && d->connected == CON_GET_NAME && !d->character &&
+                strstr(d->outbuf, "owning account") != NULL;
+        }
+    }
+    descriptor_list = NULL;
+    if (second_descriptor) {
+        free_descriptor(second_descriptor);
+    }
+    free_descriptor(d);
+    account_store_clear(&accounts);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             directory,
+             id);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/fedcba9876543210fedcba9876543210.acct", directory);
+    unlink(path);
+    rmdir(directory);
+    return success ? 0 : 1;
+}
+
+static int run_account_login_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid < 0) {
+        return -1;
+    }
+    if (pid == 0) {
+        _exit(account_login_case(mode));
+    }
+    int status;
+    if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status)) {
+        return -1;
+    }
+    return WEXITSTATUS(status);
+}
+
+static void test_account_login_rate_limit(void) {
+    bool allowed = true;
+    for (int i = 0; i < 5; i++) {
+        allowed = allowed && account_auth_allow_attempt("rate-limit-test", 1000);
+    }
+    ok(allowed && !account_auth_allow_attempt("rate-limit-test", 1001) &&
+           account_auth_allow_attempt("rate-limit-test", 1060),
+       "account login attempts are rate-limited per host");
+}
+
+static void run_account_login_tests(void) {
+    test_account_login_rate_limit();
+    ok(run_account_login_case(0) == 0, "verified account login displays its characters");
+    ok(run_account_login_case(1) == 0, "wrong account password is rejected");
+    ok(run_account_login_case(2) == 0, "unverified accounts cannot reach the character menu");
+    ok(run_account_login_case(3) == 0, "claimed characters cannot use the legacy login");
+    ok(run_account_login_case(4) == 0, "character menu rejects choices outside the account list");
+    ok(run_account_login_case(5) == 0, "account passwords bypass command history and substitution");
+    ok(run_account_login_case(6) == 0, "account passwords preserve leading and trailing spaces");
+    ok(run_account_login_case(7) == 0, "buffered account input does not transform the following password");
+    ok(run_account_login_case(8) == 0, "pipelined account login preserves the following password");
+    ok(run_account_login_case(9) == 0, "account password input is cleared after submission");
+    ok(run_account_login_case(10) == 0, "unknown accounts cannot reach the character menu");
+    ok(run_account_login_case(11) == 0, "an account supports multiple simultaneous sessions");
+    ok(run_account_login_case(12) == 0, "an account cannot select another account's character");
+}

@@ -21,7 +21,7 @@ static int handoff_test_case(int mode) {
     CHAR_DATA invalid_character = {0};
     descriptor.port = 12345;
     descriptor.proxy_port = mode == 3 ? 0 : 12345;
-    descriptor.connected = mode == 1 ? CON_PLAYING : CON_GET_NAME;
+    descriptor.connected = mode == 1 ? CON_PLAYING : mode == 4 ? CON_ACCOUNT_MENU : CON_GET_NAME;
     descriptor.character = mode == 1 ? &invalid_character : NULL;
     descriptor_list = &descriptor;
     char_list = NULL;
@@ -111,4 +111,5 @@ void run_handoff_tests(void) {
     ok(run_handoff_case(1) == 0, "handoff does not freeze the game when a player save fails");
     ok(run_handoff_case(2) == 0, "handoff does not freeze the game when storage cannot be saved");
     ok(run_handoff_case(3) == 0, "direct connections cannot be confused with proxy sessions");
+    ok(run_handoff_case(4) == 0, "handoff restarts account-menu sessions at login");
 }

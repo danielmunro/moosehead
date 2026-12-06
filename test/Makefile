@@ -19,9 +19,9 @@ INCLUDE = -I/usr/local/include
 OPTIMIZATION_LEVEL = -O2
 
 C_FLAGS =  -Dmoose $(OPTIMIZATION_LEVEL) $(WARNINGS) $(VERSION) $(LOGS) $(INCLUDE)
-L_FLAGS =  -lm -lcrypt -lpthread -ldl -lgc -ltap -ljansson -lyuarel
+L_FLAGS =  -lm -lcrypt -largon2 -lpthread -ldl -lgc -ltap -ljansson -lyuarel
 
-O_FILES = ../src/account.o ../src/act_comm.o ../src/act_enter.o ../src/act_info.o ../src/act_move.o ../src/act_obj.o\
+O_FILES = ../src/account.o ../src/account_auth.o ../src/act_comm.o ../src/act_enter.o ../src/act_info.o ../src/act_move.o ../src/act_obj.o\
 		  ../src/act_wiz.o ../src/alias.o ../src/ban.o ../src/comm.o ../src/const.o ../src/db.o ../src/db2.o ../src/dns.o\
 		  ../src/db3.o ../src/deity.o ../src/dump_obj_csv.o ../src/editor.o ../src/effects.o ../src/fight.o ../src/flags.o\
 		  ../src/gladiator.o ../src/handler.o ../src/handoff.o ../src/healer.o ../src/http.o ../src/ident.o ../src/input.o ../src/interp.o ../src/log.o ../src/lookup.o ../src/macro.o\

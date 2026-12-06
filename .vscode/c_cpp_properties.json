@@ -4,7 +4,7 @@
             "name": "Mac",
             "includePath": [
                 "${workspaceFolder}/**",
-                "/opt/homebrew/Cellar/bdw-gc/8.2.12/include"
+                "/opt/homebrew/include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",

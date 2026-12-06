@@ -30,6 +30,7 @@ extern bool accounts_ready;
 bool account_store_load(ACCOUNT_STORE *store, const char *directory);
 void account_store_clear(ACCOUNT_STORE *store);
 /* Lookup results belong to the store and become invalid after a save or reload. */
+const ACCOUNT *account_find_id(const ACCOUNT_STORE *store, const char *id);
 const ACCOUNT *account_find_email(const ACCOUNT_STORE *store, const char *email);
 const ACCOUNT *account_find_owner(const ACCOUNT_STORE *store, const char *name);
 bool account_store_save(ACCOUNT_STORE *store, const ACCOUNT *account);

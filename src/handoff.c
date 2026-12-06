@@ -12,6 +12,7 @@
 #include "character.h"
 #include "comm.h"
 #include "handoff.h"
+#include "account.h"
 #include "db.h"
 #include "string_util.h"
 #include "recycle.h"
@@ -195,12 +196,22 @@ bool handoff_restore(DESCRIPTOR_DATA *d, const char *token) {
     for (CHAR_DATA *ch = char_list; ch; ch = ch->next)
         if (!IS_NPC(ch) && str_cmp(ch->name, name))
             return false;
+    if (!accounts_ready) {
+        return false;
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, name);
+    if (owner && !owner->verified) {
+        return false;
+    }
     if (!load_char_obj(d, name)) {
         if (d->character) {
             free_char(d->character);
             d->character = NULL;
         }
         return false;
+    }
+    if (owner) {
+        memcpy(d->account_id, owner->id, sizeof(d->account_id));
     }
     strcpy(used_tokens[used_count++], token);
     return true;

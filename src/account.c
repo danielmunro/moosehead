@@ -82,6 +82,18 @@ void account_store_clear(ACCOUNT_STORE *store) {
     memset(store, 0, sizeof(*store));
 }
 
+const ACCOUNT *account_find_id(const ACCOUNT_STORE *store, const char *id) {
+    if (!id) {
+        return NULL;
+    }
+    for (ACCOUNT *p = store->accounts; p; p = p->next) {
+        if (strcmp(p->id, id) == 0) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
 const ACCOUNT *account_find_email(const ACCOUNT_STORE *store, const char *email) {
     if (!email) {
         return NULL;

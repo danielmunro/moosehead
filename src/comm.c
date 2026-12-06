@@ -39,6 +39,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdlib.h>
 #include <time.h>
 #include <sys/socket.h>
@@ -50,6 +51,7 @@
 #include <fcntl.h>
 
 #include "account.h"
+#include "account_auth.h"
 #include "paths.h"
 #include "types.h"
 #include "color.h"
@@ -139,6 +141,7 @@ key_t msg_key;
 int msg_id;
 
 /* local functions */
+static void show_account_menu(DESCRIPTOR_DATA *d);
 void game_loop_unix(int control);
 int init_socket(int port);
 void init_descriptor(int control);
@@ -305,6 +308,7 @@ void game_loop_unix(int control) {
             usleep(100000);
             continue;
         }
+        process_account_auth();
         fd_set in_set;
         fd_set out_set;
         fd_set exc_set;
@@ -632,6 +636,7 @@ void init_descriptor(int control) {
      * Send the greeting.
      */
     write_to_buffer(dnew, greeting_message, 0);
+    write_to_buffer(dnew, "\n\rFor account login, enter @account.\n\rName: ", 0);
 
     return;
 }
@@ -989,8 +994,17 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
     /*
      * Hold horses if pending command already.
      */
-    if ((d->input_received = read_ooc_from_buffer(d)) == true)
+    const char *first = d->inbuf;
+    while (*first == ' ') {
+        first++;
+    }
+    bool account_input = d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
+                         d->connected == CON_ACCOUNT_AUTH_PENDING || d->connected == CON_ACCOUNT_MENU ||
+                         (d->connected == CON_GET_NAME && strncasecmp(first, "@account", 8) == 0 &&
+                          (first[8] == '\n' || first[8] == '\r'));
+    if (!account_input && (d->input_received = read_ooc_from_buffer(d)) == true) {
         return;
+    }
 
     if (d->incomm[0] != '\0')
         return;
@@ -1056,51 +1070,56 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
      * Deal with bozos with #repeat 1000 ...
      */
 
-    if (k > 1 || d->incomm[0] == '!') {
-        if (d->incomm[0] != '!' && strcmp(d->incomm, d->inlast)) {
-            d->repeat = 0;
-        } else {
-            if (++d->repeat >= 25 && d->character && d->connected == CON_PLAYING) {
-                sprintf(log_buf, "%s@%s input spamming!", d->character->name, d->host);
-                log_info(log_buf);
-                wiznet("Spam spam spam $N spam spam spam spam spam!",
-                       d->character,
-                       NULL,
-                       WIZ_SPAM,
-                       0,
-                       get_trust(d->character));
-                if (d->incomm[0] == '!') {
-                    wiznet(d->inlast,
-                           d->character,
-                           NULL,
-                           WIZ_SPAM,
-                           0,
-                           get_trust(d->character));
-                    sprintf(log_buf, "%s", d->inlast);
-                    log_info(log_buf);
-                } else {
-                    wiznet(d->incomm,
-                           d->character,
-                           NULL,
-                           WIZ_SPAM,
-                           0,
-                           get_trust(d->character));
-                    sprintf(log_buf, "%s", d->incomm);
-                    log_info(log_buf);
-                }
-
+    if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING) {
+        d->inlast[0] = '\0';
+        d->repeat = 0;
+    } else {
+        if (k > 1 || d->incomm[0] == '!') {
+            if (d->incomm[0] != '!' && strcmp(d->incomm, d->inlast)) {
                 d->repeat = 0;
+            } else {
+                if (++d->repeat >= 25 && d->character && d->connected == CON_PLAYING) {
+                    sprintf(log_buf, "%s@%s input spamming!", d->character->name, d->host);
+                    log_info(log_buf);
+                    wiznet("Spam spam spam $N spam spam spam spam spam!",
+                           d->character,
+                           NULL,
+                           WIZ_SPAM,
+                           0,
+                           get_trust(d->character));
+                    if (d->incomm[0] == '!') {
+                        wiznet(d->inlast,
+                               d->character,
+                               NULL,
+                               WIZ_SPAM,
+                               0,
+                               get_trust(d->character));
+                        sprintf(log_buf, "%s", d->inlast);
+                        log_info(log_buf);
+                    } else {
+                        wiznet(d->incomm,
+                               d->character,
+                               NULL,
+                               WIZ_SPAM,
+                               0,
+                               get_trust(d->character));
+                        sprintf(log_buf, "%s", d->incomm);
+                        log_info(log_buf);
+                    }
+
+                    d->repeat = 0;
+                }
             }
         }
-    }
 
-    /*
-     * Do '!' substitution.
-     */
-    if (d->incomm[0] == '!')
-        strcpy(d->incomm, d->inlast);
-    else
-        strcpy(d->inlast, d->incomm);
+        /*
+         * Do '!' substitution.
+         */
+        if (d->incomm[0] == '!')
+            strcpy(d->incomm, d->inlast);
+        else
+            strcpy(d->inlast, d->incomm);
+    }
 
     /*
      * Shift the input buffer.
@@ -2776,6 +2795,53 @@ void do_version_up(CHAR_DATA *ch) {
 /*
  * Deal with sockets that haven't logged in yet.
  */
+static void show_account_menu(DESCRIPTOR_DATA *d) {
+    const ACCOUNT *account = account_find_id(&accounts, d->account_id);
+    if (!accounts_ready || !account || !account->verified) {
+        d->account_id[0] = '\0';
+        d->connected = CON_GET_NAME;
+        write_to_buffer(d, "Account is unavailable. Name: ", 0);
+        return;
+    }
+    write_to_buffer(d, "\n\rCharacters:\n\r", 0);
+    for (size_t i = 0; i < account->character_count; i++) {
+        char line[128];
+        snprintf(line,
+                 sizeof(line),
+                 "%zu. %s\n\r",
+                 i + 1,
+                 account->characters[i]);
+        write_to_buffer(d, line, 0);
+    }
+    write_to_buffer(d, "Enter a character number, or Q to quit: ", 0);
+    d->connected = CON_ACCOUNT_MENU;
+}
+
+void process_account_auth(void) {
+    uint64_t request;
+    char id[33], hash[256];
+    bool valid;
+    while (account_auth_poll(&request, id, hash, &valid)) {
+        for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+            if (d->connected != CON_ACCOUNT_AUTH_PENDING || d->account_request != request) {
+                continue;
+            }
+            d->account_request = 0;
+            const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, id) : NULL;
+            if (!valid || !account || !account->verified || strcmp(account->password_hash, hash) != 0) {
+                d->account_candidate[0] = '\0';
+                d->connected = CON_ACCOUNT_EMAIL;
+                write_to_buffer(d, "Invalid account credentials or account not verified.\n\rEmail: ", 0);
+            } else {
+                memcpy(d->account_id, account->id, sizeof(d->account_id));
+                d->account_candidate[0] = '\0';
+                show_account_menu(d);
+            }
+            break;
+        }
+    }
+}
+
 void nanny(DESCRIPTOR_DATA *d, char *argument) {
     DESCRIPTOR_DATA *d_old, *d_next;
     char buf[MAX_STRING_LENGTH];
@@ -2790,8 +2856,11 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     OBJ_DATA *obj_next;
     OBJ_DATA *obj_next2;
 
-    while (isspace(*argument))
-        argument++;
+    if (d->connected != CON_ACCOUNT_PASSWORD) {
+        while (isspace((unsigned char)*argument)) {
+            argument++;
+        }
+    }
 
     ch = d->character;
 
@@ -2807,7 +2876,73 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         bug("Nanny: bad d->connected %d.", d->connected);
         close_socket(d);
         return;
+    case CON_ACCOUNT_EMAIL: {
+        const ACCOUNT *account = accounts_ready ? account_find_email(&accounts, argument) : NULL;
+        d->account_candidate[0] = '\0';
+        if (account) {
+            memcpy(d->account_candidate, account->id, sizeof(d->account_candidate));
+        }
+        write_to_buffer(d, "Password: ", 0);
+        write_to_buffer(d, echo_off_str, 0);
+        d->connected = CON_ACCOUNT_PASSWORD;
+        return;
+    }
+    case CON_ACCOUNT_PASSWORD: {
+        const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_candidate) : NULL;
+        uint64_t request = 0;
+        if (account_auth_allow_attempt(d->host, time(NULL))) {
+            request = account_auth_submit(account ? account->id : "", account ? account->password_hash : "", argument);
+        }
+        memset(argument, 0, strlen(argument));
+        write_to_buffer(d, echo_on_str, 0);
+        if (!request) {
+            d->account_candidate[0] = '\0';
+            d->connected = CON_ACCOUNT_EMAIL;
+            write_to_buffer(d, "Account login is busy or rate-limited. Please try again later.\n\rEmail: ", 0);
+        } else {
+            d->account_request = request;
+            d->connected = CON_ACCOUNT_AUTH_PENDING;
+            write_to_buffer(d, "Checking account...\n\r", 0);
+        }
+        return;
+    }
+    case CON_ACCOUNT_AUTH_PENDING:
+        write_to_buffer(d, "Checking account; please wait.\n\r", 0);
+        return;
+    case CON_ACCOUNT_MENU: {
+        if (str_cmp(argument, "q")) {
+            close_socket(d);
+            return;
+        }
+        const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_id) : NULL;
+        if (!account || !account->verified) {
+            show_account_menu(d);
+            return;
+        }
+        char *end;
+        long choice = strtol(argument, &end, 10);
+        if (*argument == '\0' || *end != '\0' || choice < 1 || (size_t)choice > account->character_count) {
+            write_to_buffer(d, "Please select a character number, or Q to quit.\n\r", 0);
+            show_account_menu(d);
+            return;
+        }
+        char name[65];
+        snprintf(name, sizeof(name), "%s", account->characters[choice - 1]);
+        d->connected = CON_GET_NAME;
+        nanny(d, name);
+        return;
+    }
     case CON_GET_NAME:
+        if (!accounts_ready) {
+            write_to_buffer(d, "Account service is unavailable. Please try again later.\n\r", 0);
+            close_socket(d);
+            return;
+        }
+        if (str_cmp(argument, "@account")) {
+            d->connected = CON_ACCOUNT_EMAIL;
+            write_to_buffer(d, "Account email: ", 0);
+            return;
+        }
         if (!strncmp(argument, "@mhs-restore:", 13)) {
             const char *token = argument + 13;
             if (handoff_restore(d, token)) {
@@ -2826,6 +2961,18 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             return;
         }
 
+        const ACCOUNT *owner = account_find_owner(&accounts, argument);
+        if ((owner && strcmp(owner->id, d->account_id) != 0) || (d->account_id[0] && !owner)) {
+            write_to_buffer(d, "Please use the owning account to select that character.\n\rName: ", 0);
+            return;
+        }
+        if (d->account_id[0]) {
+            const ACCOUNT *account = account_find_id(&accounts, d->account_id);
+            if (!account || !account->verified) {
+                show_account_menu(d);
+                return;
+            }
+        }
         argument[0] = UPPER(argument[0]);
         if (!check_parse_name(argument)) {
             write_to_buffer(d, "Illegal name, try another.\n\rName: ", 0);
@@ -2833,6 +2980,13 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         fOld = load_char_obj(d, argument);
+        if (d->account_id[0] && !fOld) {
+            free_char(d->character);
+            d->character = NULL;
+            write_to_buffer(d, "That character file is unavailable.\n\r", 0);
+            show_account_menu(d);
+            return;
+        }
 
         if (!check_mob_name(argument, fOld) && !fOld) {
             write_to_buffer(d, "Illegal name, try another.\n\rName: ", 0);
@@ -2879,6 +3033,9 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
             if (ch->pcdata->hostmask[0] != '\0')
                 ch->desc->host = str_dup(ch->pcdata->hostmask);
+            if (d->account_id[0]) {
+                goto authenticated_character;
+            }
             write_to_buffer(d, "Password: ", 0);
             write_to_buffer(d, echo_off_str, 0);
             d->connected = CON_GET_OLD_PASSWORD;
@@ -2941,6 +3098,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         write_to_buffer(d, echo_on_str, 0);
 
+    authenticated_character:
         if (check_playing(d, ch->name))
             return;
 

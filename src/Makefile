@@ -19,9 +19,9 @@ INCLUDE = -I/usr/local/include
 OPTIMIZATION_LEVEL = -O2
 
 C_FLAGS =  -Dmoose $(OPTIMIZATION_LEVEL) $(WARNINGS) $(VERSION) $(LOGS) $(INCLUDE)
-L_FLAGS =  -lm -lcrypt -lpthread -ldl -lgc -ljansson -lyuarel
+L_FLAGS =  -lm -lcrypt -largon2 -lpthread -ldl -lgc -ljansson -lyuarel
 
-O_FILES = account.o act_comm.o act_enter.o act_info.o act_move.o act_obj.o\
+O_FILES = account.o account_auth.o act_comm.o act_enter.o act_info.o act_move.o act_obj.o\
 	  act_wiz.o alias.o ban.o clan.o comm.o const.o db.o\
 	  db2.o dns.o db3.o deity.o dump_obj_csv.o editor.o effects.o\
 	  fight.o flags.o gladiator.o handler.o handoff.o healer.o http.o ident.o\
