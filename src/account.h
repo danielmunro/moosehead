@@ -13,6 +13,7 @@ typedef struct account {
     bool verified;
     char **characters;
     size_t character_count;
+    char *pending_character;
     struct account *next;
     struct account *email_next;
 } ACCOUNT;
@@ -34,3 +35,4 @@ const ACCOUNT *account_find_id(const ACCOUNT_STORE *store, const char *id);
 const ACCOUNT *account_find_email(const ACCOUNT_STORE *store, const char *email);
 const ACCOUNT *account_find_owner(const ACCOUNT_STORE *store, const char *name);
 bool account_store_save(ACCOUNT_STORE *store, const ACCOUNT *account);
+bool account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory);

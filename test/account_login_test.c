@@ -1,5 +1,6 @@
 #include <argon2.h>
 #include <crypt.h>
+#include <fcntl.h>
 #include <gc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +20,107 @@
 
 void nanny(DESCRIPTOR_DATA *d, char *argument);
 void read_from_buffer(DESCRIPTOR_DATA *d);
+
+static bool creation_commit_test_active;
+static bool creation_commit_test_save_failure;
+static bool creation_commit_test_recovery_failure;
+static char creation_commit_test_players[512];
+
+bool __real_save_char_obj(CHAR_DATA *ch);
+bool __real_account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory);
+
+bool __wrap_save_char_obj(CHAR_DATA *ch) {
+    if (!creation_commit_test_active) {
+        return __real_save_char_obj(ch);
+    }
+    if (creation_commit_test_save_failure) {
+        return false;
+    }
+    char path[1024];
+    snprintf(path,
+             sizeof(path),
+             "%s/%s",
+             creation_commit_test_players,
+             ch->name);
+    FILE *fp = fopen(path, "w");
+    return fp && fclose(fp) == 0;
+}
+
+bool __wrap_account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory) {
+    if (!creation_commit_test_active) {
+        return __real_account_store_recover_creations(store, player_directory);
+    }
+    return !creation_commit_test_recovery_failure &&
+           __real_account_store_recover_creations(store, creation_commit_test_players);
+}
+
+static int account_creation_commit_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-creation-accounts-XXXXXX", players_dir[] = "/tmp/mhs-creation-players-XXXXXX";
+    const char *id = "0123456789abcdef0123456789abcdef";
+    ACCOUNT account = {.id = (char *)id, .email = "one@example.com", .password_hash = "$hash", .verified = true};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&accounts, accounts_dir) ||
+        !account_store_save(&accounts, &account)) {
+        return 0;
+    }
+    accounts_ready = true;
+    creation_commit_test_active = true;
+    creation_commit_test_save_failure = mode == 1;
+    creation_commit_test_recovery_failure = mode == 2;
+    snprintf(creation_commit_test_players, sizeof(creation_commit_test_players), "%s", players_dir);
+    CHAR_DATA *ch = new_char();
+    ch->name = str_dup("Newhero");
+    DESCRIPTOR_DATA d = {.character = ch};
+    memcpy(d.account_id, id, 33);
+    int saved_stderr = -1, null_fd = -1;
+    if (mode == 2) {
+        fflush(stderr);
+        saved_stderr = dup(STDERR_FILENO);
+        null_fd = open("/dev/null", O_WRONLY);
+        if (saved_stderr < 0 || null_fd < 0 || dup2(null_fd, STDERR_FILENO) < 0) {
+            return 0;
+        }
+    }
+    bool committed = commit_account_character(&d);
+    if (mode == 2) {
+        fflush(stderr);
+        dup2(saved_stderr, STDERR_FILENO);
+        close(saved_stderr);
+        close(null_fd);
+    }
+    bool recovered = true;
+    if (mode == 2) {
+        recovered = !accounts_ready && account_store_load(&accounts, accounts_dir) &&
+                    __real_account_store_recover_creations(&accounts, players_dir);
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, "Newhero");
+    bool success = recovered && (mode == 1   ? !committed && !owner
+                                 : mode == 2 ? !committed && owner && owner->character_count == 1
+                                             : committed && owner && owner->character_count == 1);
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/Newhero", players_dir);
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             accounts_dir,
+             id);
+    unlink(path);
+    free_char(ch);
+    account_store_clear(&accounts);
+    rmdir(players_dir);
+    rmdir(accounts_dir);
+    return success;
+}
+
+static int run_account_creation_commit_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_creation_commit_case(mode) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
 
 static bool claim_test_active;
 static bool claim_test_pet;
@@ -52,6 +154,74 @@ bool __wrap_load_char_obj(DESCRIPTOR_DATA *d, char *name) {
         mobile_count++;
     }
     return strcmp(name, "Existing") == 0;
+}
+
+static int account_creation_menu_case(int mode) {
+    char dir[] = "/tmp/mhs-create-menu-XXXXXX", path[512];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char *characters[] = {"Newhero"};
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "menu@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = mode == 3 ? characters : NULL,
+                       .character_count = mode == 3 ? 1 : 0};
+    if (!mkdtemp(dir) || !account_store_load(&accounts, dir) || !account_store_save(&accounts, &account)) {
+        return 0;
+    }
+    accounts_ready = true;
+    claim_test_active = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.112");
+    d->connected = CON_ACCOUNT_MENU;
+    memcpy(d->account_id, id, 33);
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    descriptor_list = d;
+    char new_choice[] = "n";
+    nanny(d, new_choice);
+    bool started = d->connected == CON_CREATE_NAME && d->account_creation;
+    if (mode == 1) {
+        char cancel[] = "q";
+        nanny(d, cancel);
+    } else if (mode >= 2) {
+        char name[] = "Newhero";
+        nanny(d, name);
+        if (mode == 2 && d->connected == CON_CONFIRM_NEW_NAME) {
+            char yes[] = "y";
+            nanny(d, yes);
+        }
+    }
+    bool success = started && (mode == 0   ? d->connected == CON_CREATE_NAME
+                               : mode == 1 ? d->connected == CON_ACCOUNT_MENU && !d->account_creation
+                               : mode == 2 ? d->connected == CON_GET_SURNAME && d->character &&
+                                                 d->character->gen_data && !account_find_owner(&accounts, "Newhero")
+                                           : d->connected == CON_CREATE_NAME && !d->character);
+    descriptor_list = NULL;
+    if (d->character) {
+        free_char(d->character);
+        d->character = NULL;
+    }
+    free_descriptor(d);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             dir,
+             id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(dir);
+    return success;
+}
+
+static int run_account_creation_menu_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_creation_menu_case(mode) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
 static int account_claim_case(int mode) {
@@ -408,6 +578,13 @@ static void test_account_password_hash(void) {
 
 static void run_account_login_tests(void) {
     test_account_password_hash();
+    ok(run_account_creation_menu_case(0) == 0, "account menu starts character creation");
+    ok(run_account_creation_menu_case(1) == 0, "character creation can be cancelled before naming");
+    ok(run_account_creation_menu_case(2) == 0, "account character creation starts without a separate password");
+    ok(run_account_creation_menu_case(3) == 0, "account character creation rejects an owned name");
+    ok(run_account_creation_commit_case(0) == 0, "completed account creation saves ownership");
+    ok(run_account_creation_commit_case(1) == 0, "failed player save releases the pending name");
+    ok(run_account_creation_commit_case(2) == 0, "a saved character is linked after interrupted account commit");
     ok(run_account_claim_case(0) == 0, "a valid character password claims the character");
     ok(run_account_claim_case(1) == 0, "an incorrect character password cannot claim it");
     ok(run_account_claim_case(2) == 0, "an already claimed character cannot be claimed again");

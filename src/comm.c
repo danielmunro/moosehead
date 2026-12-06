@@ -30,6 +30,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <sys/random.h>
 #include <sys/time.h>
 #include <sys/ipc.h>
@@ -186,7 +187,8 @@ int run(const int mud_port, const int http_port) {
      * Run the game.
      */
     account_mail_init();
-    accounts_ready = account_store_load(&accounts, ACCOUNT_DIR);
+    accounts_ready =
+        account_store_load(&accounts, ACCOUNT_DIR) && account_store_recover_creations(&accounts, PLAYER_DIR);
     if (!accounts_ready) {
         log_error("Could not load account files; account functionality is unavailable.");
     }
@@ -1001,7 +1003,8 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
     while (*first == ' ') {
         first++;
     }
-    bool account_input = d->connected == CON_CLAIM_NAME || d->connected == CON_CLAIM_PASSWORD ||
+    bool account_input = d->connected == CON_CREATE_NAME || d->connected == CON_CLAIM_NAME ||
+                         d->connected == CON_CLAIM_PASSWORD ||
                          (d->connected >= CON_REGISTER_EMAIL && d->connected <= CON_REGISTER_CODE) ||
                          d->connected == CON_ACCOUNT_EMAIL || d->connected == CON_ACCOUNT_PASSWORD ||
                          d->connected == CON_ACCOUNT_AUTH_PENDING || d->connected == CON_ACCOUNT_MENU ||
@@ -2821,7 +2824,7 @@ static void show_account_menu(DESCRIPTOR_DATA *d) {
                  account->characters[i]);
         write_to_buffer(d, line, 0);
     }
-    write_to_buffer(d, "Enter a character number, C to claim a character, or Q to quit: ", 0);
+    write_to_buffer(d, "Enter a character number, N for a new character, C to claim, or Q to quit: ", 0);
     d->connected = CON_ACCOUNT_MENU;
 }
 
@@ -3011,6 +3014,23 @@ static bool claim_name_valid(const char *name) {
     return true;
 }
 
+static void discard_loaded_character(CHAR_DATA *ch) {
+    if (!ch) {
+        return;
+    }
+    ch->desc = NULL;
+    if (ch->pet) {
+        CHAR_DATA *pet = ch->pet;
+        remove_from_group(pet);
+        pet->master = NULL;
+        ch->pet = NULL;
+        ROOM_INDEX_DATA cleanup_room = {0};
+        char_to_room(pet, &cleanup_room);
+        extract_char(pet, true);
+    }
+    free_char(ch);
+}
+
 static bool claim_password_valid(char *name, const char *password) {
     DESCRIPTOR_DATA temporary = {0};
     bool found = load_char_obj(&temporary, name);
@@ -3020,20 +3040,57 @@ static bool claim_password_valid(char *name, const char *password) {
         const char *hash = crypt(password, ch->pcdata->pwd);
         valid = hash && strcmp(hash, ch->pcdata->pwd) == 0;
     }
-    if (ch) {
-        ch->desc = NULL;
-        if (ch->pet) {
-            CHAR_DATA *pet = ch->pet;
-            remove_from_group(pet);
-            pet->master = NULL;
-            ch->pet = NULL;
-            ROOM_INDEX_DATA cleanup_room = {0};
-            char_to_room(pet, &cleanup_room);
-            extract_char(pet, true);
-        }
-        free_char(ch);
-    }
+    discard_loaded_character(ch);
     return valid;
+}
+
+static bool initialize_account_character(CHAR_DATA *ch) {
+    unsigned char random[16];
+    char password[33];
+    const char hex[] = "0123456789abcdef";
+    if (getrandom(random, sizeof(random), 0) != sizeof(random)) {
+        return false;
+    }
+    for (size_t i = 0; i < sizeof(random); i++) {
+        password[i * 2] = hex[random[i] >> 4];
+        password[i * 2 + 1] = hex[random[i] & 15];
+    }
+    password[32] = '\0';
+    memset(random, 0, sizeof(random));
+    char *hash = crypt(password, "$6$moosehead$");
+    memset(password, 0, sizeof(password));
+    if (!hash || hash[0] == '*') {
+        return false;
+    }
+    str_free(ch->pcdata->pwd);
+    ch->pcdata->pwd = str_dup(hash);
+    if (!ch->pcdata->email) {
+        ch->pcdata->email = str_dup("");
+    }
+    ch->gen_data = new_gen_data();
+    ch->gen_data->bonus_points = 50;
+    return true;
+}
+
+bool commit_account_character(DESCRIPTOR_DATA *d) {
+    const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_id) : NULL;
+    if (!account || !account->verified || account->pending_character ||
+        account_find_owner(&accounts, d->character->name)) {
+        return false;
+    }
+    ACCOUNT pending = *account;
+    pending.pending_character = d->character->name;
+    if (!account_store_save(&accounts, &pending)) {
+        return false;
+    }
+    bool player_saved = save_char_obj(d->character);
+    if (!account_store_recover_creations(&accounts, PLAYER_DIR)) {
+        accounts_ready = false;
+        log_error("Cannot recover account character creation; account login is unavailable.");
+        return false;
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, d->character->name);
+    return player_saved && owner && strcmp(owner->id, d->account_id) == 0;
 }
 
 void nanny(DESCRIPTOR_DATA *d, char *argument) {
@@ -3212,6 +3269,36 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
     case CON_ACCOUNT_AUTH_PENDING:
         write_to_buffer(d, "Checking account; please wait.\n\r", 0);
         return;
+    case CON_CREATE_NAME: {
+        if (str_cmp(argument, "q")) {
+            d->account_creation = false;
+            show_account_menu(d);
+            return;
+        }
+        if (!claim_name_valid(argument)) {
+            write_to_buffer(d, "Please enter a valid character name, or Q to cancel: ", 0);
+            return;
+        }
+        char name[13], path[4096];
+        snprintf(name, sizeof(name), "%s", capitalize(argument));
+        if (account_find_owner(&accounts, name) || claim_character_online(name) ||
+            snprintf(path,
+                     sizeof(path),
+                     "%s%s",
+                     PLAYER_DIR,
+                     name) >= (int)sizeof(path)) {
+            write_to_buffer(d, "That name is unavailable. Choose another: ", 0);
+            return;
+        }
+        struct stat info;
+        if (stat(path, &info) == 0 || errno != ENOENT) {
+            write_to_buffer(d, "That name is unavailable. Choose another: ", 0);
+            return;
+        }
+        d->connected = CON_GET_NAME;
+        nanny(d, name);
+        return;
+    }
     case CON_CLAIM_NAME:
         if (!claim_name_valid(argument)) {
             write_to_buffer(d, "Please enter a valid character name: ", 0);
@@ -3262,6 +3349,17 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         return;
     }
     case CON_ACCOUNT_MENU: {
+        if (str_cmp(argument, "n")) {
+            const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_id) : NULL;
+            if (!account || !account->verified) {
+                show_account_menu(d);
+                return;
+            }
+            d->account_creation = true;
+            d->connected = CON_CREATE_NAME;
+            write_to_buffer(d, "Choose a new character name, or Q to cancel: ", 0);
+            return;
+        }
         if (str_cmp(argument, "c")) {
             d->connected = CON_CLAIM_NAME;
             write_to_buffer(d, "Character name to claim: ", 0);
@@ -3328,7 +3426,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         const ACCOUNT *owner = account_find_owner(&accounts, argument);
-        if ((owner && strcmp(owner->id, d->account_id) != 0) || (d->account_id[0] && !owner)) {
+        if ((owner && strcmp(owner->id, d->account_id) != 0) || (d->account_id[0] && !owner && !d->account_creation)) {
             write_to_buffer(d, "Please use the owning account to select that character.\n\rName: ", 0);
             return;
         }
@@ -3341,12 +3439,15 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
         argument[0] = UPPER(argument[0]);
         if (!check_parse_name(argument)) {
+            if (d->account_creation) {
+                d->connected = CON_CREATE_NAME;
+            }
             write_to_buffer(d, "Illegal name, try another.\n\rName: ", 0);
             return;
         }
 
         fOld = load_char_obj(d, argument);
-        if (d->account_id[0] && !fOld) {
+        if (d->account_id[0] && !fOld && !d->account_creation) {
             free_char(d->character);
             d->character = NULL;
             write_to_buffer(d, "That character file is unavailable.\n\r", 0);
@@ -3354,7 +3455,19 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             return;
         }
 
+        if (d->account_creation && fOld) {
+            discard_loaded_character(d->character);
+            d->character = NULL;
+            d->connected = CON_CREATE_NAME;
+            write_to_buffer(d, "That name is unavailable. Choose another: ", 0);
+            return;
+        }
         if (!check_mob_name(argument, fOld) && !fOld) {
+            if (d->account_creation) {
+                free_char(d->character);
+                d->character = NULL;
+                d->connected = CON_CREATE_NAME;
+            }
             write_to_buffer(d, "Illegal name, try another.\n\rName: ", 0);
             return;
         }
@@ -3634,6 +3747,19 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         switch (*argument) {
         case 'y':
         case 'Y':
+            if (d->account_creation) {
+                if (!initialize_account_character(ch)) {
+                    write_to_buffer(d, "Unable to start creation. Please try again.\n\r", 0);
+                    free_char(d->character);
+                    d->character = NULL;
+                    d->account_creation = false;
+                    show_account_menu(d);
+                    return;
+                }
+                d->connected = CON_GET_SURNAME;
+                creation_message(d, true);
+                return;
+            }
             sprintf(buf, "Please choose a password: %s", echo_off_str);
             write_to_buffer(d, buf, 0);
             d->connected = CON_GET_NEW_PASSWORD;
@@ -3644,7 +3770,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             write_to_buffer(d, "Ok, what IS it, then? ", 0);
             free_char(d->character);
             d->character = NULL;
-            d->connected = CON_GET_NAME;
+            d->connected = d->account_creation ? CON_CREATE_NAME : CON_GET_NAME;
             break;
 
         default:
@@ -3857,6 +3983,14 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         break;
 
     case CON_READ_MOTD:
+        if (d->account_creation) {
+            if (!commit_account_character(d)) {
+                write_to_buffer(d, "Unable to save your new character. Please try again later.\n\r", 0);
+                close_socket(d);
+                return;
+            }
+            d->account_creation = false;
+        }
         if (ch->pcdata == NULL || ch->pcdata->pwd[0] == '\0') {
             write_to_buffer(d, "Warning! Null password!\n\r", 0);
             write_to_buffer(d, "Please report old password with bug.\n\r", 0);

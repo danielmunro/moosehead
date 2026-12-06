@@ -31,6 +31,7 @@ struct descriptor_data {
     char account_id[33];
     char account_candidate[33];
     char claim_name[13];
+    bool account_creation;
     uint64_t account_request;
     int outsize;
     int outtop;
@@ -84,6 +85,7 @@ struct descriptor_data {
 #define CON_REGISTER_CODE 31
 #define CON_CLAIM_NAME 32
 #define CON_CLAIM_PASSWORD 33
+#define CON_CREATE_NAME 34
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128
@@ -114,6 +116,7 @@ bool check_parse_surname(char *name);
 void close_socket(DESCRIPTOR_DATA *dclose);
 void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
 void process_account_auth(void);
+bool commit_account_character(DESCRIPTOR_DATA *d);
 void send_to_char(const char *txt, CHAR_DATA *ch);
 void send_to_room(const char *txt, ROOM_INDEX_DATA *room);
 void page_to_char(const char *txt, CHAR_DATA *ch);

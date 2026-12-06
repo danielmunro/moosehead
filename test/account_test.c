@@ -195,7 +195,55 @@ static void test_account_write_failure_preserves_lookup(void) {
     account_test_cleanup(&store, dir);
 }
 
+static int account_creation_recovery_case(bool player_exists) {
+    char accounts_dir[] = "/tmp/mhs-accounts-XXXXXX", players_dir[] = "/tmp/mhs-players-XXXXXX", path[512];
+    ACCOUNT_STORE store = {0};
+    ACCOUNT input = {.id = (char *)account_test_id1,
+                     .email = "one@example.com",
+                     .password_hash = "$hash",
+                     .verified = true,
+                     .pending_character = "Newhero"};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&store, accounts_dir) ||
+        !account_store_save(&store, &input) || !account_store_load(&store, accounts_dir)) {
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/Newhero", players_dir);
+    if (player_exists) {
+        FILE *fp = fopen(path, "w");
+        if (!fp || fclose(fp) != 0) {
+            return 0;
+        }
+    }
+    bool recovered = account_store_recover_creations(&store, players_dir);
+    const ACCOUNT *account = account_find_id(&store, account_test_id1);
+    bool result = recovered && account && !account->pending_character &&
+                  (player_exists ? account->character_count == 1 && strcmp(account->characters[0], "Newhero") == 0
+                                 : account->character_count == 0 && !account_find_owner(&store, "Newhero"));
+    unlink(path);
+    rmdir(players_dir);
+    account_test_cleanup(&store, accounts_dir);
+    return result;
+}
+
+static void test_account_creation_missing_player_directory(void) {
+    char dir[] = "/tmp/mhs-pending-XXXXXX";
+    ACCOUNT_STORE store = {0};
+    ACCOUNT input = {.id = (char *)account_test_id1,
+                     .email = "one@example.com",
+                     .password_hash = "$hash",
+                     .pending_character = "Newhero"};
+    bool setup = mkdtemp(dir) && account_store_load(&store, dir) && account_store_save(&store, &input);
+    bool rejected = setup && !account_store_recover_creations(&store, "/nonexistent-mhs-player-directory");
+    const ACCOUNT *owner = account_find_owner(&store, "Newhero");
+    ok(rejected && owner && owner->pending_character,
+       "recovery preserves a pending creation if player storage is unavailable");
+    account_test_cleanup(&store, dir);
+}
+
 static void run_account_tests(void) {
+    test_account_creation_missing_player_directory();
+    ok(account_creation_recovery_case(true), "recovery attaches a saved pending character");
+    ok(account_creation_recovery_case(false), "recovery releases an unsaved pending character name");
     test_account_round_trip();
     test_account_file_format();
     test_account_owner_lookup();

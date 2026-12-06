@@ -44,6 +44,22 @@ static bool valid_account(const ACCOUNT *account) {
             return false;
         }
     }
+    if (account->pending_character) {
+        size_t n = strlen(account->pending_character);
+        if (n < 2 || n > 12) {
+            return false;
+        }
+        for (const unsigned char *p = (const unsigned char *)account->pending_character; *p; p++) {
+            if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z'))) {
+                return false;
+            }
+        }
+        for (size_t i = 0; i < account->character_count; i++) {
+            if (account->characters[i] && strcasecmp(account->pending_character, account->characters[i]) == 0) {
+                return false;
+            }
+        }
+    }
     for (size_t i = 0; i < account->character_count; i++) {
         if (!valid_text(account->characters[i], 64)) {
             return false;
@@ -64,6 +80,7 @@ static void free_account(ACCOUNT *account) {
     free(account->id);
     free(account->email);
     free(account->password_hash);
+    free(account->pending_character);
     for (size_t i = 0; i < account->character_count; i++) {
         free(account->characters[i]);
     }
@@ -111,6 +128,9 @@ const ACCOUNT *account_find_owner(const ACCOUNT_STORE *store, const char *name) 
         return NULL;
     }
     for (ACCOUNT *p = store->accounts; p; p = p->next) {
+        if (p->pending_character && strcasecmp(p->pending_character, name) == 0) {
+            return p;
+        }
         for (size_t i = 0; i < p->character_count; i++) {
             if (strcasecmp(p->characters[i], name) == 0) {
                 return p;
@@ -129,6 +149,13 @@ static ACCOUNT *clone_account(const ACCOUNT *source) {
     copy->email = strdup(source->email);
     copy->password_hash = strdup(source->password_hash);
     copy->verified = source->verified;
+    if (source->pending_character) {
+        copy->pending_character = strdup(source->pending_character);
+        if (!copy->pending_character) {
+            free_account(copy);
+            return NULL;
+        }
+    }
     if (!copy->id || !copy->email || !copy->password_hash) {
         free_account(copy);
         return NULL;
@@ -155,6 +182,12 @@ static const ACCOUNT *conflicting_account(const ACCOUNT_STORE *store, const ACCO
     const ACCOUNT *match = account_find_email(store, account->email);
     if (match && strcmp(match->id, account->id) != 0) {
         return match;
+    }
+    if (account->pending_character) {
+        match = account_find_owner(store, account->pending_character);
+        if (match && strcmp(match->id, account->id) != 0) {
+            return match;
+        }
     }
     for (size_t i = 0; i < account->character_count; i++) {
         match = account_find_owner(store, account->characters[i]);
@@ -225,6 +258,9 @@ bool account_store_save(ACCOUNT_STORE *store, const ACCOUNT *account) {
             copy->verified ? 1 : 0);
     for (size_t i = 0; i < copy->character_count; i++) {
         fprintf(fp, "Character %s~\n", copy->characters[i]);
+    }
+    if (copy->pending_character) {
+        fprintf(fp, "PendingCharacter %s~\n", copy->pending_character);
     }
     fprintf(fp, "End\n");
     bool failed = ferror(fp);
@@ -302,6 +338,8 @@ static ACCOUNT *read_account(const char *path) {
             valid = set_field(&account->email, value);
         } else if (strcmp(line, "Password") == 0) {
             valid = set_field(&account->password_hash, value);
+        } else if (strcmp(line, "PendingCharacter") == 0) {
+            valid = set_field(&account->pending_character, value);
         } else if (strcmp(line, "Character") == 0) {
             char **items = realloc(account->characters, (account->character_count + 1) * sizeof(*items));
             if (!items) {
@@ -399,4 +437,57 @@ bool account_store_load(ACCOUNT_STORE *store, const char *directory) {
     account_store_clear(store);
     *store = loaded;
     return true;
+}
+
+/* Resolve interrupted account-owned character creation after player saves. */
+bool account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory) {
+    if (!store || !player_directory) {
+        return false;
+    }
+    for (;;) {
+        const ACCOUNT *account = store->accounts;
+        while (account && !account->pending_character) {
+            account = account->next;
+        }
+        if (!account) {
+            return true;
+        }
+        struct stat directory_info;
+        if (stat(player_directory, &directory_info) != 0 || !S_ISDIR(directory_info.st_mode)) {
+            return false;
+        }
+        char path[4096];
+        if (snprintf(path,
+                     sizeof(path),
+                     "%s/%s",
+                     player_directory,
+                     account->pending_character) >= (int)sizeof(path)) {
+            return false;
+        }
+        struct stat info;
+        bool exists = stat(path, &info) == 0;
+        if ((!exists && errno != ENOENT) || (exists && !S_ISREG(info.st_mode))) {
+            return false;
+        }
+        ACCOUNT updated = *account;
+        updated.pending_character = NULL;
+        char **characters = NULL;
+        if (exists) {
+            characters = calloc(account->character_count + 1, sizeof(*characters));
+            if (!characters) {
+                return false;
+            }
+            for (size_t i = 0; i < account->character_count; i++) {
+                characters[i] = account->characters[i];
+            }
+            characters[account->character_count] = account->pending_character;
+            updated.characters = characters;
+            updated.character_count++;
+        }
+        bool saved = account_store_save(store, &updated);
+        free(characters);
+        if (!saved) {
+            return false;
+        }
+    }
 }
