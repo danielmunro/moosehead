@@ -121,6 +121,7 @@ void close_socket(DESCRIPTOR_DATA *dclose);
 bool should_save_disconnected_character(const DESCRIPTOR_DATA *d);
 void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
 void process_account_auth(void);
+void show_account_menu(DESCRIPTOR_DATA *d);
 bool commit_account_character(DESCRIPTOR_DATA *d);
 void send_to_char(const char *txt, CHAR_DATA *ch);
 void send_to_room(const char *txt, ROOM_INDEX_DATA *room);

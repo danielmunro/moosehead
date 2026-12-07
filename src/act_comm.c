@@ -280,7 +280,7 @@ void do_delete(CHAR_DATA *ch, char *argument) {
                 free_clan_char(ch->pcdata->clan_info);
                 ch->pcdata->clan_info = NULL;
             }
-            do_quit(ch, "");
+            force_quit(ch, "");
             if (owned) {
                 if (!account_store_recover_pending(&accounts, PLAYER_DIR)) {
                     accounts_ready = false;
@@ -545,7 +545,7 @@ void reclass(CHAR_DATA *ch, int class, bool fPenalty) {
     REMOVE_BIT(ch->act, PLR_KILLER);
     REMOVE_BIT(ch->act, PLR_THIEF);
     REMOVE_BIT(ch->wiznet, PLR_RUFFIAN);
-    do_quit(ch, "");
+    force_quit(ch, "");
 
     return;
 }
@@ -2558,28 +2558,28 @@ void do_qui(CHAR_DATA *ch, char *argument) {
     return;
 }
 
-void do_quit_command(CHAR_DATA *ch, char *argument) {
+static bool can_quit_character(CHAR_DATA *ch) {
     AFFECT_DATA *paf, *paf_next;
     bool can_quit = true;
 
     if (IS_SET(ch->mhs, MHS_SHAPESHIFTED)) {
         send_to_char("Unshape Shift First Please.\r\n", ch);
-        return;
+        return false;
     }
 
     if (is_affected(ch, gsn_cone_of_silence)) {
         send_to_char("No way.  You're under the affect of Cone Of Silence", ch);
-        return;
+        return false;
     }
 
     if (is_affected(ch, gsn_garotte)) {
         send_to_char("{CNo Way{x! You're {Ygarotted{x!!!", ch);
-        return;
+        return false;
     }
 
     if (ch->position == POS_FIGHTING) {
         send_to_char("No way! You are fighting.\n\r", ch);
-        return;
+        return false;
     }
 
     /* Ron Down - Check if Character has note in progress */
@@ -2587,7 +2587,7 @@ void do_quit_command(CHAR_DATA *ch, char *argument) {
         send_to_char("You have a note in progress, please post or clear before "
                      "quiting.\n\r",
                      ch);
-        return;
+        return false;
     }
     /* Ron Up */
 
@@ -2601,7 +2601,7 @@ void do_quit_command(CHAR_DATA *ch, char *argument) {
 
     if (ch->position < POS_STUNNED) {
         send_to_char("You're not DEAD yet.\n\r", ch);
-        return;
+        return false;
     }
 
     for (paf = ch->affected; paf != NULL; paf = paf_next) {
@@ -2614,18 +2614,18 @@ void do_quit_command(CHAR_DATA *ch, char *argument) {
     if (ch->pcdata && ch->pcdata->quit_time > 0 && !IS_IMMORTAL(ch) &&
         ((!ch->pcdata->clan_info && ch->in_room->clan != ch->clan) || ch->in_room->vnum >= 0 || !can_quit)) {
         send_to_char("Things are getting interesting.. wait a few ticks.\n\r", ch);
-        return;
+        return false;
     }
     if (ch->pcdata && ch->pcdata->corpse_timer) {
         char buf[256];
         sprintf(buf, "Please wait %d ticks for your corpse to return first.\n\r", ch->pcdata->corpse_timer);
         send_to_char(buf, ch);
-        return;
+        return false;
     }
-    do_quit(ch, "");
+    return true;
 }
 
-void do_quit(CHAR_DATA *ch, char *argument) {
+static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account) {
     DESCRIPTOR_DATA *d, *d_next, *d_glad;
     long id;
     char buf[MAX_STRING_LENGTH];
@@ -2731,12 +2731,20 @@ void do_quit(CHAR_DATA *ch, char *argument) {
                 ch->pcdata->logins_without_kill++;
         }
     }
-    save_char_obj(ch);
+    if (!save_char_obj(ch) && return_to_account) {
+        send_to_char("Unable to save your character. Please try again.\n\r", ch);
+        return;
+    }
     id = ch->id;
     d = ch->desc;
     extract_char(ch, true);
-    if (d != NULL)
-        close_socket(d);
+    if (d != NULL) {
+        if (return_to_account) {
+            show_account_menu(d);
+        } else {
+            close_socket(d);
+        }
+    }
 
     for (d = descriptor_list; d != NULL; d = d_next) {
         CHAR_DATA *tch;
@@ -2751,6 +2759,24 @@ void do_quit(CHAR_DATA *ch, char *argument) {
 
     return;
 }
+
+void do_quit(CHAR_DATA *ch, char *argument) {
+    if (can_quit_character(ch)) {
+        quit_character(ch, "", false);
+    }
+}
+
+void do_camp(CHAR_DATA *ch, char *argument) {
+    if (IS_NPC(ch) || !ch->desc || !ch->desc->account_id[0]) {
+        send_to_char("You must be logged in to an account to use this command.\n\r", ch);
+        return;
+    }
+    if (can_quit_character(ch)) {
+        quit_character(ch, "", true);
+    }
+}
+
+void force_quit(CHAR_DATA *ch, char *argument) { quit_character(ch, argument, false); }
 
 void do_save(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))

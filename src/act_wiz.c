@@ -492,7 +492,7 @@ void do_pload(CHAR_DATA *ch, char *argument) {
 
     if (d.character->level >= ch->level) {
         send_to_char("No ploading imms higher level than you.\n\r", ch);
-        do_quit(d.character, "none");
+        force_quit(d.character, "none");
         return;
     }
 
@@ -576,7 +576,7 @@ void do_punload(CHAR_DATA *ch, char *argument) {
         TO_ROOM,
         false);
 
-    do_quit(victim, "none");
+    force_quit(victim, "none");
 }
 
 void do_pnet(CHAR_DATA *ch, char *argument) {
@@ -2074,7 +2074,7 @@ void do_deny(CHAR_DATA *ch, char *argument) {
                0);
         send_to_char("OK.\n\r", ch);
         save_char_obj(victim);
-        do_quit(victim, "");
+        force_quit(victim, "");
     } else {
         REMOVE_BIT(victim->act, PLR_DENY);
         send_to_char("You are allowed access once more.\n\r", victim);

@@ -1248,7 +1248,87 @@ static void test_account_password_hash(void) {
        "account signup hashes passwords asynchronously with Argon2id");
 }
 
+static int camp_command_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-characters-accounts-XXXXXX";
+    char players_dir[] = "/tmp/mhs-characters-players-XXXXXX";
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char *characters[] = {"Oldhero", "Another"};
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = 2};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&accounts, accounts_dir) ||
+        !account_store_save(&accounts, &account)) {
+        return 1;
+    }
+    accounts_ready = true;
+    creation_commit_test_active = true;
+    creation_commit_test_save_failure = mode == 3;
+    snprintf(creation_commit_test_players, sizeof(creation_commit_test_players), "%s", players_dir);
+    int sockets[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0) {
+        return 1;
+    }
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup("Oldhero");
+    ch->level = 10;
+    ch->id = 12345;
+    ch->position = mode == 1 ? POS_FIGHTING : POS_STANDING;
+    AREA_DATA area = {.nplayer = 1};
+    ROOM_INDEX_DATA room = {.area = &area};
+    ch->in_room = &room;
+    room.people = ch;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.80");
+    d->descriptor = sockets[0];
+    d->connected = CON_PLAYING;
+    d->character = ch;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    d->outbuf[0] = '\0';
+    ch->desc = d;
+    if (mode != 2) {
+        snprintf(d->account_id, sizeof(d->account_id), "%s", id);
+    }
+    descriptor_list = d;
+    char_list = ch;
+    do_camp(ch, "");
+    char player_path[1024];
+    snprintf(player_path, sizeof(player_path), "%s/Oldhero", players_dir);
+    bool saved = access(player_path, F_OK) == 0;
+    bool success = mode == 0 ? d->connected == CON_ACCOUNT_MENU && !d->character && char_list == NULL && saved &&
+                                   strcmp(d->account_id, id) == 0 && strstr(d->outbuf, "Another") != NULL
+                             : d->connected == CON_PLAYING && d->character == ch && !saved &&
+                                   (mode != 1 || strstr(d->outbuf, "fighting") != NULL) &&
+                                   (mode != 2 || strstr(d->outbuf, "logged in to an account") != NULL) &&
+                                   (mode != 3 || strstr(d->outbuf, "Unable to save") != NULL);
+    return success ? 0 : 1;
+}
+
+static int run_camp_command_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        int null_fd = open("/dev/null", O_WRONLY);
+        if (null_fd >= 0) {
+            dup2(null_fd, STDOUT_FILENO);
+            dup2(null_fd, STDERR_FILENO);
+            close(null_fd);
+        }
+        _exit(camp_command_case(mode));
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
 static void run_account_login_tests(void) {
+    ok(run_camp_command_case(0) == 0, "camp saves and returns to the account menu");
+    ok(run_camp_command_case(1) == 0, "camp is blocked during combat");
+    ok(run_camp_command_case(2) == 0, "camp requires an account session");
+    ok(run_camp_command_case(3) == 0, "camp stays in game if saving fails");
     test_account_password_hash();
     ok(run_character_delete_case(0) == 0, "confirmed deletion removes the owned character and releases its name");
     ok(run_character_delete_case(1) == 0, "unclaimed characters can still be deleted");

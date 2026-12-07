@@ -145,7 +145,6 @@ key_t msg_key;
 int msg_id;
 
 /* local functions */
-static void show_account_menu(DESCRIPTOR_DATA *d);
 void game_loop_unix(int control);
 int init_socket(int port);
 void init_descriptor(int control);
@@ -2823,7 +2822,7 @@ void do_version_up(CHAR_DATA *ch) {
 /*
  * Deal with sockets that haven't logged in yet.
  */
-static void show_account_menu(DESCRIPTOR_DATA *d) {
+void show_account_menu(DESCRIPTOR_DATA *d) {
     const ACCOUNT *account = account_find_id(&accounts, d->account_id);
     if (!accounts_ready || !account || !account->verified) {
         d->account_id[0] = '\0';
@@ -4295,10 +4294,10 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             write_to_buffer(d, "Type 'password null <new password>' to fix.\n\r", 0);
         }
 
-        write_to_buffer(d,
-                        "\n\rWelcome to MooseHead Sled.  Please do not feed "
-                        "the mobiles.\n\r",
-                        0);
+        write_to_buffer(d, "\n\rWelcome to MooseHead Sled.  Please do not feed the mobiles.\n\r", 0);
+        if (d->account_id[0]) {
+            write_to_buffer(d, "Type 'camp' to return to your account's character menu.\n\r", 0);
+        }
         ch->next = char_list;
         char_list = ch;
         d->connected = CON_PLAYING;

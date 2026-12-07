@@ -20,7 +20,7 @@ void do_tell(CHAR_DATA *ch, char *argument);
 void do_clantalk(CHAR_DATA *ch, char *argument);
 void do_grats(CHAR_DATA *ch, char *argument);
 void do_gtell(CHAR_DATA *ch, char *argument);
-void do_quit(CHAR_DATA *ch, char *argument);
+void force_quit(CHAR_DATA *ch, char *argument);
 void do_save(CHAR_DATA *ch, char *argument);
 void do_emote(CHAR_DATA *ch, char *argument);
 void add_follower(CHAR_DATA *ch, CHAR_DATA *master);

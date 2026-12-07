@@ -170,7 +170,7 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         SET_BIT(ch->act, PLR_WERE);
         send_to_char("You are filled with the rage of the wolf.\n\r", ch);
         send_to_char("\n\rPlease log back in with your new soul.\n\r\n\r", ch);
-        do_quit(ch, "");
+        force_quit(ch, "");
         return;
     }
 
@@ -180,7 +180,7 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         SET_BIT(ch->act, PLR_VAMP);
         send_to_char("Your blood courses with an ancient lust.\n\r", ch);
         send_to_char("\n\rPlease log back in with your new soul.\n\r\n\r", ch);
-        do_quit(ch, "");
+        force_quit(ch, "");
         return;
     }
 
@@ -190,7 +190,7 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         SET_BIT(ch->act, PLR_MUMMY);
         send_to_char("You are wrapped in the rags of the mummy.\n\r", ch);
         send_to_char("\n\rPlease log back in with your new soul.\n\r\n\r", ch);
-        do_quit(ch, "");
+        force_quit(ch, "");
         return;
     }
     return;
