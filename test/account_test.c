@@ -214,7 +214,7 @@ static int account_creation_recovery_case(bool player_exists) {
             return 0;
         }
     }
-    bool recovered = account_store_recover_creations(&store, players_dir);
+    bool recovered = account_store_recover_pending(&store, players_dir);
     const ACCOUNT *account = account_find_id(&store, account_test_id1);
     bool result = recovered && account && !account->pending_character &&
                   (player_exists ? account->character_count == 1 && strcmp(account->characters[0], "Newhero") == 0
@@ -233,14 +233,102 @@ static void test_account_creation_missing_player_directory(void) {
                      .password_hash = "$hash",
                      .pending_character = "Newhero"};
     bool setup = mkdtemp(dir) && account_store_load(&store, dir) && account_store_save(&store, &input);
-    bool rejected = setup && !account_store_recover_creations(&store, "/nonexistent-mhs-player-directory");
+    bool rejected = setup && !account_store_recover_pending(&store, "/nonexistent-mhs-player-directory");
     const ACCOUNT *owner = account_find_owner(&store, "Newhero");
     ok(rejected && owner && owner->pending_character,
        "recovery preserves a pending creation if player storage is unavailable");
     account_test_cleanup(&store, dir);
 }
 
+static int account_rename_recovery_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-rename-accounts-XXXXXX", players_dir[] = "/tmp/mhs-rename-players-XXXXXX";
+    char old_path[512], new_path[512], missing[512];
+    char *characters[] = {"Oldhero", "Another"};
+    ACCOUNT_STORE store = {0};
+    ACCOUNT account = {.id = (char *)account_test_id1,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = 2};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&store, accounts_dir) ||
+        !account_store_save(&store, &account)) {
+        return 0;
+    }
+    snprintf(old_path, sizeof(old_path), "%s/Oldhero", players_dir);
+    snprintf(new_path, sizeof(new_path), "%s/Newhero", players_dir);
+    FILE *old = fopen(old_path, "w");
+    if (!old || fclose(old) != 0 || !account_store_begin_rename(&store, "Oldhero", "Newhero") ||
+        !account_store_load(&store, accounts_dir)) {
+        return 0;
+    }
+    const ACCOUNT *old_owner = account_find_owner(&store, "Oldhero");
+    const ACCOUNT *new_owner = account_find_owner(&store, "Newhero");
+    bool pending = old_owner && new_owner && old_owner == new_owner && old_owner->pending_rename_from &&
+                   strcmp(old_owner->pending_rename_from, "Oldhero") == 0;
+    if (mode != 0) {
+        FILE *new_file = fopen(new_path, "w");
+        if (!new_file || fclose(new_file) != 0) {
+            return 0;
+        }
+    }
+    if (mode == 2) {
+        unlink(old_path);
+    }
+    char *original_directory = store.directory;
+    if (mode == 3) {
+        snprintf(missing, sizeof(missing), "%s/missing", accounts_dir);
+        store.directory = missing;
+    }
+    bool recovered = account_store_recover_pending(&store, players_dir);
+    if (mode == 3) {
+        store.directory = original_directory;
+        recovered = !recovered && account_store_load(&store, accounts_dir) &&
+                    account_store_recover_pending(&store, players_dir);
+    }
+    old_owner = account_find_owner(&store, "Oldhero");
+    new_owner = account_find_owner(&store, "Newhero");
+    bool result = pending && recovered &&
+                  (mode == 0 ? old_owner && !new_owner && access(old_path, F_OK) == 0
+                             : !old_owner && new_owner && new_owner->character_count == 2 &&
+                                   strcmp(new_owner->characters[0], "Newhero") == 0 &&
+                                   strcmp(new_owner->characters[1], "Another") == 0 && access(old_path, F_OK) != 0 &&
+                                   access(new_path, F_OK) == 0);
+    unlink(old_path);
+    unlink(new_path);
+    rmdir(players_dir);
+    account_test_cleanup(&store, accounts_dir);
+    return result;
+}
+
+static void test_account_rename_conflict(void) {
+    char dir[] = "/tmp/mhs-rename-conflict-XXXXXX";
+    ACCOUNT_STORE store = {0};
+    char *first[] = {"Oldhero"}, *second[] = {"Newhero"};
+    ACCOUNT a = {.id = (char *)account_test_id1,
+                 .email = "one@example.com",
+                 .password_hash = "$hash",
+                 .characters = first,
+                 .character_count = 1};
+    ACCOUNT b = {.id = (char *)account_test_id2,
+                 .email = "two@example.com",
+                 .password_hash = "$hash",
+                 .characters = second,
+                 .character_count = 1};
+    bool setup = mkdtemp(dir) && account_store_load(&store, dir) && account_store_save(&store, &a) &&
+                 account_store_save(&store, &b);
+    bool rejected = setup && !account_store_begin_rename(&store, "Oldhero", "newhero");
+    const ACCOUNT *owner = account_find_owner(&store, "Oldhero");
+    ok(rejected && owner && !owner->pending_character, "a rename cannot claim another account's character name");
+    account_test_cleanup(&store, dir);
+}
+
 static void run_account_tests(void) {
+    ok(account_rename_recovery_case(0), "an interrupted rename without a new player file retains the old name");
+    ok(account_rename_recovery_case(1), "a saved rename transfers ownership and removes the old file");
+    ok(account_rename_recovery_case(2), "rename recovery handles an already removed old player file");
+    ok(account_rename_recovery_case(3), "rename recovery completes after an account save failure");
+    test_account_rename_conflict();
     test_account_creation_missing_player_directory();
     ok(account_creation_recovery_case(true), "recovery attaches a saved pending character");
     ok(account_creation_recovery_case(false), "recovery releases an unsaved pending character name");

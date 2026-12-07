@@ -190,8 +190,7 @@ int run(const int mud_port, const int http_port) {
      * Run the game.
      */
     account_mail_init();
-    accounts_ready =
-        account_store_load(&accounts, ACCOUNT_DIR) && account_store_recover_creations(&accounts, PLAYER_DIR);
+    accounts_ready = account_store_load(&accounts, ACCOUNT_DIR) && account_store_recover_pending(&accounts, PLAYER_DIR);
     if (!accounts_ready) {
         log_error("Could not load account files; account functionality is unavailable.");
     }
@@ -3221,7 +3220,7 @@ bool commit_account_character(DESCRIPTOR_DATA *d) {
         return false;
     }
     bool player_saved = save_char_obj(d->character);
-    if (!account_store_recover_creations(&accounts, PLAYER_DIR)) {
+    if (!account_store_recover_pending(&accounts, PLAYER_DIR)) {
         accounts_ready = false;
         log_error("Cannot recover account character creation; account login is unavailable.");
         return false;

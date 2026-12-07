@@ -60,6 +60,27 @@ static bool valid_account(const ACCOUNT *account) {
             }
         }
     }
+    if (account->pending_rename_from) {
+        size_t n = strlen(account->pending_rename_from);
+        bool owned = false;
+        if (!account->pending_character || n < 2 || n > 12) {
+            return false;
+        }
+        for (const unsigned char *p = (const unsigned char *)account->pending_rename_from; *p; p++) {
+            if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z'))) {
+                return false;
+            }
+        }
+        for (size_t i = 0; i < account->character_count; i++) {
+            if (account->characters[i] && strcasecmp(account->pending_rename_from, account->characters[i]) == 0) {
+                owned = true;
+                break;
+            }
+        }
+        if (!owned) {
+            return false;
+        }
+    }
     for (size_t i = 0; i < account->character_count; i++) {
         if (!valid_text(account->characters[i], 64)) {
             return false;
@@ -81,6 +102,7 @@ static void free_account(ACCOUNT *account) {
     free(account->email);
     free(account->password_hash);
     free(account->pending_character);
+    free(account->pending_rename_from);
     for (size_t i = 0; i < account->character_count; i++) {
         free(account->characters[i]);
     }
@@ -152,6 +174,13 @@ static ACCOUNT *clone_account(const ACCOUNT *source) {
     if (source->pending_character) {
         copy->pending_character = strdup(source->pending_character);
         if (!copy->pending_character) {
+            free_account(copy);
+            return NULL;
+        }
+    }
+    if (source->pending_rename_from) {
+        copy->pending_rename_from = strdup(source->pending_rename_from);
+        if (!copy->pending_rename_from) {
             free_account(copy);
             return NULL;
         }
@@ -262,6 +291,9 @@ bool account_store_save(ACCOUNT_STORE *store, const ACCOUNT *account) {
     if (copy->pending_character) {
         fprintf(fp, "PendingCharacter %s~\n", copy->pending_character);
     }
+    if (copy->pending_rename_from) {
+        fprintf(fp, "PendingRenameFrom %s~\n", copy->pending_rename_from);
+    }
     fprintf(fp, "End\n");
     bool failed = ferror(fp);
     if (fclose(fp) != 0) {
@@ -340,6 +372,8 @@ static ACCOUNT *read_account(const char *path) {
             valid = set_field(&account->password_hash, value);
         } else if (strcmp(line, "PendingCharacter") == 0) {
             valid = set_field(&account->pending_character, value);
+        } else if (strcmp(line, "PendingRenameFrom") == 0) {
+            valid = set_field(&account->pending_rename_from, value);
         } else if (strcmp(line, "Character") == 0) {
             char **items = realloc(account->characters, (account->character_count + 1) * sizeof(*items));
             if (!items) {
@@ -439,8 +473,22 @@ bool account_store_load(ACCOUNT_STORE *store, const char *directory) {
     return true;
 }
 
-/* Resolve interrupted account-owned character creation after player saves. */
-bool account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory) {
+bool account_store_begin_rename(ACCOUNT_STORE *store, const char *old_name, const char *new_name) {
+    if (!store || !old_name || !new_name) {
+        return false;
+    }
+    const ACCOUNT *owner = account_find_owner(store, old_name);
+    if (!owner || owner->pending_character || account_find_owner(store, new_name)) {
+        return false;
+    }
+    ACCOUNT pending = *owner;
+    pending.pending_character = (char *)new_name;
+    pending.pending_rename_from = (char *)old_name;
+    return account_store_save(store, &pending);
+}
+
+/* Finish or roll back an interrupted creation or rename. */
+bool account_store_recover_pending(ACCOUNT_STORE *store, const char *player_directory) {
     if (!store || !player_directory) {
         return false;
     }
@@ -471,18 +519,41 @@ bool account_store_recover_creations(ACCOUNT_STORE *store, const char *player_di
         }
         ACCOUNT updated = *account;
         updated.pending_character = NULL;
+        updated.pending_rename_from = NULL;
         char **characters = NULL;
         if (exists) {
-            characters = calloc(account->character_count + 1, sizeof(*characters));
+            size_t count = account->character_count + (account->pending_rename_from ? 0 : 1);
+            characters = calloc(count, sizeof(*characters));
             if (!characters) {
                 return false;
             }
             for (size_t i = 0; i < account->character_count; i++) {
-                characters[i] = account->characters[i];
+                characters[i] = account->pending_rename_from &&
+                                        strcasecmp(account->characters[i], account->pending_rename_from) == 0
+                                    ? account->pending_character
+                                    : account->characters[i];
             }
-            characters[account->character_count] = account->pending_character;
+            if (account->pending_rename_from) {
+                char old_name[13], old_path[4096];
+                snprintf(old_name, sizeof(old_name), "%s", account->pending_rename_from);
+                old_name[0] = (char)toupper((unsigned char)old_name[0]);
+                for (size_t i = 1; old_name[i]; i++) {
+                    old_name[i] = (char)tolower((unsigned char)old_name[i]);
+                }
+                if (snprintf(old_path,
+                             sizeof(old_path),
+                             "%s/%s",
+                             player_directory,
+                             old_name) >= (int)sizeof(old_path) ||
+                    (unlink(old_path) != 0 && errno != ENOENT)) {
+                    free(characters);
+                    return false;
+                }
+            } else {
+                characters[account->character_count] = account->pending_character;
+            }
             updated.characters = characters;
-            updated.character_count++;
+            updated.character_count = count;
         }
         bool saved = account_store_save(store, &updated);
         free(characters);

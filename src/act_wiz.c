@@ -16,12 +16,15 @@
  ***************************************************************************/
 
 #include <time.h>
+#include <errno.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <unistd.h>
 
+#include "account.h"
 #include "combat.h"
 #include "paths.h"
 #include "types.h"
@@ -6774,10 +6777,10 @@ void do_hostmask(CHAR_DATA *ch, char *argument) {
 void do_rename(CHAR_DATA *ch, char *argument) {
     char old_name[MAX_INPUT_LENGTH];
     char new_name[MAX_INPUT_LENGTH];
-    char strsave[MAX_INPUT_LENGTH];
+    char strsave[4096];
+    char new_path[4096];
 
     CHAR_DATA *victim;
-    FILE *file;
 
     argument = one_argument_cs(argument, old_name);
     one_argument_cs(argument, new_name);
@@ -6812,40 +6815,78 @@ void do_rename(CHAR_DATA *ch, char *argument) {
         return;
     }
 
-    sprintf(strsave, "%s%s", PLAYER_DIR, capitalize(new_name));
-
-    //	fclose (fpReserve);
-    file = fopen(strsave, "r");
-    if (file) {
-        send_to_char("A player with that name already exists!\n\r", ch);
-        fclose(file);
-        //         	fpReserve = fopen( NULL_FILE, "r" );
+    if (!accounts_ready) {
+        send_to_char("Account storage is unavailable; rename cannot proceed.\n\r", ch);
         return;
     }
-
-    //	fpReserve = fopen( NULL_FILE, "r" );  /* reopen the extra file */
-
-    if (get_char_world(ch, new_name)) /* check for playing level-1 non-saved */
-    {
+    char canonical_name[MAX_INPUT_LENGTH];
+    snprintf(canonical_name, sizeof(canonical_name), "%s", capitalize(new_name));
+    if (account_find_owner(&accounts, canonical_name)) {
+        send_to_char("A player with that name already exists!\n\r", ch);
+        return;
+    }
+    snprintf(new_path,
+             sizeof(new_path),
+             "%s%s",
+             PLAYER_DIR,
+             canonical_name);
+    struct stat info;
+    if (stat(new_path, &info) == 0 || errno != ENOENT) {
+        send_to_char("A player with that name already exists or the player directory is unavailable.\n\r", ch);
+        return;
+    }
+    if (get_char_world(ch, canonical_name)) {
         send_to_char("A player with the name you specified already exists!\n\r", ch);
         return;
     }
 
-    /* Save the filename of the old name */
+    snprintf(strsave,
+             sizeof(strsave),
+             "%s%s",
+             PLAYER_DIR,
+             capitalize(victim->name));
+    const ACCOUNT *owner = account_find_owner(&accounts, victim->name);
+    bool owned = owner != NULL;
+    if (owned && (!owner->verified || strcmp(owner->id, victim->desc->account_id) != 0 ||
+                  !account_store_begin_rename(&accounts, victim->name, canonical_name))) {
+        send_to_char("Unable to update account ownership; rename was not started.\n\r", ch);
+        return;
+    }
 
-    sprintf(strsave, "%s%s", PLAYER_DIR, capitalize(victim->name));
-
-    /* Rename the character and save him to a new file */
-    /* NOTE: Players who are level 1 do NOT get saved under a new name */
-
-    str_free(victim->name);
-    new_name[0] = UPPER(new_name[0]);
-    victim->name = str_dup(new_name);
-
-    save_char_obj(victim);
-
-    /* unlink the old file */
-    unlink(strsave); /* unlink does return a value.. but we do not care */
+    char *previous_name = victim->name;
+    victim->name = str_dup(canonical_name);
+    bool saved = save_char_obj(victim);
+    if (owned && !account_store_recover_pending(&accounts, PLAYER_DIR)) {
+        accounts_ready = false;
+        log_error("Cannot recover account character rename; account login is unavailable.");
+        if (!saved) {
+            str_free(victim->name);
+            victim->name = previous_name;
+        } else {
+            str_free(previous_name);
+        }
+        send_to_char("Rename could not be completed; account storage requires recovery.\n\r", ch);
+        return;
+    }
+    if (!saved) {
+        str_free(victim->name);
+        victim->name = previous_name;
+        send_to_char("Unable to save the renamed character; the original name was retained.\n\r", ch);
+        return;
+    }
+    if (!owned && unlink(strsave) != 0 && errno != ENOENT) {
+        if (unlink(new_path) == 0) {
+            str_free(victim->name);
+            victim->name = previous_name;
+            send_to_char("Unable to remove the old player file; the original name was retained.\n\r", ch);
+        } else {
+            str_free(previous_name);
+            send_to_char("Rename saved, but the old player file could not be removed. Contact an administrator.\n\r",
+                         ch);
+        }
+        return;
+    }
+    str_free(previous_name);
 
     /* That's it! */
 

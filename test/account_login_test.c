@@ -7,6 +7,8 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
+#include <errno.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -16,6 +18,10 @@
 #include "../src/character.h"
 #include "../src/db.h"
 #include "../src/act_comm.h"
+#include "../src/act_wiz.h"
+#include "../src/interp.h"
+#include "../src/paths.h"
+#include "../src/room.h"
 #include "../src/recycle.h"
 #include "../src/string_util.h"
 
@@ -27,8 +33,43 @@ static bool creation_commit_test_save_failure;
 static bool creation_commit_test_recovery_failure;
 static char creation_commit_test_players[512];
 
+static bool rename_test_paths;
+
+int __real_stat(const char *path, struct stat *info);
+int __real_unlink(const char *path);
+
+int __wrap_stat(const char *path, struct stat *info) {
+    if (rename_test_paths && strncmp(path, PLAYER_DIR, strlen(PLAYER_DIR)) == 0) {
+        char mapped[1024];
+        snprintf(mapped,
+                 sizeof(mapped),
+                 "%s/%s",
+                 creation_commit_test_players,
+                 path + strlen(PLAYER_DIR));
+        return __real_stat(mapped, info);
+    }
+    return __real_stat(path, info);
+}
+
+int __wrap_unlink(const char *path) {
+    if (rename_test_paths && strncmp(path, PLAYER_DIR, strlen(PLAYER_DIR)) == 0) {
+        char mapped[1024];
+        snprintf(mapped,
+                 sizeof(mapped),
+                 "%s/%s",
+                 creation_commit_test_players,
+                 path + strlen(PLAYER_DIR));
+        return __real_unlink(mapped);
+    }
+    if (rename_test_paths && strncmp(path, GOD_DIR, strlen(GOD_DIR)) == 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    return __real_unlink(path);
+}
+
 bool __real_save_char_obj(CHAR_DATA *ch);
-bool __real_account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory);
+bool __real_account_store_recover_pending(ACCOUNT_STORE *store, const char *player_directory);
 
 bool __wrap_save_char_obj(CHAR_DATA *ch) {
     if (!creation_commit_test_active) {
@@ -47,12 +88,12 @@ bool __wrap_save_char_obj(CHAR_DATA *ch) {
     return fp && fclose(fp) == 0;
 }
 
-bool __wrap_account_store_recover_creations(ACCOUNT_STORE *store, const char *player_directory) {
+bool __wrap_account_store_recover_pending(ACCOUNT_STORE *store, const char *player_directory) {
     if (!creation_commit_test_active) {
-        return __real_account_store_recover_creations(store, player_directory);
+        return __real_account_store_recover_pending(store, player_directory);
     }
     return !creation_commit_test_recovery_failure &&
-           __real_account_store_recover_creations(store, creation_commit_test_players);
+           __real_account_store_recover_pending(store, creation_commit_test_players);
 }
 
 static int account_creation_commit_case(int mode) {
@@ -91,7 +132,7 @@ static int account_creation_commit_case(int mode) {
     bool recovered = true;
     if (mode == 2) {
         recovered = !accounts_ready && account_store_load(&accounts, accounts_dir) &&
-                    __real_account_store_recover_creations(&accounts, players_dir);
+                    __real_account_store_recover_pending(&accounts, players_dir);
     }
     const ACCOUNT *owner = account_find_owner(&accounts, "Newhero");
     bool success = recovered && (mode == 1   ? !committed && !owner
@@ -118,6 +159,130 @@ static int run_account_creation_commit_case(int mode) {
     pid_t pid = fork();
     if (pid == 0) {
         _exit(account_creation_commit_case(mode) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+static int character_rename_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-command-accounts-XXXXXX", players_dir[] = "/tmp/mhs-command-players-XXXXXX";
+    const char *id = "0123456789abcdef0123456789abcdef";
+    const char *other_id = "fedcba9876543210fedcba9876543210";
+    char *characters[] = {"Oldhero"}, *other_characters[] = {"Newhero"};
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = mode == 2 ? 0 : 1};
+    ACCOUNT other_account = {.id = (char *)other_id,
+                             .email = "two@example.com",
+                             .password_hash = "$hash",
+                             .verified = true,
+                             .characters = other_characters,
+                             .character_count = 1};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&accounts, accounts_dir) ||
+        !account_store_save(&accounts, &account) || (mode == 3 && !account_store_save(&accounts, &other_account))) {
+        return 0;
+    }
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/Oldhero", players_dir);
+    FILE *fp = fopen(path, "w");
+    if (!fp || fclose(fp) != 0) {
+        return 0;
+    }
+    accounts_ready = mode != 4;
+    creation_commit_test_active = true;
+    creation_commit_test_save_failure = mode == 1;
+    creation_commit_test_recovery_failure = mode == 5;
+    snprintf(creation_commit_test_players, sizeof(creation_commit_test_players), "%s", players_dir);
+    rename_test_paths = true;
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup("Oldhero");
+    ch->level = 10;
+    ROOM_INDEX_DATA room = {0};
+    ch->in_room = &room;
+    room.people = ch;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.80");
+    d->connected = CON_PLAYING;
+    d->character = ch;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    ch->desc = d;
+    if (mode != 2) {
+        snprintf(d->account_id, sizeof(d->account_id), "%s", id);
+    }
+    descriptor_list = d;
+    char_list = ch;
+    int saved_stderr = -1, null_fd = -1;
+    if (mode == 5) {
+        fflush(stderr);
+        saved_stderr = dup(STDERR_FILENO);
+        null_fd = open("/dev/null", O_WRONLY);
+        if (saved_stderr < 0 || null_fd < 0 || dup2(null_fd, STDERR_FILENO) < 0) {
+            return 0;
+        }
+    }
+    char argument[] = "Oldhero Newhero";
+    do_rename(ch, argument);
+    if (mode == 5) {
+        fflush(stderr);
+        dup2(saved_stderr, STDERR_FILENO);
+        close(saved_stderr);
+        close(null_fd);
+    }
+    bool recovered = true;
+    if (mode == 5) {
+        recovered = !accounts_ready && account_store_load(&accounts, accounts_dir) &&
+                    __real_account_store_recover_pending(&accounts, players_dir);
+    }
+    const ACCOUNT *old_owner = account_find_owner(&accounts, "Oldhero");
+    const ACCOUNT *new_owner = account_find_owner(&accounts, "Newhero");
+    snprintf(path, sizeof(path), "%s/Oldhero", players_dir);
+    bool old_exists = access(path, F_OK) == 0;
+    snprintf(path, sizeof(path), "%s/Newhero", players_dir);
+    bool new_exists = access(path, F_OK) == 0;
+    bool success =
+        recovered &&
+        (mode == 0 || mode == 5 ? strcmp(ch->name, "Newhero") == 0 && !old_owner && new_owner &&
+                                      strcmp(new_owner->id, id) == 0 && !old_exists && new_exists
+         : mode == 2 ? strcmp(ch->name, "Newhero") == 0 && !old_owner && !new_owner && !old_exists && new_exists
+                     : strcmp(ch->name, "Oldhero") == 0 && old_owner && strcmp(old_owner->id, id) == 0 &&
+                           !old_owner->pending_character && old_exists && !new_exists);
+    descriptor_list = NULL;
+    char_list = NULL;
+    ch->desc = NULL;
+    free_char(ch);
+    free_descriptor(d);
+    snprintf(path, sizeof(path), "%s/Oldhero", players_dir);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/Newhero", players_dir);
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             accounts_dir,
+             id);
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             accounts_dir,
+             other_id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(players_dir);
+    rmdir(accounts_dir);
+    return success;
+}
+
+static int run_character_rename_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(character_rename_case(mode) ? 0 : 1);
     }
     int status;
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
@@ -954,6 +1119,12 @@ static void test_account_password_hash(void) {
 
 static void run_account_login_tests(void) {
     test_account_password_hash();
+    ok(run_character_rename_case(0) == 0, "renaming a character transfers its account ownership");
+    ok(run_character_rename_case(1) == 0, "a failed renamed-player save retains the original name and ownership");
+    ok(run_character_rename_case(2) == 0, "an unclaimed character can still be renamed");
+    ok(run_character_rename_case(3) == 0, "renaming rejects a name reserved by another account");
+    ok(run_character_rename_case(4) == 0, "renaming fails safely when account storage is unavailable");
+    ok(run_character_rename_case(5) == 0, "an interrupted account rename is completed on recovery");
     ok(run_account_recovery_case(0) == 0, "email recovery replaces the password and preserves characters");
     ok(run_account_recovery_case(1) == 0, "an incorrect recovery code leaves the password unchanged");
     ok(run_account_recovery_case(2) == 0, "unknown recovery emails receive the same response without a message");
