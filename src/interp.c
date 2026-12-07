@@ -391,7 +391,7 @@ const struct  cmd_type  cmd_table [] =
     { "pledg",  do_pledg, POS_DEAD,    0, LOG_NORMAL, 1, 0},
     { "pledge",   do_pledge,  POS_DEAD,   0,  LOG_NORMAL, 1, 0 },
     { "qui",    do_qui,   POS_DEAD,  0,  LOG_NORMAL, 0, 0 },
-    { "quit",   do_quit_command,  POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
+    { "quit",   do_quit,  POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
     { "quicken",   do_quicken,  POS_FIGHTING,  0,  LOG_NORMAL, 1, 1 },
     { "roar",   do_roar,  POS_RESTING,   0,  LOG_NORMAL, 1, 1 },
     { "recall",   do_recall,  POS_FIGHTING,  0,  LOG_NORMAL, 1, 1 },

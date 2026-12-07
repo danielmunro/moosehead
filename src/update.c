@@ -1975,7 +1975,7 @@ void char_update(void) {
             save_char_obj(ch);
 
         if (ch == ch_quit)
-            do_quit(ch, "");
+            force_quit(ch, "");
     }
 
     return;

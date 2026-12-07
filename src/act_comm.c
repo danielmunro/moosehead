@@ -280,7 +280,7 @@ void do_delete(CHAR_DATA *ch, char *argument) {
                 free_clan_char(ch->pcdata->clan_info);
                 ch->pcdata->clan_info = NULL;
             }
-            do_quit(ch, "");
+            force_quit(ch, "");
             if (owned) {
                 if (!account_store_recover_pending(&accounts, PLAYER_DIR)) {
                     accounts_ready = false;
@@ -545,7 +545,7 @@ void reclass(CHAR_DATA *ch, int class, bool fPenalty) {
     REMOVE_BIT(ch->act, PLR_KILLER);
     REMOVE_BIT(ch->act, PLR_THIEF);
     REMOVE_BIT(ch->wiznet, PLR_RUFFIAN);
-    do_quit(ch, "");
+    force_quit(ch, "");
 
     return;
 }
@@ -2625,26 +2625,6 @@ static bool can_quit_character(CHAR_DATA *ch) {
     return true;
 }
 
-static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account);
-
-void do_quit_command(CHAR_DATA *ch, char *argument) {
-    if (can_quit_character(ch)) {
-        quit_character(ch, "", false);
-    }
-}
-
-void do_camp(CHAR_DATA *ch, char *argument) {
-    if (IS_NPC(ch) || !ch->desc || !ch->desc->account_id[0]) {
-        send_to_char("You must be logged in to an account to use this command.\n\r", ch);
-        return;
-    }
-    if (can_quit_character(ch)) {
-        quit_character(ch, "", true);
-    }
-}
-
-void do_quit(CHAR_DATA *ch, char *argument) { quit_character(ch, argument, false); }
-
 static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account) {
     DESCRIPTOR_DATA *d, *d_next, *d_glad;
     long id;
@@ -2779,6 +2759,24 @@ static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account
 
     return;
 }
+
+void do_quit(CHAR_DATA *ch, char *argument) {
+    if (can_quit_character(ch)) {
+        quit_character(ch, "", false);
+    }
+}
+
+void do_camp(CHAR_DATA *ch, char *argument) {
+    if (IS_NPC(ch) || !ch->desc || !ch->desc->account_id[0]) {
+        send_to_char("You must be logged in to an account to use this command.\n\r", ch);
+        return;
+    }
+    if (can_quit_character(ch)) {
+        quit_character(ch, "", true);
+    }
+}
+
+void force_quit(CHAR_DATA *ch, char *argument) { quit_character(ch, argument, false); }
 
 void do_save(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
