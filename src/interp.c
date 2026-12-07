@@ -371,6 +371,7 @@ const struct  cmd_type  cmd_table [] =
     /*
      * Miscellaneous commands.
      */
+    { "camp", do_camp, POS_DEAD, 0, LOG_NORMAL, 1, 0 },
     { "brew",   do_brew,        POS_STANDING,   0,      LOG_NORMAL, 1, 1 },
     { "die",   do_die,  POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
     { "dismount", do_dismount, POS_STANDING, 0, LOG_NORMAL, 1, 0 },

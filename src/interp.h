@@ -297,6 +297,7 @@ DECLARE_DO_FUN(do_question);
 DECLARE_DO_FUN(do_qui);
 DECLARE_DO_FUN(do_quiet);
 DECLARE_DO_FUN(do_quit_command);
+DECLARE_DO_FUN(do_camp);
 DECLARE_DO_FUN(do_quicken);
 DECLARE_DO_FUN(do_quest);
 DECLARE_DO_FUN(do_rage);
