@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -330,6 +331,18 @@ time_t __wrap_time(time_t *value) {
     return recovery_test_now;
 }
 
+static uint64_t registration_test_watched_request;
+static bool registration_test_hash_completed;
+
+bool __real_account_auth_poll(uint64_t *request, char id[33], char hash[256], bool *valid);
+bool __wrap_account_auth_poll(uint64_t *request, char id[33], char hash[256], bool *valid) {
+    bool available = __real_account_auth_poll(request, id, hash, valid);
+    if (available && registration_test_watched_request && *request == registration_test_watched_request) {
+        registration_test_hash_completed = true;
+    }
+    return available;
+}
+
 static unsigned recovery_test_mail_count;
 static char recovery_test_code[33];
 static bool recovery_test_poll_fake;
@@ -572,79 +585,159 @@ static int run_account_recovery_case(int mode) {
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+static DESCRIPTOR_DATA *registration_test_descriptor(void) {
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.81");
+    d->connected = CON_GET_NAME;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    return d;
+}
+
 static int account_registration_case(int mode) {
     char directory[] = "/tmp/mhs-registration-XXXXXX";
     if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
         return 2;
     }
     accounts_ready = true;
-    DESCRIPTOR_DATA *d = new_descriptor();
-    d->host = str_dup("192.0.2.81");
-    d->connected = CON_GET_NAME;
-    d->outsize = 2048;
-    d->outbuf = GC_MALLOC(d->outsize);
+    DESCRIPTOR_DATA *d = registration_test_descriptor(), *other = NULL;
     descriptor_list = d;
-    char command[] = "@signup", email[] = "new@example.com", password[] = "long enough password";
+    char command[] = "@signup", email[] = "new@example.com", original_code[33];
     nanny(d, command);
     nanny(d, email);
-    nanny(d, password);
-    bool prepared;
-    if (mode == 5) {
-        descriptor_list = NULL;
-        free_descriptor(d);
-        d = new_descriptor();
-        d->host = str_dup("192.0.2.81");
-        d->connected = CON_GET_NAME;
-        d->outsize = 2048;
-        d->outbuf = GC_MALLOC(d->outsize);
-        descriptor_list = d;
-        for (int i = 0; i < 500 && !registration_test_mail_count; i++) {
-            struct timespec delay = {.tv_nsec = 10000000};
-            nanosleep(&delay, NULL);
-            process_account_auth();
-        }
-        prepared = d->connected == CON_GET_NAME && registration_test_code[0] && password[0] == '\0';
-        char retry[] = "@signup", same_email[] = "new@example.com";
-        nanny(d, retry);
-        nanny(d, same_email);
-    } else {
-        for (int i = 0; i < 500 && d->connected == CON_REGISTER_HASHING; i++) {
-            struct timespec delay = {.tv_nsec = 10000000};
-            nanosleep(&delay, NULL);
-            process_account_auth();
-        }
-        prepared = d->connected == CON_REGISTER_CODE && registration_test_code[0] && password[0] == '\0';
-    }
-    if (mode == 5) {
-        /* Resume without submitting the email code. */
-    } else if (mode == 1) {
-        char wrong[] = "wrong-code";
-        nanny(d, wrong);
-    } else if (mode == 3) {
-        for (int i = 0; i < 5; i++) {
+    bool prepared = d->connected == CON_REGISTER_CODE && registration_test_code[0] &&
+                    !account_find_email(&accounts, "new@example.com");
+    snprintf(original_code, sizeof(original_code), "%s", registration_test_code);
+    if (mode == 1 || mode == 3) {
+        for (int i = 0; i < (mode == 3 ? 5 : 1); i++) {
             char wrong[] = "wrong-code";
             nanny(d, wrong);
         }
-    } else if (mode == 4) {
-        char resend[] = "resend";
-        nanny(d, resend);
     } else if (mode == 2) {
         d->connected = CON_GET_NAME;
         char retry[] = "@signup", same_email[] = "NEW@example.com";
         nanny(d, retry);
         nanny(d, same_email);
+    } else if (mode == 4) {
+        char resend[] = "resend";
+        nanny(d, resend);
     } else {
-        nanny(d, registration_test_code);
+        if (mode == 13) {
+            int sockets[2];
+            if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0) {
+                return 2;
+            }
+            d->descriptor = sockets[0];
+            close_socket(d);
+            close(sockets[1]);
+            d = registration_test_descriptor();
+            descriptor_list = d;
+            char retry[] = "@signup", same_email[] = "new@example.com";
+            nanny(d, retry);
+            nanny(d, same_email);
+            prepared = prepared && d->connected == CON_REGISTER_CODE && registration_test_mail_count == 1;
+        }
+        if (mode == 6) {
+            char attacker_password[] = "attacker chosen password";
+            nanny(d, attacker_password);
+        }
+        if (mode == 6 || mode == 7) {
+            other = registration_test_descriptor();
+            other->next = d;
+            descriptor_list = other;
+            char retry[] = "@signup", same_email[] = "new@example.com";
+            nanny(other, retry);
+            nanny(other, same_email);
+        }
+        DESCRIPTOR_DATA *verified = mode == 6 ? other : d;
+        char code[33];
+        snprintf(code, sizeof(code), "%s", original_code);
+        nanny(verified, code);
+        prepared = prepared && verified->connected == CON_REGISTER_PASSWORD && code[0] == '\0';
+        if (mode == 12) {
+            other = registration_test_descriptor();
+            other->next = d;
+            descriptor_list = other;
+            char retry[] = "@signup", same_email[] = "new@example.com";
+            nanny(other, retry);
+            nanny(other, same_email);
+            prepared = prepared && other->connected == CON_GET_NAME && verified->connected == CON_REGISTER_PASSWORD;
+        }
+        if (mode == 7) {
+            char replay[33];
+            snprintf(replay, sizeof(replay), "%s", original_code);
+            nanny(other, replay);
+            prepared = prepared && other->connected == CON_GET_NAME && verified->connected == CON_REGISTER_PASSWORD;
+        }
+        if (mode == 8) {
+            int sockets[2];
+            if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0) {
+                return 2;
+            }
+            d->descriptor = sockets[0];
+            close_socket(d);
+            close(sockets[1]);
+            d = registration_test_descriptor();
+            descriptor_list = d;
+            char retry[] = "@signup", same_email[] = "new@example.com";
+            nanny(d, retry);
+            nanny(d, same_email);
+            prepared = prepared && registration_test_mail_count == 2 && d->connected == CON_REGISTER_CODE;
+        } else if (mode != 10) {
+            if (mode == 9) {
+                char short_password[] = "short";
+                nanny(verified, short_password);
+                prepared = prepared && short_password[0] == '\0' && verified->connected == CON_REGISTER_PASSWORD;
+            }
+            if (mode == 11) {
+                free(accounts.directory);
+                accounts.directory = strdup("/nonexistent-mhs-signup-store");
+            }
+            char password[] = "long enough password";
+            nanny(verified, password);
+            prepared = prepared && password[0] == '\0';
+            if (mode == 5) {
+                registration_test_watched_request = d->account_request;
+                int sockets[2];
+                if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0) {
+                    return 2;
+                }
+                d->descriptor = sockets[0];
+                close_socket(d);
+                close(sockets[1]);
+                d = registration_test_descriptor();
+                descriptor_list = d;
+                char retry[] = "@signup", same_email[] = "new@example.com";
+                nanny(d, retry);
+                nanny(d, same_email);
+                prepared = prepared && d->connected == CON_REGISTER_CODE && registration_test_mail_count == 2;
+                for (int i = 0; i < 500 && !registration_test_hash_completed; i++) {
+                    struct timespec delay = {.tv_nsec = 10000000};
+                    nanosleep(&delay, NULL);
+                    process_account_auth();
+                }
+                prepared = prepared && registration_test_hash_completed;
+            } else {
+                for (int i = 0; i < 500 && verified->connected == CON_REGISTER_HASHING; i++) {
+                    struct timespec delay = {.tv_nsec = 10000000};
+                    nanosleep(&delay, NULL);
+                    process_account_auth();
+                }
+            }
+        }
     }
     const ACCOUNT *account = account_find_email(&accounts, "new@example.com");
-    bool success = prepared &&
-                   (mode == 1   ? !account && d->connected == CON_REGISTER_CODE
-                    : mode == 2 ? !account && d->connected == CON_REGISTER_CODE
-                    : mode == 3 ? !account && d->connected == CON_GET_NAME
-                    : mode == 4 ? !account && d->connected == CON_REGISTER_CODE && registration_test_mail_count == 1
-                    : mode == 5 ? !account && d->connected == CON_REGISTER_CODE
-                                : account && account->verified && d->connected == CON_ACCOUNT_MENU &&
-                                      argon2id_verify(account->password_hash, "long enough password", 20) == ARGON2_OK);
+    DESCRIPTOR_DATA *verified = mode == 6 ? other : d;
+    bool success =
+        prepared &&
+        (mode == 1 || mode == 2 || mode == 4 || mode == 5 || mode == 8 ? !account && d->connected == CON_REGISTER_CODE
+         : mode == 3                                                   ? !account && d->connected == CON_GET_NAME
+         : mode == 10 ? !account && d->connected == CON_REGISTER_PASSWORD
+         : mode == 11
+             ? !account && d->connected == CON_GET_NAME
+             : account && account->verified && verified->connected == CON_ACCOUNT_MENU &&
+                   argon2id_verify(account->password_hash, "long enough password", 20) == ARGON2_OK &&
+                   (mode != 6 || argon2id_verify(account->password_hash, "attacker chosen password", 24) != ARGON2_OK));
     char path[512];
     if (account) {
         snprintf(path,
@@ -655,6 +748,9 @@ static int account_registration_case(int mode) {
         unlink(path);
     }
     descriptor_list = NULL;
+    if (other) {
+        free_descriptor(other);
+    }
     free_descriptor(d);
     account_store_clear(&accounts);
     rmdir(directory);
@@ -893,7 +989,15 @@ static void run_account_login_tests(void) {
     ok(run_account_registration_case(3) == 0, "verification attempts are bounded");
     ok(run_account_registration_case(4) == 0, "verification resends are rate-limited");
     ok(run_account_registration_case(5) == 0,
-       "signup hashing survives disconnect without affecting a recycled descriptor");
+       "disconnect during signup hashing cannot create an account or affect a recycled descriptor");
+    ok(run_account_registration_case(6) == 0, "the email verifier chooses the signup password");
+    ok(run_account_registration_case(7) == 0, "a signup verification code cannot be reused");
+    ok(run_account_registration_case(8) == 0, "disconnect after verification requires a new signup code");
+    ok(run_account_registration_case(9) == 0, "a short signup password can be retried after verification");
+    ok(run_account_registration_case(10) == 0, "email verification alone does not create an account");
+    ok(run_account_registration_case(11) == 0, "signup account save failure does not create an account");
+    ok(run_account_registration_case(12) == 0, "another connection cannot take over a verified signup");
+    ok(run_account_registration_case(13) == 0, "signup can resume after disconnect before email verification");
     test_account_login_rate_limit();
     ok(run_account_login_case(0) == 0, "verified account login displays its characters");
     ok(run_account_login_case(1) == 0, "wrong account password is rejected");

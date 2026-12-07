@@ -19,7 +19,7 @@ INCLUDE = -I/usr/local/include
 OPTIMIZATION_LEVEL = -O2
 
 C_FLAGS =  -Dmoose $(OPTIMIZATION_LEVEL) $(WARNINGS) $(VERSION) $(LOGS) $(INCLUDE)
-L_FLAGS =  -Wl,--wrap=time -Wl,--wrap=account_mail_poll -Wl,--wrap=account_mail_recovery_submit -Wl,--wrap=account_mail_submit -Wl,--wrap=account_mail_available -Wl,--wrap=load_char_obj -Wl,--wrap=save_char_obj -Wl,--wrap=account_store_recover_creations -lm -lcrypt -largon2 -lcurl -lpthread -ldl -lgc -ltap -ljansson -lyuarel
+L_FLAGS =  -Wl,--wrap=time -Wl,--wrap=account_auth_poll -Wl,--wrap=account_mail_poll -Wl,--wrap=account_mail_recovery_submit -Wl,--wrap=account_mail_submit -Wl,--wrap=account_mail_available -Wl,--wrap=load_char_obj -Wl,--wrap=save_char_obj -Wl,--wrap=account_store_recover_creations -lm -lcrypt -largon2 -lcurl -lpthread -ldl -lgc -ltap -ljansson -lyuarel
 
 O_FILES = ../src/account.o ../src/account_auth.o ../src/account_mail.o ../src/act_comm.o ../src/act_enter.o ../src/act_info.o ../src/act_move.o ../src/act_obj.o\
 		  ../src/act_wiz.o ../src/alias.o ../src/ban.o ../src/comm.o ../src/const.o ../src/db.o ../src/db2.o ../src/dns.o\
