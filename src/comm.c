@@ -3033,6 +3033,28 @@ static void process_registration_mail(void) {
     }
 }
 
+static void disconnect_account_sessions(const char *account_id, DESCRIPTOR_DATA *except) {
+    for (;;) {
+        DESCRIPTOR_DATA *d = descriptor_list;
+        while (d && (d == except || strcmp(d->account_id, account_id) != 0)) {
+            d = d->next;
+        }
+        if (!d) {
+            return;
+        }
+        if (d->original && d->character) {
+            return_switched_character(d);
+        }
+        if (should_save_disconnected_character(d) && !save_char_obj(d->character)) {
+            log_error("Could not save a character while disconnecting account sessions after a password reset.");
+        }
+        write_to_buffer(d, "\n\rYour account password was reset. Please sign in again.\n\r", 0);
+        if (IS_VALID(d)) {
+            close_socket(d);
+        }
+    }
+}
+
 void process_account_auth(void) {
     uint64_t request;
     char id[33], hash[256];
@@ -3057,6 +3079,9 @@ void process_account_auth(void) {
                 ACCOUNT updated = *account;
                 updated.password_hash = hash;
                 saved = account_store_save(&accounts, &updated);
+            }
+            if (saved) {
+                disconnect_account_sessions(recovery->account_id, recipient);
             }
             memset(recovery, 0, sizeof(*recovery));
             if (recipient) {

@@ -4062,6 +4062,18 @@ void do_switch(CHAR_DATA *ch, char *argument) {
     return;
 }
 
+void return_switched_character(DESCRIPTOR_DATA *d) {
+    CHAR_DATA *switched = d->character;
+    if (switched->prompt != NULL) {
+        str_free(switched->prompt);
+        switched->prompt = NULL;
+    }
+    d->character = d->original;
+    d->original = NULL;
+    d->character->desc = d;
+    switched->desc = NULL;
+}
+
 void do_return(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
 
@@ -4076,11 +4088,6 @@ void do_return(CHAR_DATA *ch, char *argument) {
     send_to_char("You return to your original body. Type replay to see any "
                  "missed tells.\n\r",
                  ch);
-    if (ch->prompt != NULL) {
-        str_free(ch->prompt);
-        ch->prompt = NULL;
-    }
-
     sprintf(buf, "$N returns from %s.", ch->short_descr);
     wiznet(buf,
            ch->desc->original,
@@ -4088,10 +4095,7 @@ void do_return(CHAR_DATA *ch, char *argument) {
            WIZ_SWITCHES,
            WIZ_SECURE,
            get_trust(ch));
-    ch->desc->character = ch->desc->original;
-    ch->desc->original = NULL;
-    ch->desc->character->desc = ch->desc;
-    ch->desc = NULL;
+    return_switched_character(ch->desc);
     return;
 }
 
