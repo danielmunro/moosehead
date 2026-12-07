@@ -178,7 +178,51 @@ void test_handoff_preserves_clan_storage(void) {
     ok(handoff_storage_case(true), "handoff preserves persistent clan storage");
 }
 
+void fwrite_char(CHAR_DATA *ch, FILE *fp);
+
+static int editor_saved_room_case(void) {
+    DESCRIPTOR_DATA d = {.connected = CON_EDITOR, .host = "192.0.2.1"};
+    char name[] = "Qzzsavecheck";
+    if (__real_load_char_obj(&d, name)) {
+        free_char(d.character);
+        return 2;
+    }
+    CHAR_DATA *ch = d.character;
+    ch->pcdata->email = str_dup("");
+    ROOM_INDEX_DATA room = {.vnum = 4321};
+    ch->was_in_room = &room;
+    FILE *fp = tmpfile();
+    bool found = false;
+    if (fp) {
+        fwrite_char(ch, fp);
+        rewind(fp);
+        char line[512];
+        while (fgets(line, sizeof(line), fp)) {
+            if (strcmp(line, "Room 4321\n") == 0) {
+                found = true;
+                break;
+            }
+        }
+        fclose(fp);
+    }
+    ch->desc = NULL;
+    free_char(ch);
+    return found ? 0 : 1;
+}
+
+static void test_editor_saved_room(void) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(editor_saved_room_case());
+    }
+    int status;
+    bool success = pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    ok(success, "saving from the editor preserves the character's original room");
+}
+
 void run_save_tests(void) {
+    test_editor_saved_room();
     test_handoff_clears_public_pits();
     test_handoff_preserves_clan_storage();
     test_player_save_replaces_old_file();

@@ -242,6 +242,7 @@ class Proxy:
                     self.paused = False
                     self.active.set()
                     (self.handoff_dir / "sessions").unlink(missing_ok=True)
+                    (self.handoff_dir / "owners").unlink(missing_ok=True)
                     failures = outcomes.count(False)
                     result = "resumed" if not failures else f"error: {failures} session(s) could not reconnect"
             elif command == b"status":

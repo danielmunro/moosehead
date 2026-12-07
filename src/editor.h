@@ -44,6 +44,7 @@ struct line_edit_data {
 };
 
 void do_line_editor(CHAR_DATA *ch, char *arg, DO_FUN *call_back);
+void cancel_line_editor_on_disconnect(CHAR_DATA *ch);
 
 #define MAX_CUSTOM_DESC 1500
 #define LONG_EDIT_DESC 1 /* pedit or hedit long edit */

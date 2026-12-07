@@ -1,6 +1,7 @@
 #pragma once
 
 #include <time.h>
+#include <stdint.h>
 #include "bits.h"
 
 #include "types.h"
@@ -27,6 +28,11 @@ struct descriptor_data {
     int proxy_port;
     char *outbuf;
     char *name;
+    char account_id[33];
+    char account_candidate[33];
+    char claim_name[13];
+    bool account_creation;
+    uint64_t account_request;
     int outsize;
     int outtop;
     char *showstr_head;
@@ -69,6 +75,21 @@ struct descriptor_data {
 #define CON_TEMP_SMURF_PASSWORD 21
 #define CON_GET_SURNAME 22
 #define CON_PICK_STATS_DEFAULT 23
+#define CON_ACCOUNT_EMAIL 24
+#define CON_ACCOUNT_PASSWORD 25
+#define CON_ACCOUNT_AUTH_PENDING 26
+#define CON_ACCOUNT_MENU 27
+#define CON_REGISTER_EMAIL 28
+#define CON_REGISTER_PASSWORD 29
+#define CON_REGISTER_HASHING 30
+#define CON_REGISTER_CODE 31
+#define CON_CLAIM_NAME 32
+#define CON_CLAIM_PASSWORD 33
+#define CON_CREATE_NAME 34
+#define CON_RECOVERY_EMAIL 35
+#define CON_RECOVERY_CODE 36
+#define CON_RECOVERY_PASSWORD 37
+#define CON_RECOVERY_HASHING 38
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128
@@ -97,7 +118,10 @@ bool check_parse_name(char *name);
 void count_clanners(void);
 bool check_parse_surname(char *name);
 void close_socket(DESCRIPTOR_DATA *dclose);
+bool should_save_disconnected_character(const DESCRIPTOR_DATA *d);
 void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
+void process_account_auth(void);
+bool commit_account_character(DESCRIPTOR_DATA *d);
 void send_to_char(const char *txt, CHAR_DATA *ch);
 void send_to_room(const char *txt, ROOM_INDEX_DATA *room);
 void page_to_char(const char *txt, CHAR_DATA *ch);

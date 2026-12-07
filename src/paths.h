@@ -2,6 +2,7 @@
 
 #define BASE_DIR "/mud/moosehead"
 #define DATA_DIR BASE_DIR "/data"
+#define ACCOUNT_DIR DATA_DIR "/accounts"
 #define PLAYER_DIR DATA_DIR "/player/"    /* Player files */
 #define GOD_DIR DATA_DIR "/gods/"         /* list of gods */
 #define COLL_DIR DATA_DIR "/collated/"    /* collated areas output */

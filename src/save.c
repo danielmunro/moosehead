@@ -212,7 +212,9 @@ bool save_char_obj(CHAR_DATA *ch) {
     fwrite_char(ch, fp);
     if (ch->carrying != NULL)
         fwrite_obj(ch, ch->carrying, fp, 0);
-    if (ch->pet != NULL && ch->pet->in_room == ch->in_room)
+    ROOM_INDEX_DATA *pet_room =
+        ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room ? ch->was_in_room : ch->in_room;
+    if (ch->pet != NULL && ch->pet->in_room == pet_room)
         fwrite_pet(ch->pet, fp);
     fprintf(fp, "#END\n");
 
@@ -369,9 +371,10 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     fprintf(fp, "Scro %d\n", ch->lines);
     fprintf(fp, "Rank %d\n", ch->pcdata->rank);
     fprintf(fp, "Room %d\n",
-            (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) && ch->was_in_room != NULL) ? ch->was_in_room->vnum
-            : ch->in_room == NULL                                                       ? 3001
-                                                                                        : ch->in_room->vnum);
+            (ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room != NULL)    ? ch->was_in_room->vnum
+            : (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) && ch->was_in_room != NULL) ? ch->was_in_room->vnum
+            : ch->in_room == NULL                                                         ? 3001
+                                                                                          : ch->in_room->vnum);
 
     fprintf(fp,
             "HMV  %d %d %d %d %d %d\n",
