@@ -22,6 +22,7 @@
 #include "../src/interp.h"
 #include "../src/paths.h"
 #include "../src/room.h"
+#include "../src/area.h"
 #include "../src/recycle.h"
 #include "../src/string_util.h"
 
@@ -34,6 +35,7 @@ static bool creation_commit_test_recovery_failure;
 static char creation_commit_test_players[512];
 
 static bool rename_test_paths;
+static bool delete_test_unlink_failure;
 
 int __real_stat(const char *path, struct stat *info);
 int __real_unlink(const char *path);
@@ -52,6 +54,12 @@ int __wrap_stat(const char *path, struct stat *info) {
 }
 
 int __wrap_unlink(const char *path) {
+    char protected_path[1024];
+    snprintf(protected_path, sizeof(protected_path), "%s/Oldhero", creation_commit_test_players);
+    if (delete_test_unlink_failure && strcmp(path, protected_path) == 0) {
+        errno = EACCES;
+        return -1;
+    }
     if (rename_test_paths && strncmp(path, PLAYER_DIR, strlen(PLAYER_DIR)) == 0) {
         char mapped[1024];
         snprintf(mapped,
@@ -283,6 +291,129 @@ static int run_character_rename_case(int mode) {
     pid_t pid = fork();
     if (pid == 0) {
         _exit(character_rename_case(mode) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+static int character_delete_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-delete-command-accounts-XXXXXX";
+    char players_dir[] = "/tmp/mhs-delete-command-players-XXXXXX", path[1024], missing[1024];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char *characters[] = {"Oldhero", "Another"};
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = mode == 1 ? characters + 1 : characters,
+                       .character_count = mode == 1 ? 1 : 2};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&accounts, accounts_dir) ||
+        !account_store_save(&accounts, &account)) {
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/Oldhero", players_dir);
+    FILE *fp = fopen(path, "w");
+    if (!fp || fclose(fp) != 0) {
+        return 0;
+    }
+    accounts_ready = mode != 2;
+    creation_commit_test_active = true;
+    creation_commit_test_recovery_failure = mode == 3;
+    snprintf(creation_commit_test_players, sizeof(creation_commit_test_players), "%s", players_dir);
+    rename_test_paths = true;
+    delete_test_unlink_failure = mode == 8;
+    char *original_directory = accounts.directory;
+    if (mode == 7) {
+        snprintf(missing, sizeof(missing), "%s/missing", accounts_dir);
+        accounts.directory = missing;
+    }
+    int sockets[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0) {
+        return 0;
+    }
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup("Oldhero");
+    ch->level = 10;
+    ch->id = 12345;
+    ch->pcdata->confirm_delete = mode != 4;
+    AREA_DATA area = {.nplayer = 1};
+    ROOM_INDEX_DATA room = {.area = &area};
+    ch->in_room = &room;
+    room.people = ch;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.80");
+    d->descriptor = sockets[0];
+    d->connected = CON_PLAYING;
+    d->character = ch;
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    ch->desc = d;
+    if (mode != 1) {
+        snprintf(d->account_id, sizeof(d->account_id), "%s", mode == 6 ? "fedcba9876543210fedcba9876543210" : id);
+    }
+    descriptor_list = d;
+    char_list = ch;
+    char argument[8] = "";
+    if (mode == 5) {
+        snprintf(argument, sizeof(argument), "cancel");
+    }
+    do_delete(ch, argument);
+    if (mode == 7) {
+        accounts.directory = original_directory;
+    }
+    bool quit_completed = descriptor_list == NULL && char_list == NULL;
+    bool recovered = true;
+    if (mode == 3 || mode == 8) {
+        const ACCOUNT *pending = account_find_owner(&accounts, "Oldhero");
+        recovered = !accounts_ready && pending && pending->pending_delete && access(path, F_OK) == 0;
+        delete_test_unlink_failure = false;
+        recovered = recovered && account_store_load(&accounts, accounts_dir) &&
+                    __real_account_store_recover_pending(&accounts, players_dir);
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, "Oldhero");
+    const ACCOUNT *other = account_find_owner(&accounts, "Another");
+    bool old_exists = access(path, F_OK) == 0;
+    bool success = recovered && other &&
+                   other->character_count == (mode == 2 || mode == 4 || mode == 5 || mode == 6 || mode == 7 ? 2 : 1) &&
+                   (mode == 0 || mode == 1 || mode == 3 || mode == 8
+                        ? quit_completed && !owner && !old_exists
+                        : !quit_completed && owner && !owner->pending_delete && old_exists &&
+                              (mode != 4 || ch->pcdata->confirm_delete) && (mode != 5 || !ch->pcdata->confirm_delete));
+    if (!quit_completed) {
+        descriptor_list = NULL;
+        char_list = NULL;
+        ch->desc = NULL;
+        d->character = NULL;
+        free_char(ch);
+        free_descriptor(d);
+        close(sockets[0]);
+    }
+    close(sockets[1]);
+    delete_test_unlink_failure = false;
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             accounts_dir,
+             id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(players_dir);
+    rmdir(accounts_dir);
+    return success;
+}
+
+static int run_character_delete_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        int null_fd = open("/dev/null", O_WRONLY);
+        if (null_fd < 0 || dup2(null_fd, STDOUT_FILENO) < 0 || dup2(null_fd, STDERR_FILENO) < 0) {
+            _exit(2);
+        }
+        close(null_fd);
+        _exit(character_delete_case(mode) ? 0 : 1);
     }
     int status;
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
@@ -1119,6 +1250,15 @@ static void test_account_password_hash(void) {
 
 static void run_account_login_tests(void) {
     test_account_password_hash();
+    ok(run_character_delete_case(0) == 0, "confirmed deletion removes the owned character and releases its name");
+    ok(run_character_delete_case(1) == 0, "unclaimed characters can still be deleted");
+    ok(run_character_delete_case(2) == 0, "deletion is refused when account storage is unavailable");
+    ok(run_character_delete_case(3) == 0, "interrupted deletion completes during account recovery");
+    ok(run_character_delete_case(4) == 0, "the first delete command only requests confirmation");
+    ok(run_character_delete_case(5) == 0, "a delete argument cancels confirmation");
+    ok(run_character_delete_case(6) == 0, "a different account cannot delete an owned character");
+    ok(run_character_delete_case(7) == 0, "failed account preparation leaves the character intact");
+    ok(run_character_delete_case(8) == 0, "a player-file removal failure retains ownership until recovery");
     ok(run_character_rename_case(0) == 0, "renaming a character transfers its account ownership");
     ok(run_character_rename_case(1) == 0, "a failed renamed-player save retains the original name and ownership");
     ok(run_character_rename_case(2) == 0, "an unclaimed character can still be renamed");

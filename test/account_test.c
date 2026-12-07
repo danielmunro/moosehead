@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "../src/account.h"
@@ -323,7 +324,83 @@ static void test_account_rename_conflict(void) {
     account_test_cleanup(&store, dir);
 }
 
+static int account_delete_recovery_case(int mode) {
+    char accounts_dir[] = "/tmp/mhs-delete-accounts-XXXXXX", players_dir[] = "/tmp/mhs-delete-players-XXXXXX";
+    char old_path[512], missing[512];
+    char *characters[] = {"Oldhero", "Another"};
+    ACCOUNT_STORE store = {0};
+    ACCOUNT account = {.id = (char *)account_test_id1,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = 2};
+    if (!mkdtemp(accounts_dir) || !mkdtemp(players_dir) || !account_store_load(&store, accounts_dir) ||
+        !account_store_save(&store, &account)) {
+        return 0;
+    }
+    snprintf(old_path, sizeof(old_path), "%s/Oldhero", players_dir);
+    if (mode == 3) {
+        if (mkdir(old_path, 0700) != 0) {
+            return 0;
+        }
+    } else if (mode != 1) {
+        FILE *fp = fopen(old_path, "w");
+        if (!fp || fclose(fp) != 0) {
+            return 0;
+        }
+    }
+    if (!account_store_begin_delete(&store, "oldhero") || !account_store_load(&store, accounts_dir)) {
+        return 0;
+    }
+    const ACCOUNT *owner = account_find_owner(&store, "Oldhero");
+    bool pending = owner && owner->pending_delete && strcasecmp(owner->pending_delete, "Oldhero") == 0;
+    char *original_directory = store.directory;
+    if (mode == 2) {
+        snprintf(missing, sizeof(missing), "%s/missing", accounts_dir);
+        store.directory = missing;
+    }
+    bool recovered = account_store_recover_pending(&store, players_dir);
+    if (mode == 2) {
+        store.directory = original_directory;
+        recovered = !recovered && account_store_load(&store, accounts_dir) &&
+                    account_store_recover_pending(&store, players_dir);
+    }
+    owner = account_find_owner(&store, "Oldhero");
+    const ACCOUNT *other = account_find_owner(&store, "Another");
+    bool result = pending && (mode == 3 ? !recovered && owner && owner->pending_delete
+                                        : recovered && !owner && other && !other->pending_delete &&
+                                              other->character_count == 1 && access(old_path, F_OK) != 0);
+    if (mode == 3) {
+        rmdir(old_path);
+    } else {
+        unlink(old_path);
+    }
+    rmdir(players_dir);
+    account_test_cleanup(&store, accounts_dir);
+    return result;
+}
+
+static void test_account_delete_requires_owned_character(void) {
+    char dir[] = "/tmp/mhs-delete-owner-XXXXXX";
+    ACCOUNT_STORE store = {0};
+    char *characters[] = {"Oldhero"};
+    ACCOUNT account = {.id = (char *)account_test_id1,
+                       .email = "one@example.com",
+                       .password_hash = "$hash",
+                       .characters = characters,
+                       .character_count = 1};
+    bool setup = mkdtemp(dir) && account_store_load(&store, dir) && account_store_save(&store, &account);
+    ok(setup && !account_store_begin_delete(&store, "Another"), "deletion cannot be started for an unowned character");
+    account_test_cleanup(&store, dir);
+}
+
 static void run_account_tests(void) {
+    ok(account_delete_recovery_case(0), "deleting a character removes its file and account association");
+    ok(account_delete_recovery_case(1), "deletion recovery handles an already removed player file");
+    ok(account_delete_recovery_case(2), "deletion recovery finishes after an account save failure");
+    ok(account_delete_recovery_case(3), "a player-file deletion failure preserves account ownership");
+    test_account_delete_requires_owned_character();
     ok(account_rename_recovery_case(0), "an interrupted rename without a new player file retains the old name");
     ok(account_rename_recovery_case(1), "a saved rename transfers ownership and removes the old file");
     ok(account_rename_recovery_case(2), "rename recovery handles an already removed old player file");

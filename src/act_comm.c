@@ -21,8 +21,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
+#include <errno.h>
 #include <unistd.h>
 
+#include "account.h"
 #include "paths.h"
 #include "types.h"
 #include "color.h"
@@ -252,6 +254,19 @@ void do_delete(CHAR_DATA *ch, char *argument) {
             ch->pcdata->confirm_delete = false;
             return;
         } else {
+            if (!accounts_ready) {
+                ch->pcdata->confirm_delete = false;
+                send_to_char("Account storage is unavailable; deletion cannot proceed.\n\r", ch);
+                return;
+            }
+            const ACCOUNT *owner = account_find_owner(&accounts, ch->name);
+            bool owned = owner != NULL;
+            if (owned && (!owner->verified || !ch->desc || strcmp(owner->id, ch->desc->account_id) != 0 ||
+                          !account_store_begin_delete(&accounts, ch->name))) {
+                ch->pcdata->confirm_delete = false;
+                send_to_char("Unable to update account ownership; deletion was not started.\n\r", ch);
+                return;
+            }
             sprintf(strsave, "{R$N at level %d turns $Mself into line noise.{x", ch->level);
             wiznet(strsave,
                    ch,
@@ -266,7 +281,14 @@ void do_delete(CHAR_DATA *ch, char *argument) {
                 ch->pcdata->clan_info = NULL;
             }
             do_quit(ch, "");
-            unlink(strsave);
+            if (owned) {
+                if (!account_store_recover_pending(&accounts, PLAYER_DIR)) {
+                    accounts_ready = false;
+                    log_error("Cannot recover account character deletion; account login is unavailable.");
+                }
+            } else if (unlink(strsave) != 0 && errno != ENOENT) {
+                log_error("Cannot remove deleted character's player file.");
+            }
             return;
         }
     }

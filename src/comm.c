@@ -3210,7 +3210,7 @@ static bool initialize_account_character(CHAR_DATA *ch) {
 
 bool commit_account_character(DESCRIPTOR_DATA *d) {
     const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, d->account_id) : NULL;
-    if (!account || !account->verified || account->pending_character ||
+    if (!account || !account->verified || account->pending_character || account->pending_delete ||
         account_find_owner(&accounts, d->character->name)) {
         return false;
     }
