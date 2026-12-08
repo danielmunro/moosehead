@@ -646,10 +646,6 @@ void init_descriptor(int control) {
      * Send the greeting.
      */
     write_to_buffer(dnew, greeting_message, 0);
-    write_to_buffer(dnew,
-                    "\n\rFor account login, enter @account; to register, enter @signup; to reset a password, enter "
-                    "@recover.\n\rName: ",
-                    0);
 
     return;
 }
