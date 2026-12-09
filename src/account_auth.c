@@ -15,6 +15,7 @@ typedef struct auth_job {
     char id[33];
     char hash[256];
     char *password;
+    char *new_password;
     bool valid;
     bool create_hash;
     struct auth_job *next;
@@ -78,7 +79,28 @@ static void wipe(void *value, size_t length) {
 
 static void *verify_password(void *value) {
     AUTH_JOB *job = value;
-    if (job->create_hash) {
+    if (job->new_password) {
+        job->valid = strncmp(job->hash, "$argon2id$", 10) == 0 &&
+                     argon2id_verify(job->hash, job->password, strlen(job->password)) == ARGON2_OK;
+        if (job->valid) {
+            unsigned char salt[16];
+            job->valid = getrandom(salt, sizeof(salt), 0) == sizeof(salt) &&
+                         argon2id_hash_encoded(2,
+                                               19456,
+                                               1,
+                                               job->new_password,
+                                               strlen(job->new_password),
+                                               salt,
+                                               sizeof(salt),
+                                               32,
+                                               job->hash,
+                                               sizeof(job->hash)) == ARGON2_OK;
+            wipe(salt, sizeof(salt));
+        }
+        wipe(job->new_password, strlen(job->new_password));
+        free(job->new_password);
+        job->new_password = NULL;
+    } else if (job->create_hash) {
         unsigned char salt[16];
         job->valid =
             getrandom(salt, sizeof(salt), 0) == sizeof(salt) && argon2id_hash_encoded(2,
@@ -120,7 +142,8 @@ static void *verify_password(void *value) {
     return NULL;
 }
 
-static uint64_t submit(const char *id, const char *hash, const char *password, bool create_hash) {
+static uint64_t submit(const char *id, const char *hash, const char *password, const char *new_password,
+                       bool create_hash) {
     if (!id || !hash || !password || strlen(id) > 32 || strlen(hash) > 255) {
         return 0;
     }
@@ -133,6 +156,15 @@ static uint64_t submit(const char *id, const char *hash, const char *password, b
         free(job);
         return 0;
     }
+    if (new_password) {
+        job->new_password = strdup(new_password);
+        if (!job->new_password) {
+            wipe(job->password, strlen(job->password));
+            free(job->password);
+            free(job);
+            return 0;
+        }
+    }
     job->create_hash = create_hash;
     memcpy(job->id, id, strlen(id) + 1);
     memcpy(job->hash, hash, strlen(hash) + 1);
@@ -141,6 +173,10 @@ static uint64_t submit(const char *id, const char *hash, const char *password, b
         pthread_mutex_unlock(&auth_lock);
         wipe(job->password, strlen(job->password));
         free(job->password);
+        if (job->new_password) {
+            wipe(job->new_password, strlen(job->new_password));
+            free(job->new_password);
+        }
         free(job);
         return 0;
     }
@@ -158,6 +194,10 @@ static uint64_t submit(const char *id, const char *hash, const char *password, b
         pthread_mutex_unlock(&auth_lock);
         wipe(job->password, strlen(job->password));
         free(job->password);
+        if (job->new_password) {
+            wipe(job->new_password, strlen(job->new_password));
+            free(job->new_password);
+        }
         free(job);
         return 0;
     }
@@ -166,10 +206,32 @@ static uint64_t submit(const char *id, const char *hash, const char *password, b
 }
 
 uint64_t account_auth_submit(const char *id, const char *hash, const char *password) {
-    return submit(id, hash, password, false);
+    return submit(id,
+                  hash,
+                  password,
+                  NULL,
+                  false);
 }
 
-uint64_t account_auth_hash_submit(const char *id, const char *password) { return submit(id, "", password, true); }
+uint64_t account_auth_hash_submit(const char *id, const char *password) {
+    return submit(id,
+                  "",
+                  password,
+                  NULL,
+                  true);
+}
+
+uint64_t account_auth_change_submit(const char *id, const char *hash, const char *old_password,
+                                    const char *new_password) {
+    if (!new_password) {
+        return 0;
+    }
+    return submit(id,
+                  hash,
+                  old_password,
+                  new_password,
+                  false);
+}
 
 bool account_auth_poll(uint64_t *request, char id[33], char hash[256], bool *valid) {
     pthread_mutex_lock(&auth_lock);

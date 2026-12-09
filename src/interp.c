@@ -659,6 +659,9 @@ void interpret(CHAR_DATA *ch, char *argument) {
   strcpy( logline, "" );
      */
 
+    if (found && cmd_table[cmd].do_fun == do_password) {
+        strcpy(logline, "<private command>");
+    }
     if ((!IS_NPC(ch) && IS_SET(ch->act, PLR_LOG)) || fLogAll || (cmd_table[cmd].log == LOG_ALWAYS && ch->level != ML)) {
         char s[2 * MAX_INPUT_LENGTH], *ps;
         int i;
@@ -747,7 +750,7 @@ void interpret(CHAR_DATA *ch, char *argument) {
     }
 
     /* Wiznet memory leak debugging */
-    strcpy(commc, argument);
+    strcpy(commc, cmd_table[cmd].do_fun == do_password ? "<private command>" : argument);
 
     /* DEstroy pending actions here */
     if (!IS_NPC(ch)) {
