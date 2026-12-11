@@ -2836,7 +2836,7 @@ void show_account_menu(DESCRIPTOR_DATA *d) {
                  account->characters[i]);
         write_to_buffer(d, line, 0);
     }
-    write_to_buffer(d, "Enter a character number, N for a new character, C to claim, or Q to quit: ", 0);
+    write_to_buffer(d, "Enter a character name or number, N for a new character, C to claim, or Q to quit: ", 0);
     d->connected = CON_ACCOUNT_MENU;
 }
 
@@ -3658,15 +3658,34 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             show_account_menu(d);
             return;
         }
+        const char *selected = NULL;
         char *end;
         long choice = strtol(argument, &end, 10);
-        if (*argument == '\0' || *end != '\0' || choice < 1 || (size_t)choice > account->character_count) {
-            write_to_buffer(d, "Please select a character number, or Q to quit.\n\r", 0);
+        while (isspace((unsigned char)*end)) {
+            end++;
+        }
+        if (end != argument && *end == '\0' && choice > 0 && (size_t)choice <= account->character_count) {
+            selected = account->characters[choice - 1];
+        } else {
+            size_t length = strlen(argument);
+            while (length && isspace((unsigned char)argument[length - 1])) {
+                length--;
+            }
+            for (size_t i = 0; i < account->character_count; i++) {
+                if (strlen(account->characters[i]) == length &&
+                    strncasecmp(account->characters[i], argument, length) == 0) {
+                    selected = account->characters[i];
+                    break;
+                }
+            }
+        }
+        if (!selected) {
+            write_to_buffer(d, "Please select a character by name or number.\n\r", 0);
             show_account_menu(d);
             return;
         }
         char name[65];
-        snprintf(name, sizeof(name), "%s", account->characters[choice - 1]);
+        snprintf(name, sizeof(name), "%s", selected);
         d->connected = CON_GET_NAME;
         nanny(d, name);
         return;
