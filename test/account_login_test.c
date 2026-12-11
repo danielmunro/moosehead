@@ -423,6 +423,7 @@ static bool claim_test_active;
 static bool claim_test_pet;
 static MOB_INDEX_DATA claim_test_pet_index;
 static int claim_test_loaded;
+static char claim_test_last_name[65];
 
 bool __real_load_char_obj(DESCRIPTOR_DATA *d, char *name);
 
@@ -431,6 +432,7 @@ bool __wrap_load_char_obj(DESCRIPTOR_DATA *d, char *name) {
         return __real_load_char_obj(d, name);
     }
     claim_test_loaded++;
+    snprintf(claim_test_last_name, sizeof(claim_test_last_name), "%s", name);
     CHAR_DATA *ch = new_char();
     ch->pcdata = new_pcdata();
     ch->name = str_dup(name);
@@ -1148,6 +1150,37 @@ static int account_login_case(int mode) {
             char invalid[] = "2";
             nanny(d, invalid);
             success = d->connected == CON_ACCOUNT_MENU && !d->character;
+        } else if (mode >= 13 && mode <= 17) {
+            const char *choices[] = {"Rauen",
+                                     "1",
+                                     "Missing",
+                                     "rAuEn",
+                                     "rauen  "};
+            char selected[32];
+            snprintf(selected, sizeof(selected), "%s", choices[mode - 13]);
+            claim_test_active = true;
+            claim_test_loaded = 0;
+            claim_test_last_name[0] = '\0';
+            nanny(d, selected);
+            success = mode == 15 ? claim_test_loaded == 0 && d->connected == CON_ACCOUNT_MENU
+                                 : claim_test_loaded == 1 && strcmp(claim_test_last_name, "Rauen") == 0 &&
+                                       strstr(d->outbuf, "That character file is unavailable") != NULL;
+            claim_test_active = false;
+        } else if (mode == 18) {
+            char *other_characters[] = {"Another"};
+            ACCOUNT other = {.id = "fedcba9876543210fedcba9876543210",
+                             .email = "other@example.com",
+                             .password_hash = hash,
+                             .verified = true,
+                             .characters = other_characters,
+                             .character_count = 1};
+            bool saved = account_store_save(&accounts, &other);
+            char other_name[] = "Another";
+            claim_test_active = true;
+            claim_test_loaded = 0;
+            nanny(d, other_name);
+            success = saved && d->connected == CON_ACCOUNT_MENU && claim_test_loaded == 0;
+            claim_test_active = false;
         } else if (mode == 11) {
             second_descriptor = new_descriptor();
             second_descriptor->host = str_dup("192.0.2.42");
@@ -1403,4 +1436,10 @@ static void run_account_login_tests(void) {
     ok(run_account_login_case(10) == 0, "unknown accounts cannot reach the character menu");
     ok(run_account_login_case(11) == 0, "an account supports multiple simultaneous sessions");
     ok(run_account_login_case(12) == 0, "an account cannot select another account's character");
+    ok(run_account_login_case(13) == 0, "character menu selects an owned character by name");
+    ok(run_account_login_case(14) == 0, "character menu selects an owned character by number");
+    ok(run_account_login_case(15) == 0, "character menu rejects an unknown name");
+    ok(run_account_login_case(16) == 0, "character name selection ignores case");
+    ok(run_account_login_case(17) == 0, "character name selection ignores trailing spaces");
+    ok(run_account_login_case(18) == 0, "character menu rejects names owned by another account");
 }
