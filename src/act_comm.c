@@ -533,7 +533,7 @@ void reclass(CHAR_DATA *ch, int class, bool fPenalty) {
     raw_kill(ch, ch);
     send_to_char("You will now be forced to quit. Upon reconnecting you "
                  "will begin the character generation process in your new "
-                 "class.  If you loose link during this process, see an "
+                 "class.  If you lose your link during this process, see an "
                  "IMM as soon as possible.\n\r",
                  ch);
     SET_BIT(ch->act, PLR_RECLASS);
