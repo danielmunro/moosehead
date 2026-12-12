@@ -4,11 +4,13 @@
 #include "../src/const.h"
 #include "../src/lookup.h"
 #include "../src/recycle.h"
+#include "../src/skills.h"
 #include "../src/string_util.h"
 
 void creation_finalize(DESCRIPTOR_DATA *d, bool def);
 
-static int finalized_origin(const char *new_class, int origin, int preferred_stat, bool reclassing, bool defaults) {
+static CHAR_DATA *finalized_character(const char *new_class, int origin, int preferred_stat, bool reclassing,
+                                      bool defaults) {
     CHAR_DATA *ch = new_char();
     DESCRIPTOR_DATA *d = new_descriptor();
     ch->pcdata = new_pcdata();
@@ -27,7 +29,30 @@ static int finalized_origin(const char *new_class, int origin, int preferred_sta
         SET_BIT(ch->act, PLR_RECLASS);
     }
     creation_finalize(d, defaults);
-    return ch->pcdata->old_class;
+    return ch;
+}
+
+static int finalized_origin(const char *new_class, int origin, int preferred_stat, bool reclassing, bool defaults) {
+    return finalized_character(new_class,
+                               origin,
+                               preferred_stat,
+                               reclassing,
+                               defaults)
+        ->pcdata->old_class;
+}
+
+static bool finalized_has_group(const char *new_class, int origin, int preferred_stat, bool reclassing, bool defaults,
+                                const char *group) {
+    int group_index = group_lookup(group);
+    if (group_index < 0) {
+        return false;
+    }
+    CHAR_DATA *ch = finalized_character(new_class,
+                                        origin,
+                                        preferred_stat,
+                                        reclassing,
+                                        defaults);
+    return ch->pcdata->group_known[group_index];
 }
 
 static void run_creation_tests(void) {
@@ -67,4 +92,56 @@ static void run_creation_tests(void) {
                         false,
                         true) == CLASS_MAGE,
        "new default druid chooses mage origin for intelligence");
+    struct package_case {
+        const char *class_name;
+        int origin;
+        const char *group;
+    } packages[] = {
+        {"monk", CLASS_THIEF, "thiefmonk default"},           {"monk", CLASS_CLERIC, "clericmonk default"},
+        {"paladin", CLASS_CLERIC, "clericpaladin default"},   {"paladin", CLASS_WARRIOR, "warriorpaladin default"},
+        {"berzerker", CLASS_THIEF, "thiefberzerker default"}, {"berzerker", CLASS_WARRIOR, "warriorberzerker default"},
+        {"druid", CLASS_MAGE, "magedruid default"},           {"druid", CLASS_CLERIC, "clericdruid default"},
+        {"assassin", CLASS_THIEF, "thiefassassin default"},   {"assassin", CLASS_MAGE, "mageassassin default"},
+        {"samurai", CLASS_WARRIOR, "warriorsamurai default"}, {"samurai", CLASS_MAGE, "magesamurai default"},
+    };
+    for (size_t i = 0; i < sizeof(packages) / sizeof(packages[0]); i++) {
+        ok(finalized_has_group(packages[i].class_name,
+                               packages[i].origin,
+                               STAT_WIS,
+                               true,
+                               true,
+                               packages[i].group),
+           "default reclass gives %s to %s origin %d",
+           packages[i].group,
+           packages[i].class_name,
+           packages[i].origin);
+    }
+    ok(finalized_has_group("druid",
+                           0,
+                           STAT_WIS,
+                           false,
+                           true,
+                           "clericdruid default"),
+       "new wisdom druid gets cleric default group");
+    ok(finalized_has_group("druid",
+                           0,
+                           STAT_INT,
+                           false,
+                           true,
+                           "magedruid default"),
+       "new intelligence druid gets mage default group");
+    ok(finalized_has_group("druid",
+                           class_lookup("elementalist"),
+                           STAT_WIS,
+                           true,
+                           true,
+                           "magedruid default"),
+       "unusual origins retain the class default group");
+    ok(!finalized_has_group("druid",
+                            CLASS_CLERIC,
+                            STAT_WIS,
+                            true,
+                            false,
+                            "clericdruid default"),
+       "customized creation does not add the default group");
 }
