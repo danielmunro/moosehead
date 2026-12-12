@@ -1,5 +1,6 @@
 #include <tap.h>
 #include "../src/types.h"
+#include "creation_test.c"
 #include "account_test.c"
 #include "account_login_test.c"
 #include "account_session_test.c"
@@ -20,6 +21,7 @@
 int main(int argc, char **argv) {
     plan(NO_PLAN);
 
+    run_creation_tests();
     run_account_tests();
     run_account_login_tests();
     run_account_session_tests();

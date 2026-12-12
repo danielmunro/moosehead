@@ -2181,7 +2181,8 @@ void creation_finalize(DESCRIPTOR_DATA *d,
     CHAR_DATA *ch = d->character;
     int count = 0;
     int oldClass = 0;
-    if (!IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_SET(ch->act, PLR_RECLASS)) {
+    bool reclassing = IS_SET(ch->act, PLR_RECLASS);
+    if (!IS_SET(ch->mhs, MHS_PREFRESHED) && !reclassing) {
         sprintf(log_buf, "%s@%s new player.", ch->name, d->host);
         log_info(log_buf);
         wiznet("Newbie alert!  $N sighted.",
@@ -2252,10 +2253,11 @@ void creation_finalize(DESCRIPTOR_DATA *d,
                 REMOVE_BIT(ch->act, PLR_MUMMY);
         }
     }
-    if (IS_SET(ch->act, PLR_RECLASS))
+    if (reclassing) {
         REMOVE_BIT(ch->act, PLR_RECLASS);
+    }
     if (def) {
-        if (ch->pcdata->old_class == 0) { // Hasn't been set yet, set now
+        if (!reclassing && ch->pcdata->old_class == 0) { // Hasn't been set yet, set now
             /* Safety check - check auto-set if it got missed somehow */
             if (!class_table[ch->class].reclass)
                 ch->pcdata->old_class = ch->class;
