@@ -41,11 +41,9 @@ The dormant flow mutates the live character, invokes death behavior, then calls 
 
 **Recommendation:** Define a recoverable persistence boundary before enabling the command. Ensure a failed save does not silently complete a destructive transition, and decide what happens after a crash or disconnect at each stage. Test save failures, reconnects, restart/copyover during the flow, and account-owned as well as unclaimed characters. The exact persistence mechanism should follow the chosen transition design rather than being assumed up front.
 
-### Default packages don't appear to follow the original class
+### Default packages ignored the original class — fixed
 
-In the default creation path, `creation_finalize` adds the current class's fixed `default_group`. Druid's fixed default is `magedruid default`, even though a separate `clericdruid default` exists. Thus a cleric-origin druid taking defaults appears to receive the mage-oriented package. This also appears relevant to characters created directly as reclasses; verify both default and customized paths before changing behavior.
-
-**Recommendation:** Decide whether default packages should depend on both current and original class. If so, resolve them explicitly and test the combinations, including historical elementalist-origin reclasses if those remain supported.
+Default creation previously always used the current class's fixed package. For example, a cleric-origin druid received the mage-druid package despite a separate cleric-druid package being defined. Default selection now uses the package matching the origin for monk, paladin, berzerker, druid, assassin, and samurai. It falls back to the class's existing default for other origins, including historical elementalist combinations. Customized creation is unchanged. Tests cover both origins for each class, direct creation, the fallback, and customization.
 
 ### Progression and retained character history need design
 
@@ -61,7 +59,7 @@ The dormant implementation resets the character to level 1, clears skills, reset
 
 ## Suggested sequence
 
-1. **Investigate origin-specific defaults.** The verified mage-origin overwrite is fixed; investigate separately whether default groups should follow origin for directly created and reclassed characters.
+1. **Creation fixes complete.** The mage-origin overwrite and origin-specific default packages are covered by focused tests.
 2. **Design the bank and practice refund.** Settle storage rules, practice tracking and existing-character estimates, and failure handling. Implement the bank as a useful feature independently where practical.
 3. **Design and implement the reclass transition.** Decide eligible classes and retained history, bank money and equipment without an ordinary death, and handle save failures and interrupted transitions. Decide whether confirmation is needed before irreversible changes.
 4. **Test the full lifecycle.** Cover eligibility and rejection, origin and groups, belongings, successful persistence, failed saves, disconnect and restart at each stage, account selection, copyover, clan and Highlander behavior, and completion of character generation. Include a real playtest using disposable characters and data.

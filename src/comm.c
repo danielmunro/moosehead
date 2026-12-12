@@ -2175,6 +2175,28 @@ void clear_picked_groups(DESCRIPTOR_DATA *d) {
     ch->gen_data->points_chosen = ch->pcdata->points;
 }
 
+static const char *creation_default_group(const CHAR_DATA *ch) {
+    static const struct {
+        const char *class_name;
+        int origin;
+        const char *group;
+    } alternatives[] = {
+        {"monk", CLASS_CLERIC, "clericmonk default"},
+        {"paladin", CLASS_WARRIOR, "warriorpaladin default"},
+        {"berzerker", CLASS_WARRIOR, "warriorberzerker default"},
+        {"druid", CLASS_CLERIC, "clericdruid default"},
+        {"assassin", CLASS_MAGE, "mageassassin default"},
+        {"samurai", CLASS_MAGE, "magesamurai default"},
+    };
+
+    for (size_t i = 0; i < sizeof(alternatives) / sizeof(alternatives[0]); i++) {
+        if (ch->class == class_lookup(alternatives[i].class_name) && ch->pcdata->old_class == alternatives[i].origin) {
+            return alternatives[i].group;
+        }
+    }
+    return class_table[ch->class].default_group;
+}
+
 void creation_finalize(DESCRIPTOR_DATA *d,
                        bool def) { // Fill in everything else
     int i;
@@ -2312,7 +2334,7 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         }
         /* Give them some skills, clear in case they backed out after customizing */
         clear_picked_groups(d);
-        group_add(ch, class_table[ch->class].default_group, true);
+        group_add(ch, creation_default_group(ch), true);
 
         /* With an oldclass and skills set, let's give them a weapon */
         count = 0;
