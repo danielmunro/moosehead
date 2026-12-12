@@ -24,6 +24,8 @@
 #include <ctype.h>
 #include <time.h>
 
+#include "account.h"
+#include "account_auth.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -4647,7 +4649,6 @@ void do_wimpy(CHAR_DATA *ch, char *argument) {
 void do_password(CHAR_DATA *ch, char *argument) {
     char arg1[MAX_INPUT_LENGTH];
     char arg2[MAX_INPUT_LENGTH];
-    char log_buf[MAX_STRING_LENGTH];
     char *pArg;
     char *pwdnew;
     char *p;
@@ -4694,15 +4695,48 @@ void do_password(CHAR_DATA *ch, char *argument) {
     }
     *pArg = '\0';
 
-    sprintf(log_buf,
-            "Log %s: password %s %s",
-            ch->name,
-            arg1,
-            arg2);
-    log_info(log_buf);
-
     if (arg1[0] == '\0' || arg2[0] == '\0') {
         send_to_char("Syntax: password <old> <new>.\n\r", ch);
+        return;
+    }
+
+    if (!accounts_ready) {
+        send_to_char("Account storage is unavailable. Please try again later.\n\r", ch);
+        return;
+    }
+    const ACCOUNT *owner = account_find_owner(&accounts, ch->name);
+    if (owner) {
+        DESCRIPTOR_DATA *d = ch->desc;
+        if (!d || strcmp(d->account_id, owner->id) != 0 || !owner->verified) {
+            send_to_char("Sign in to the owning account to change its password.\n\r", ch);
+            return;
+        }
+        size_t length = strlen(arg2);
+        if (length < ACCOUNT_PASSWORD_MIN_LENGTH || length > ACCOUNT_PASSWORD_MAX_LENGTH) {
+            char message[100];
+            snprintf(message,
+                     sizeof(message),
+                     "Account passwords must be %d to %d characters.\n\r",
+                     ACCOUNT_PASSWORD_MIN_LENGTH,
+                     ACCOUNT_PASSWORD_MAX_LENGTH);
+            send_to_char(message, ch);
+            return;
+        }
+        if (d->password_change_request) {
+            send_to_char("An account password change is already in progress.\n\r", ch);
+            return;
+        }
+        if (!account_auth_allow_attempt(d->host, time(NULL))) {
+            send_to_char("Password changes are rate-limited. Please try again later.\n\r", ch);
+            return;
+        }
+        d->password_change_request = account_auth_change_submit(owner->id, owner->password_hash, arg1, arg2);
+        if (!d->password_change_request) {
+            send_to_char("Account password service is busy. Please try again.\n\r", ch);
+            return;
+        }
+        snprintf(d->password_change_hash, sizeof(d->password_change_hash), "%s", owner->password_hash);
+        send_to_char("Changing account password...\n\r", ch);
         return;
     }
 

@@ -1090,7 +1090,14 @@ void read_from_buffer(DESCRIPTOR_DATA *d) {
      * Deal with bozos with #repeat 1000 ...
      */
 
-    if (d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING ||
+    const char *command_start = d->incomm;
+    while (*command_start == ' ') {
+        command_start++;
+    }
+    size_t command_length = strcspn(command_start, " ");
+    bool password_command = d->connected == CON_PLAYING && command_length > 0 && command_length <= 8 &&
+                            strncasecmp(command_start, "password", command_length) == 0;
+    if (password_command || d->connected == CON_ACCOUNT_PASSWORD || d->connected == CON_ACCOUNT_AUTH_PENDING ||
         d->connected == CON_REGISTER_PASSWORD || d->connected == CON_REGISTER_HASHING ||
         d->connected == CON_REGISTER_CODE || d->connected == CON_CLAIM_PASSWORD || d->connected == CON_RECOVERY_CODE ||
         d->connected == CON_RECOVERY_PASSWORD || d->connected == CON_RECOVERY_HASHING) {
@@ -3067,7 +3074,7 @@ static void disconnect_account_sessions(const char *account_id, DESCRIPTOR_DATA 
         if (should_save_disconnected_character(d) && !save_char_obj(d->character)) {
             log_error("Could not save a character while disconnecting account sessions after a password reset.");
         }
-        write_to_buffer(d, "\n\rYour account password was reset. Please sign in again.\n\r", 0);
+        write_to_buffer(d, "\n\rYour account password was changed. Please sign in again.\n\r", 0);
         if (IS_VALID(d)) {
             close_socket(d);
         }
@@ -3080,6 +3087,33 @@ void process_account_auth(void) {
     bool valid;
     process_registration_mail();
     while (account_auth_poll(&request, id, hash, &valid)) {
+        DESCRIPTOR_DATA *changing = NULL;
+        for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+            if (d->password_change_request == request) {
+                changing = d;
+                break;
+            }
+        }
+        if (changing) {
+            changing->password_change_request = 0;
+            const ACCOUNT *account = accounts_ready ? account_find_id(&accounts, id) : NULL;
+            bool saved = false;
+            if (valid && account && account->verified && strcmp(changing->account_id, id) == 0 &&
+                strcmp(account->password_hash, changing->password_change_hash) == 0) {
+                ACCOUNT updated = *account;
+                updated.password_hash = hash;
+                saved = account_store_save(&accounts, &updated);
+            }
+            memset(changing->password_change_hash, 0, sizeof(changing->password_change_hash));
+            if (saved) {
+                disconnect_account_sessions(id, changing);
+            }
+            write_to_buffer(changing,
+                            saved ? "Account password changed.\n\r"
+                                  : "Account password change failed. Check your password and try again.\n\r",
+                            0);
+            continue;
+        }
         PENDING_RECOVERY *recovery = recovery_by_id(id);
         if (recovery && recovery->hash_request == request) {
             DESCRIPTOR_DATA *recipient = NULL;
@@ -3400,15 +3434,20 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         r->grant = grant;
         d->account_request = grant;
         d->connected = CON_RECOVERY_PASSWORD;
-        write_to_buffer(d, "Choose a new account password (12 to 128 characters): ", 0);
+        snprintf(buf,
+                 sizeof(buf),
+                 "Choose a new account password (%d to %d characters): ",
+                 ACCOUNT_PASSWORD_MIN_LENGTH,
+                 ACCOUNT_PASSWORD_MAX_LENGTH);
+        write_to_buffer(d, buf, 0);
         write_to_buffer(d, echo_off_str, 0);
         return;
     }
     case CON_RECOVERY_PASSWORD: {
         PENDING_RECOVERY *r = recovery_by_id(d->account_candidate);
         size_t length = strlen(argument);
-        if (!r || time(NULL) >= r->expires || !r->grant || r->grant != d->account_request || length < 12 ||
-            length > 128) {
+        if (!r || time(NULL) >= r->expires || !r->grant || r->grant != d->account_request ||
+            length < ACCOUNT_PASSWORD_MIN_LENGTH || length > ACCOUNT_PASSWORD_MAX_LENGTH) {
             memset(argument, 0, length);
             write_to_buffer(d, echo_on_str, 0);
             d->connected = CON_GET_NAME;
@@ -3506,7 +3545,12 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         r->grant = grant;
         d->account_request = grant;
         d->connected = CON_REGISTER_PASSWORD;
-        write_to_buffer(d, "Choose an account password (12 to 128 characters): ", 0);
+        snprintf(buf,
+                 sizeof(buf),
+                 "Choose an account password (%d to %d characters): ",
+                 ACCOUNT_PASSWORD_MIN_LENGTH,
+                 ACCOUNT_PASSWORD_MAX_LENGTH);
+        write_to_buffer(d, buf, 0);
         write_to_buffer(d, echo_off_str, 0);
         return;
     }
@@ -3521,9 +3565,14 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             write_to_buffer(d, "Registration expired. Start again with @signup. Name: ", 0);
             return;
         }
-        if (length < 12 || length > 128) {
+        if (length < ACCOUNT_PASSWORD_MIN_LENGTH || length > ACCOUNT_PASSWORD_MAX_LENGTH) {
             memset(argument, 0, length);
-            write_to_buffer(d, "Password must be 12 to 128 characters. Try again: ", 0);
+            snprintf(buf,
+                     sizeof(buf),
+                     "Password must be %d to %d characters. Try again: ",
+                     ACCOUNT_PASSWORD_MIN_LENGTH,
+                     ACCOUNT_PASSWORD_MAX_LENGTH);
+            write_to_buffer(d, buf, 0);
             return;
         }
         r->hash_request = account_auth_hash_submit(r->id, argument);

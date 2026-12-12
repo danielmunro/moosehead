@@ -33,6 +33,8 @@ struct descriptor_data {
     char claim_name[13];
     bool account_creation;
     uint64_t account_request;
+    uint64_t password_change_request;
+    char password_change_hash[256];
     int outsize;
     int outtop;
     char *showstr_head;
