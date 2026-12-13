@@ -104,6 +104,7 @@ struct char_data {
     AFFECT_DATA *flash_affected;
     NOTE_DATA *pnote;
     OBJ_DATA *carrying;
+    OBJ_DATA *vault; /* Top-level items stored in the character vault. */
     OBJ_DATA *on;
     ROOM_INDEX_DATA *in_room;
     ROOM_INDEX_DATA *was_in_room;
@@ -148,6 +149,8 @@ struct char_data {
     sh_int max_move;
     long gold;
     long silver;
+    int vault_gold;
+    int vault_silver;
     int in_bank;
     int exp;
     long act;

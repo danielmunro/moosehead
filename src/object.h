@@ -368,6 +368,7 @@ struct obj_data {
     OBJ_DATA *on;
     OBJ_DATA *next_in_trade;
     CHAR_DATA *carried_by;
+    CHAR_DATA *vault_owner; /* Set on top-level vault objects. */
     EXTRA_DESCR_DATA *extra_descr;
     AFFECT_DATA *affected;
     OBJ_INDEX_DATA *pIndexData;

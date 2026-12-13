@@ -13,6 +13,7 @@
 #include "../src/recycle.h"
 
 void fread_pet(CHAR_DATA *ch, FILE *fp);
+void obj_update(void);
 extern char *string_space;
 extern char *top_string;
 
@@ -221,7 +222,202 @@ static void test_editor_saved_room(void) {
     ok(success, "saving from the editor preserves the character's original room");
 }
 
+void fread_char(CHAR_DATA *ch, FILE *fp);
+
+static int vault_round_trip_case(int check) {
+    OBJ_INDEX_DATA container_index = {0}, item_index = {0};
+    container_index.vnum = 12340;
+    container_index.new_format = true;
+    container_index.item_type = ITEM_CONTAINER;
+    container_index.name = "vault box";
+    container_index.short_descr = "a vault box";
+    container_index.description = "A vault box lies here.";
+    container_index.material = "wood";
+    item_index = container_index;
+    item_index.vnum = 12341;
+    item_index.item_type = ITEM_ARMOR;
+    item_index.level = 40;
+    item_index.name = "vault ring";
+    item_index.short_descr = "a vault ring";
+    int container_hash = container_index.vnum % MAX_KEY_HASH;
+    int item_hash = item_index.vnum % MAX_KEY_HASH;
+    OBJ_INDEX_DATA *old_container = obj_index_hash[container_hash];
+    OBJ_INDEX_DATA *old_item = obj_index_hash[item_hash];
+    container_index.next = old_container;
+    item_index.next = old_item;
+    obj_index_hash[container_hash] = &container_index;
+    obj_index_hash[item_hash] = &item_index;
+    bool old_boot = fBootDb;
+    char *old_string_space = string_space;
+    char *old_top_string = top_string;
+    string_space = GC_MALLOC(4500000);
+    top_string = string_space;
+    fBootDb = false;
+    CHAR_DATA *original = new_char(), *loaded = new_char();
+    original->pcdata = new_pcdata();
+    loaded->pcdata = new_pcdata();
+    original->level = 1;
+    original->vault_gold = 1234;
+    original->vault_silver = 5678;
+    OBJ_DATA *box = create_object(&container_index, -1, false);
+    OBJ_DATA *ring = create_object(&item_index, -1, false);
+    ring->condition = 42;
+    ring->cost = 876;
+    obj_to_obj(ring, box);
+    box->vault_owner = original;
+    original->vault = box;
+    FILE *fp = tmpfile();
+    bool result = false;
+    if (fp) {
+        if (check == 3) {
+            item_index.new_format = false;
+        }
+        fwrite_vault_objects(original, fp);
+        item_index.new_format = true;
+        rewind(fp);
+        while (fread_letter(fp) == '#') {
+            char *section = fread_word(fp);
+            if (!str_cmp(section, "VAULT")) {
+                break;
+            }
+            fread_vault_obj(loaded, fp);
+        }
+        OBJ_DATA *saved_box = loaded->vault;
+        OBJ_DATA *saved_ring = saved_box ? saved_box->contains : NULL;
+        if (check == 0) {
+            result = saved_box && saved_ring && saved_box->pIndexData == &container_index &&
+                     saved_ring->pIndexData == &item_index && saved_ring->condition == 42 && saved_ring->cost == 876;
+        } else if (check == 4) {
+            if (saved_box) {
+                saved_box->item_type = ITEM_PORTAL;
+                saved_box->value[2] = GATE_RANDOM_ROOM;
+                saved_box->value[4] = 1;
+                saved_box->next = NULL;
+                object_list = saved_box;
+                obj_update();
+                result = saved_box->value[4] == 1;
+            }
+            fclose(fp);
+            return result ? 0 : 1;
+        } else if (check == 3) {
+            result = saved_ring && saved_ring->condition == 42 && saved_ring->cost == 876;
+        } else if (check == 1) {
+            result = saved_box && saved_box->vault_owner == loaded && saved_box->wear_loc == WEAR_NONE &&
+                     !loaded->carrying && loaded->carry_number == 0 && loaded->carry_weight == 0;
+        } else if (check == 2) {
+            if (saved_box) {
+                extract_obj(saved_box);
+            }
+            result = loaded->vault == NULL;
+        }
+        fclose(fp);
+    }
+    free_char(original);
+    free_char(loaded);
+    obj_index_hash[container_hash] = old_container;
+    obj_index_hash[item_hash] = old_item;
+    fBootDb = old_boot;
+    GC_FREE(string_space);
+    string_space = old_string_space;
+    top_string = old_top_string;
+    return result ? 0 : 1;
+}
+
+static int run_vault_round_trip_case(int check) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(vault_round_trip_case(check));
+    }
+    int status;
+    if (pid < 0 ||
+        waitpid(pid,
+                &status,
+                0) != pid ||
+        !WIFEXITED(status)) {
+        return -1;
+    }
+    return WEXITSTATUS(status);
+}
+
+static void test_vault_persistence(void) {
+    ok(run_vault_round_trip_case(0) == 0, "vault round trip retains nested high-level equipment and properties");
+    ok(run_vault_round_trip_case(1) == 0, "vault objects load outside character inventory and carry totals");
+    ok(run_vault_round_trip_case(2) == 0, "extracting a stored item removes it from the vault");
+    ok(run_vault_round_trip_case(3) == 0, "vault loading preserves older object properties after a prototype update");
+    ok(run_vault_round_trip_case(4) == 0, "world updates do not move a stored portal");
+}
+
+static void test_vault_currency_load(void) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp) {
+        fputs("VaultGold 1234\nVaultSilver 5678\nEnd\n", fp);
+        rewind(fp);
+        fread_char(ch, fp);
+        success = ch->vault_gold == 1234 && ch->vault_silver == 5678;
+        fclose(fp);
+    }
+    ok(success, "character loading restores separate banked currency balances");
+    free_char(ch);
+}
+
+static void test_vault_currency_write(void) {
+    DESCRIPTOR_DATA d = {.connected = CON_GET_NEW_RACE, .host = "192.0.2.1"};
+    char name[] = "Qzzbankcheck";
+    if (__real_load_char_obj(&d, name)) {
+        free_char(d.character);
+        fail("character saving writes separate banked currency balances");
+        return;
+    }
+    CHAR_DATA *ch = d.character;
+    ch->pcdata->email = str_dup("");
+    ch->vault_gold = 1234;
+    ch->vault_silver = 5678;
+    FILE *fp = tmpfile();
+    bool gold_found = false, silver_found = false;
+    if (fp) {
+        fwrite_char(ch, fp);
+        rewind(fp);
+        char line[512];
+        while (fgets(line, sizeof(line), fp)) {
+            if (strcmp(line, "VaultGold 1234\n") == 0) {
+                gold_found = true;
+            }
+            if (strcmp(line, "VaultSilver 5678\n") == 0) {
+                silver_found = true;
+            }
+        }
+        fclose(fp);
+    }
+    ok(gold_found && silver_found, "character saving writes separate banked currency balances");
+    ch->desc = NULL;
+    free_char(ch);
+}
+
+static void test_vault_legacy_defaults(void) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp) {
+        fputs("End\n", fp);
+        rewind(fp);
+        fread_char(ch, fp);
+        success = ch->vault_gold == 0 && ch->vault_silver == 0 && ch->vault == NULL;
+        fclose(fp);
+    }
+    ok(success, "existing character files load with empty bank storage");
+    free_char(ch);
+}
+
 void run_save_tests(void) {
+    test_vault_persistence();
+    test_vault_currency_load();
+    test_vault_currency_write();
+    test_vault_legacy_defaults();
     test_editor_saved_room();
     test_handoff_clears_public_pits();
     test_handoff_preserves_clan_storage();

@@ -2938,7 +2938,17 @@ void extract_obj(OBJ_DATA *obj) {
             clear_string(&obj->link_name, NULL);
     }
 
-    if (obj->in_room != NULL)
+    if (obj->vault_owner != NULL) {
+        OBJ_DATA **entry = &obj->vault_owner->vault;
+        while (*entry && *entry != obj) {
+            entry = &(*entry)->next_content;
+        }
+        if (*entry == obj) {
+            *entry = obj->next_content;
+        }
+        obj->vault_owner = NULL;
+        obj->next_content = NULL;
+    } else if (obj->in_room != NULL)
         obj_from_room(obj);
     else if (obj->carried_by != NULL)
         obj_from_char(obj);

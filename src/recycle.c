@@ -651,6 +651,9 @@ void free_char(CHAR_DATA *ch) {
         obj_next = obj->next_content;
         extract_obj(obj);
     }
+    while (ch->vault != NULL) {
+        extract_obj(ch->vault);
+    }
 
     while (ch->flash_affected)
         flash_affect_remove(ch, ch->flash_affected, APPLY_BOTH);

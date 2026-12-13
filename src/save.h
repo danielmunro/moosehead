@@ -6,6 +6,8 @@
 
 bool save_char_obj(CHAR_DATA *ch);
 bool load_char_obj(DESCRIPTOR_DATA *d, char *name);
+void fwrite_vault_objects(CHAR_DATA *ch, FILE *fp);
+void fread_vault_obj(CHAR_DATA *ch, FILE *fp);
 void save_pits(void);
 bool save_pits_for_handoff(const char *player_directory);
 void load_pits(void);
