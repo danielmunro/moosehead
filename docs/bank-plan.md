@@ -104,3 +104,7 @@ Recommend refusing to start reclassing if the vault lacks capacity or an item ca
 2. **Complete:** Add character-owned bank storage and backward-compatible save/load, with round-trip tests for nested items and properties. Vaulted objects are kept out of character inventory and world updates; deposit and withdrawal rules are implemented in the next step.
 3. **Implemented:** Add a banker interface and save-aware transactions for eggs, bricks, gold, silver, and vault items. Preserve existing balances and commands. Automated tests cover successful and failed transfers, limits, save/reload, and money changing. Apply the approved help to production on deployment; an end-to-end restart and copyover playtest remains to be done.
 4. Integrate automatic deposits and recovery into the separate reclass transition, with failure and retry tests. Keep reclass disabled until that work is complete.
+
+## Future enhancements
+
+- **Clan vaults:** Consider shared vaults owned by a clan, separate from each character’s personal vault. Access, permissions, capacity, and persistence would need to be designed before implementation.
