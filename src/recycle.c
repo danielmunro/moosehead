@@ -177,6 +177,9 @@ void free_descriptor(DESCRIPTOR_DATA *d) {
         d->showstr_point = NULL;
     }
     GC_FREE(d->outbuf);
+    if (d->account_menu_names) {
+        GC_FREE(d->account_menu_names);
+    }
     INVALIDATE(d);
     d->next = descriptor_free;
     descriptor_free = d;

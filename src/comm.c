@@ -2849,6 +2849,84 @@ void do_version_up(CHAR_DATA *ch) {
 /*
  * Deal with sockets that haven't logged in yet.
  */
+typedef struct account_menu_entry {
+    char name[13];
+    time_t last_save;
+    int level;
+    int race;
+    int class_id;
+} ACCOUNT_MENU_ENTRY;
+
+/* Read just the player section; loading the whole character would create live objects. */
+static void account_menu_details(ACCOUNT_MENU_ENTRY *entry) {
+    char path[4096], line[4096], race_name[128];
+    entry->level = entry->race = entry->class_id = -1;
+    if (snprintf(path,
+                 sizeof(path),
+                 "%s%s",
+                 PLAYER_DIR,
+                 entry->name) >= (int)sizeof(path)) {
+        return;
+    }
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return;
+    }
+    bool in_text = false;
+    while (fgets(line, sizeof(line), fp)) {
+        if (in_text) {
+            if (strchr(line, '~')) {
+                in_text = false;
+            }
+            continue;
+        }
+        char *p = line;
+        while (*p == '\r' || *p == '\n') {
+            p++;
+        }
+        if (strncmp(p, "End", 3) == 0 && isspace((unsigned char)p[3])) {
+            break;
+        }
+        if ((strncmp(p, "Desc ", 5) == 0 || strncmp(p, "ShD ", 4) == 0 || strncmp(p, "LnD ", 4) == 0 ||
+             strncmp(p, "Prom ", 5) == 0) &&
+            !strchr(p, '~')) {
+            in_text = true;
+            continue;
+        }
+        long stamp;
+        int value;
+        if (sscanf(p, "LogO %ld", &stamp) == 1 && stamp > 0) {
+            entry->last_save = (time_t)stamp;
+        } else if (sscanf(p, "Levl %d", &value) == 1 && value >= 0 && value <= MAX_LEVEL) {
+            entry->level = value;
+        } else if (sscanf(p, "Cla %d", &value) == 1 && value >= 0 && value < MAX_CLASS) {
+            entry->class_id = value;
+        } else if (sscanf(p, "Race %127[^~]", race_name) == 1) {
+            int race = race_lookup(race_name);
+            if (race > 0 && race < MAX_PC_RACE && race_table[race].pc_race) {
+                entry->race = race;
+            }
+        }
+    }
+    fclose(fp);
+    for (CHAR_DATA *ch = char_list; ch; ch = ch->next) {
+        if (!IS_NPC(ch) && strcasecmp(ch->name, entry->name) == 0) {
+            entry->level = ch->level;
+            entry->class_id = ch->class;
+            entry->race = IS_SET(ch->mhs, MHS_SHAPESHIFTED) ? ch->save_race : ch->race;
+            break;
+        }
+    }
+}
+
+static int compare_account_menu_entries(const void *left, const void *right) {
+    const ACCOUNT_MENU_ENTRY *a = left, *b = right;
+    if (a->last_save != b->last_save) {
+        return a->last_save > b->last_save ? -1 : 1;
+    }
+    return strcasecmp(a->name, b->name);
+}
+
 void show_account_menu(DESCRIPTOR_DATA *d) {
     const ACCOUNT *account = account_find_id(&accounts, d->account_id);
     if (!accounts_ready || !account || !account->verified) {
@@ -2857,15 +2935,65 @@ void show_account_menu(DESCRIPTOR_DATA *d) {
         write_to_buffer(d, "Account is unavailable. Name: ", 0);
         return;
     }
+    if (d->account_menu_names) {
+        GC_FREE(d->account_menu_names);
+        d->account_menu_names = NULL;
+    }
+    d->account_menu_count = 0;
+    ACCOUNT_MENU_ENTRY *entries = NULL;
+    if (account->character_count) {
+        entries = GC_MALLOC(account->character_count * sizeof(*entries));
+        d->account_menu_names = GC_MALLOC(account->character_count * sizeof(*d->account_menu_names));
+    }
     write_to_buffer(d, "\n\rCharacters:\n\r", 0);
-    for (size_t i = 0; i < account->character_count; i++) {
-        char line[128];
-        snprintf(line,
-                 sizeof(line),
-                 "%zu. %s\n\r",
-                 i + 1,
-                 account->characters[i]);
-        write_to_buffer(d, line, 0);
+    if (entries && d->account_menu_names) {
+        for (size_t i = 0; i < account->character_count; i++) {
+            memset(&entries[i], 0, sizeof(entries[i]));
+            snprintf(entries[i].name, sizeof(entries[i].name), "%s", account->characters[i]);
+            account_menu_details(&entries[i]);
+        }
+        qsort(entries, account->character_count, sizeof(*entries), compare_account_menu_entries);
+        for (size_t i = 0; i < account->character_count; i++) {
+            char line[128];
+            ACCOUNT_MENU_ENTRY *entry = &entries[i];
+            snprintf(d->account_menu_names[i], sizeof(d->account_menu_names[i]), "%s", entry->name);
+            if (entry->level >= 0 && entry->race > 0 && entry->race < MAX_PC_RACE && entry->class_id >= 0 &&
+                entry->class_id < MAX_CLASS) {
+                snprintf(line,
+                         sizeof(line),
+                         "%zu. [%2d %6s %s] %s\n\r",
+                         i + 1,
+                         entry->level,
+                         pc_race_table[entry->race].who_name,
+                         class_table[entry->class_id].who_name,
+                         entry->name);
+            } else {
+                snprintf(line,
+                         sizeof(line),
+                         "%zu. [details unavailable] %s\n\r",
+                         i + 1,
+                         entry->name);
+            }
+            write_to_buffer(d, line, 0);
+        }
+        d->account_menu_count = account->character_count;
+    } else if (account->character_count) {
+        if (d->account_menu_names) {
+            GC_FREE(d->account_menu_names);
+            d->account_menu_names = NULL;
+        }
+        for (size_t i = 0; i < account->character_count; i++) {
+            char line[128];
+            snprintf(line,
+                     sizeof(line),
+                     "%zu. [details unavailable] %s\n\r",
+                     i + 1,
+                     account->characters[i]);
+            write_to_buffer(d, line, 0);
+        }
+    }
+    if (entries) {
+        GC_FREE(entries);
     }
     write_to_buffer(d, "Enter a character name or number, N for a new character, C to claim, or Q to quit: ", 0);
     d->connected = CON_ACCOUNT_MENU;
@@ -3737,8 +3865,14 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         while (isspace((unsigned char)*end)) {
             end++;
         }
-        if (end != argument && *end == '\0' && choice > 0 && (size_t)choice <= account->character_count) {
-            selected = account->characters[choice - 1];
+        if (end != argument && *end == '\0' && choice > 0 &&
+            (size_t)choice <= (d->account_menu_names ? d->account_menu_count : account->character_count)) {
+            const char *name =
+                d->account_menu_names ? d->account_menu_names[choice - 1] : account->characters[choice - 1];
+            const ACCOUNT *owner = account_find_owner(&accounts, name);
+            if (owner && strcmp(owner->id, account->id) == 0) {
+                selected = name;
+            }
         } else {
             size_t length = strlen(argument);
             while (length && isspace((unsigned char)argument[length - 1])) {
