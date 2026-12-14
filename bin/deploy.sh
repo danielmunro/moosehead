@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-  printf 'Usage: %s [NAMESPACE] VERSION_OR_IMAGE\n' "$0" >&2
-  exit 2
-fi
+reload=false
 namespace=moosehead
-if [ "$#" -eq 2 ]; then
-  namespace=$1
+if [ "${1:-}" = --reload ]; then
+  reload=true
   shift
+  if [ "$#" -gt 1 ]; then
+    printf 'Usage: %s --reload [NAMESPACE]\n' "$0" >&2
+    exit 2
+  fi
+  namespace=${1:-moosehead}
+  image=
+  version=
+else
+  if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+    printf 'Usage: %s [NAMESPACE] VERSION_OR_IMAGE\n' "$0" >&2
+    exit 2
+  fi
+  if [ "$#" -eq 2 ]; then
+    namespace=$1
+    shift
+  fi
+  image=$1
+  if [[ "$image" != */* ]]; then
+    image="ghcr.io/danielmunro/moosehead:$image"
+  fi
+  version=${image##*:}
 fi
-image=$1
-if [[ "$image" != */* ]]; then
-  image="ghcr.io/danielmunro/moosehead:$image"
-fi
-version=${image##*:}
 repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 if [[ "$version" =~ ^[[:xdigit:]]{40}$ ]]; then
   version=${version:0:7}
@@ -42,45 +55,66 @@ cleanup() {
   proxy_shell "rmdir /data/handoff/deploy.lock" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
-if ! note_file=$(mktemp "${TMPDIR:-/tmp}/mhs-deployment-note.XXXXXX"); then
-  printf 'Warning: could not create a change-note staging file; deployment will continue without a note.\n' >&2
-  note_file=
+if [ "$reload" = true ]; then
+  deployment=$(kubectl -n "$namespace" get deployment moosehead -o json)
+  image=$(printf '%s' "$deployment" | python3 -c '
+import json, sys
+containers = json.load(sys.stdin)["spec"]["template"]["spec"]["containers"]
+print(next(c["image"] for c in containers if c["name"] == "mud"))
+')
+  version=$(printf '%s' "$deployment" | python3 -c '
+import json, sys
+containers = json.load(sys.stdin)["spec"]["template"]["spec"]["containers"]
+container = next(c for c in containers if c["name"] == "mud")
+print(next(e["value"] for e in container.get("env", []) if e["name"] == "BUILD_VERSION"))
+')
+  if [ -z "$image" ] || [ -z "$version" ]; then
+    printf 'The deployed image or build version is unavailable; reload cancelled.\n' >&2
+    exit 1
+  fi
 fi
-
-# Record the last successful version on the shared volume. This remains stable
-# across a failed rollout, when the deployment spec may already name a new image.
-pending_note=false
-if proxy_shell 'test -f /data/handoff/deployment-note' >/dev/null 2>&1; then
-  printf 'Warning: a deployment note is still pending; deployment will continue without staging another note.\n' >&2
-  pending_note=true
-  if [ -n "$note_file" ]; then
-    rm -f "$note_file"
+if [ "$reload" = false ]; then
+  if ! note_file=$(mktemp "${TMPDIR:-/tmp}/mhs-deployment-note.XXXXXX"); then
+    printf 'Warning: could not create a change-note staging file; deployment will continue without a note.\n' >&2
     note_file=
   fi
-fi
-if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
-  previous=$(proxy_shell 'cat /data/handoff/deployed-version' 2>/dev/null || true)
-  if [ -z "$previous" ]; then
-    previous=$(kubectl -n "$namespace" exec deployment/moosehead -c mud -- printenv BUILD_VERSION 2>/dev/null || true)
-  fi
-  if [ -z "$note_file" ]; then
-    : # Retain the previous baseline for a later attempt.
-  elif [[ "$previous" =~ ^[[:xdigit:]]{7}$ || "$previous" =~ ^[[:xdigit:]]{40}$ || "$previous" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
-    if python3 "$repo_dir/bin/release-changes.py" "$previous" "$version" > "$note_file"; then
-      :
-    else
-      result=$?
-      if [ "$result" -eq 3 ]; then
-        printf 'Rollback detected; the note-delivery baseline will remain unchanged.\n' >&2
-      else
-        printf 'Warning: release change notes could not be prepared; the previous note baseline will remain recorded.\n' >&2
-      fi
+
+  # Record the last successful version on the shared volume. This remains stable
+  # across a failed rollout, when the deployment spec may already name a new image.
+  pending_note=false
+  if proxy_shell 'test -f /data/handoff/deployment-note' >/dev/null 2>&1; then
+    printf 'Warning: a deployment note is still pending; deployment will continue without staging another note.\n' >&2
+    pending_note=true
+    if [ -n "$note_file" ]; then
       rm -f "$note_file"
       note_file=
     fi
-  else
-    printf 'Previous image version is unavailable; this deployment will establish the change-note baseline.\n' >&2
   fi
+  if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
+    previous=$(proxy_shell 'cat /data/handoff/deployed-version' 2>/dev/null || true)
+    if [ -z "$previous" ]; then
+      previous=$(kubectl -n "$namespace" exec deployment/moosehead -c mud -- printenv BUILD_VERSION 2>/dev/null || true)
+    fi
+    if [ -z "$note_file" ]; then
+      : # Retain the previous baseline for a later attempt.
+    elif [[ "$previous" =~ ^[[:xdigit:]]{7}$ || "$previous" =~ ^[[:xdigit:]]{40}$ || "$previous" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
+      if python3 "$repo_dir/bin/release-changes.py" "$previous" "$version" > "$note_file"; then
+        :
+      else
+        result=$?
+        if [ "$result" -eq 3 ]; then
+          printf 'Rollback detected; the note-delivery baseline will remain unchanged.\n' >&2
+        else
+          printf 'Warning: release change notes could not be prepared; the previous note baseline will remain recorded.\n' >&2
+        fi
+        rm -f "$note_file"
+        note_file=
+      fi
+    else
+      printf 'Previous image version is unavailable; this deployment will establish the change-note baseline.\n' >&2
+    fi
+  fi
+
 fi
 
 status=$(proxy status)
@@ -123,38 +157,45 @@ print(json.dumps({"spec": {"template": {"metadata": {"annotations": {"moosehead.
 kubectl -n "$namespace" patch deployment moosehead --type strategic --patch "$patch"
 kubectl -n "$namespace" scale deployment moosehead --replicas=1
 kubectl -n "$namespace" rollout status deployment/moosehead --timeout=300s
-if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
-  if ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-    'umask 077; cat > /data/handoff/deployed-release.tmp && mv /data/handoff/deployed-release.tmp /data/handoff/deployed-release'; then
-    printf 'Warning: could not record the deployed release.\n' >&2
-  fi
-  if [ -n "$note_file" ] && [ -s "$note_file" ]; then
-    supported=$(proxy_shell 'cat /data/handoff/deployment-release-notes-supported' 2>/dev/null || true)
-    if [ "$supported" != "$version" ]; then
-      printf 'Warning: the running image cannot import release change notes; the previous note baseline is retained.\n' >&2
-      rm -f "$note_file"
-      note_file=
-    elif ! kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-      'umask 077; IFS= read -r version || exit 1; stamp=$(date +%s) || exit 1; case "$stamp" in *[!0-9]*|"") exit 1;; esac; { printf "%s %s\n" "$version" "$stamp" && cat; } > /data/handoff/deployment-note.tmp && mv /data/handoff/deployment-note.tmp /data/handoff/deployment-note' < "$note_file"; then
-      printf 'Warning: could not stage the release change note; the previous note baseline is retained.\n' >&2
-      rm -f "$note_file"
-      note_file=
-    fi
-  fi
-  if [ -n "$note_file" ]; then
+if [ "$reload" = false ]; then
+  if [[ "$version" =~ ^v[a-zA-Z0-9_.-]*$ ]]; then
     if ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
-      'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
-      printf 'Warning: could not record the note baseline; later notes may repeat changes.\n' >&2
+      'umask 077; cat > /data/handoff/deployed-release.tmp && mv /data/handoff/deployed-release.tmp /data/handoff/deployed-release'; then
+      printf 'Warning: could not record the deployed release.\n' >&2
     fi
-  fi
-else
-  # An arbitrary image has no reliable Git ancestry for the next deployment.
-  printf 'Non-release image: no deployment change note will be generated.\n' >&2
-  if [ "$pending_note" = false ]; then
-    if ! proxy_shell 'rm -f /data/handoff/deployed-version'; then
-      printf 'Warning: could not clear the previous change-note baseline.\n' >&2
+    if [ -n "$note_file" ] && [ -s "$note_file" ]; then
+      supported=$(proxy_shell 'cat /data/handoff/deployment-release-notes-supported' 2>/dev/null || true)
+      if [ "$supported" != "$version" ]; then
+        printf 'Warning: the running image cannot import release change notes; the previous note baseline is retained.\n' >&2
+        rm -f "$note_file"
+        note_file=
+      elif ! kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
+        'umask 077; IFS= read -r version || exit 1; stamp=$(date +%s) || exit 1; case "$stamp" in *[!0-9]*|"") exit 1;; esac; { printf "%s %s\n" "$version" "$stamp" && cat; } > /data/handoff/deployment-note.tmp && mv /data/handoff/deployment-note.tmp /data/handoff/deployment-note' < "$note_file"; then
+        printf 'Warning: could not stage the release change note; the previous note baseline is retained.\n' >&2
+        rm -f "$note_file"
+        note_file=
+      fi
+    fi
+    if [ -n "$note_file" ]; then
+      if ! printf '%s\n' "$version" | kubectl -n "$namespace" exec -i deployment/moosehead-proxy -- sh -c \
+        'umask 077; cat > /data/handoff/deployed-version.tmp && mv /data/handoff/deployed-version.tmp /data/handoff/deployed-version'; then
+        printf 'Warning: could not record the note baseline; later notes may repeat changes.\n' >&2
+      fi
+    fi
+  else
+    # An arbitrary image has no reliable Git ancestry for the next deployment.
+    printf 'Non-release image: no deployment change note will be generated.\n' >&2
+    if [ "$pending_note" = false ]; then
+      if ! proxy_shell 'rm -f /data/handoff/deployed-version'; then
+        printf 'Warning: could not clear the previous change-note baseline.\n' >&2
+      fi
     fi
   fi
 fi
+
 proxy resume
-printf 'Deployed %s to namespace %s.\n' "$image" "$namespace"
+if [ "$reload" = true ]; then
+  printf 'Reloaded %s in namespace %s.\n' "$image" "$namespace"
+else
+  printf 'Deployed %s to namespace %s.\n' "$image" "$namespace"
+fi
