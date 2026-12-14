@@ -30,6 +30,8 @@ struct descriptor_data {
     char *name;
     char account_id[33];
     char account_candidate[33];
+    char (*account_menu_names)[13];
+    size_t account_menu_count;
     char claim_name[13];
     bool account_creation;
     uint64_t account_request;

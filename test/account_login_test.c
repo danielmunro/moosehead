@@ -1422,7 +1422,96 @@ static int run_camp_command_case(int mode) {
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+static int account_menu_details_case(int mode) {
+    char directory[] = "/tmp/mhs-menu-details-XXXXXX", path[512];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char *characters[] = {"Older", "Newer", "Missing"};
+    if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
+        return 0;
+    }
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "details@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = 3};
+    if (!account_store_save(&accounts, &account)) {
+        return 0;
+    }
+    snprintf(bank_test_directory, sizeof(bank_test_directory), "%s", directory);
+    bank_test_paths = true;
+    snprintf(path, sizeof(path), "%s/Older", directory);
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        return 0;
+    }
+    fputs("#PLAYER\nLogO 100\nDesc A description\nLevl 60\n~\nRace human~\nCla 0\nLevl 12\nEnd\n#END\n", fp);
+    fclose(fp);
+    snprintf(path, sizeof(path), "%s/Newer", directory);
+    fp = fopen(path, "w");
+    if (!fp) {
+        return 0;
+    }
+    fputs("#PLAYER\nLogO 200\nRace dragon~\nCla 9\nLevl 25\nEnd\n#END\n", fp);
+    fclose(fp);
+    accounts_ready = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.42");
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    memcpy(d->account_id, id, 33);
+    descriptor_list = d;
+    show_account_menu(d);
+    bool success = false;
+    if (mode == 0) {
+        success = strstr(d->outbuf, "1. [25 Dragon Sam] Newer") && strstr(d->outbuf, "2. [12  Human Mag] Older") &&
+                  strstr(d->outbuf, "3. [details unavailable] Missing");
+    } else if (mode == 1) {
+        snprintf(path, sizeof(path), "%s/Older", directory);
+        fp = fopen(path, "w");
+        if (fp) {
+            fputs("#PLAYER\nLogO 500\nRace human~\nCla 0\nLevl 12\nEnd\n", fp);
+            fclose(fp);
+        }
+        char choice[] = "1";
+        claim_test_active = true;
+        claim_test_loaded = 0;
+        claim_test_last_name[0] = '\0';
+        nanny(d, choice);
+        success = fp && claim_test_loaded == 1 && strcmp(claim_test_last_name, "Newer") == 0;
+        claim_test_active = false;
+    }
+    descriptor_list = NULL;
+    free_descriptor(d);
+    bank_test_paths = false;
+    snprintf(path, sizeof(path), "%s/Older", directory);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/Newer", directory);
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             directory,
+             id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(directory);
+    return success;
+}
+
+static int run_account_menu_details_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_menu_details_case(mode) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
 static void run_account_login_tests(void) {
+    ok(run_account_menu_details_case(0) == 0, "character menu shows details in most recent save order");
+    ok(run_account_menu_details_case(1) == 0, "number selection follows the displayed order");
     ok(run_camp_command_case(0) == 0, "camp saves and returns to the account menu");
     ok(run_camp_command_case(1) == 0, "camp is blocked during combat");
     ok(run_camp_command_case(2) == 0, "camp requires an account session");
