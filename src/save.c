@@ -48,6 +48,7 @@
 #include "lookup.h"
 #include "magic.h"
 #include "recycle.h"
+#include "save.h"
 #include "skills.h"
 #include "string_util.h"
 #include "tables.h"
@@ -68,6 +69,8 @@ void fwrite_pet(CHAR_DATA *pet, FILE *fp);
 void fread_char(CHAR_DATA *ch, FILE *fp);
 void fread_pet(CHAR_DATA *ch, FILE *fp);
 void fread_obj(CHAR_DATA *ch, FILE *fp);
+void fread_vault_obj(CHAR_DATA *ch, FILE *fp);
+static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int nest, bool vault);
 
 /*
  * Piddly converter by Ben
@@ -212,6 +215,9 @@ bool save_char_obj(CHAR_DATA *ch) {
     fwrite_char(ch, fp);
     if (ch->carrying != NULL)
         fwrite_obj(ch, ch->carrying, fp, 0);
+    if (ch->vault != NULL) {
+        fwrite_vault_objects(ch, fp);
+    }
     ROOM_INDEX_DATA *pet_room =
         ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room ? ch->was_in_room : ch->in_room;
     if (ch->pet != NULL && ch->pet->in_room == pet_room)
@@ -394,6 +400,12 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "Silv %d\n", 0);
     if (ch->in_bank > 0)
         fprintf(fp, "Bank %d\n", ch->in_bank);
+    if (ch->vault_gold > 0) {
+        fprintf(fp, "VaultGold %d\n", ch->vault_gold);
+    }
+    if (ch->vault_silver > 0) {
+        fprintf(fp, "VaultSilver %d\n", ch->vault_silver);
+    }
     if (ch->pcdata->bank_eggs > 0)
         fprintf(fp, "BankEggs %d\n", ch->pcdata->bank_eggs);
     if (ch->pcdata->bank_bricks > 0)
@@ -686,7 +698,25 @@ void fwrite_pet(CHAR_DATA *pet, FILE *fp) {
 /*
  * Write an object and its contents.
  */
+void fwrite_vault_objects(CHAR_DATA *ch, FILE *fp) {
+    if (ch->vault) {
+        fwrite_stored_obj(ch,
+                          ch->vault,
+                          fp,
+                          0,
+                          true);
+    }
+}
+
 void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
+    fwrite_stored_obj(ch,
+                      obj,
+                      fp,
+                      iNest,
+                      false);
+}
+
+static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest, bool vault) {
     EXTRA_DESCR_DATA *ed;
     AFFECT_DATA *paf;
     int sent;
@@ -696,12 +726,16 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
      *   so loading them will load in forwards order.
      */
     if (obj->next_content != NULL)
-        fwrite_obj(ch, obj->next_content, fp, iNest);
+        fwrite_stored_obj(ch,
+                          obj->next_content,
+                          fp,
+                          iNest,
+                          vault);
 
     /*
     * Don't save under developed items
     */
-    if (obj->pIndexData->area && obj->pIndexData->area->under_develop && (ch == NULL || !IS_IMMORTAL(ch))) {
+    if (!vault && obj->pIndexData->area && obj->pIndexData->area->under_develop && (ch == NULL || !IS_IMMORTAL(ch))) {
         if (ch != NULL) {
             char buf[MAX_STRING_LENGTH];
 
@@ -715,17 +749,17 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
      * Castrate storage characters.
      * PFresh Characters within their login limit do not apply.
      */
-    if (ch != NULL && !IS_NPC(ch) && ch->pcdata->logout_tracker == 0) {
+    if (!vault && ch != NULL && !IS_NPC(ch) && ch->pcdata->logout_tracker == 0) {
         if (((ch->level < obj->level - 2 && obj->item_type != ITEM_CONTAINER) ||
              (obj->item_type == ITEM_KEY && obj->wear_loc == -1) || (obj->item_type == ITEM_MAP && !obj->value[0])))
             return;
 
-    } else if (ch == NULL) { /* Don't save keys on the ground/pits */
+    } else if (!vault && ch == NULL) { /* Don't save keys on the ground/pits */
         if ((obj->item_type == ITEM_KEY) || (obj->item_type == ITEM_MAP && !obj->value[0]))
             return;
     }
 
-    fprintf(fp, "#O\n");
+    fprintf(fp, vault ? "#VAULT\n" : "#O\n");
     fprintf(fp, "Vnum %d\n", obj->pIndexData->vnum);
     if (!obj->pIndexData->new_format)
         fprintf(fp, "Oldstyle\n");
@@ -837,7 +871,11 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
     fprintf(fp, "End\n\n");
 
     if (obj->contains != NULL)
-        fwrite_obj(ch, obj->contains, fp, iNest + 1);
+        fwrite_stored_obj(ch,
+                          obj->contains,
+                          fp,
+                          iNest + 1,
+                          vault);
 
     return;
 }
@@ -1020,6 +1058,8 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
                 fread_obj(ch, fp);
             else if (str_cmp(word, "O"))
                 fread_obj(ch, fp);
+            else if (str_cmp(word, "VAULT"))
+                fread_vault_obj(ch, fp);
             else if (str_cmp(word, "PET"))
                 fread_pet(ch, fp);
             else if (str_cmp(word, "END"))
@@ -1860,6 +1900,8 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             break;
 
         case 'V':
+            KEY("VaultGold", ch->vault_gold, fread_number(fp));
+            KEY("VaultSilver", ch->vault_silver, fread_number(fp));
             KEY("Version", ch->version, fread_number(fp));
             KEY("Vump", ch->trumps, fread_number(fp));
             KEY("Vers", ch->version, fread_number(fp));
@@ -2104,7 +2146,13 @@ void fread_pet(CHAR_DATA *ch, FILE *fp) {
     }
 }
 
-void fread_obj(CHAR_DATA *ch, FILE *fp) {
+static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault);
+
+void fread_obj(CHAR_DATA *ch, FILE *fp) { fread_stored_obj(ch, fp, false); }
+
+void fread_vault_obj(CHAR_DATA *ch, FILE *fp) { fread_stored_obj(ch, fp, true); }
+
+static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
     OBJ_DATA *obj;
     char *word;
     int iNest, nEnch;
@@ -2116,7 +2164,7 @@ void fread_obj(CHAR_DATA *ch, FILE *fp) {
     bool make_new;   /* update object */
 
     bool prefresh_char = false;
-    if (ch != NULL)
+    if (ch != NULL && !vault)
         prefresh_char = IS_SET(ch->mhs, MHS_PREFRESHED) != 0;
 
     fVnum = false;
@@ -2316,7 +2364,7 @@ void fread_obj(CHAR_DATA *ch, FILE *fp) {
                         obj->value[1] = obj->value[0];
                         obj->value[2] = obj->value[0];
                     }
-                    if (make_new && ch != NULL) {
+                    if (make_new && ch != NULL && !vault) {
                         int wear;
 
                         wear = obj->wear_loc;
@@ -2325,10 +2373,16 @@ void fread_obj(CHAR_DATA *ch, FILE *fp) {
                         obj = create_object(obj->pIndexData, 0, false);
                         obj->wear_loc = wear;
                     }
-                    if (iNest == 0 || rgObjNest[iNest] == NULL)
+                    if (vault && iNest == 0) {
+                        obj->wear_loc = WEAR_NONE;
+                        obj->vault_owner = ch;
+                        obj->next_content = ch->vault;
+                        ch->vault = obj;
+                    } else if (iNest == 0 || rgObjNest[iNest] == NULL) {
                         obj_to_char(obj, ch);
-                    else
+                    } else {
                         obj_to_obj(obj, rgObjNest[iNest - 1]);
+                    }
                     set_rarity(obj);
                     return;
                 }

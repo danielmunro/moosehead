@@ -15,10 +15,13 @@
  ***************************************************************************/
 
 #include <gc.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
+#include "bank.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -27,6 +30,7 @@
 #include "quest.h"
 #include "shop.h"
 #include "character.h"
+#include "area.h"
 #include "affect.h"
 #include "room.h"
 #include "object.h"
@@ -1042,40 +1046,139 @@ void do_scribe(CHAR_DATA *ch, char *argument) { /*bFALSegin do_scribe */
 
 } /*end do_scribe */
 
+void do_vault(CHAR_DATA *ch, char *argument) {
+    char action[MAX_INPUT_LENGTH], name[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
+    if (!bank_has_changer(ch)) {
+        return;
+    }
+    argument = one_argument(argument, action);
+    argument = one_argument(argument, name);
+    if (str_cmp(action, "list") && !name[0]) {
+        snprintf(buf,
+                 sizeof(buf),
+                 "Your vault contains %d of %d items.\n\r",
+                 vault_item_count(ch->vault),
+                 VAULT_CAPACITY);
+        send_to_char(buf, ch);
+        for (OBJ_DATA *obj = ch->vault; obj; obj = obj->next_content) {
+            snprintf(buf, sizeof(buf), "  %s\n\r", obj->short_descr);
+            send_to_char(buf, ch);
+        }
+        return;
+    }
+    bool store = str_cmp(action, "store");
+    if ((!store && !str_cmp(action, "retrieve")) || !name[0] || argument[0]) {
+        send_to_char("Syntax: vault list | vault store <item> | vault retrieve <item>\n\r", ch);
+        return;
+    }
+    OBJ_DATA *obj = NULL;
+    if (store) {
+        obj = get_obj_carry(ch, name);
+    } else {
+        int number = number_argument(name, buf);
+        int count = 0;
+        if (number > 0) {
+            for (OBJ_DATA *item = ch->vault; item; item = item->next_content) {
+                if (is_name(buf, item->name) && ++count == number) {
+                    obj = item;
+                    break;
+                }
+            }
+        }
+    }
+    if (!obj) {
+        send_to_char("You cannot find that item.\n\r", ch);
+        return;
+    }
+    if (store && (!vault_item_allowed(ch, obj, 0) ||
+                  vault_item_count(ch->vault) + 1 + vault_item_count(obj->contains) > VAULT_CAPACITY)) {
+        send_to_char("That item cannot be stored or your vault is full.\n\r", ch);
+        return;
+    }
+    if (!store && !vault_item_saveable_in_inventory(ch, obj, 0)) {
+        send_to_char("You cannot safely carry that item at your current level.\n\r", ch);
+        return;
+    }
+    if (!store && (ch->carry_number + get_obj_number(obj) > can_carry_n(ch) ||
+                   get_carry_weight(ch) + get_obj_weight(obj) > can_carry_w(ch))) {
+        send_to_char("You cannot carry that item.\n\r", ch);
+        return;
+    }
+    BANK_SNAPSHOT snapshot;
+    bank_snapshot_init(&snapshot, ch);
+    OBJ_DATA *shadow = bank_shadow_find(&snapshot, obj);
+    if (store) {
+        bank_unlink_object(&snapshot.character.carrying, shadow);
+        shadow->carried_by = NULL;
+        shadow->vault_owner = ch;
+        if (!IS_IMMORTAL(ch)) {
+            shadow->prev_owner = ch->name;
+        }
+        shadow->next_content = snapshot.character.vault;
+        snapshot.character.vault = shadow;
+    } else {
+        bank_unlink_object(&snapshot.character.vault, shadow);
+        shadow->vault_owner = NULL;
+        shadow->carried_by = ch;
+        shadow->next_content = snapshot.character.carrying;
+        snapshot.character.carrying = shadow;
+    }
+    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
+    bank_snapshot_free(&snapshot);
+    if (!saved) {
+        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
+        return;
+    }
+    if (store) {
+        obj_from_char(obj);
+        obj->vault_owner = ch;
+        obj->next_content = ch->vault;
+        ch->vault = obj;
+    } else {
+        bank_unlink_object(&ch->vault, obj);
+        obj->vault_owner = NULL;
+        obj_to_char(obj, ch);
+    }
+    snprintf(buf,
+             sizeof(buf),
+             "You %s %s.\n\r",
+             store ? "store" : "retrieve",
+             obj->short_descr);
+    send_to_char(buf, ch);
+}
+
 void do_deposit(CHAR_DATA *ch, char *argument) {
+    if (bank_coins(ch, argument, true)) {
+        return;
+    }
     int egg_deposit, brick_deposit, amount, egg_has = 0, brick_has = 0;
     OBJ_DATA *money_lose, *money_next;
-    CHAR_DATA *banker;
     char buf[MAX_STRING_LENGTH];
     char buf2[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     char arg2[MAX_INPUT_LENGTH];
 
-    if (IS_NPC(ch)) {
-        send_to_char("Sorry, NPCs don't have accounts.\n\r", ch);
+    if (!bank_has_changer(ch)) {
         return;
     }
     argument = one_argument(argument, arg);
 
-    for (banker = ch->in_room->people; banker != NULL; banker = banker->next_in_room) {
-        if (IS_NPC(banker) && IS_SET(banker->act, ACT_IS_CHANGER))
-            break;
-    }
-
-    if (banker == NULL) {
-        send_to_char("You don't see any trustworthy bankers around.\n\r", ch);
+    argument = one_argument(argument, arg2);
+    if (!bank_commodity_syntax(arg, arg2)) {
+        send_to_char("Invalid bank quantity.\n\r", ch);
         return;
     }
 
-    argument = one_argument(argument, arg2);
-
     if (arg2[0]) { /* Both types if nothing is specified */
         if (is_number(arg2)) {
-            amount = atoi(arg2);
-            if (amount <= 0) {
+            char *end;
+            errno = 0;
+            long parsed = strtol(arg2, &end, 10);
+            if (errno == ERANGE || *end || parsed <= 0 || parsed > INT_MAX) {
                 send_to_char("You can't deposit what you don't have.\n\r", ch);
                 return;
             }
+            amount = (int)parsed;
         } else if (str_cmp(arg2, "all")) {
             amount = 0;
         } else {
@@ -1125,6 +1228,45 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
     if (!brick_deposit || brick_has < brick_deposit)
         brick_deposit = brick_has;
 
+    int save_eggs = UMAX(0, egg_deposit), save_bricks = UMAX(0, brick_deposit);
+    if (ch->pcdata->bank_eggs < 0 || ch->pcdata->bank_bricks < 0 || save_eggs > INT_MAX - ch->pcdata->bank_eggs ||
+        save_bricks > INT_MAX - ch->pcdata->bank_bricks || (ch->desc && ch->desc->original)) {
+        send_to_char("You cannot deposit that amount.\n\r", ch);
+        return;
+    }
+    BANK_SNAPSHOT snapshot;
+    bank_snapshot_init(&snapshot, ch);
+    int eggs_left = save_eggs, bricks_left = save_bricks;
+    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+        if (!can_see_obj(ch, obj) || obj->wear_loc != WEAR_NONE) {
+            continue;
+        }
+        bool egg = eggs_left > 0 && obj->pIndexData->vnum == OBJ_VNUM_EGG;
+        bool brick = bricks_left > 0 && obj->pIndexData->vnum == OBJ_VNUM_BRICK;
+        if (!egg && !brick) {
+            continue;
+        }
+        if (!bank_commodity_is_standard(obj)) {
+            bank_snapshot_free(&snapshot);
+            send_to_char("That item cannot be deposited as a standard bank balance.\n\r", ch);
+            return;
+        }
+        bank_unlink_object(&snapshot.character.carrying, bank_shadow_find(&snapshot, obj));
+        if (egg) {
+            eggs_left--;
+        } else {
+            bricks_left--;
+        }
+    }
+    snapshot.pcdata.bank_eggs += save_eggs;
+    snapshot.pcdata.bank_bricks += save_bricks;
+    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
+    bank_snapshot_free(&snapshot);
+    if (!saved) {
+        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
+        return;
+    }
+
     if (egg_deposit > 0 && brick_deposit > 0) {
         sprintf(buf,
                 "You deposit %d egg%s and %d platinum brick%s.",
@@ -1167,8 +1309,7 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
                 extract_obj(money_lose);
                 ch->pcdata->bank_eggs++;
                 egg_deposit--;
-            }
-            if (brick_deposit > 0 && money_lose->pIndexData->vnum == OBJ_VNUM_BRICK) {
+            } else if (brick_deposit > 0 && money_lose->pIndexData->vnum == OBJ_VNUM_BRICK) {
                 obj_from_char(money_lose);
                 extract_obj(money_lose);
                 ch->pcdata->bank_bricks++;
@@ -1194,35 +1335,23 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
             ch->pcdata->bank_bricks,
             ch->pcdata->bank_bricks == 1 ? "" : "s");
     send_to_char(buf, ch);
-
-    save_char_obj(ch);
 }
 
 void do_withdraw(CHAR_DATA *ch, char *argument) {
+    if (bank_coins(ch, argument, false)) {
+        return;
+    }
     int egg_withdraw, brick_withdraw, amount;
-    OBJ_DATA *money;
-    CHAR_DATA *banker;
     char buf[MAX_STRING_LENGTH];
     char buf2[MAX_STRING_LENGTH];
     char arg[MAX_INPUT_LENGTH];
     char arg2[MAX_INPUT_LENGTH];
 
-    if (IS_NPC(ch)) {
-        send_to_char("Sorry, NPCs don't have accounts.\n\r", ch);
+    if (!bank_has_changer(ch)) {
         return;
     }
 
     argument = one_argument(argument, arg);
-
-    for (banker = ch->in_room->people; banker != NULL; banker = banker->next_in_room) {
-        if (IS_NPC(banker) && IS_SET(banker->act, ACT_IS_CHANGER))
-            break;
-    }
-
-    if (banker == NULL) {
-        send_to_char("You don't see any trustworthy bankers around.\n\r", ch);
-        return;
-    }
 
     if (!ch->pcdata->bank_eggs && !ch->pcdata->bank_bricks) {
         send_to_char("You don't have any assets saved.\n\r", ch);
@@ -1230,14 +1359,21 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
     }
 
     argument = one_argument(argument, arg2);
+    if (!bank_commodity_syntax(arg, arg2)) {
+        send_to_char("Invalid bank quantity.\n\r", ch);
+        return;
+    }
 
     if (arg2[0]) { /* Both types if nothing is specified */
         if (is_number(arg2)) {
-            amount = atoi(arg2);
-            if (amount <= 0) {
+            char *end;
+            errno = 0;
+            long parsed = strtol(arg2, &end, 10);
+            if (errno == ERANGE || *end || parsed <= 0 || parsed > INT_MAX) {
                 send_to_char("You can't withdraw what doesn't exist.\n\r", ch);
                 return;
             }
+            amount = (int)parsed;
         } else if (str_cmp(arg2, "all")) {
             amount = 0;
         } else {
@@ -1284,6 +1420,41 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
         return;
     }
 
+    int save_eggs = UMAX(0, egg_withdraw), save_bricks = UMAX(0, brick_withdraw);
+    long total = (long)save_eggs + save_bricks;
+    OBJ_INDEX_DATA *egg_index = save_eggs ? get_obj_index(OBJ_VNUM_EGG) : NULL;
+    OBJ_INDEX_DATA *brick_index = save_bricks ? get_obj_index(OBJ_VNUM_BRICK) : NULL;
+    if ((save_eggs && (!egg_index || egg_index->item_type != ITEM_GEM)) ||
+        (save_bricks && (!brick_index || brick_index->item_type != ITEM_GEM)) || (ch->desc && ch->desc->original) ||
+        total <= 0 || total * 5 + ch->carry_number > can_carry_n(ch) ||
+        (long)save_eggs * (egg_index ? egg_index->weight : 0) +
+                (long)save_bricks * (brick_index ? brick_index->weight : 0) + get_carry_weight(ch) >
+            can_carry_w(ch)) {
+        send_to_char("You cannot withdraw those items.\n\r", ch);
+        return;
+    }
+    BANK_SNAPSHOT snapshot;
+    bank_snapshot_init(&snapshot, ch);
+    snapshot.pcdata.bank_eggs -= save_eggs;
+    snapshot.pcdata.bank_bricks -= save_bricks;
+    OBJ_DATA **created = GC_MALLOC((size_t)total * sizeof(*created));
+    for (long i = 0; i < total; i++) {
+        created[i] = create_object(i < save_eggs ? egg_index : brick_index, 0, false);
+        created[i]->next_content = snapshot.character.carrying;
+        snapshot.character.carrying = created[i];
+    }
+    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
+    bank_snapshot_free(&snapshot);
+    if (!saved) {
+        for (long i = 0; i < total; i++) {
+            created[i]->next_content = NULL;
+            extract_obj(created[i]);
+        }
+        GC_FREE(created);
+        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
+        return;
+    }
+
     if (egg_withdraw > 0 && brick_withdraw > 0) {
         sprintf(buf,
                 "You withdraw %d egg%s and %d platinum brick%s.",
@@ -1326,17 +1497,13 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
             ch->pcdata->bank_bricks);
     log_info(buf);
 
-    for (; egg_withdraw > 0; egg_withdraw--) {
-        money = create_object(get_obj_index(OBJ_VNUM_EGG), 0, false);
-        obj_to_char(money, ch);
-        ch->pcdata->bank_eggs--;
+    for (long i = 0; i < total; i++) {
+        created[i]->next_content = NULL;
+        obj_to_char(created[i], ch);
     }
-
-    for (; brick_withdraw > 0; brick_withdraw--) {
-        money = create_object(get_obj_index(OBJ_VNUM_BRICK), 0, false);
-        obj_to_char(money, ch);
-        ch->pcdata->bank_bricks--;
-    }
+    GC_FREE(created);
+    ch->pcdata->bank_eggs -= save_eggs;
+    ch->pcdata->bank_bricks -= save_bricks;
 
     sprintf(buf,
             "Your balance is %d egg%s and %d platinum brick%s.\n\r",
@@ -1345,8 +1512,6 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
             ch->pcdata->bank_bricks,
             ch->pcdata->bank_bricks == 1 ? "" : "s");
     send_to_char(buf, ch);
-
-    save_char_obj(ch);
 }
 
 /* RT part of the corpse looting code */

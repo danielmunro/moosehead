@@ -6605,6 +6605,9 @@ void spell_locate_object(int sn, int level, CHAR_DATA *ch, void *vo, int target)
         for (in_obj = obj; in_obj->in_obj != NULL; in_obj = in_obj->in_obj)
             ;
 
+        if (in_obj->vault_owner != NULL) {
+            continue;
+        }
         if (in_obj->carried_by != NULL && can_see(ch, in_obj->carried_by, false)) {
             sprintf(buf, "one is carried by %s\n\r", PERS(in_obj->carried_by, ch, false));
         } else {

@@ -2033,6 +2033,14 @@ void obj_update(void) {
 
         obj_next = obj->next;
 
+        OBJ_DATA *outer = obj;
+        while (outer->in_obj != NULL) {
+            outer = outer->in_obj;
+        }
+        if (outer->vault_owner != NULL) {
+            continue;
+        }
+
         if (obj->item_type == ITEM_PORTAL && obj->value[2] > 0 && obj->carried_by == NULL &&
             IS_SET(obj->value[2], GATE_RANDOM_ROOM)) {
             obj->value[4] -= 1;

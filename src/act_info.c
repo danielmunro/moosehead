@@ -2491,9 +2491,11 @@ void do_score(CHAR_DATA *ch, char *argument) {
             can_carry_w(ch) % 10);
     send_to_char(buf, ch);
     if (!IS_NPC(ch)) {
-        if (ch->pcdata->bank_eggs || ch->pcdata->bank_bricks) {
+        if (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks) {
             sprintf(buf,
-                    "You have %d egg%s and %d platinum brick%s in the bank.\n\r",
+                    "You have %d gold, %d silver, %d egg%s and %d platinum brick%s in the bank.\n\r",
+                    ch->vault_gold,
+                    ch->vault_silver,
                     ch->pcdata->bank_eggs,
                     ch->pcdata->bank_eggs == 1 ? "" : "s",
                     ch->pcdata->bank_bricks,

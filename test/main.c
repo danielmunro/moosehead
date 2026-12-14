@@ -3,6 +3,7 @@
 #include "creation_test.c"
 #include "account_test.c"
 #include "account_login_test.c"
+#include "bank_test.c"
 #include "account_session_test.c"
 #include "password_command_test.c"
 #include "http_visibility_test.c"
@@ -25,6 +26,7 @@ int main(int argc, char **argv) {
     run_creation_tests();
     run_account_tests();
     run_account_login_tests();
+    run_bank_tests();
     run_account_session_tests();
     run_password_command_tests();
     run_http_visibility_tests();
