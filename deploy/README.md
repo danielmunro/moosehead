@@ -61,6 +61,10 @@ the proxy. This first restart does **not** preserve existing connections or save
 players on their behalf. Ask everyone to save and log out first. Both scripts
 accept an optional namespace before the image, defaulting to `moosehead`.
 
+To reload the running game and its area data without changing the image, run
+`bin/reload.sh [NAMESPACE]` (the namespace defaults to `moosehead`). It uses the
+same player-preserving handoff as deployment and does not create a release note.
+
 For later updates, `bin/deploy.sh IMAGE_TAG` pauses input at the proxy, asks the
 game to save players, waits for the game to freeze, replaces the game pod, and
 restores sessions after the replacement is ready. The game world boots normally:
