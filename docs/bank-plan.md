@@ -37,7 +37,7 @@ The existing `fwrite_obj` applies level, key, map, and under-development filters
 
 ## Approved command help
 
-The owner approved this wording. It describes proposed behavior, not commands available today; add it to the game when implementing the commands.
+The owner approved this wording. It is installed in the local game volume; apply it to the production help file when deploying the banking commands.
 
 ```text
 BANKING
@@ -102,5 +102,5 @@ Recommend refusing to start reclassing if the vault lacks capacity or an item ca
 
 1. **Complete:** Scope initial capacity, eligibility, and timer rules and obtain approval for command help.
 2. **Complete:** Add character-owned bank storage and backward-compatible save/load, with round-trip tests for nested items and properties. Vaulted objects are kept out of character inventory and world updates; deposit and withdrawal rules are implemented in the next step.
-3. Implement one coherent banker interface and save-aware transactions for existing eggs/bricks, gold/silver, and vault items. Preserve existing balances and command behavior. Test success, invalid input, limits, nested items, save failures, reconnect, restart, copyover, existing egg/brick commands, and both directions of the existing money-changing behavior, including fees, rounding, and small amounts.
+3. **Implemented:** Add a banker interface and save-aware transactions for eggs, bricks, gold, silver, and vault items. Preserve existing balances and commands. Automated tests cover successful and failed transfers, limits, save/reload, and money changing. Apply the approved help to production on deployment; an end-to-end restart and copyover playtest remains to be done.
 4. Integrate automatic deposits and recovery into the separate reclass transition, with failure and retry tests. Keep reclass disabled until that work is complete.

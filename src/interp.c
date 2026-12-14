@@ -196,6 +196,7 @@ const struct  cmd_type  cmd_table [] =
 
     { "deposit", do_deposit, POS_RESTING, 0, LOG_NORMAL, 1, 0 },
     { "withdraw", do_withdraw, POS_RESTING, 0, LOG_NORMAL, 1, 0 },
+    { "vault", do_vault, POS_RESTING, 0, LOG_NORMAL, 1, 0 },
 
   /*
      * Configuration commands.

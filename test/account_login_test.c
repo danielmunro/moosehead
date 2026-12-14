@@ -16,6 +16,7 @@
 #include "../src/account_auth.h"
 #include "../src/comm.h"
 #include "../src/character.h"
+#include "../src/object.h"
 #include "../src/db.h"
 #include "../src/act_comm.h"
 #include "../src/act_wiz.h"
@@ -28,6 +29,55 @@
 
 void nanny(DESCRIPTOR_DATA *d, char *argument);
 void read_from_buffer(DESCRIPTOR_DATA *d);
+
+static bool bank_test_paths;
+static bool bank_test_fail_rename;
+static bool bank_save_test_real;
+static char bank_test_directory[512];
+FILE *__real_fopen(const char *path, const char *mode);
+int __real_rename(const char *old_path, const char *new_path);
+int __real_remove(const char *path);
+
+static const char *bank_test_path(const char *path, char *mapped, size_t size) {
+    if (bank_test_paths && strncmp(path, PLAYER_DIR, strlen(PLAYER_DIR)) == 0) {
+        snprintf(mapped,
+                 size,
+                 "%s/%s",
+                 bank_test_directory,
+                 path + strlen(PLAYER_DIR));
+        return mapped;
+    }
+    return path;
+}
+
+FILE *__wrap_fopen(const char *path, const char *mode) {
+    char mapped[1024];
+    return __real_fopen(bank_test_path(path, mapped, sizeof(mapped)), mode);
+}
+
+int __wrap_rename(const char *old_path, const char *new_path) {
+    if (bank_test_paths && bank_test_fail_rename && strcmp(old_path, TEMP_FILE) == 0) {
+        errno = EIO;
+        return -1;
+    }
+    char old_mapped[1024], new_mapped[1024];
+    return __real_rename(bank_test_path(old_path, old_mapped, sizeof(old_mapped)),
+                         bank_test_path(new_path, new_mapped, sizeof(new_mapped)));
+}
+
+int __wrap_remove(const char *path) {
+    char mapped[1024];
+    return __real_remove(bank_test_path(path, mapped, sizeof(mapped)));
+}
+
+static bool bank_save_test_active;
+static bool bank_save_test_success;
+static int bank_save_test_calls;
+static CHAR_DATA bank_save_test_candidate;
+static int bank_save_test_eggs;
+static int bank_save_test_bricks;
+static int bank_save_test_vault_objects;
+static int bank_save_test_carried_objects;
 
 static bool creation_commit_test_active;
 static bool creation_commit_test_save_failure;
@@ -80,6 +130,21 @@ bool __real_save_char_obj(CHAR_DATA *ch);
 bool __real_account_store_recover_pending(ACCOUNT_STORE *store, const char *player_directory);
 
 bool __wrap_save_char_obj(CHAR_DATA *ch) {
+    if (bank_save_test_active) {
+        bank_save_test_calls++;
+        bank_save_test_candidate = *ch;
+        bank_save_test_eggs = ch->pcdata->bank_eggs;
+        bank_save_test_bricks = ch->pcdata->bank_bricks;
+        bank_save_test_vault_objects = 0;
+        bank_save_test_carried_objects = 0;
+        for (OBJ_DATA *obj = ch->vault; obj; obj = obj->next_content) {
+            bank_save_test_vault_objects++;
+        }
+        for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+            bank_save_test_carried_objects++;
+        }
+        return bank_save_test_real ? __real_save_char_obj(ch) : bank_save_test_success;
+    }
     if (!creation_commit_test_active) {
         return __real_save_char_obj(ch);
     }

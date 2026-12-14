@@ -407,6 +407,7 @@ DECLARE_DO_FUN(do_unlock);
 DECLARE_DO_FUN(do_unmacro);
 DECLARE_DO_FUN(do_up);
 DECLARE_DO_FUN(do_value);
+DECLARE_DO_FUN(do_vault);
 DECLARE_DO_FUN(do_visible);
 DECLARE_DO_FUN(do_violate);
 DECLARE_DO_FUN(do_vnum);
