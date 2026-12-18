@@ -34,6 +34,7 @@ struct descriptor_data {
     size_t account_menu_count;
     char claim_name[13];
     bool account_creation;
+    bool reclass_creation;
     uint64_t account_request;
     uint64_t password_change_request;
     char password_change_hash[256];
@@ -123,6 +124,7 @@ void count_clanners(void);
 bool check_parse_surname(char *name);
 void close_socket(DESCRIPTOR_DATA *dclose);
 bool should_save_disconnected_character(const DESCRIPTOR_DATA *d);
+bool commit_reclass_creation(DESCRIPTOR_DATA *d);
 void write_to_buffer(DESCRIPTOR_DATA *d, const char *txt, int length);
 void process_account_auth(void);
 void show_account_menu(DESCRIPTOR_DATA *d);

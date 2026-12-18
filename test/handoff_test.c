@@ -423,7 +423,53 @@ static void test_disconnect_save_editor(void) {
     ok(should_save_disconnected_character(&d), "disconnects save established characters in the editor");
 }
 
+static int reclass_creation_handoff_case(void) {
+    char directory[] = "/tmp/mhs-reclass-handoff-XXXXXX", path[512], line[128];
+    if (!mkdtemp(directory) || setenv("MHS_HANDOFF_DIR", directory, 1) != 0) {
+        return 1;
+    }
+    snprintf(path, sizeof(path), "%s/request", directory);
+    FILE *file = fopen(path, "w");
+    if (!file || fclose(file) != 0) {
+        return 1;
+    }
+    CHAR_DATA character = {0};
+    DESCRIPTOR_DATA descriptor = {
+        .connected = CON_DEFAULT_CHOICE, .character = &character, .reclass_creation = true, .proxy_port = 12345};
+    descriptor_list = &descriptor;
+    char_list = NULL;
+    object_list = NULL;
+    bank_save_test_active = true;
+    bank_save_test_calls = 0;
+    bool frozen = handoff_poll(directory);
+    snprintf(path, sizeof(path), "%s/sessions", directory);
+    file = fopen(path, "r");
+    bool success = frozen && bank_save_test_calls == 0 && file && fgets(line, sizeof(line), file) &&
+                   strcmp(line, "12345 - -\n") == 0;
+    if (file) {
+        fclose(file);
+    }
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/owners", directory);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/pits.save", directory);
+    unlink(path);
+    rmdir(directory);
+    return success ? 0 : 1;
+}
+
+static bool reclass_creation_handoff_test(void) {
+    fflush(NULL);
+    pid_t child = fork();
+    if (child == 0) {
+        _exit(reclass_creation_handoff_case());
+    }
+    int status;
+    return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 void run_handoff_tests(void) {
+    ok(reclass_creation_handoff_test(), "copyover leaves pending reclass creation for a fresh login");
     test_disconnect_save_states();
     test_disconnect_save_playing();
     test_disconnect_save_new_player();
