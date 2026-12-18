@@ -25,6 +25,7 @@
 #include <unistd.h>
 
 #include "account.h"
+#include "bank.h"
 #include "paths.h"
 #include "types.h"
 #include "color.h"
@@ -51,6 +52,7 @@
 #include "lookup.h"
 #include "magic.h"
 #include "note.h"
+#include "reclass.h"
 #include "recycle.h"
 #include "save.h"
 #include "skills.h"
@@ -67,6 +69,7 @@
 
 /* Locals */
 void reclass(CHAR_DATA *ch, int class, bool fPenalty);
+static bool can_quit_character(CHAR_DATA *ch);
 
 // New code to transfer (Also anywhere with timestamp)
 void send_timestamp(CHAR_DATA *ch, bool send_now, bool global) {
@@ -319,8 +322,9 @@ void do_reclass(CHAR_DATA *ch, char *argument) {
     char arg[MAX_STRING_LENGTH];
     int i, class;
 
-    send_to_char("Sorry, reclassing is currently disabled.\n\r", ch);
-    return;
+    if (IS_NPC(ch) || !ch->pcdata) {
+        return;
+    }
 
     if (class_table[ch->class].reclass) {
         send_to_char("You are already a \"reclass\" class.  You cannot reclass "
@@ -406,7 +410,6 @@ void do_reclass(CHAR_DATA *ch, char *argument) {
     }
 
     if (HAS_MHS(ch, MHS_OLD_RECLASS)) {
-        REMOVE_BIT(ch->mhs, MHS_OLD_RECLASS);
         reclass(ch, class, false);
         return;
     }
@@ -435,119 +438,41 @@ void do_reclass(CHAR_DATA *ch, char *argument) {
 }
 
 void reclass(CHAR_DATA *ch, int class, bool fPenalty) {
-    int i, sn, gn;
-
-    ch->pcdata->old_class = ch->class;
-    ch->class = class;
-
-    if (IS_SET(ch->act, PLR_WERE))
-        REMOVE_BIT(ch->act, PLR_WERE);
-    if (IS_SET(ch->act, PLR_VAMP))
-        REMOVE_BIT(ch->act, PLR_VAMP);
-    if (IS_SET(ch->act, PLR_MUMMY))
-        REMOVE_BIT(ch->act, PLR_MUMMY);
-    /* initialize stats */
-    for (i = 0; i < MAX_STATS; i++)
-        ch->perm_stat[i] = pc_race_table[ch->race].stats[i];
-    ch->affected_by = ch->affected_by | race_table[ch->race].aff;
-    ch->imm_flags = ch->imm_flags | race_table[ch->race].imm;
-    ch->res_flags = ch->res_flags | race_table[ch->race].res;
-    ch->vuln_flags = ch->vuln_flags | race_table[ch->race].vuln;
-    ch->form = race_table[ch->race].form;
-    ch->parts = race_table[ch->race].parts;
-
-    ch->pcdata->retrain = 0;
-    ch->pcdata->half_train = 0;
-    ch->pcdata->half_retrain = 0;
-    ch->pcdata->trained_hit = 0;
-    ch->pcdata->trained_mana = 0;
-    ch->pcdata->trained_move = 0;
-    ch->pcdata->pref_stat = 0;
-    ch->pcdata->deity_favor_timer = 0;
-
-    /* Remove specialization if any */
-    ch->pcdata->specialize = 0;
-    ch->kit = 0;
-    ch->species_enemy = 0;
-
-    /* add skills */
-    for (i = 0; i < 5; i++) {
-        if (pc_race_table[ch->race].skills[i] == NULL)
-            break;
-        group_add(ch, pc_race_table[ch->race].skills[i], false);
+    (void)fPenalty;
+    if (!ch->desc || ch->desc->original) {
+        send_to_char("You cannot reclass from this connection.\n\r", ch);
+        return;
     }
-
-    /*
-      if ( fPenalty )
-      {
-      ch->pcdata->points = UMAX(0, (int) (80 - ch->pcdata->points) / 4 );
-      ch->pcdata->points += UMAX(0, (int) (51  - ch->level) / 3 );
-      ch->pcdata->points += UMAX(0, (int) (30 - ch->level) );
-      ch->pcdata->points += pc_race_table[ch->race].points;
-      }
-      else
-      */
-
-    ch->pcdata->points = pc_race_table[ch->race].points;
-
-    ch->size = pc_race_table[ch->race].size;
-
-    while (ch->flash_affected)
-        flash_affect_remove(ch, ch->flash_affected, APPLY_BOTH);
-    while (ch->affected)
-        affect_remove(ch, ch->affected, APPLY_BOTH);
-    ch->affected_by = 0;
-
-    ch->pcdata->perm_hit = 20;
-    ch->max_hit = 20;
-    ch->wimpy = 5;
-    ch->practice = 5;
-    ch->train = 3;
-    ch->pcdata->perm_mana = 100;
-    ch->max_mana = 100;
-    ch->pcdata->perm_move = 100;
-    ch->max_move = 100;
-    ch->level = 1;
-    /*
-        ch->played = ch->pcdata->last_level * 1800;
-        ch->redid = ch->played;
-    */
-    ch->played = 0;
-    ch->exp = 0;
-    /*
-       if ( is_clan(ch) )
-            SET_BIT(ch->act,PLR_CANCLAN);
-            */
-    ch->clan = 0;
-    ch->kit = 0;
-    ch->pcdata->rank = 0;
-    ch->pcdata->sac = 0;
-    for (sn = 0; sn < MAX_SKILL; sn++) {
-        if (skill_table[sn].name != NULL)
-            ch->pcdata->learned[sn] = 0;
+    if (ch->pet && ch->pet->in_room != ch->in_room) {
+        send_to_char("Your pet must be with you before you reclass.\n\r", ch);
+        return;
     }
-
-    for (gn = 0; gn < MAX_GROUP; gn++) {
-        gn_remove(ch, gn);
+    if (ch->pet && ch->pet->carrying) {
+        send_to_char("Remove your pet's equipment before you reclass.\n\r", ch);
+        return;
     }
-    raw_kill(ch, ch);
-    send_to_char("You will now be forced to quit. Upon reconnecting you "
-                 "will begin the character generation process in your new "
-                 "class.  If you lose your link during this process, see an "
-                 "IMM as soon as possible.\n\r",
-                 ch);
-    SET_BIT(ch->act, PLR_RECLASS);
-    /*
-    ch->perm_stat[class_table[ch->class].attr_prime] += 3;
-    ch->perm_stat[class_table[ch->class].attr_second] += 2;
-    */
-    ch->trumps = 0;
-    REMOVE_BIT(ch->act, PLR_KILLER);
-    REMOVE_BIT(ch->act, PLR_THIEF);
-    REMOVE_BIT(ch->wiznet, PLR_RUFFIAN);
-    force_quit(ch, "");
-
-    return;
+    if (ch->fighting || IS_SET(ch->mhs, MHS_HIGHLANDER | MHS_GLADIATOR) || ch->pcdata->deity_trial_timer > 0) {
+        send_to_char("You cannot reclass during combat, an event, or a deity trial.\n\r", ch);
+        return;
+    }
+    if (!can_quit_character(ch)) {
+        return;
+    }
+    BANK_SNAPSHOT snapshot;
+    if (!reclass_prepare(&snapshot, ch, class)) {
+        send_to_char("Your possessions cannot all be safely stored in your vault.\n\r", ch);
+        return;
+    }
+    bool saved = save_char_obj(&snapshot.character);
+    bank_snapshot_free(&snapshot);
+    if (!saved) {
+        send_to_char("Unable to save your reclass. Nothing has changed; please try again.\n\r", ch);
+        return;
+    }
+    send_to_char("Your possessions are safe in your vault. Reconnect to begin your new class.\n\r", ch);
+    DESCRIPTOR_DATA *descriptor = ch->desc;
+    extract_char(ch, true);
+    close_socket(descriptor);
 }
 
 void do_color(CHAR_DATA *ch, char *argument) {

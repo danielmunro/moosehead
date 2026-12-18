@@ -237,6 +237,47 @@ bool vault_item_allowed(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
     return true;
 }
 
+/* Prepare a complete deposit without changing the live character or its objects. */
+bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) {
+    if (!ch || IS_NPC(ch) || !ch->pcdata || ch->gold < 0 || ch->silver < 0 || ch->vault_gold < 0 ||
+        ch->vault_silver < 0 || ch->gold > INT_MAX - ch->vault_gold || ch->silver > INT_MAX - ch->vault_silver) {
+        return false;
+    }
+    int count = vault_item_count(ch->vault);
+    if (count > VAULT_CAPACITY) {
+        return false;
+    }
+    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+        if (!vault_item_allowed(ch, obj, 0) || (obj->wear_loc != WEAR_NONE && IS_OBJ_STAT(obj, ITEM_NOREMOVE))) {
+            return false;
+        }
+        count += 1 + vault_item_count(obj->contains);
+        if (count > VAULT_CAPACITY) {
+            return false;
+        }
+    }
+    bank_snapshot_init(snapshot, ch);
+    OBJ_DATA *item = snapshot->character.carrying;
+    snapshot->character.carrying = NULL;
+    while (item) {
+        OBJ_DATA *next = item->next_content;
+        item->carried_by = NULL;
+        item->vault_owner = ch;
+        item->wear_loc = WEAR_NONE;
+        if (!IS_IMMORTAL(ch)) {
+            item->prev_owner = ch->name;
+        }
+        item->next_content = snapshot->character.vault;
+        snapshot->character.vault = item;
+        item = next;
+    }
+    snapshot->character.vault_gold += ch->gold;
+    snapshot->character.vault_silver += ch->silver;
+    snapshot->character.gold = 0;
+    snapshot->character.silver = 0;
+    return true;
+}
+
 bool bank_has_changer(CHAR_DATA *ch) {
     if (IS_NPC(ch) || !ch->pcdata || !ch->in_room || (ch->desc && ch->desc->original)) {
         send_to_char("You cannot use the bank.\n\r", ch);

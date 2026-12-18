@@ -10,8 +10,8 @@ This is useful independently of reclassing. Later, reclassing should deposit the
 
 - Bankers handle gold and silver and provide access to a vault. The bank has no recurring rent initially.
 - Preserve existing money-changing behavior: giving a money changer silver returns gold plus any silver remainder; giving gold returns silver. Keep the current 5% exchange fee, rounding, and return of amounts too small to change unless deliberately redesigned. Banking is separate from exchanging money.
-- Keep the existing `deposit` and `withdraw` forms for eggs and platinum bricks (such as `deposit eggs 5` and `withdraw all`) as aliases. Add the familiar quantity forms `deposit 5*egg` and `withdraw 5*egg`, and matching-item forms such as `deposit all.egg` and `withdraw all.brick`. These are planned extensions; the existing commands do not currently support them.
-- For currency, use natural forms such as `deposit 1000 gold` and `withdraw 500 silver`; also accept `deposit 1000*gold` and `withdraw 500*silver`. Add vault commands to list, store, and retrieve items. The command help below has been approved for addition when the commands are implemented.
+- Keep the existing `deposit` and `withdraw` forms for eggs and platinum bricks (such as `deposit eggs 5` and `withdraw all`) as aliases. Add the familiar quantity forms `deposit 5*egg` and `withdraw 5*egg`, and matching-item forms such as `deposit all.egg` and `withdraw all.brick`. These forms are implemented.
+- For currency, use natural forms such as `deposit 1000 gold` and `withdraw 500 silver`; also accept `deposit 1000*gold` and `withdraw 500*silver`. Add vault commands to list, store, and retrieve items. The approved command help is below.
 - Require a banker for deposits and withdrawals. A vault listing from anywhere is an optional convenience, not a requirement for the first slice.
 - Provide 50 item slots initially; count each item, including nested contents. Show used and available capacity.
 - Manual deposits take items from inventory; worn equipment must first be removed. Reject a withdrawal if the resulting inventory would exceed carry limits. Failed operations leave the money and items where they were.
@@ -37,7 +37,7 @@ The existing `fwrite_obj` applies level, key, map, and under-development filters
 
 ## Approved command help
 
-The owner approved this wording. It is installed in the local game volume; apply it to the production help file when deploying the banking commands.
+The owner approved this wording. It is installed in the local and production game volumes.
 
 ```text
 BANKING
@@ -75,7 +75,7 @@ Treat gold, silver, eggs, and platinum bricks as balances in one character-owned
 
 The existing implementation stores eggs and bricks as counts in `BankEggs` and `BankBricks` in the player file. Deposits currently remove the objects and increase those counts; withdrawals create standard objects and decrease the counts. Continue to read existing balances without conversion or loss, and preserve the existing commands and their accepted quantities. Keep the stored counts as the source of truth rather than duplicating them as vault objects. Gold and silver use their own stored balances; neither the balances nor eggs and bricks consume vault capacity.
 
-Bring egg and brick transfers into the same save-aware transaction boundary as the new operations. Currently those commands mutate inventory and balances, send success, and only then attempt a save without checking its result. Prepare the candidate state first and report success only after it is saved; a failed deposit or withdrawal must leave the original items and balances intact. Check currency and count overflow, item availability, and withdrawal carry limits. Preserve the existing behavior where a legacy deposit requesting more than carried deposits what is available; retain existing `deposit all` and `withdraw all` meanings. New forms should produce the same results as their equivalent legacy forms.
+Bring egg and brick transfers into the same save-aware transaction boundary as the new operations. These commands now prepare and save the candidate state before applying the live changes. Prepare the candidate state first and report success only after it is saved; a failed deposit or withdrawal must leave the original items and balances intact. Check currency and count overflow, item availability, and withdrawal carry limits. Preserve the existing behavior where a legacy deposit requesting more than carried deposits what is available; retain existing `deposit all` and `withdraw all` meanings. New forms should produce the same results as their equivalent legacy forms.
 
 Existing egg and brick deposits discard individual object state and withdrawals recreate the standard prototype. Verify that existing bankable objects cannot have meaningful instance-specific state before retaining that behavior; otherwise define preservation or reject affected items rather than silently losing data. Test existing player files and balances, save failure, capacity, and equivalent old and new command forms.
 
@@ -102,8 +102,8 @@ Recommend refusing to start reclassing if the vault lacks capacity or an item ca
 
 1. **Complete:** Scope initial capacity, eligibility, and timer rules and obtain approval for command help.
 2. **Complete:** Add character-owned bank storage and backward-compatible save/load, with round-trip tests for nested items and properties. Vaulted objects are kept out of character inventory and world updates; deposit and withdrawal rules are implemented in the next step.
-3. **Implemented:** Add a banker interface and save-aware transactions for eggs, bricks, gold, silver, and vault items. Preserve existing balances and commands. Automated tests cover successful and failed transfers, limits, save/reload, and money changing. Apply the approved help to production on deployment; an end-to-end restart and copyover playtest remains to be done.
-4. Integrate automatic deposits and recovery into the separate reclass transition, with failure and retry tests. Keep reclass disabled until that work is complete.
+3. **Implemented:** Add a banker interface and save-aware transactions for eggs, bricks, gold, silver, and vault items. Preserve existing balances and commands. Automated tests cover successful and failed transfers, limits, save/reload, and money changing. The owner has playtested the bank successfully; reclass integration and its end-to-end recovery tests remain.
+4. **Implemented:** Reclassing prepares automatic deposits and the pending character together, with failure and retry tests. See [reclassing-plan.md](reclassing-plan.md) for details and deployment notes.
 
 ## Future enhancements
 

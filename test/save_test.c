@@ -13,6 +13,7 @@
 #include "../src/recycle.h"
 
 void fread_pet(CHAR_DATA *ch, FILE *fp);
+void fwrite_pet(CHAR_DATA *pet, FILE *fp);
 void obj_update(void);
 extern char *string_space;
 extern char *top_string;
@@ -413,7 +414,31 @@ static void test_vault_legacy_defaults(void) {
     free_char(ch);
 }
 
+static bool pet_save_position_case(int position, bool check_live_position) {
+    MOB_INDEX_DATA prototype = {0};
+    CHAR_DATA pet = {.pIndexData = &prototype, .name = "test pet", .position = position};
+    FILE *fp = tmpfile();
+    if (!fp) {
+        return false;
+    }
+    fwrite_pet(&pet, fp);
+    rewind(fp);
+    char line[256];
+    int saved_position = -1;
+    while (fgets(line, sizeof(line), fp)) {
+        if (sscanf(line, "Pos %d", &saved_position) == 1) {
+            break;
+        }
+    }
+    fclose(fp);
+    return check_live_position ? pet.position == position
+                               : saved_position == (position == POS_FIGHTING ? POS_STANDING : position);
+}
+
 void run_save_tests(void) {
+    ok(pet_save_position_case(POS_SLEEPING, true), "saving a pet does not change its live position");
+    ok(pet_save_position_case(POS_SLEEPING, false), "a sleeping pet is saved asleep");
+    ok(pet_save_position_case(POS_FIGHTING, false), "a fighting pet is saved standing");
     test_vault_persistence();
     test_vault_currency_load();
     test_vault_currency_write();

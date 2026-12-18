@@ -296,6 +296,17 @@ void dummy() {
     return;
 }
 
+bool commit_reclass_creation(DESCRIPTOR_DATA *d) {
+    if (!d->reclass_creation) {
+        return true;
+    }
+    if (!save_char_obj(d->character)) {
+        return false;
+    }
+    d->reclass_creation = false;
+    return true;
+}
+
 bool should_save_disconnected_character(const DESCRIPTOR_DATA *d) {
     return d->character && (d->connected == CON_PLAYING || d->connected == CON_EDITOR);
 }
@@ -4214,7 +4225,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         if (IS_SET(ch->act, PLR_RECLASS)) {
-
+            d->reclass_creation = true;
             ch->gen_data = new_gen_data();
             ch->gen_data->bonus_points = 50;
 
@@ -4660,6 +4671,14 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                 TO_ROOM,
                 false);
         }
+        if (!commit_reclass_creation(d)) {
+            send_to_char("Unable to save your completed reclass. Reconnect to try again.\n\r", ch);
+            d->connected = CON_READ_MOTD;
+            extract_char(ch, true);
+            close_socket(d);
+            return;
+        }
+
 #ifdef GAME_VERSION
         do_unread(ch, "");
         do_count(ch, "");

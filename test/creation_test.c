@@ -8,6 +8,7 @@
 #include "../src/string_util.h"
 
 void creation_finalize(DESCRIPTOR_DATA *d, bool def);
+void creation_input(DESCRIPTOR_DATA *d, char *argument);
 
 static CHAR_DATA *finalized_character(const char *new_class, int origin, int preferred_stat, bool reclassing,
                                       bool defaults) {
@@ -55,7 +56,37 @@ static bool finalized_has_group(const char *new_class, int origin, int preferred
     return ch->pcdata->group_known[group_index];
 }
 
+static bool reclass_creation_flow_case(void) {
+    CHAR_DATA *ch = new_char();
+    DESCRIPTOR_DATA *d = new_descriptor();
+    ch->pcdata = new_pcdata();
+    ch->gen_data = new_gen_data();
+    ch->name = str_dup("Creationtest");
+    ch->race = race_lookup("human");
+    ch->class = class_lookup("druid");
+    ch->pcdata->old_class = CLASS_MAGE;
+    ch->desc = d;
+    d->character = ch;
+    d->host = str_dup("localhost");
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    d->outbuf[0] = '\0';
+    d->connected = CON_DEFAULT_CHOICE;
+    d->reclass_creation = true;
+    SET_BIT(ch->act, PLR_RECLASS);
+    char defaults[] = "n";
+    creation_input(d, defaults);
+    if (d->connected != CON_PICK_STATS_DEFAULT) {
+        return false;
+    }
+    char stat[] = "wis";
+    creation_input(d, stat);
+    return d->connected == CON_READ_MOTD && d->reclass_creation && !IS_SET(ch->act, PLR_RECLASS) &&
+           ch->pcdata->old_class == CLASS_MAGE && ch->level == 0;
+}
+
 static void run_creation_tests(void) {
+    ok(reclass_creation_flow_case(), "reclass creation retains its origin and completion checkpoint");
     struct origin_case {
         const char *name;
         int stat;
