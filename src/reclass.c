@@ -39,6 +39,7 @@ bool reclass_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch, int new_class) {
     candidate->kit = candidate->species_enemy = 0;
     pc->points = pc_race_table[candidate->race].points;
     memset(pc->learned, 0, sizeof(pc->learned));
+    memset(pc->old_learned, 0, sizeof(pc->old_learned));
     memset(pc->group_known, 0, sizeof(pc->group_known));
     for (int i = 0; i < 5 && pc_race_table[candidate->race].skills[i]; i++) {
         group_add(candidate, pc_race_table[candidate->race].skills[i], false);

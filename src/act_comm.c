@@ -69,6 +69,7 @@
 
 /* Locals */
 void reclass(CHAR_DATA *ch, int class, bool fPenalty);
+static bool can_quit_character(CHAR_DATA *ch);
 
 // New code to transfer (Also anywhere with timestamp)
 void send_timestamp(CHAR_DATA *ch, bool send_now, bool global) {
@@ -452,6 +453,9 @@ void reclass(CHAR_DATA *ch, int class, bool fPenalty) {
     }
     if (ch->fighting || IS_SET(ch->mhs, MHS_HIGHLANDER | MHS_GLADIATOR) || ch->pcdata->deity_trial_timer > 0) {
         send_to_char("You cannot reclass during combat, an event, or a deity trial.\n\r", ch);
+        return;
+    }
+    if (!can_quit_character(ch)) {
         return;
     }
     BANK_SNAPSHOT snapshot;

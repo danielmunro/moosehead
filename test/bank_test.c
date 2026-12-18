@@ -384,6 +384,28 @@ static int bank_persist_child(int mode) {
     room.people = &banker;
     room.light = 1;
     ch->in_room = &room;
+    MOB_INDEX_DATA pet_index = {0};
+    CHAR_DATA pet = {0};
+    if (mode == 13) {
+        pet.pIndexData = &pet_index;
+        pet.name = "test pet";
+        pet.position = POS_SLEEPING;
+        pet.in_room = &room;
+        ch->pet = &pet;
+        bank_test_fail_rename = true;
+        if (!freopen("/dev/null", "w", stderr)) {
+            return 1;
+        }
+        BANK_SNAPSHOT snapshot;
+        if (!reclass_prepare(&snapshot, ch, class_lookup("druid"))) {
+            return 1;
+        }
+        bool saved = save_char_obj(&snapshot.character);
+        bank_snapshot_free(&snapshot);
+        bank_test_fail_rename = false;
+        rmdir(directory);
+        return !saved && pet.position == POS_SLEEPING ? 0 : 1;
+    }
     OBJ_INDEX_DATA index = {0};
     index.vnum = (mode == 2 || mode == 5 || mode == 6) ? OBJ_VNUM_EGG : 2222;
     index.new_format = true;
@@ -603,6 +625,7 @@ static bool reclass_reset_case(int mode) {
     ch.practice = 80;
     ch.exp = 500000;
     pc.learned[0] = 90;
+    pc.old_learned[0] = 95;
     BANK_SNAPSHOT snapshot;
     int new_class = class_lookup("druid");
     bool prepared = reclass_prepare(&snapshot, &ch, new_class);
@@ -617,6 +640,8 @@ static bool reclass_reset_case(int mode) {
         success = snapshot.character.played == 123456 && ch.played == 123456;
     } else if (mode == 2) {
         success = snapshot.character.gold == 0 && snapshot.character.vault_gold == 100;
+    } else if (mode == 4) {
+        success = snapshot.pcdata.old_learned[0] == 0;
     } else {
         success = ch.class == CLASS_MAGE && ch.level == 51 && ch.exp == 500000 && ch.practice == 80 && ch.gold == 100 &&
                   pc.learned[0] == 90;
@@ -703,6 +728,8 @@ static bool reclass_eligibility_case(int mode) {
     ch->race = race_lookup("human");
     ch->class = mode == 1 ? class_lookup("warrior") : CLASS_MAGE;
     ch->level = mode == 0 ? 25 : 51;
+    ROOM_INDEX_DATA room = {0};
+    ch->in_room = &room;
     DESCRIPTOR_DATA *descriptor = new_descriptor();
     descriptor->host = str_dup("localhost");
     descriptor->connected = CON_PLAYING;
@@ -719,6 +746,10 @@ static bool reclass_eligibility_case(int mode) {
         ch->pet = &pet;
         pet.in_room = ch->in_room;
         pet.carrying = &equipment;
+    } else if (mode == 4) {
+        ch->pcdata->quit_time = 4;
+    } else if (mode == 5) {
+        ch->pcdata->corpse_timer = 3;
     }
     bank_save_test_active = true;
     bank_save_test_calls = 0;
@@ -733,6 +764,8 @@ static void run_bank_tests(void) {
     ok(reclass_eligibility_case(1), "reclass rejects a class incompatible with its origin");
     ok(reclass_eligibility_case(2), "reclass rejects characters in combat");
     ok(reclass_eligibility_case(3), "reclass rejects pets carrying equipment");
+    ok(reclass_eligibility_case(4), "reclass respects the combat logout timer");
+    ok(reclass_eligibility_case(5), "reclass waits for a returning corpse");
     ok(reclass_handoff_test(true), "successful reclass saves the pending state before disconnecting");
     ok(reclass_handoff_test(false), "failed reclass save leaves the live character connected and unchanged");
     ok(reclass_completion_case(true), "completed reclass is saved before its recovery state is cleared");
@@ -741,6 +774,7 @@ static void run_bank_tests(void) {
     ok(reclass_reset_case(1), "reclass candidate preserves accumulated playtime");
     ok(reclass_reset_case(2), "reclass candidate banks carried currency");
     ok(reclass_reset_case(3), "reclass candidate leaves live progression unchanged");
+    ok(reclass_reset_case(4), "reclass clears pre-prefresh skill history");
     ok(reclass_bank_case(0), "reclass bank candidate preserves worn and nested items and live state");
     ok(reclass_bank_case(1), "reclass bank candidate rejects a restricted nested item");
     ok(reclass_bank_case(2), "reclass bank candidate rejects currency overflow");
@@ -788,4 +822,5 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(10), "interrupted reclass creation retains the pending player file");
     ok(bank_persist_case(11), "failed completed-creation save retains the pending player file");
     ok(bank_persist_case(12), "account-owned pending reclass resumes and completes creation");
+    ok(bank_persist_case(13), "failed reclass save leaves the pet's position unchanged");
 }
