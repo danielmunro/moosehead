@@ -1158,31 +1158,27 @@ bool cast_spell(CHAR_DATA *ch, char *argument, bool fChant, bool fFocus) {
         if (iWyrm)
             level += 2;
         if (fFocus) {
-            int dam;
-            dam = ((get_skill(ch, gsn_focus) + 5) / 20) - (4 - ch->level / 10);
-            level += dam;
-
-            /* Curve it */
-            /* if ( level > 53 )
-             level = ( level - 53 ) / 2 + 53;
-
-          if ( level > 56 )
-             level = ( level - 56 ) / 2 + 56;*/
-            if (level > 53) // Capped for now
-            {
-                dam /= 2;
-                level = 53;
+            int dam = UMAX(0, ((get_skill(ch, gsn_focus) + 5) / 20) - (4 - ch->level / 10));
+            if (level >= 53) {
+                dam = 0;
+            } else {
+                level += dam;
+                if (level > 53) {
+                    dam /= 2;
+                    level = 53;
+                }
             }
 
             dam += mana * dam;
-            dam = UMAX(dam, 0);
-            damage(ch,
-                   ch,
-                   dam,
-                   0,
-                   DAM_MENTAL,
-                   false,
-                   false);
+            if (dam > 0) {
+                damage(ch,
+                       ch,
+                       dam,
+                       0,
+                       DAM_MENTAL,
+                       false,
+                       false);
+            }
         }
         /* Dwarf magical resistance */
         if (target == TARGET_CHAR && victim != NULL &&
