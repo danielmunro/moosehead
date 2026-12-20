@@ -310,6 +310,7 @@ DECLARE_DO_FUN(do_recho);
 DECLARE_DO_FUN(do_recite);
 DECLARE_DO_FUN(do_reclas);
 DECLARE_DO_FUN(do_reclass);
+DECLARE_DO_FUN(do_recreate);
 #ifdef ANDARONDEV
 DECLARE_DO_FUN(do_reloadme);
 #endif

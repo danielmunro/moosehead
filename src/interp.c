@@ -458,6 +458,7 @@ const struct  cmd_type  cmd_table [] =
     { "remort",    do_remort, POS_DEAD, 51,  LOG_ALWAYS, 1, 0 },
     { "reclas",    do_reclas, POS_DEAD, 26,  LOG_NORMAL, 1, 0 },
     { "reclass",    do_reclass, POS_DEAD,  1,  LOG_ALWAYS, 1, 0 },
+    { "recreate",   do_recreate, POS_DEAD,  1,  LOG_ALWAYS, 1, 0 },
     { "reboo",    do_reboo, POS_DEAD, L1,  LOG_NORMAL, 0, 0 },
     { "reboot",   do_reboot,  POS_DEAD, L1,  LOG_ALWAYS, 1, 0 },
     { "rename", do_rename, POS_DEAD, L1, LOG_ALWAYS, 1, 0 },

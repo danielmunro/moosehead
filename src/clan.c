@@ -1037,7 +1037,7 @@ void do_ally(CHAR_DATA *ch, char *argument) {
         target->allies = ally;
 }
 
-void calculate_award_tribute(CLAN_DATA *clan) {
+static void recalculate_award_tribute(CLAN_DATA *clan) {
     CLAN_CHAR *cchar, *highest;
     int divisor = 3;
     clan->tribute -= clan->awarded_tribute;
@@ -1067,7 +1067,70 @@ void calculate_award_tribute(CLAN_DATA *clan) {
     clan->max_tribute += clan->awarded_tribute;
     for (cchar = clan->members; cchar; cchar = cchar->next)
         cchar->award_merit = abs(cchar->award_merit);
+}
+
+void calculate_award_tribute(CLAN_DATA *clan) {
+    recalculate_award_tribute(clan);
     do_save_clan(clan);
+}
+
+void clan_free_recreation(CLAN_DATA *snapshot) {
+    CLAN_CHAR *member = snapshot->members;
+    while (member) {
+        CLAN_CHAR *next = member->next;
+        GC_FREE(member);
+        member = next;
+    }
+    snapshot->members = NULL;
+}
+
+bool clan_prepare_recreation(CLAN_DATA *snapshot, const CLAN_DATA *clan, const CLAN_CHAR *departing) {
+    if (!snapshot || !clan || !departing || departing->clan != clan ||
+        (!clan->default_clan && departing->rank == MAX_RANK)) {
+        return false;
+    }
+    *snapshot = *clan;
+    snapshot->members = NULL;
+    CLAN_CHAR **tail = &snapshot->members;
+    bool found = false;
+    for (const CLAN_CHAR *member = clan->members; member; member = member->next) {
+        if (member == departing) {
+            found = true;
+            continue;
+        }
+        CLAN_CHAR *copy = GC_MALLOC(sizeof(*copy));
+        *copy = *member;
+        copy->next = NULL;
+        *tail = copy;
+        tail = &copy->next;
+    }
+    if (!found || (!clan->default_clan && !snapshot->members)) {
+        clan_free_recreation(snapshot);
+        return false;
+    }
+    if (!clan->default_clan) {
+        recalculate_award_tribute(snapshot);
+    }
+    return true;
+}
+
+bool clan_apply_recreation(CLAN_DATA *clan, CLAN_CHAR *departing) {
+    if (!clan || !departing || departing->clan != clan || (!clan->default_clan && departing->rank == MAX_RANK)) {
+        return false;
+    }
+    CLAN_CHAR **link = &clan->members;
+    while (*link && *link != departing) {
+        link = &(*link)->next;
+    }
+    if (!*link || (!clan->default_clan && clan->members == departing && !departing->next)) {
+        return false;
+    }
+    *link = departing->next;
+    departing->next = NULL;
+    if (!clan->default_clan) {
+        recalculate_award_tribute(clan);
+    }
+    return true;
 }
 
 void remove_clan_member(CLAN_CHAR *cchar) {
@@ -2422,7 +2485,7 @@ void load_clan(char *clan_name, int def_clan) {
 }
 
 /* Do the actual saving of the clan */
-void do_save_clan(CLAN_DATA *clan) {
+bool do_save_clan(CLAN_DATA *clan) {
     char csave[256];
     FILE *fp;
     CLAN_CHAR *list;
@@ -2433,17 +2496,24 @@ void do_save_clan(CLAN_DATA *clan) {
         if (list->messages) {
             if (!fp) {
                 fp = fopen(TEMP_FILE2, "w");
-                if (fp == NULL)
-                    break;
+                if (fp == NULL) {
+                    return false;
+                }
             }
             fprintf(fp, "Msg %s %s~\n", list->name, list->messages);
         }
     }
     if (fp) {
         fprintf(fp, "#End\n");
-        fclose(fp);
+        bool write_failed = ferror(fp);
+        if (fclose(fp) != 0) {
+            write_failed = true;
+        }
         sprintf(csave, "%s%s.msgs", CLAN_DIR, capitalize(clan->name));
-        rename(TEMP_FILE2, csave);
+        if (write_failed || rename(TEMP_FILE2, csave) != 0) {
+            remove(TEMP_FILE2);
+            return false;
+        }
         fp = NULL;
     }
 
@@ -2451,7 +2521,7 @@ void do_save_clan(CLAN_DATA *clan) {
     if ((fp = fopen(TEMP_FILE2, "w")) == NULL) {
         bug("Save_clan clan: fopen", 0);
         perror(csave);
-        return;
+        return false;
     }
 
     /* Store the clan details */
@@ -2528,8 +2598,15 @@ void do_save_clan(CLAN_DATA *clan) {
         }
     }
     fprintf(fp, "#End\n");
-    fclose(fp);
-    rename(TEMP_FILE2, csave);
+    bool write_failed = ferror(fp);
+    if (fclose(fp) != 0) {
+        write_failed = true;
+    }
+    if (write_failed || rename(TEMP_FILE2, csave) != 0) {
+        remove(TEMP_FILE2);
+        return false;
+    }
+    return true;
 }
 
 bool save_hall(char *clan_name, PLAN_DATA *plans, bool save_immediately) {

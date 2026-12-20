@@ -17,6 +17,7 @@
 #include "db.h"
 #include "string_util.h"
 #include "recycle.h"
+#include "recreate.h"
 #include "save.h"
 
 #define HANDOFF_TOKEN_LENGTH 32
@@ -134,6 +135,9 @@ bool handoff_poll(const char *player_directory) {
         return false;
     }
     bool ok = true;
+    for (DESCRIPTOR_DATA *d = descriptor_list; d; d = d->next) {
+        recreate_cancel(d);
+    }
     /* Link-dead players remain in the world and can change after disconnecting. */
     for (CHAR_DATA *ch = char_list; ch; ch = ch->next) {
         if (!IS_NPC(ch) && !ch->desc && !save_char_obj(ch)) {

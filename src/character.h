@@ -116,6 +116,7 @@ struct char_data {
     int			redid;
     */
     bool valid;
+    bool recreation_suspended;
     char *name;
     long id;
     sh_int version;
@@ -272,6 +273,7 @@ struct pc_data {
     sh_int last_learned[MAX_SKILL]; /* for color thing */
     bool group_known[MAX_GROUP];
     sh_int points;
+    bool recreate_required;
     bool confirm_delete;
     bool confirm_loner;
     bool confirm_outcast;

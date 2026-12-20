@@ -39,6 +39,7 @@
 #include <signal.h>
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
@@ -92,6 +93,8 @@
 #include "mag2.h"
 #include "note.h"
 #include "recycle.h"
+#include "recreate.h"
+#include "recreate_journal.h"
 #include "save.h"
 #include "skills.h"
 #include "string_util.h"
@@ -188,6 +191,10 @@ int run(const int mud_port, const int http_port) {
     /*
      * Run the game.
      */
+    if (!recreate_journal_recover(DATA_DIR)) {
+        log_error("Unable to recover an interrupted recreation; refusing to start.");
+        return 1;
+    }
     account_mail_init();
     accounts_ready = account_store_load(&accounts, ACCOUNT_DIR) && account_store_recover_pending(&accounts, PLAYER_DIR);
     if (!accounts_ready) {
@@ -665,6 +672,7 @@ void close_socket(DESCRIPTOR_DATA *dclose) {
     CHAR_DATA *ch;
 
     abandon_verified_registration(dclose);
+    recreate_cancel(dclose);
 
     if (dclose->outtop > 0)
         process_output(dclose, false);
@@ -1942,8 +1950,6 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_SURNAME:
             return CON_GET_NEW_RACE;
         case CON_GET_NEW_RACE:
-            if (IS_SET(ch->mhs, MHS_PREFRESHED))
-                return CON_GET_NEW_CLASS;
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_CLASS;
@@ -1976,17 +1982,13 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_PICK_WEAPON:
             return CON_PICK_STATS;
         case CON_PICK_STATS:
-            if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
-                creation_finalize(d, false);
-                return CON_READ_MOTD; // Done!
-            }
             return CON_PICK_DEITY;
         case CON_PICK_DEITY:
             creation_finalize(d, false);
-            return CON_READ_MOTD; // Done!
+            return d->recreate_creation ? CON_RECREATE_CONFIRM : CON_READ_MOTD;
         case CON_PICK_STATS_DEFAULT:
             creation_finalize(d, true);
-            return CON_READ_MOTD; // Done!
+            return d->recreate_creation ? CON_RECREATE_CONFIRM : CON_READ_MOTD;
         default:
             return CON_GET_SURNAME; // Something went wrong, restart - safer than ending it
         }
@@ -1995,8 +1997,6 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_RACE:
             return CON_GET_SURNAME;
         case CON_GET_NEW_CLASS:
-            if (IS_SET(ch->mhs, MHS_PREFRESHED))
-                return CON_GET_NEW_RACE;
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_RACE;
@@ -2153,6 +2153,177 @@ void creation_message(DESCRIPTOR_DATA *d,
     }
 }
 
+static void recreate_bank_failure(CHAR_DATA *ch) {
+    if (ch->gold < 0 || ch->silver < 0 || ch->vault_gold < 0 || ch->vault_silver < 0 ||
+        ch->gold > INT_MAX - ch->vault_gold || ch->silver > INT_MAX - ch->vault_silver) {
+        send_to_char("Your coins cannot be transferred safely to your vault. Please contact an immortal.\n\r", ch);
+        return;
+    }
+    int count = vault_item_count(ch->vault);
+    if (count > VAULT_CAPACITY) {
+        send_to_char("Your vault is over its item limit. Remove some items before recreating.\n\r", ch);
+        return;
+    }
+    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+        if (!vault_item_allowed(ch, obj, 0)) {
+            char message[MAX_STRING_LENGTH];
+            snprintf(message, sizeof(message),
+                     "Your vault cannot safely store %s or something inside it. "
+                     "Remove it from your inventory before recreating.\n\r",
+                     obj->short_descr ? obj->short_descr : "an item you carry");
+            send_to_char(message, ch);
+            return;
+        }
+        count += 1 + vault_item_count(obj->contains);
+        if (count > VAULT_CAPACITY) {
+            send_to_char("Your vault does not have enough room for all your belongings. Remove some items "
+                         "from your vault or inventory before recreating.\n\r",
+                         ch);
+            return;
+        }
+    }
+    send_to_char("Your belongings could not be prepared for the vault. Please contact an immortal.\n\r", ch);
+}
+
+bool recreate_begin(CHAR_DATA *original) {
+    if (recreate_eligibility(original) != RECREATE_READY) {
+        return false;
+    }
+    if (original->pcdata->macro_count > 0) {
+        send_to_char("Wait for your macro to finish before recreating.\n\r", original);
+        return false;
+    }
+    BANK_SNAPSHOT possessions;
+    if (!bank_prepare_recreate(&possessions, original)) {
+        recreate_bank_failure(original);
+        return false;
+    }
+    bank_snapshot_free(&possessions);
+    if (original->pet) {
+        for (OBJ_DATA *item = original->pet->carrying; item; item = item->next_content) {
+            if (!vault_item_allowed(original, item, 0)) {
+                char message[MAX_STRING_LENGTH];
+                snprintf(message, sizeof(message),
+                         "Your pet is carrying %s or something inside it that "
+                         "cannot be saved safely. Remove it before recreating.\n\r",
+                         item->short_descr ? item->short_descr : "an item");
+                send_to_char(message, original);
+                return false;
+            }
+        }
+    }
+    CLAN_CHAR *member = original->pcdata->clan_info;
+    if (member) {
+        CLAN_DATA clan;
+        if (member->personal || member->pers_plan || !clan_prepare_recreation(&clan, member->clan, member)) {
+            send_to_char("Your clan or personal room needs an immortal's attention before you can recreate.\n\r",
+                         original);
+            return false;
+        }
+        clan_free_recreation(&clan);
+    }
+    if (!recreate_suspend(original)) {
+        send_to_char("You cannot recreate while grouped, trading, riding, resting on furniture, writing a note, "
+                     "or interacting with another character. End those activities and try again.\n\r",
+                     original);
+        return false;
+    }
+    if (!save_recreation_baseline(original)) {
+        recreate_resume(original);
+        send_to_char("Your character could not be saved. Please contact an immortal.\n\r", original);
+        return false;
+    }
+    CHAR_DATA *draft = recreate_new_draft(original);
+    if (!draft) {
+        recreate_resume(original);
+        send_to_char("Your recreation draft could not be created. Please contact an immortal.\n\r", original);
+        return false;
+    }
+    DESCRIPTOR_DATA *d = original->desc;
+    d->inbuf[0] = '\0';
+    d->recreate_original = original;
+    d->recreate_creation = true;
+    d->character = draft;
+    d->connected = CON_GET_SURNAME;
+    draft->desc = d;
+    write_to_buffer(d, "You may type CANCEL at any time to keep your current character.\n\r", 0);
+    creation_message(d, true);
+    return true;
+}
+
+static bool recreate_finish_session(DESCRIPTOR_DATA *d) {
+    CHAR_DATA *original = d->recreate_original;
+    CHAR_DATA *draft = d->character;
+    if (!original || !draft || !IS_VALID(original) || !original->pcdata) {
+        return false;
+    }
+    CLAN_CHAR *member = original->pcdata->clan_info;
+    if ((member && find_char_clan(original->name) != member) || recreate_eligibility(original) != RECREATE_READY) {
+        return false;
+    }
+    char name[MAX_INPUT_LENGTH], player_path[1024], clan_path[1024], messages_path[1024];
+    if (snprintf(name, sizeof(name), "%s", original->name) >= (int)sizeof(name) ||
+        snprintf(player_path,
+                 sizeof(player_path),
+                 "%s%s",
+                 PLAYER_DIR,
+                 capitalize(original->name)) >= (int)sizeof(player_path)) {
+        return false;
+    }
+    if (member && (snprintf(clan_path,
+                            sizeof(clan_path),
+                            "%s%s.clan",
+                            CLAN_DIR,
+                            capitalize(member->clan->name)) >= (int)sizeof(clan_path) ||
+                   snprintf(messages_path,
+                            sizeof(messages_path),
+                            "%s%s.msgs",
+                            CLAN_DIR,
+                            capitalize(member->clan->name)) >= (int)sizeof(messages_path))) {
+        return false;
+    }
+    RECREATE_SAVE_RESULT saved = recreate_commit_files(original,
+                                                       draft,
+                                                       DATA_DIR,
+                                                       player_path,
+                                                       member ? clan_path : NULL,
+                                                       member ? messages_path : NULL);
+    if (saved == RECREATE_SAVE_RECOVERY_REQUIRED) {
+        log_error("Recreation recovery failed; stopping to protect player and clan files.");
+        abort();
+    }
+    if (saved != RECREATE_SAVE_OK) {
+        return false;
+    }
+    if (member && !clan_apply_recreation(member->clan, member)) {
+        log_error("Unable to apply committed clan departure; restarting to reload saved data.");
+        abort();
+    }
+    recreate_resume(original);
+    for (CHAR_DATA *other = char_list; other; other = other->next) {
+        if (other->lAb == original || (original->pet && other->lAb == original->pet)) {
+            other->lAb = NULL;
+        }
+    }
+    original->desc = NULL;
+    d->recreate_original = NULL;
+    d->recreate_creation = false;
+    extract_char(original, true);
+    draft->desc = NULL;
+    d->character = NULL;
+    free_char(draft);
+    if (!load_char_obj(d, name)) {
+        write_to_buffer(d, "Your recreated character was saved but could not be loaded. Please reconnect.\n\r", 0);
+        close_socket(d);
+        return true;
+    }
+    d->connected = CON_READ_MOTD;
+    write_to_buffer(d, "Your recreation is complete.\n\r", 0);
+    char empty[] = "";
+    nanny(d, empty);
+    return true;
+}
+
 void clear_picked_groups(DESCRIPTOR_DATA *d) {
     int i;
     CHAR_DATA *ch = d->character;
@@ -2222,7 +2393,7 @@ void creation_finalize(DESCRIPTOR_DATA *d,
     int count = 0;
     int oldClass = 0;
     bool reclassing = IS_SET(ch->act, PLR_RECLASS);
-    if (!IS_SET(ch->mhs, MHS_PREFRESHED) && !reclassing) {
+    if (!d->recreate_creation && !reclassing) {
         sprintf(log_buf, "%s@%s new player.", ch->name, d->host);
         log_info(log_buf);
         wiznet("Newbie alert!  $N sighted.",
@@ -2248,50 +2419,6 @@ void creation_finalize(DESCRIPTOR_DATA *d,
 
         /* Set all new characters as Newbies */
         ch->clan = nonclan_lookup("newbie");
-    } else {
-        int newLevel;
-        sprintf(log_buf, "%s@%s pfresh player.", ch->name, d->host);
-        log_info(log_buf);
-        wiznet("Pfresh alert!  $N sighted.",
-               ch,
-               NULL,
-               WIZ_NEWBIE,
-               0,
-               0);
-        wiznet(log_buf,
-               NULL,
-               NULL,
-               WIZ_SITES,
-               0,
-               get_trust(ch));
-        /* calculate number of debit levels to give refresh chars */
-        newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
-        /* remove the free level "1" */
-        newLevel -= 1;
-        if ((ch->level < 11) && (newLevel > ch->level)) {
-            newLevel = ch->level;
-        }
-        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
-            if (newLevel > 76) {
-                newLevel = 76;
-            }
-            ch->pcdata->debit_level = newLevel;
-        } else {
-            /* not a remort, max it at 50 */
-            if (newLevel > 50) {
-                newLevel = 50;
-            }
-            ch->pcdata->debit_level = newLevel;
-
-            ch->exp = exp_per_level(ch, ch->pcdata->points);
-            /* Remove Remort Status */
-            if (IS_SET(ch->act, PLR_VAMP))
-                REMOVE_BIT(ch->act, PLR_VAMP);
-            if (IS_SET(ch->act, PLR_WERE))
-                REMOVE_BIT(ch->act, PLR_WERE);
-            if (IS_SET(ch->act, PLR_MUMMY))
-                REMOVE_BIT(ch->act, PLR_MUMMY);
-        }
     }
     if (reclassing) {
         REMOVE_BIT(ch->act, PLR_RECLASS);
@@ -2414,6 +2541,13 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         group_add(ch, pc_race_table[ch->race].skills[i], false);
     }
 
+    if (d->recreate_creation) {
+        for (i = 0; i < MAX_SKILL; i++) {
+            if (ch->pcdata->learned[i] > 0) {
+                ch->pcdata->learned[i] = 1;
+            }
+        }
+    }
     ch->level = 0;
     ch->train = 1; // Four trains initially, 3 are added later
 }
@@ -2424,10 +2558,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
     char buf[256];
     CHAR_DATA *ch = d->character;
     one_argument(argument, arg);
-    if (d->connected != CON_GET_SURNAME && !strcmp(arg, "back") &&
-        !IS_SET(d->character->mhs,
-                MHS_PREFRESHED)) // Prefresh chars can't go back atm
-    {                            // Accept the surname Back, they can go back if it was unintended
+    if (d->connected != CON_GET_SURNAME && !strcmp(arg, "back")) {
         d->connected = creation_step(d, false, false);
         creation_message(d, false);
         return;
@@ -2608,8 +2739,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
                     weapon_found = true;
             }
             if (!weapon_found) {
-                strcat(buf, "\n\rYou have no weapons to choose from. Please add one. ");
-                write_to_buffer(d, buf, 0);
+                write_to_buffer(d, "\n\rYou have no weapons to choose from. Please add one. ", 0);
                 return;
             }
 
@@ -2618,24 +2748,6 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             sprintf(buf, "Experience per level: %d\n\r", exp_per_level(ch, ch->gen_data->points_chosen));
             send_to_char(buf, ch);
 
-            /* Pfresh Chars dont pick a new deity */
-            if (IS_SET(ch->mhs,
-                       MHS_PREFRESHED)) { // Notify them of how many debit levels they have at this point
-                int newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
-                /* remove the free level "1" */
-                newLevel -= 1;
-                if ((ch->level < 11) && (newLevel > ch->level))
-                    newLevel = ch->level;
-                if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
-                    if (newLevel > 76)
-                        newLevel = 76;
-                } else {
-                    if (newLevel > 50)
-                        newLevel = 50;
-                }
-                sprintf(buf, "Debit levels: %d\n\r", newLevel);
-                send_to_char(buf, ch);
-            }
             break;
         }
 
@@ -3518,11 +3630,10 @@ bool commit_account_character(DESCRIPTOR_DATA *d) {
 void nanny(DESCRIPTOR_DATA *d, char *argument) {
     DESCRIPTOR_DATA *d_old, *d_next;
     char buf[MAX_STRING_LENGTH];
-    char arg[MAX_INPUT_LENGTH];
     CHAR_DATA *ch;
     char *pwdnew;
     char *p;
-    int race, i;
+    int i;
     bool fOld;
     OBJ_DATA *obj;
     OBJ_DATA *obj2;
@@ -3538,13 +3649,43 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
     ch = d->character;
 
+    if (d->recreate_original && str_cmp(argument, "cancel")) {
+        recreate_cancel(d);
+        send_to_char("Recreation cancelled. Your character is unchanged.\n\r", d->character);
+        return;
+    }
+
     if (is_creation(d)) { // Intercept, the creation steps don't go in the main loop any more
         creation_input(d, argument);
-        if (is_creation(d))
-            return; // Catch the end of creation and go back
+        if (d->connected == CON_RECREATE_CONFIRM && d->recreate_original) {
+            d->inbuf[0] = '\0';
+            char preview[MAX_STRING_LENGTH];
+            if (recreate_preview(preview, sizeof(preview), d->recreate_original, d->character)) {
+                write_to_buffer(d, preview, 0);
+            } else {
+                write_to_buffer(d, "Unable to prepare recreation. Type CANCEL to return to your character.\n\r", 0);
+            }
+            return;
+        }
+        if (is_creation(d) || d->connected == CON_RECREATE_CONFIRM) {
+            return;
+        }
     }
 
     switch (d->connected) {
+
+    case CON_RECREATE_CONFIRM:
+        if (d->recreate_original && str_cmp(argument, "yes")) {
+            if (!recreate_finish_session(d)) {
+                write_to_buffer(d,
+                                "Recreation could not be completed. Your character is unchanged; "
+                                "type YES to retry or CANCEL to return.\n\r",
+                                0);
+            }
+        } else {
+            write_to_buffer(d, "Type YES to confirm, or CANCEL to return to your character: ", 0);
+        }
+        return;
 
     default:
         bug("Nanny: bad d->connected %d.", d->connected);
@@ -4093,7 +4234,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             fOld = true;
         } else {
 #ifdef OLC_VERSION
-            if (!IS_SET(ch->act, PLR_FREEZE) && !IS_SET(ch->mhs, MHS_PREFRESHED) && !IS_IMMORTAL(ch))
+            if (!IS_SET(ch->act, PLR_FREEZE) && !ch->pcdata->recreate_required && !IS_IMMORTAL(ch))
 #else /*game version*/
             if (wizlock && !IS_IMMORTAL(ch))
 #endif
@@ -4192,12 +4333,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                0,
                get_trust(ch));
 
-        if (ch->race == race_lookup("smurf")) {
-            close_socket(d);
-            return;
-        }
-
-        if (ch->kit == kit_lookup("buffy")) {
+        if (!ch->pcdata->recreate_required && ch->kit == kit_lookup("buffy")) {
             for (i = 0; i < 5; i++)
                 if (kit_table[ch->kit].skills[i] == NULL)
                     break;
@@ -4212,22 +4348,23 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         }
 
         /*remove shapeshifterkit*/
-        if (ch->kit == kit_lookup("shapeshifter")) {
+        if (!ch->pcdata->recreate_required && ch->kit == kit_lookup("shapeshifter")) {
             ch->practice += 100;
             ch->kit = 0;
         }
 
         /*BEGIN THE REMOVAL OF RESEARCH SKILL*/
-        if (ch->pcdata->learned[skill_lookup("research")] > 1) {
+        if (!ch->pcdata->recreate_required && ch->pcdata->learned[skill_lookup("research")] > 1) {
             ch->pcdata->learned[skill_lookup("research")] = 0;
             ch->practice += 10;
         }
-        if (ch->pcdata->learned[skill_lookup("research")] == 1) {
+        if (!ch->pcdata->recreate_required && ch->pcdata->learned[skill_lookup("research")] == 1) {
             ch->pcdata->learned[skill_lookup("research")] = 0;
         }
 
         /* COREY put the kaethan check here*/
-        if (!IS_SET(ch->mhs, MHS_KAETH_CLEAN) && !IS_IMMORTAL(ch)) { /*BEGIN KAETH CHECK*/
+        if (!ch->pcdata->recreate_required && !IS_SET(ch->mhs, MHS_KAETH_CLEAN) &&
+            !IS_IMMORTAL(ch)) { /*BEGIN KAETH CHECK*/
             /* Remove all EQ Worn just for good measure */
             remove_all_objs(ch, true);
 
@@ -4283,14 +4420,6 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         if (is_clan(ch) && !IS_IMMORTAL(ch)) {
             ch->pcdata->start_time = 3;
-        }
-
-        if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
-            do_help(ch, "pfreshmotd");
-            write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(d, "'Continue' or 'Quit' Which would you like to do? ", 0);
-            d->connected = CON_PREFRESH_CHAR;
-            break;
         }
 
         if (IS_SET(ch->act, PLR_RECLASS)) {
@@ -4374,164 +4503,6 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
 
         default:
             write_to_buffer(d, "Please type Yes or No? ", 0);
-            break;
-        }
-        break;
-
-    case CON_PREFRESH_CHAR:
-        one_argument(argument, arg);
-
-        if (!strcmp(arg, "quit")) {
-            write_to_buffer(d, "Character Not Refreshed.n\r", 0);
-            close_socket(d);
-            return;
-        } else if (!strcmp(arg, "continue")) {
-            /* Move all skills to old skills and reset skills */
-            for (i = 0; i < MAX_SKILL; i++) {
-                ch->pcdata->old_learned[i] = ch->pcdata->learned[i];
-                ch->pcdata->learned[i] = 0;
-            }
-
-            /* Clear Groups Known so they can pick them again */
-            for (i = 0; i < MAX_GROUP; i++) {
-                if (group_table[i].name == NULL)
-                    break;
-                ch->pcdata->group_known[i] = 0;
-            }
-
-            /* Set the Logout tracker */
-            ch->pcdata->logout_tracker = 6;
-
-            /* Reset Skill Points */
-            ch->skill_points = 0;
-            ch->pcdata->skill_point_timer = 0;
-            ch->pcdata->skill_point_tracker = 0;
-
-            /* Remove Killer,Thief and Trumps */
-            if (IS_SET(ch->act, PLR_KILLER))
-                REMOVE_BIT(ch->act, PLR_KILLER);
-            if (IS_SET(ch->act, PLR_THIEF))
-                REMOVE_BIT(ch->act, PLR_THIEF);
-            if (IS_SET(ch->wiznet, PLR_RUFFIAN))
-                REMOVE_BIT(ch->wiznet, PLR_RUFFIAN);
-            ch->trumps = 0;
-
-            /* Reset Fight, Outcast and Ruffian Timers */
-            ch->timer = 0;
-            ch->pcdata->outcT = 0;
-            ch->pcdata->ruffT = 0;
-
-            /* Reset Clan and Rank */
-            if (is_clan(ch)) {
-                ch->clan = 0;
-                ch->pcdata->rank = 0;
-            }
-
-            /* calculate gained xp for refresh purposes */
-            if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
-                ch->exp += 26 * exp_per_level(ch, ch->pcdata->points);
-            }
-
-            /* set pcdata points to zero */
-            ch->pcdata->points = 0;
-
-            /* Remove Kit */
-            /* Remove specialization if any */
-            ch->pcdata->specialize = 0;
-            ch->species_enemy = 0;
-            ch->kit = 0;
-
-            /* Remove Nodes if Any */
-            if (ch->pcdata->node != 0)
-                ch->pcdata->node = 0;
-
-            /* Remove Shapeshifted or Shapemorphed just in case */
-            if (IS_SET(ch->mhs, MHS_SHAPESHIFTED))
-                REMOVE_BIT(ch->mhs, MHS_SHAPESHIFTED);
-            if (IS_SET(ch->mhs, MHS_SHAPEMORPHED))
-                REMOVE_BIT(ch->mhs, MHS_SHAPEMORPHED);
-            if (IS_SET(ch->mhs, MHS_MUTANT))
-                REMOVE_BIT(ch->mhs, MHS_MUTANT);
-
-            /* Remove Affects and Resists/Vulns/Imms */
-            while (ch->flash_affected)
-                flash_affect_remove(ch, ch->flash_affected, APPLY_BOTH);
-            while (ch->affected)
-                affect_remove(ch, ch->affected, APPLY_BOTH);
-            ch->affected_by = 0;
-
-            if (ch->imm_flags)
-                ch->imm_flags = 0;
-            if (ch->res_flags)
-                ch->res_flags = 0;
-            if (ch->vuln_flags)
-                ch->vuln_flags = 0;
-
-            /* Remove all EQ Worn just for good measure */
-            remove_all_objs(ch, true);
-
-            /* Remove all ITEM_IMM_LOAD and empty out the container
-       if its a container */
-
-            for (obj = ch->carrying; obj != NULL; obj = obj_next) {
-                obj_next = obj->next_content;
-                if (obj->item_type == ITEM_CONTAINER) {
-                    for (obj2 = obj->contains; obj2 != NULL; obj2 = obj_next2) {
-                        obj_next2 = obj2->next_content;
-                        get_obj(ch, obj2, obj);
-                    }
-                }
-            }
-
-            for (obj = ch->carrying; obj != NULL; obj = obj_next) {
-                obj_next = obj->next_content;
-                if (IS_SET(obj->extra_flags, ITEM_IMM_LOAD))
-                    extract_obj(obj);
-            }
-
-            /* Clear Last Attacked By */
-            ch->pcdata->last_attacked_by = str_dup("no one");
-            ch->pcdata->last_attacked_by_timer = 0;
-            ch->pcdata->last_death_timer = 0;
-            ch->pcdata->logins_without_combat = 0;
-            ch->pcdata->logins_without_death = 0;
-            ch->pcdata->logins_without_kill = 0;
-            ch->pcdata->last_combat_date = current_time;
-            ch->pcdata->last_death_date = current_time;
-            ch->pcdata->last_kill_date = current_time;
-
-            /* Reset Report Stats */
-            ch->pcdata->killer_data[PC_DEATHS] = 0;
-            ch->pcdata->killer_data[PC_LOWER_KILLS] = 0;
-            ch->pcdata->killer_data[PC_EQUAL_KILLS] = 0;
-            ch->pcdata->killer_data[PC_GREATER_KILLS] = 0;
-            ch->pcdata->steal_data[PC_STOLEN_ITEMS] = 0;
-            ch->pcdata->steal_data[PC_STOLEN_GOLD] = 0;
-            ch->pcdata->steal_data[PC_SLICES] = 0;
-            ch->pcdata->last_kill = str_dup("no one");
-            ch->pcdata->last_killed_by = str_dup("no one");
-
-            /* Clear Trains and Pracs */
-            ch->train = 0;
-            ch->practice = 0;
-
-            write_to_buffer(d, "The following races are available:\n\r  ", 0);
-            for (race = 1; race_table[race].name != NULL; race++) {
-                if (!race_table[race].pc_race)
-                    break;
-                write_to_buffer(d, " * ", 0);
-                write_to_buffer(d, race_table[race].name, 0);
-                write_to_buffer(d, "\n\r", 0);
-                write_to_buffer(d, " ", 1);
-            }
-
-            write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(d, "What is your race (help for more information)? ", 0);
-            d->connected = CON_GET_NEW_RACE;
-            break;
-        } else {
-            write_to_buffer(d, "\n\r", 0);
-            write_to_buffer(d, "'Continue' or 'Quit' Which would you like to do? ", 0);
             break;
         }
         break;
@@ -4628,37 +4599,21 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             ch->train += 3;
             ch->practice = 5;
 
-            if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
-                /* Fill any last minute things in here */
-                ch->hit = 20;
-                ch->max_hit = 20;
-                ch->pcdata->perm_hit = 20;
-                ch->mana = 100;
-                ch->max_mana = 100;
-                ch->pcdata->perm_mana = 100;
-                ch->move = 100;
-                ch->max_move = 100;
-                ch->pcdata->perm_move = 100;
-                do_outfit(ch, "");
+            ch->hit = ch->max_hit;
+            ch->mana = ch->max_mana;
+            ch->move = ch->max_move;
+            ch->exp = exp_per_level(ch, ch->pcdata->points);
+            set_title(ch, "the confused");
 
-                REMOVE_BIT(ch->mhs, MHS_PREFRESHED);
-            } else {
-                ch->hit = ch->max_hit;
-                ch->mana = ch->max_mana;
-                ch->move = ch->max_move;
-                ch->exp = exp_per_level(ch, ch->pcdata->points);
-                set_title(ch, "the confused");
-
-                ch->gold = number_range(20, 40);
-                ch->silver = number_range(300, 600);
-                sprintf(buf, "SMURF: %s outfit", ch->name);
-                log_info(buf);
-                do_outfit(ch, "");
-                sprintf(buf, "SMURF: %s after outfit", ch->name);
-                log_info(buf);
-                obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP), 0, false), ch);
-                obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP_BOINGA), 0, false), ch);
-            }
+            ch->gold = number_range(20, 40);
+            ch->silver = number_range(300, 600);
+            sprintf(buf, "SMURF: %s outfit", ch->name);
+            log_info(buf);
+            do_outfit(ch, "");
+            sprintf(buf, "SMURF: %s after outfit", ch->name);
+            log_info(buf);
+            obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP), 0, false), ch);
+            obj_to_char(create_object(get_obj_index(OBJ_VNUM_MAP_BOINGA), 0, false), ch);
 
 #ifdef OLC_VERSION
             char_to_room(ch, get_room_index(ROOM_VNUM_DEAD));
@@ -4756,6 +4711,17 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
             sprintf(buf, "\n\r{WYou may not attack other players for %d ticks.{x\n\r", ch->pcdata->start_time);
             send_to_char(buf, ch);
         }
+        if (ch->pcdata->recreate_required) {
+            send_to_char("Your character predates the current creation system. "
+                         "Please recreate your character; your experience and belongings will be preserved.\n\r",
+                         ch);
+            if (recreate_begin(ch)) {
+                return;
+            }
+            send_to_char("Recreation cannot start yet. Spend any available debit levels, make room in your vault, "
+                         "and leave combat or active groups first.\n\r",
+                         ch);
+        }
 
         break;
     }
@@ -4850,8 +4816,8 @@ bool check_parse_name(char *name) {
         count = 0;
         for (d = descriptor_list; d != NULL; d = dnext) {
             dnext = d->next;
-            if (d->connected != CON_PLAYING && d->character && d->character->name && d->character->name[0] &&
-                str_cmp(d->character->name, name)) {
+            if (!d->recreate_original && d->connected != CON_PLAYING && d->character && d->character->name &&
+                d->character->name[0] && str_cmp(d->character->name, name)) {
                 count++;
                 close_socket(d);
             }
@@ -5034,6 +5000,11 @@ bool check_playing(DESCRIPTOR_DATA *d, char *name) {
         if (dold != d && dold->character != NULL && dold->connected != CON_GET_NAME &&
             dold->connected != CON_GET_OLD_PASSWORD &&
             str_cmp(name, dold->original ? dold->original->name : dold->character->name)) {
+            if (dold->recreate_original) {
+                write_to_buffer(d, "That character is currently being recreated. Please try again later.\n\r", 0);
+                close_socket(d);
+                return true;
+            }
             write_to_buffer(d, "That character is already playing.\n\r", 0);
             strcpy(d->incomm, "\n");
             for (dold = descriptor_list; dold != NULL; dold = d_next) {

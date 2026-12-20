@@ -34,6 +34,10 @@ void read_from_buffer(DESCRIPTOR_DATA *d);
 
 static bool bank_test_paths;
 static bool bank_test_fail_rename;
+static int bank_test_fail_rename_at;
+static bool clan_test_paths;
+static bool clan_test_fail_rename;
+static bool clan_test_crash_rename;
 static bool bank_save_test_real;
 static char bank_test_directory[512];
 FILE *__real_fopen(const char *path, const char *mode);
@@ -41,6 +45,14 @@ int __real_rename(const char *old_path, const char *new_path);
 int __real_remove(const char *path);
 
 static const char *bank_test_path(const char *path, char *mapped, size_t size) {
+    if (clan_test_paths && strncmp(path, CLAN_DIR, strlen(CLAN_DIR)) == 0) {
+        snprintf(mapped,
+                 size,
+                 "%s/%s",
+                 bank_test_directory,
+                 path + strlen(CLAN_DIR));
+        return mapped;
+    }
     if (bank_test_paths && strncmp(path, PLAYER_DIR, strlen(PLAYER_DIR)) == 0) {
         snprintf(mapped,
                  size,
@@ -58,6 +70,17 @@ FILE *__wrap_fopen(const char *path, const char *mode) {
 }
 
 int __wrap_rename(const char *old_path, const char *new_path) {
+    if (bank_test_fail_rename_at > 0 && strcmp(old_path, TEMP_FILE) == 0 && --bank_test_fail_rename_at == 0) {
+        errno = EIO;
+        return -1;
+    }
+    if (clan_test_crash_rename && strcmp(old_path, TEMP_FILE2) == 0) {
+        _exit(77);
+    }
+    if (clan_test_fail_rename && strcmp(old_path, TEMP_FILE2) == 0) {
+        errno = EIO;
+        return -1;
+    }
     if (bank_test_paths && bank_test_fail_rename && strcmp(old_path, TEMP_FILE) == 0) {
         errno = EIO;
         return -1;
@@ -70,6 +93,34 @@ int __wrap_rename(const char *old_path, const char *new_path) {
 int __wrap_remove(const char *path) {
     char mapped[1024];
     return __real_remove(bank_test_path(path, mapped, sizeof(mapped)));
+}
+
+static bool recreate_commit_test_paths;
+RECREATE_SAVE_RESULT __real_recreate_commit_files(CHAR_DATA *original, const CHAR_DATA *draft, const char *directory,
+                                                  const char *player_path, const char *clan_path,
+                                                  const char *clan_messages_path);
+RECREATE_SAVE_RESULT __wrap_recreate_commit_files(CHAR_DATA *original, const CHAR_DATA *draft, const char *directory,
+                                                  const char *player_path, const char *clan_path,
+                                                  const char *clan_messages_path) {
+    if (!recreate_commit_test_paths) {
+        return __real_recreate_commit_files(original,
+                                            draft,
+                                            directory,
+                                            player_path,
+                                            clan_path,
+                                            clan_messages_path);
+    }
+    char player[1024], clan[1024], messages[1024];
+    const char *mapped_player = bank_test_path(player_path, player, sizeof(player));
+    const char *mapped_clan = clan_path ? bank_test_path(clan_path, clan, sizeof(clan)) : NULL;
+    const char *mapped_messages =
+        clan_messages_path ? bank_test_path(clan_messages_path, messages, sizeof(messages)) : NULL;
+    return __real_recreate_commit_files(original,
+                                        draft,
+                                        bank_test_directory,
+                                        mapped_player,
+                                        mapped_clan,
+                                        mapped_messages);
 }
 
 static bool bank_save_test_active;

@@ -211,7 +211,7 @@ bool bank_inventory_saveable(CHAR_DATA *ch) {
 bool vault_item_allowed(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
     if (depth >= 100 || !obj->pIndexData || obj->item_type == ITEM_CORPSE_PC || obj->item_type == ITEM_CORPSE_NPC ||
         obj->owner || obj->loot_track || (obj->link_name && !str_cmp(obj->link_name, ch->name)) ||
-        IS_OBJ_STAT(obj, ITEM_MELT_DROP | ITEM_INVENTORY) ||
+        IS_OBJ_STAT(obj, ITEM_INVENTORY) ||
         (obj->pIndexData->area && obj->pIndexData->area->under_develop && !IS_IMMORTAL(ch))) {
         return false;
     }
@@ -237,7 +237,7 @@ bool vault_item_allowed(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
 }
 
 /* Prepare a complete deposit without changing the live character or its objects. */
-bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) {
+static bool bank_prepare_transfer(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch, bool allow_no_remove) {
     if (!ch || IS_NPC(ch) || !ch->pcdata || ch->gold < 0 || ch->silver < 0 || ch->vault_gold < 0 ||
         ch->vault_silver < 0 || ch->gold > INT_MAX - ch->vault_gold || ch->silver > INT_MAX - ch->vault_silver) {
         return false;
@@ -247,7 +247,8 @@ bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) {
         return false;
     }
     for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
-        if (!vault_item_allowed(ch, obj, 0) || (obj->wear_loc != WEAR_NONE && IS_OBJ_STAT(obj, ITEM_NOREMOVE))) {
+        if (!vault_item_allowed(ch, obj, 0) ||
+            (!allow_no_remove && obj->wear_loc != WEAR_NONE && IS_OBJ_STAT(obj, ITEM_NOREMOVE))) {
             return false;
         }
         count += 1 + vault_item_count(obj->contains);
@@ -279,6 +280,10 @@ bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) {
     snapshot->character.silver = 0;
     return true;
 }
+
+bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) { return bank_prepare_transfer(snapshot, ch, false); }
+
+bool bank_prepare_recreate(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) { return bank_prepare_transfer(snapshot, ch, true); }
 
 bool bank_has_changer(CHAR_DATA *ch) {
     if (IS_NPC(ch) || !ch->pcdata || !ch->in_room || (ch->desc && ch->desc->original)) {

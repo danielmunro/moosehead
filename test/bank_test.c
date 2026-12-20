@@ -4,6 +4,8 @@
 #include "../src/comm.h"
 #include "../src/interp.h"
 #include "../src/reclass.h"
+#include "../src/recreate.h"
+#include "../src/live_edit.h"
 #include "../src/recycle.h"
 #include "../src/save.h"
 #include "../src/room.h"
@@ -128,6 +130,8 @@ static int vault_command_child(int mode) {
         obj->material = str_dup("silver");
     } else if (mode == 12 || mode == 13) {
         obj->item_type = mode == 12 ? ITEM_CORPSE_PC : ITEM_CORPSE_NPC;
+    } else if (mode == 15) {
+        SET_BIT(obj->extra_flags, ITEM_MELT_DROP);
     } else if (mode == 14) {
         OBJ_DATA *corpse = create_object(&index, -1, false);
         corpse->item_type = ITEM_CORPSE_NPC;
@@ -147,7 +151,11 @@ static int vault_command_child(int mode) {
     char store[] = "store ring", retrieve[] = "retrieve ring";
     do_vault(ch, mode == 2 || mode == 4 || mode == 6 ? retrieve : store);
     bool success;
-    if (mode == 0 || mode == 3 || mode == 5 || mode == 7 || mode == 9 || mode == 11) {
+    if (mode == 15) {
+        bool stored = ch->vault == obj && IS_OBJ_STAT(obj, ITEM_MELT_DROP);
+        do_vault(ch, retrieve);
+        success = stored && ch->carrying == obj && !ch->vault && IS_OBJ_STAT(obj, ITEM_MELT_DROP);
+    } else if (mode == 0 || mode == 3 || mode == 5 || mode == 7 || mode == 9 || mode == 11) {
         success = ch->vault == obj && !ch->carrying && obj->vault_owner == ch && bank_save_test_calls == 1 &&
                   bank_save_test_vault_objects == 1 && bank_save_test_carried_objects == 0;
     } else if (mode == 1) {
@@ -397,6 +405,25 @@ static int bank_persist_child(int mode) {
     ch->in_room = &room;
     MOB_INDEX_DATA pet_index = {0};
     CHAR_DATA pet = {0};
+    CLAN_DATA clan_fixture = {0};
+    CLAN_CHAR clan_member = {0}, clan_other = {0};
+    if (mode == 20 || mode == 21 || mode == 25 || mode == 28) {
+        clan_test_paths = true;
+        clan_fixture.name = "Fixture";
+        clan_fixture.members = &clan_member;
+        clan_member.name = name;
+        clan_member.clan = &clan_fixture;
+        clan_member.rank = 1;
+        clan_member.next = mode == 28 ? NULL : &clan_other;
+        clan_fixture.default_clan = mode == 28 ? CLAN_LONER : 0;
+        clan_other.name = "Other";
+        clan_other.clan = &clan_fixture;
+        clan_other.rank = 1;
+        ch->pcdata->clan_info = &clan_member;
+        if (!do_save_clan(&clan_fixture)) {
+            return 1;
+        }
+    }
     if (mode == 13) {
         pet.pIndexData = &pet_index;
         pet.name = "test pet";
@@ -431,24 +458,444 @@ static int bank_persist_child(int mode) {
     int hash = index.vnum % MAX_KEY_HASH;
     index.next = obj_index_hash[hash];
     obj_index_hash[hash] = &index;
+    if (mode == 32) {
+        char gods[1024], god_file[1024], player_path[1024];
+        snprintf(gods, sizeof(gods), "%s/gods", directory);
+        snprintf(god_file,
+                 sizeof(god_file),
+                 "%s/gods/%s",
+                 directory,
+                 name);
+        snprintf(player_path,
+                 sizeof(player_path),
+                 "%s/%s",
+                 directory,
+                 name);
+        if (mkdir(gods, 0700) != 0) {
+            return 1;
+        }
+        FILE *file = fopen(god_file, "w");
+        if (!file || fputs("old immortal listing\n", file) < 0 || fclose(file) != 0) {
+            return 1;
+        }
+        ch->level = 60;
+        ch->trust = 60;
+        ch->exp = 51000;
+        ch->pcdata->points = 40;
+        CHAR_DATA draft = {0};
+        PC_DATA draft_pc = {0};
+        draft.pcdata = &draft_pc;
+        draft.race = race_lookup("human");
+        draft.class = class_lookup("warrior");
+        draft_pc.old_class = draft.class;
+        draft_pc.points = 40;
+        RECREATE_SAVE_RESULT result = recreate_commit_files(ch,
+                                                            &draft,
+                                                            directory,
+                                                            player_path,
+                                                            NULL,
+                                                            NULL);
+        DESCRIPTOR_DATA restored = {0};
+        restored.host = "127.0.0.1";
+        bool success = result == RECREATE_SAVE_OK && access(god_file, F_OK) != 0 &&
+                       __real_load_char_obj(&restored, name) && restored.character->level == 1 &&
+                       restored.character->trust == 0 && ch->level == 60 && ch->trust == 60;
+        unlink(player_path);
+        unlink(god_file);
+        rmdir(gods);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 30 || mode == 31) {
+        const char *race_name = mode == 30 ? "mutant" : "smurf";
+        ch->race = race_lookup(race_name);
+        if (!__real_save_char_obj(ch)) {
+            return 1;
+        }
+        DESCRIPTOR_DATA restored = {0};
+        restored.host = "127.0.0.1";
+        bool success = __real_load_char_obj(&restored, name) && restored.character->race == race_lookup(race_name);
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 26) {
+        OBJ_DATA *item = create_object(&index, -1, false);
+        item->level = 5;
+        item->condition = 80;
+        SET_BIT(item->extra_flags, ITEM_NODROP);
+        obj_to_char(item, ch);
+        ch->exp = 51000;
+        if (!__real_save_char_obj(ch)) {
+            return 1;
+        }
+        char path[1024], data[32768];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        FILE *file = fopen(path, "r");
+        if (!file) {
+            return 1;
+        }
+        size_t length = fread(data, 1, sizeof(data) - 1, file);
+        data[length] = '\0';
+        fclose(file);
+        char *version = strstr(data, "Vers 33\n");
+        if (!version) {
+            return 1;
+        }
+        version[5] = '1';
+        version[6] = '9';
+        const char *newer_fields[] = {"\nKill ", "\nSteal ", "\nAttr ", "\nAMod "};
+        for (size_t i = 0; i < sizeof(newer_fields) / sizeof(newer_fields[0]); i++) {
+            char *field = strstr(data, newer_fields[i]);
+            if (field) {
+                char *end = strchr(field + 1, '\n');
+                if (end) {
+                    memmove(field, end, strlen(end) + 1);
+                }
+            }
+        }
+        file = fopen(path, "w");
+        if (!file || fputs(data, file) < 0 || fclose(file) != 0) {
+            return 1;
+        }
+        DESCRIPTOR_DATA restored = {0};
+        restored.host = "127.0.0.1";
+        bool found = __real_load_char_obj(&restored, name);
+        CHAR_DATA *loaded = restored.character;
+        bool success = found && loaded->pcdata->recreate_required && !IS_SET(loaded->mhs, MHS_PREFRESHED) &&
+                       loaded->exp == 51000 && loaded->carrying && loaded->carrying->level == 5 &&
+                       loaded->carrying->condition == 80 && IS_OBJ_STAT(loaded->carrying, ITEM_NODROP);
+        if (success) {
+            success = __real_save_char_obj(loaded);
+        }
+        if (success) {
+            DESCRIPTOR_DATA reread = {0};
+            reread.host = "127.0.0.1";
+            success = __real_load_char_obj(&reread, name) && reread.character->pcdata->recreate_required &&
+                      reread.character->exp == 51000 && reread.character->carrying &&
+                      reread.character->carrying->condition == 80;
+        }
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 16 || mode == 17) {
+        index.item_type = ITEM_CONTAINER;
+        pet_index.vnum = 9876;
+        pet_index.new_format = true;
+        pet_index.act = ACT_IS_NPC;
+        pet_index.player_name = "fixturepet";
+        pet_index.short_descr = "a pet";
+        pet_index.long_descr = "A pet is here.";
+        pet_index.description = "A pet.";
+        pet_index.race = race_lookup("human");
+        int pet_hash = pet_index.vnum % MAX_KEY_HASH;
+        pet_index.next = mob_index_hash[pet_hash];
+        mob_index_hash[pet_hash] = &pet_index;
+        pet.pIndexData = &pet_index;
+        pet.name = pet_index.player_name;
+        pet.short_descr = pet_index.short_descr;
+        pet.long_descr = pet_index.long_descr;
+        pet.description = pet_index.description;
+        pet.act = ACT_IS_NPC;
+        pet.race = pet_index.race;
+        ROOM_INDEX_DATA remote_room = {0};
+        pet.in_room = mode == 17 ? &remote_room : &room;
+        ch->pet = &pet;
+        OBJ_DATA *outer = create_object(&index, -1, false);
+        OBJ_DATA *inner = create_object(&index, -1, false);
+        inner->link_name = str_dup(name);
+        pet.carrying = outer;
+        outer->carried_by = &pet;
+        obj_to_obj(inner, outer);
+        if (mode == 17) {
+            OBJ_DATA *carried = create_object(&index, -1, false);
+            carried->item_type = ITEM_JEWELRY;
+            carried->level = 100;
+            obj_to_char(carried, ch);
+        }
+        if (!(mode == 17 ? save_recreation_baseline(ch) : __real_save_char_obj(ch))) {
+            return 1;
+        }
+        DESCRIPTOR_DATA restored = {0};
+        restored.host = "127.0.0.1";
+        bool loaded = __real_load_char_obj(&restored, name);
+        bool success = loaded && restored.character->pet && restored.character->pet->carrying &&
+                       restored.character->pet->carrying->contains &&
+                       restored.character->pet->carrying->contains->link_name &&
+                       strcmp(restored.character->pet->carrying->contains->link_name, name) == 0 &&
+                       (mode == 17 ? restored.character->carrying && restored.character->carrying->level == 100 &&
+                                         pet.in_room == &remote_room && ch->carrying
+                                   : !restored.character->carrying);
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
     if (mode == 1 || mode == 2 || mode == 3 || mode == 7 || mode == 8 || mode == 9 || mode == 10 || mode == 11 ||
-        mode == 12) {
+        mode == 12 || mode == 14 || mode == 15 || mode == 18 || mode == 19 || mode == 20 || mode == 21 || mode == 22 ||
+        mode == 23 || mode == 24 || mode == 25 || mode == 27 || mode == 28 || mode == 29 || mode == 33 || mode == 34 ||
+        mode == 35 || mode == 36) {
         OBJ_DATA *obj = create_object(&index, -1, false);
+        if (mode == 36) {
+            SET_BIT(obj->extra_flags, ITEM_MELT_DROP);
+        }
         obj_to_char(obj, ch);
+    }
+    if (mode == 27) {
+        AREA_DATA area = {0};
+        area.name = "Test area";
+        room.area = &area;
+        room.name = "Test room";
+        room.description = "A quiet test room.";
+        room.vnum = ROOM_VNUM_TEMPLE;
+        room.people = NULL;
+        room.next = room_index_hash[room.vnum % MAX_KEY_HASH];
+        room_index_hash[room.vnum % MAX_KEY_HASH] = &room;
+        ch->next = NULL;
+        ch->pcdata->recreate_required = true;
+        ch->pcdata->points = 40;
+        ch->exp = 51000;
+        char_list = NULL;
+        descriptor_list = &descriptor;
+        descriptor.connected = CON_READ_MOTD;
+        char enter[] = "";
+        nanny(&descriptor, enter);
+        bool success = descriptor.connected == CON_GET_SURNAME && descriptor.recreate_original == ch &&
+                       ch->recreation_suspended && ch->pcdata->recreate_required;
+        if (success) {
+            char cancel[] = "cancel";
+            nanny(&descriptor, cancel);
+            success = descriptor.character == ch && descriptor.connected == CON_PLAYING &&
+                      ch->pcdata->recreate_required && !ch->recreation_suspended;
+        }
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 24 || mode == 25 || mode == 29) {
+        AREA_DATA area = {0};
+        area.name = "Test area";
+        area.nplayer = 1;
+        room.area = &area;
+        room.name = "Test room";
+        room.description = "A quiet test room.";
+        room.vnum = ROOM_VNUM_TEMPLE;
+        room.people = ch;
+        room.next = room_index_hash[room.vnum % MAX_KEY_HASH];
+        room_index_hash[room.vnum % MAX_KEY_HASH] = &room;
+        ch->next = NULL;
+        ch->exp = 51000;
+        ch->pcdata->points = 40;
+        char_list = ch;
+        descriptor_list = &descriptor;
+        if (mode == 25) {
+            clan_first = &clan_fixture;
+        }
+        recreate_commit_test_paths = true;
+        strcpy(descriptor.inbuf, "unintended input\n");
+        char command[] = "recreate";
+        interpret(ch, command);
+        bool success = descriptor.recreate_original == ch && descriptor.inbuf[0] == '\0';
+        char surname[] = "Newname", race[] = "human", sex[] = "male", class_name[] = "warrior";
+        char defaults[] = "n", stat[] = "str", yes[] = "yes";
+        if (success) {
+            nanny(&descriptor, surname);
+            nanny(&descriptor, race);
+            nanny(&descriptor, sex);
+            nanny(&descriptor, class_name);
+            if (mode == 29) {
+                char customize[] = "y", alignment[] = "good", done[] = "done", weapon[] = "sword", deity[] = "mojo";
+                nanny(&descriptor, customize);
+                nanny(&descriptor, alignment);
+                nanny(&descriptor, done);
+                nanny(&descriptor, weapon);
+                nanny(&descriptor, stat);
+                nanny(&descriptor, deity);
+            } else {
+                nanny(&descriptor, defaults);
+                strcpy(descriptor.inbuf, "yes\n");
+                nanny(&descriptor, stat);
+            }
+            success = descriptor.connected == CON_RECREATE_CONFIRM && descriptor.inbuf[0] == '\0';
+        }
+        if (success) {
+            nanny(&descriptor, yes);
+            success =
+                descriptor.connected == CON_PLAYING && descriptor.character && descriptor.character->level == 1 &&
+                descriptor.character->exp == 51000 && descriptor.character->vault && !descriptor.character->carrying &&
+                descriptor.character->vault_gold == 1000 && !descriptor.recreate_original &&
+                (mode != 25 || (clan_fixture.members == &clan_other && !descriptor.character->pcdata->clan_info)) &&
+                (mode != 29 || descriptor.character->alignment == 750);
+        }
+        recreate_commit_test_paths = false;
+        if (mode == 25) {
+            char clan_path[1024];
+            snprintf(clan_path, sizeof(clan_path), "%s/Fixture.clan", directory);
+            unlink(clan_path);
+            clan_test_paths = false;
+        }
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
+    if (mode == 22 || mode == 23 || mode == 33 || mode == 34 || mode == 35) {
+        AREA_DATA area = {0};
+        area.nplayer = 1;
+        room.area = &area;
+        room.people = ch;
+        ch->next = NULL;
+        char_list = ch;
+        OBJ_DATA *pet_item = NULL;
+        if (mode == 33) {
+            pet_index.vnum = 9876;
+            pet_index.player_name = "fixturepet";
+            pet_index.short_descr = "a pet";
+            pet_index.long_descr = "A pet is here.";
+            pet_index.description = "A pet.";
+            pet.pIndexData = &pet_index;
+            pet.name = pet_index.player_name;
+            pet.short_descr = pet_index.short_descr;
+            pet.long_descr = pet_index.long_descr;
+            pet.description = pet_index.description;
+            pet.act = ACT_IS_NPC;
+            pet.master = ch;
+            pet.in_room = &room;
+            pet_item = create_object(&index, -1, false);
+            pet.carrying = pet_item;
+            pet_item->carried_by = &pet;
+            ch->pet = &pet;
+            ch->next = &pet;
+            ch->next_in_room = &pet;
+        }
+        OBJ_DATA vault_items[VAULT_CAPACITY] = {0};
+        if (mode == 34) {
+            for (int i = 0; i < VAULT_CAPACITY - 1; i++) {
+                vault_items[i].next_content = &vault_items[i + 1];
+            }
+            ch->vault = vault_items;
+        } else if (mode == 35) {
+            ch->carrying->item_type = ITEM_CORPSE_NPC;
+        }
+        descriptor.outtop = 0;
+        descriptor.outbuf[0] = '\0';
+        bank_test_fail_rename = mode == 23;
+        if (mode == 23 && !freopen("/dev/null", "w", stderr)) {
+            return 1;
+        }
+        bool started = recreate_begin(ch);
+        bank_test_fail_rename = false;
+        bool success;
+        if (mode == 22 && started) {
+            success = descriptor.recreate_original == ch && descriptor.character != ch &&
+                      descriptor.connected == CON_GET_SURNAME && ch->recreation_suspended && !char_list;
+            char cancel[] = "cancel";
+            nanny(&descriptor, cancel);
+            success = success && descriptor.character == ch && descriptor.connected == CON_PLAYING &&
+                      !ch->recreation_suspended && char_list == ch && room.people == ch && ch->carrying;
+        } else if (mode == 33 && started) {
+            descriptor_list = &descriptor;
+            descriptor.outtop = 0;
+            descriptor.descriptor = -1;
+            close_socket(&descriptor);
+            success = !ch->desc && !ch->recreation_suspended && !pet.recreation_suspended && char_list == &pet &&
+                      pet.next == ch && room.people == &pet && pet.next_in_room == ch && ch->pet == &pet &&
+                      pet.carrying == pet_item && ch->carrying;
+        } else if (mode == 34 || mode == 35) {
+            success = !started && strstr(descriptor.outbuf, mode == 34 ? "does not have enough room" : "a ring") &&
+                      descriptor.character == ch && ch->carrying;
+        } else {
+            success = mode == 23 && !started && descriptor.character == ch && descriptor.connected == CON_PLAYING &&
+                      !ch->recreation_suspended && char_list == ch && room.people == ch && ch->carrying &&
+                      strstr(descriptor.outbuf, "could not be saved");
+        }
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
     }
     if (mode == 5 || mode == 6) {
         ch->pcdata->bank_eggs = 2;
     }
-    if (mode == 3 || mode == 4 || mode == 6 || mode == 8) {
+    if (mode == 14 || mode == 15 || mode == 18 || mode == 19 || mode == 20 || mode == 21 || mode == 28) {
+        ch->exp = 51000;
+        ch->pcdata->points = 40;
+        ch->pcdata->learned[0] = 90;
+        ch->pcdata->old_learned[0] = 80;
+    }
+    if (mode == 3 || mode == 4 || mode == 6 || mode == 8 || mode == 15) {
         if (!__real_save_char_obj(ch) || !freopen("/dev/null", "w", stderr)) {
             return 1;
         }
         bank_test_fail_rename = true;
     }
-    if (mode == 0 || mode == 4) {
+    if (mode == 18 || mode == 19 || mode == 20 || mode == 21 || mode == 28) {
+        CHAR_DATA draft = {0};
+        PC_DATA draft_pc = {0};
+        draft.pcdata = &draft_pc;
+        draft.race = race_lookup("elf");
+        draft.class = class_lookup("mage");
+        draft_pc.old_class = draft.class;
+        draft_pc.points = 40;
+        draft_pc.surname = "Newname";
+        char player_path[1024];
+        snprintf(player_path,
+                 sizeof(player_path),
+                 "%s/%s",
+                 directory,
+                 name);
+        char clan_path[1024], messages_path[1024];
+        snprintf(clan_path, sizeof(clan_path), "%s/Fixture.clan", directory);
+        snprintf(messages_path, sizeof(messages_path), "%s/Fixture.msgs", directory);
+        bank_test_fail_rename_at = mode == 19 ? 2 : 0;
+        clan_test_fail_rename = mode == 21;
+        RECREATE_SAVE_RESULT result = recreate_commit_files(ch,
+                                                            &draft,
+                                                            directory,
+                                                            player_path,
+                                                            mode >= 20 ? clan_path : NULL,
+                                                            mode >= 20 ? messages_path : NULL);
+        bank_test_fail_rename_at = 0;
+        clan_test_fail_rename = false;
+        if (result != ((mode == 18 || mode == 20 || mode == 28) ? RECREATE_SAVE_OK : RECREATE_SAVE_FAILED)) {
+            return 1;
+        }
+    } else if (mode == 0 || mode == 4) {
         char argument[] = "500 gold";
         do_deposit(ch, argument);
-    } else if (mode == 1 || mode == 3) {
+    } else if (mode == 1 || mode == 3 || mode == 36) {
         char argument[] = "store ring";
         do_vault(ch, argument);
     } else if (mode == 2) {
@@ -457,6 +904,25 @@ static int bank_persist_child(int mode) {
     } else if (mode == 5 || mode == 6) {
         char argument[] = "all.egg";
         do_withdraw(ch, argument);
+    } else if (mode == 14 || mode == 15) {
+        CHAR_DATA draft = {0};
+        PC_DATA draft_pc = {0};
+        draft.pcdata = &draft_pc;
+        draft.race = race_lookup("elf");
+        draft.class = class_lookup("mage");
+        draft_pc.old_class = draft.class;
+        draft_pc.points = 40;
+        draft_pc.surname = "Newname";
+        draft_pc.learned[0] = 1;
+        BANK_SNAPSHOT snapshot;
+        if (!recreate_prepare(&snapshot, ch, &draft)) {
+            return 1;
+        }
+        bool saved = save_char_obj(&snapshot.character);
+        bank_snapshot_free(&snapshot);
+        if (saved != (mode == 14)) {
+            return 1;
+        }
     } else {
         BANK_SNAPSHOT snapshot;
         if (!reclass_prepare(&snapshot, ch, class_lookup("druid"))) {
@@ -530,6 +996,8 @@ static int bank_persist_child(int mode) {
         success = found && loaded->gold == 500 && loaded->vault_gold == 500;
     } else if (mode == 1) {
         success = found && loaded->vault && loaded->vault->pIndexData == &index && !loaded->carrying;
+    } else if (mode == 36) {
+        success = found && loaded->vault && IS_OBJ_STAT(loaded->vault, ITEM_MELT_DROP) && !loaded->carrying;
     } else if (mode == 2) {
         success = found && loaded->pcdata->bank_eggs == 1 && !loaded->carrying;
     } else if (mode == 3) {
@@ -542,6 +1010,47 @@ static int bank_persist_child(int mode) {
     } else if (mode == 6) {
         success =
             found && loaded->pcdata->bank_eggs == 2 && !loaded->carrying && ch->pcdata->bank_eggs == 2 && !ch->carrying;
+    } else if (mode == 28) {
+        char clan_path[1024], contents[4096] = {0};
+        snprintf(clan_path, sizeof(clan_path), "%s/Fixture.clan", directory);
+        FILE *clan_file = fopen(clan_path, "r");
+        size_t length = clan_file ? fread(contents, 1, sizeof(contents) - 1, clan_file) : 0;
+        if (clan_file) {
+            fclose(clan_file);
+        }
+        contents[length] = '\0';
+        success = found && loaded->level == 1 && clan_file && !strstr(contents, "Member Bankfixture") &&
+                  clan_fixture.members == &clan_member;
+        unlink(clan_path);
+        clan_test_paths = false;
+    } else if (mode == 20 || mode == 21) {
+        char clan_path[1024], contents[4096] = {0};
+        snprintf(clan_path, sizeof(clan_path), "%s/Fixture.clan", directory);
+        FILE *clan_file = fopen(clan_path, "r");
+        size_t length = clan_file ? fread(contents, 1, sizeof(contents) - 1, clan_file) : 0;
+        if (clan_file) {
+            fclose(clan_file);
+        }
+        contents[length] = '\0';
+        success = found && clan_file && clan_fixture.members == &clan_member && clan_member.next == &clan_other &&
+                  (mode == 20 ? loaded->level == 1 && loaded->vault && !strstr(contents, "Member Bankfixture") &&
+                                    strstr(contents, "Member Other")
+                              : loaded->level == 50 && loaded->carrying && strstr(contents, "Member Bankfixture"));
+        unlink(clan_path);
+        clan_test_paths = false;
+    } else if (mode == 18) {
+        success = found && loaded->level == 1 && loaded->race == race_lookup("elf") && loaded->exp == 51000 &&
+                  loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && ch->carrying && ch->gold == 1000;
+    } else if (mode == 19) {
+        success = found && loaded->level == 50 && loaded->carrying && !loaded->vault && loaded->gold == 1000 &&
+                  ch->level == 50 && ch->carrying && ch->gold == 1000;
+    } else if (mode == 14) {
+        success = found && loaded->level == 1 && loaded->race == race_lookup("elf") && loaded->exp == 51000 &&
+                  loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && loaded->gold == 0 &&
+                  loaded->pcdata->old_learned[0] == 0 && ch->carrying && ch->gold == 1000;
+    } else if (mode == 15) {
+        success = found && loaded->level == 50 && loaded->carrying && !loaded->vault && loaded->gold == 1000 &&
+                  ch->level == 50 && ch->carrying && ch->gold == 1000;
     } else if (mode == 7) {
         success = found && loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && loaded->gold == 0 &&
                   IS_SET(loaded->act, PLR_RECLASS) && loaded->class == class_lookup("druid") &&
@@ -576,7 +1085,7 @@ static bool bank_persist_case(int mode) {
     return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
-static bool reclass_bank_case(int mode) {
+static bool transition_bank_case(int mode, bool recreate) {
     CHAR_DATA ch = {0};
     PC_DATA pc = {0};
     OBJ_INDEX_DATA index = {0};
@@ -596,6 +1105,8 @@ static bool reclass_bank_case(int mode) {
     nested.pIndexData = &index;
     nested.wear_loc = WEAR_NONE;
     if (mode == 1) {
+        SET_BIT(nested.extra_flags, ITEM_INVENTORY);
+    } else if (mode == 5) {
         SET_BIT(nested.extra_flags, ITEM_MELT_DROP);
     } else if (mode == 2) {
         ch.vault_gold = INT_MAX;
@@ -608,12 +1119,13 @@ static bool reclass_bank_case(int mode) {
         }
     }
     BANK_SNAPSHOT snapshot;
-    bool prepared = bank_prepare_reclass(&snapshot, &ch);
-    if (mode != 0) {
+    bool prepared = recreate ? bank_prepare_recreate(&snapshot, &ch) : bank_prepare_reclass(&snapshot, &ch);
+    if (mode != 0 && mode != 5) {
         return !prepared && ch.carrying == &carried && ch.gold == 123;
     }
     bool correct = prepared && !snapshot.character.carrying && snapshot.character.vault &&
                    snapshot.character.vault->wear_loc == WEAR_NONE && snapshot.character.vault->contains == &nested &&
+                   (mode != 5 || IS_OBJ_STAT(snapshot.character.vault->contains, ITEM_MELT_DROP)) &&
                    snapshot.character.vault_gold == 133 && snapshot.character.vault_silver == 476 &&
                    snapshot.character.gold == 0 && snapshot.character.silver == 0 && ch.carrying == &carried &&
                    carried.wear_loc == WEAR_BODY && ch.gold == 123 && ch.vault_gold == 10;
@@ -621,6 +1133,31 @@ static bool reclass_bank_case(int mode) {
         bank_snapshot_free(&snapshot);
     }
     return correct;
+}
+
+static bool recreate_bank_no_remove_case(void) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    OBJ_INDEX_DATA index = {0};
+    OBJ_DATA worn = {0};
+    ch.pcdata = &pc;
+    ch.name = "Bankfixture";
+    ch.carrying = &worn;
+    worn.pIndexData = &index;
+    worn.carried_by = &ch;
+    worn.wear_loc = WEAR_BODY;
+    SET_BIT(worn.extra_flags, ITEM_NOREMOVE);
+    BANK_SNAPSHOT snapshot;
+    bool prepared = bank_prepare_recreate(&snapshot, &ch);
+    if (!prepared) {
+        return false;
+    }
+    bool success = snapshot.character.carrying == NULL && snapshot.character.vault &&
+                   snapshot.character.vault->wear_loc == WEAR_NONE &&
+                   IS_OBJ_STAT(snapshot.character.vault, ITEM_NOREMOVE) && ch.carrying == &worn &&
+                   worn.wear_loc == WEAR_BODY;
+    bank_snapshot_free(&snapshot);
+    return success;
 }
 
 static bool reclass_reset_case(int mode) {
@@ -786,11 +1323,17 @@ static void run_bank_tests(void) {
     ok(reclass_reset_case(2), "reclass candidate banks carried currency");
     ok(reclass_reset_case(3), "reclass candidate leaves live progression unchanged");
     ok(reclass_reset_case(4), "reclass clears pre-prefresh skill history");
-    ok(reclass_bank_case(0), "reclass bank candidate preserves worn and nested items and live state");
-    ok(reclass_bank_case(1), "reclass bank candidate rejects a restricted nested item");
-    ok(reclass_bank_case(2), "reclass bank candidate rejects currency overflow");
-    ok(reclass_bank_case(3), "reclass bank candidate rejects insufficient vault capacity");
-    ok(reclass_bank_case(4), "reclass bank candidate rejects worn non-removable equipment");
+    ok(transition_bank_case(0, false), "reclass bank candidate preserves worn and nested items and live state");
+    ok(transition_bank_case(1, false), "reclass bank candidate rejects a restricted nested item");
+    ok(transition_bank_case(2, false), "reclass bank candidate rejects currency overflow");
+    ok(transition_bank_case(3, false), "reclass bank candidate rejects insufficient vault capacity");
+    ok(transition_bank_case(4, false), "reclass bank candidate rejects worn non-removable equipment");
+    ok(transition_bank_case(0, true), "recreation bank candidate preserves worn and nested items and live state");
+    ok(transition_bank_case(1, true), "recreation bank candidate rejects a restricted nested item");
+    ok(transition_bank_case(5, true), "recreation banks nested melt-on-drop items without changing their flag");
+    ok(transition_bank_case(2, true), "recreation bank candidate rejects currency overflow");
+    ok(transition_bank_case(3, true), "recreation bank candidate rejects insufficient vault capacity");
+    ok(recreate_bank_no_remove_case(), "recreation can bank worn non-removable equipment without changing the player");
     ok(coin_transaction_case(0), "gold deposit saves the candidate balance before applying it");
     ok(coin_transaction_case(1), "silver withdrawal accepts quantity syntax and saves the candidate balance");
     ok(coin_transaction_case(2), "oversized currency amounts are rejected");
@@ -814,6 +1357,7 @@ static void run_bank_tests(void) {
     ok(vault_command_case(12), "vault refuses player corpses");
     ok(vault_command_case(13), "vault refuses mob corpses");
     ok(vault_command_case(14), "vault refuses containers holding corpses");
+    ok(vault_command_case(15), "melt-on-drop items can be stored and retrieved with their flag intact");
     ok(commodity_command_case(0), "legacy egg deposit saves before consuming the item");
     ok(commodity_command_case(1), "failed egg deposit preserves item and balance");
     ok(commodity_command_case(2), "egg deposit accepts quantity syntax");
@@ -828,6 +1372,7 @@ static void run_bank_tests(void) {
     ok(money_change_case(false), "money changers exchange gold for silver");
     ok(bank_persist_case(0), "gold deposits survive a player-file save and reload");
     ok(bank_persist_case(1), "vault deposits survive a player-file save and reload");
+    ok(bank_persist_case(36), "melt-on-drop vault deposits retain their flag after save and reload");
     ok(bank_persist_case(2), "egg deposits survive a player-file save and reload");
     ok(bank_persist_case(3), "failed vault save preserves both live and saved inventory");
     ok(bank_persist_case(4), "failed currency save preserves both live and saved balances");
@@ -840,4 +1385,26 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(11), "failed completed-creation save retains the pending player file");
     ok(bank_persist_case(12), "account-owned pending reclass resumes and completes creation");
     ok(bank_persist_case(13), "failed reclass save leaves the pet's position unchanged");
+    ok(bank_persist_case(14), "recreation candidate saves and reloads its build, experience, and vault");
+    ok(bank_persist_case(15), "failed recreation candidate save preserves the original player file");
+    ok(bank_persist_case(16), "player save restores nested items carried by a pet");
+    ok(bank_persist_case(17), "recreation baseline preserves normally filtered inventory and a remote pet");
+    ok(bank_persist_case(18), "recreation commit saves the new player and possessions");
+    ok(bank_persist_case(19), "failed recreation commit restores the original player file");
+    ok(bank_persist_case(20), "recreation commit saves player and clan without mutating the live clan");
+    ok(bank_persist_case(21), "failed clan save restores both original player and clan files");
+    ok(bank_persist_case(22), "recreation begins an isolated draft and cancellation restores the character");
+    ok(bank_persist_case(23), "failed recreation baseline save restores the live character");
+    ok(bank_persist_case(24), "a confirmed recreation returns the rebuilt character to the game");
+    ok(bank_persist_case(25), "a confirmed clan recreation removes membership and returns to the game");
+    ok(bank_persist_case(29), "customized recreation preserves its alignment and chosen build");
+    ok(bank_persist_case(26), "legacy characters retain XP and item properties while marked for recreation");
+    ok(bank_persist_case(27), "legacy login offers normal recreation and cancellation preserves its requirement");
+    ok(bank_persist_case(28), "recreation removes a last loner record without deleting the default clan");
+    ok(bank_persist_case(30), "saving and loading a legacy mutant preserves its race");
+    ok(bank_persist_case(31), "saving and loading a legacy smurf preserves its race");
+    ok(bank_persist_case(32), "recreating an immortal removes the immortal listing and saves mortal trust");
+    ok(bank_persist_case(33), "disconnecting during recreation restores the original player and pet inventory");
+    ok(bank_persist_case(34), "recreation explains when the vault has insufficient capacity");
+    ok(bank_persist_case(35), "recreation identifies an item the vault cannot store");
 }
