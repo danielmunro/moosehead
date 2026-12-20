@@ -21,23 +21,24 @@ This is useful independently of reclassing. Later, reclassing should deposit the
 
 Reuse normal persistence and ownership restrictions rather than turning the vault into a way to preserve items that cannot ordinarily be saved. Define behavior for cursed or no-drop items, keys, maps, under-development items, temporary items, limited/owned items, and items that melt or disappear under particular conditions. In particular, reclassing must have an explicit resolution for a character carrying an item that cannot be stored.
 
-Recommend rejecting timed items in the initial implementation until their online and offline expiration semantics are designed. Do not silently freeze a timer or discard an item. Moosehead currently stores item timer values in player files and decrements live objects in the update loop; a vault that loads objects only while a character is online needs an explicit policy for elapsed offline time.
+The original implementation rejected timed items because vault contents did not tick. The current change permits them and advances their timers while loaded; offline time is handled like carried items, with remaining durations saved and resumed on load.
 
 The existing `fwrite_obj` applies level, key, map, and under-development filters and can skip an entire container subtree. Audit these rules and the corresponding load path before reusing it. A successful deposit must never be acknowledged if any deposited item or nested content will be silently omitted on save.
 
-## First-release rules
+## Current rules
 
 - **Capacity:** 50 items per character, counting each container and nested item. Gold, silver, eggs, and bricks do not use vault slots. A full inventory may not fit. Reject an entire container or new-style bulk deposit if it exceeds capacity.
 - **Eligible items:** Permit saveable carried items, including owned items and containers whose entire contents qualify. Check every descendant and the loader's nesting limit. Apply normal player-save restrictions for the current character, including level, keys, maps, and under-development areas. Because eligibility can change (for example when `logout_tracker` expires or a character reclasses to level 1), storage must never silently skip an accepted item on a later save: define stable vault serialization and reject unsafe state changes rather than copying the current conditional skip behavior. Preserve ownership, object state, and rarity accounting.
-- **No-drop and linked items:** Reject linked items and items the character cannot drop, including cursed items. A temporarily uncursed `ITEM_NODROP` item is also rejected: moving it out of inventory clears the temporary uncurse and would make it no-drop again. The no-drop restriction can be revisited later.
+- **No-drop and linked items:** Allow no-drop items and items linked to the vault owner; reject links to another character. Moving a temporarily uncursed no-drop item out of inventory removes its temporary uncurse, as it does for trade. Preserve same-owner links for stored and nested items on save and reload.
 - **Other flags:** Reject `ITEM_MELT_DROP` and `ITEM_INVENTORY`; banking must not bypass their normal lifecycle. `ITEM_ROT_DEATH` alone does not prevent saving and may be stored if all other conditions pass; retain the flag and ordinary death behavior after retrieval.
-- **Timers and affects:** Reject active object expiration timers, including nested objects, initially. Reject positive-duration item affects and active stolen timers until vault ticking is implemented; the live update loop changes them even while objects are carried. Preserve permanent affects. Preserve `wear_timer` without treating it as an expiration timer: its update logic is currently commented out. Revisit allowing expiring items to continue expiring, including offline behavior. Items already stored must remain retrievable if rules later change.
+- **Timers and affects:** Allow object expiration timers, stolen timers, and temporary item affects. Stored items and nested contents tick while loaded and pause offline, matching carried items. An expired ordinary container and its contents are removed as with a carried container; player corpses preserve their contents. Preserve permanent affects and `wear_timer`; the wear-timer update logic is currently commented out. Items already stored remain retrievable if rules later change.
+- **Corpses and item state:** Reject player and mob corpses, including inside containers. Preserve modified materials and same-owner links through vault and inventory saves. Retain a defensive rejection for any non-corpse item with `owner` or loot-tracking state, which is not safely represented in the current player-file format. Preserve existing level, key, map, and under-development save restrictions.
 - **Manual transactions:** Store only inventory items; worn equipment must be removed. Retrieval checks carry number and weight. Currency operations reject invalid or overflowing amounts and insufficient balances. Preserve money-changing and the legacy egg/brick syntax and behavior.
 - **New bulk item forms:** Validate the full selection and contents before applying a change; on failure explain the reason and move nothing. Existing egg/brick forms retain their current partial-deposit behavior. A successful operation must not report or save only part of the requested new bulk transfer.
 
-## Approved command help
+## Command help
 
-The owner approved this wording. It is installed in the local and production game volumes.
+The banking text below is installed in the local and production volumes. The revised vault text is prepared for the vault update and must be installed when that update is deployed.
 
 ```text
 BANKING
@@ -64,9 +65,10 @@ vault with space for 50 items.
   vault retrieve sword    Retrieve a sword from your vault.
 
 Remove worn items before storing them. Containers and each item inside them
-count toward the limit. Items that cannot be dropped, safely saved, or that
-are set to expire cannot be stored. Items remain in the vault if you cannot
-carry them.
+count toward the limit. Cursed items and items linked to you may be stored.
+Timed items and temporary effects continue while you are online and pause
+while you are offline. Corpses and some other items cannot be stored. Items
+remain in the vault if you cannot safely carry them.
 ```
 
 ## Integrating existing egg and brick storage

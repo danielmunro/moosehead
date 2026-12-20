@@ -1111,6 +1111,9 @@ void do_vault(CHAR_DATA *ch, char *argument) {
         bank_unlink_object(&snapshot.character.carrying, shadow);
         shadow->carried_by = NULL;
         shadow->vault_owner = ch;
+        if (IS_SET(shadow->extra_flags, ITEM_NODROP)) {
+            REMOVE_BIT(shadow->extra_flags2, ITEM2_TEMP_UNCURSED);
+        }
         if (!IS_IMMORTAL(ch)) {
             shadow->prev_owner = ch->name;
         }

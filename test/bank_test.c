@@ -88,6 +88,7 @@ static int coin_transaction_case(int mode) {
 static int vault_command_child(int mode) {
     CHAR_DATA *ch = new_char();
     ch->pcdata = new_pcdata();
+    ch->name = str_dup("Bankfixture");
     ch->level = 50;
     ch->race = race_lookup("human");
     ROOM_INDEX_DATA room = {0};
@@ -121,6 +122,16 @@ static int vault_command_child(int mode) {
         OBJ_DATA *nested = create_object(&index, -1, false);
         SET_BIT(nested->extra_flags, ITEM_NODROP);
         obj_to_obj(nested, obj);
+    } else if (mode == 9 || mode == 10) {
+        obj->link_name = str_dup(mode == 9 ? "Bankfixture" : "Someoneelse");
+    } else if (mode == 11) {
+        obj->material = str_dup("silver");
+    } else if (mode == 12 || mode == 13) {
+        obj->item_type = mode == 12 ? ITEM_CORPSE_PC : ITEM_CORPSE_NPC;
+    } else if (mode == 14) {
+        OBJ_DATA *corpse = create_object(&index, -1, false);
+        corpse->item_type = ITEM_CORPSE_NPC;
+        obj_to_obj(corpse, obj);
     }
     if (mode == 8) {
         for (int i = 0; i < 50; i++) {
@@ -136,7 +147,7 @@ static int vault_command_child(int mode) {
     char store[] = "store ring", retrieve[] = "retrieve ring";
     do_vault(ch, mode == 2 || mode == 4 || mode == 6 ? retrieve : store);
     bool success;
-    if (mode == 0) {
+    if (mode == 0 || mode == 3 || mode == 5 || mode == 7 || mode == 9 || mode == 11) {
         success = ch->vault == obj && !ch->carrying && obj->vault_owner == ch && bank_save_test_calls == 1 &&
                   bank_save_test_vault_objects == 1 && bank_save_test_carried_objects == 0;
     } else if (mode == 1) {
@@ -585,7 +596,7 @@ static bool reclass_bank_case(int mode) {
     nested.pIndexData = &index;
     nested.wear_loc = WEAR_NONE;
     if (mode == 1) {
-        SET_BIT(nested.extra_flags, ITEM_NODROP);
+        SET_BIT(nested.extra_flags, ITEM_MELT_DROP);
     } else if (mode == 2) {
         ch.vault_gold = INT_MAX;
     } else if (mode == 4) {
@@ -791,12 +802,18 @@ static void run_bank_tests(void) {
     ok(vault_command_case(0), "vault store moves an item after saving");
     ok(vault_command_case(1), "failed vault store leaves the item in inventory");
     ok(vault_command_case(2), "vault retrieve moves an item after saving");
-    ok(vault_command_case(3), "vault refuses no-drop items");
+    ok(vault_command_case(3), "vault stores no-drop items");
     ok(vault_command_case(4), "failed vault retrieval leaves the item stored");
-    ok(vault_command_case(5), "vault refuses items with active expiration timers");
+    ok(vault_command_case(5), "vault stores items with active expiration timers");
     ok(vault_command_case(6), "vault preserves items that inventory saving would omit");
-    ok(vault_command_case(7), "vault refuses containers containing no-drop items");
+    ok(vault_command_case(7), "vault stores containers containing no-drop items");
     ok(vault_command_case(8), "vault refuses items when all 50 slots are occupied");
+    ok(vault_command_case(9), "vault stores items linked to its owner");
+    ok(vault_command_case(10), "vault refuses items linked to someone else");
+    ok(vault_command_case(11), "vault stores items with modified materials");
+    ok(vault_command_case(12), "vault refuses player corpses");
+    ok(vault_command_case(13), "vault refuses mob corpses");
+    ok(vault_command_case(14), "vault refuses containers holding corpses");
     ok(commodity_command_case(0), "legacy egg deposit saves before consuming the item");
     ok(commodity_command_case(1), "failed egg deposit preserves item and balance");
     ok(commodity_command_case(2), "egg deposit accepts quantity syntax");
