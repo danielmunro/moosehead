@@ -2866,12 +2866,16 @@ typedef struct account_menu_entry {
     int level;
     int race;
     int class_id;
+    int clan;
+    int clan_rank;
 } ACCOUNT_MENU_ENTRY;
 
 /* Read just the player section; loading the whole character would create live objects. */
 static void account_menu_details(ACCOUNT_MENU_ENTRY *entry) {
     char path[4096], line[4096], race_name[128];
     entry->level = entry->race = entry->class_id = -1;
+    entry->clan = 0;
+    entry->clan_rank = 0;
     if (snprintf(path,
                  sizeof(path),
                  "%s%s",
@@ -2912,6 +2916,13 @@ static void account_menu_details(ACCOUNT_MENU_ENTRY *entry) {
             entry->level = value;
         } else if (sscanf(p, "Cla %d", &value) == 1 && value >= 0 && value < MAX_CLASS) {
             entry->class_id = value;
+        } else if (sscanf(p, "Rank %d", &value) == 1) {
+            entry->clan_rank = value;
+        } else if (sscanf(p, "Clan %127[^~]", race_name) == 1) {
+            entry->clan = nonclan_lookup(race_name);
+            if (entry->clan == 0) {
+                entry->clan = nonclan_lookup("loner");
+            }
         } else if (sscanf(p, "Race %127[^~]", race_name) == 1) {
             int race = race_lookup(race_name);
             if (race > 0 && race < MAX_PC_RACE && race_table[race].pc_race) {
@@ -2924,9 +2935,49 @@ static void account_menu_details(ACCOUNT_MENU_ENTRY *entry) {
         if (!IS_NPC(ch) && strcasecmp(ch->name, entry->name) == 0) {
             entry->level = ch->level;
             entry->class_id = ch->class;
+            entry->clan = ch->clan;
+            entry->clan_rank = ch->pcdata->rank;
             entry->race = IS_SET(ch->mhs, MHS_SHAPESHIFTED) ? ch->save_race : ch->race;
             break;
         }
+    }
+}
+
+static void account_menu_clan(char *buffer, size_t size, ACCOUNT_MENU_ENTRY *entry) {
+    CLAN_CHAR *member = find_char_clan(entry->name);
+    buffer[0] = '\0';
+    if (!member || !member->clan) {
+        if (entry->clan > 0 && entry->clan < MAX_CLAN) {
+            const struct clan_type *clan = &clan_table[entry->clan];
+            size_t used = 0;
+            for (const char *p = clan->who_name; *p && used + 1 < size; p++) {
+                if (*p == '{' && p[1]) {
+                    p++;
+                } else {
+                    buffer[used++] = *p;
+                }
+            }
+            buffer[used] = '\0';
+            if (clan->true_clan && !clan->independent) {
+                snprintf(buffer + used, size - used, "/%d] ", entry->clan_rank);
+            } else if (clan->true_clan) {
+                snprintf(buffer + used, size - used, "] ");
+            } else {
+                snprintf(buffer + used, size - used, " ");
+            }
+        }
+        return;
+    }
+    if (member->clan->default_clan == CLAN_LONER) {
+        snprintf(buffer, size, "< Loner > ");
+    } else if (member->clan->default_clan == CLAN_OUTCAST) {
+        snprintf(buffer, size, "<Outcast> ");
+    } else {
+        snprintf(buffer,
+                 size,
+                 "<%s /%d> ",
+                 member->clan->name,
+                 member->rank);
     }
 }
 
@@ -2956,6 +3007,13 @@ void show_account_menu(DESCRIPTOR_DATA *d) {
         entries = GC_MALLOC(account->character_count * sizeof(*entries));
         d->account_menu_names = GC_MALLOC(account->character_count * sizeof(*d->account_menu_names));
     }
+    int number_width = 1;
+    for (size_t count = account->character_count; count >= 10; count /= 10) {
+        number_width++;
+    }
+    if (number_width > 32) {
+        number_width = 32;
+    }
     write_to_buffer(d, "\n\rCharacters:\n\r", 0);
     if (entries && d->account_menu_names) {
         for (size_t i = 0; i < account->character_count; i++) {
@@ -2965,24 +3023,29 @@ void show_account_menu(DESCRIPTOR_DATA *d) {
         }
         qsort(entries, account->character_count, sizeof(*entries), compare_account_menu_entries);
         for (size_t i = 0; i < account->character_count; i++) {
-            char line[128];
+            char line[512], clan[256];
             ACCOUNT_MENU_ENTRY *entry = &entries[i];
+            account_menu_clan(clan, sizeof(clan), entry);
             snprintf(d->account_menu_names[i], sizeof(d->account_menu_names[i]), "%s", entry->name);
             if (entry->level >= 0 && entry->race > 0 && entry->race < MAX_PC_RACE && entry->class_id >= 0 &&
                 entry->class_id < MAX_CLASS) {
                 snprintf(line,
                          sizeof(line),
-                         "%zu. [%2d %6s %s] %s\n\r",
+                         "%*zu. [%2d %6s %s] %s%s\n\r",
+                         number_width,
                          i + 1,
                          entry->level,
                          pc_race_table[entry->race].who_name,
                          class_table[entry->class_id].who_name,
+                         clan,
                          entry->name);
             } else {
                 snprintf(line,
                          sizeof(line),
-                         "%zu. [details unavailable] %s\n\r",
+                         "%*zu. [details unavailable] %s%s\n\r",
+                         number_width,
                          i + 1,
+                         clan,
                          entry->name);
             }
             write_to_buffer(d, line, 0);
@@ -2994,11 +3057,17 @@ void show_account_menu(DESCRIPTOR_DATA *d) {
             d->account_menu_names = NULL;
         }
         for (size_t i = 0; i < account->character_count; i++) {
-            char line[128];
+            char line[512], clan[256];
+            ACCOUNT_MENU_ENTRY entry = {0};
+            snprintf(entry.name, sizeof(entry.name), "%s", account->characters[i]);
+            account_menu_details(&entry);
+            account_menu_clan(clan, sizeof(clan), &entry);
             snprintf(line,
                      sizeof(line),
-                     "%zu. [details unavailable] %s\n\r",
+                     "%*zu. [details unavailable] %s%s\n\r",
+                     number_width,
                      i + 1,
+                     clan,
                      account->characters[i]);
             write_to_buffer(d, line, 0);
         }

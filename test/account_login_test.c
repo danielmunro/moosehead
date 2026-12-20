@@ -1,5 +1,6 @@
 #include <argon2.h>
 #include <crypt.h>
+#include <ctype.h>
 #include <fcntl.h>
 #include <gc.h>
 #include <stdio.h>
@@ -16,6 +17,7 @@
 #include "../src/account_auth.h"
 #include "../src/comm.h"
 #include "../src/character.h"
+#include "../src/clan.h"
 #include "../src/object.h"
 #include "../src/db.h"
 #include "../src/act_comm.h"
@@ -1445,14 +1447,23 @@ static int account_menu_details_case(int mode) {
     if (!fp) {
         return 0;
     }
-    fputs("#PLAYER\nLogO 100\nDesc A description\nLevl 60\n~\nRace human~\nCla 0\nLevl 12\nEnd\n#END\n", fp);
+    fputs("#PLAYER\nLogO 100\nDesc A description\nLevl 60\n~\nRace human~\nCla 0\nLevl 12\nClan honor~\nRank "
+          "3\nEnd\n#END\n",
+          fp);
     fclose(fp);
     snprintf(path, sizeof(path), "%s/Newer", directory);
     fp = fopen(path, "w");
     if (!fp) {
         return 0;
     }
-    fputs("#PLAYER\nLogO 200\nRace dragon~\nCla 9\nLevl 25\nEnd\n#END\n", fp);
+    fputs("#PLAYER\nLogO 200\nRace dragon~\nCla 9\nLevl 25\nClan loner~\nEnd\n#END\n", fp);
+    fclose(fp);
+    snprintf(path, sizeof(path), "%s/Missing", directory);
+    fp = fopen(path, "w");
+    if (!fp) {
+        return 0;
+    }
+    fputs("#PLAYER\nClan outcast~\nEnd\n#END\n", fp);
     fclose(fp);
     accounts_ready = true;
     DESCRIPTOR_DATA *d = new_descriptor();
@@ -1464,8 +1475,9 @@ static int account_menu_details_case(int mode) {
     show_account_menu(d);
     bool success = false;
     if (mode == 0) {
-        success = strstr(d->outbuf, "1. [25 Dragon Sam] Newer") && strstr(d->outbuf, "2. [12  Human Mag] Older") &&
-                  strstr(d->outbuf, "3. [details unavailable] Missing");
+        success = strstr(d->outbuf, "1. [25 Dragon Sam] [ Loner ] Newer") &&
+                  strstr(d->outbuf, "2. [12  Human Mag] [ Honor /3] Older") &&
+                  strstr(d->outbuf, "3. [details unavailable] [Outcast] Missing");
     } else if (mode == 1) {
         snprintf(path, sizeof(path), "%s/Older", directory);
         fp = fopen(path, "w");
@@ -1488,6 +1500,8 @@ static int account_menu_details_case(int mode) {
     unlink(path);
     snprintf(path, sizeof(path), "%s/Newer", directory);
     unlink(path);
+    snprintf(path, sizeof(path), "%s/Missing", directory);
+    unlink(path);
     snprintf(path,
              sizeof(path),
              "%s/%s.acct",
@@ -1509,7 +1523,127 @@ static int run_account_menu_details_case(int mode) {
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+static int account_menu_alignment_case(size_t count, int width) {
+    char directory[] = "/tmp/mhs-menu-alignment-XXXXXX", path[512];
+    const char *id = "0123456789abcdef0123456789abcdef";
+    char names[100][13], *characters[100];
+    for (size_t i = 0; i < count; i++) {
+        snprintf(names[i],
+                 sizeof(names[i]),
+                 "Player%c%c", (int)('a' + i / 26), (int)('a' + i % 26));
+        characters[i] = names[i];
+    }
+    if (!mkdtemp(directory) || !account_store_load(&accounts, directory)) {
+        return 0;
+    }
+    ACCOUNT account = {.id = (char *)id,
+                       .email = "alignment@example.com",
+                       .password_hash = "$hash",
+                       .verified = true,
+                       .characters = characters,
+                       .character_count = count};
+    if (!account_store_save(&accounts, &account)) {
+        return 0;
+    }
+    snprintf(bank_test_directory, sizeof(bank_test_directory), "%s", directory);
+    bank_test_paths = true;
+    snprintf(path,
+             sizeof(path),
+             "%s/%s",
+             directory,
+             names[0]);
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        return 0;
+    }
+    fputs("#PLAYER\nRace human~\nCla 0\nLevl 12\nEnd\n#END\n", fp);
+    fclose(fp);
+
+    CLAN_DATA outcast = {.name = "Outcast", .default_clan = CLAN_OUTCAST};
+    CLAN_DATA loner = {.name = "Loner", .default_clan = CLAN_LONER, .next = &outcast};
+    CLAN_DATA clan = {.name = "Example", .next = &loner};
+    CLAN_CHAR ranked = {.name = names[0], .rank = 4, .clan = &clan};
+    CLAN_CHAR lone = {.name = names[1], .clan = &loner};
+    CLAN_CHAR cast = {.name = names[2], .clan = &outcast};
+    clan.members = &ranked;
+    loner.members = &lone;
+    outcast.members = &cast;
+    clan_first = &clan;
+
+    accounts_ready = true;
+    DESCRIPTOR_DATA *d = new_descriptor();
+    d->host = str_dup("192.0.2.42");
+    d->outsize = 2048;
+    d->outbuf = GC_MALLOC(d->outsize);
+    memcpy(d->account_id, id, 33);
+    descriptor_list = d;
+    show_account_menu(d);
+    bool success = strstr(d->outbuf, "[12  Human Mag] <Example /4> Playeraa") &&
+                   strstr(d->outbuf, "[details unavailable] < Loner > Playerab") &&
+                   strstr(d->outbuf, "[details unavailable] <Outcast> Playerac") &&
+                   strstr(d->outbuf, "[details unavailable] Playerad\n");
+    size_t rows = 0;
+    const char *line = d->outbuf;
+    while (*line) {
+        while (*line == '\r' || *line == '\n') {
+            line++;
+        }
+        const char *end = strchr(line, '\n');
+        if (!end) {
+            break;
+        }
+        const char *number = line;
+        while (*number == ' ') {
+            number++;
+        }
+        if (isdigit((unsigned char)*number)) {
+            char *after;
+            unsigned long value = strtoul(number, &after, 10);
+            rows++;
+            if (value != rows || after[0] != '.' || after[1] != ' ' || after[2] != '[' ||
+                after + 2 - line != width + 2) {
+                success = false;
+            }
+        }
+        line = end + 1;
+    }
+    success = success && rows == count;
+    descriptor_list = NULL;
+    free_descriptor(d);
+    clan_first = NULL;
+    bank_test_paths = false;
+    snprintf(path,
+             sizeof(path),
+             "%s/%s",
+             directory,
+             names[0]);
+    unlink(path);
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.acct",
+             directory,
+             id);
+    unlink(path);
+    account_store_clear(&accounts);
+    rmdir(directory);
+    return success;
+}
+
+static int run_account_menu_alignment_case(size_t count, int width) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        _exit(account_menu_alignment_case(count, width) ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
 static void run_account_login_tests(void) {
+    ok(run_account_menu_alignment_case(9, 1) == 0, "character menu aligns nine entries and shows clan affiliations");
+    ok(run_account_menu_alignment_case(10, 2) == 0, "character menu aligns ten entries");
+    ok(run_account_menu_alignment_case(99, 2) == 0, "character menu aligns 99 entries");
+    ok(run_account_menu_alignment_case(100, 3) == 0, "character menu aligns 100 entries");
     ok(run_account_menu_details_case(0) == 0, "character menu shows details in most recent save order");
     ok(run_account_menu_details_case(1) == 0, "number selection follows the displayed order");
     ok(run_camp_command_case(0) == 0, "camp saves and returns to the account menu");
