@@ -2038,6 +2038,51 @@ void obj_update(void) {
             outer = outer->in_obj;
         }
         if (outer->vault_owner != NULL) {
+            if (obj->stolen_timer) {
+                obj->stolen_timer--;
+                if (obj->stolen_timer < 0) {
+                    obj->stolen_timer = 0;
+                }
+            }
+            for (paf = obj->affected; paf != NULL; paf = paf_next) {
+                paf_next = paf->next;
+                if (paf->duration > 0) {
+                    paf->duration--;
+                    if (number_range(0, 4) == 0 && paf->level > 0) {
+                        paf->level--;
+                    }
+                } else if (paf->duration == 0) {
+                    affect_remove_obj(obj, paf);
+                }
+            }
+            if (obj->timer > 0 && --obj->timer == 0) {
+                if (obj->item_type == ITEM_CORPSE_PC) {
+                    OBJ_DATA *content, *next_content;
+                    for (content = obj->contains; content != NULL; content = next_content) {
+                        next_content = content->next_content;
+                        obj_from_obj(content);
+                        if (obj->in_obj) {
+                            obj_to_obj(content, obj->in_obj);
+                        } else {
+                            content->vault_owner = outer->vault_owner;
+                            content->next_content = outer->vault_owner->vault;
+                            outer->vault_owner->vault = content;
+                        }
+                    }
+                }
+                /* Extraction can recycle descendants that occur next in object_list. */
+                while (obj_next) {
+                    OBJ_DATA *parent = obj_next->in_obj;
+                    while (parent && parent != obj) {
+                        parent = parent->in_obj;
+                    }
+                    if (!parent) {
+                        break;
+                    }
+                    obj_next = obj_next->next;
+                }
+                extract_obj(obj);
+            }
             continue;
         }
 

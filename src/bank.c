@@ -209,8 +209,9 @@ bool bank_inventory_saveable(CHAR_DATA *ch) {
 }
 
 bool vault_item_allowed(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
-    if (depth >= 100 || !obj->pIndexData || obj->link_name || obj->owner || obj->loot_track ||
-        IS_OBJ_STAT(obj, ITEM_NODROP | ITEM_MELT_DROP | ITEM_INVENTORY) || obj->timer > 0 || obj->stolen_timer > 0 ||
+    if (depth >= 100 || !obj->pIndexData || obj->item_type == ITEM_CORPSE_PC || obj->item_type == ITEM_CORPSE_NPC ||
+        obj->owner || obj->loot_track || (obj->link_name && !str_cmp(obj->link_name, ch->name)) ||
+        IS_OBJ_STAT(obj, ITEM_MELT_DROP | ITEM_INVENTORY) ||
         (obj->pIndexData->area && obj->pIndexData->area->under_develop && !IS_IMMORTAL(ch))) {
         return false;
     }
@@ -219,13 +220,11 @@ bool vault_item_allowed(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
                                             (obj->item_type == ITEM_MAP && !obj->value[0]))) {
         return false;
     }
-    if ((obj->material == NULL) != (obj->pIndexData->material == NULL) ||
-        (obj->material && strcmp(obj->material, obj->pIndexData->material))) {
+    if (obj->material == NULL && obj->pIndexData->material != NULL) {
         return false;
     }
     for (AFFECT_DATA *affect = obj->affected; affect; affect = affect->next) {
-        if (affect->duration >= 0 || affect->type < 0 || affect->type >= MAX_SKILL ||
-            skill_table[affect->type].name == NULL) {
+        if (affect->type < 0 || affect->type >= MAX_SKILL || skill_table[affect->type].name == NULL) {
             return false;
         }
     }
@@ -264,6 +263,9 @@ bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch) {
         item->carried_by = NULL;
         item->vault_owner = ch;
         item->wear_loc = WEAR_NONE;
+        if (IS_SET(item->extra_flags, ITEM_NODROP | ITEM_NOREMOVE)) {
+            REMOVE_BIT(item->extra_flags2, ITEM2_TEMP_UNCURSED);
+        }
         if (!IS_IMMORTAL(ch)) {
             item->prev_owner = ch->name;
         }

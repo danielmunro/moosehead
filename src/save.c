@@ -772,8 +772,10 @@ static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest,
 
     if (obj->name != obj->pIndexData->name)
         fprintf(fp, "Name %s~\n", obj->name);
-    if (obj->link_name && obj->carried_by && str_cmp(obj->carried_by->name, obj->link_name))
+    if (obj->link_name && ch && str_cmp(ch->name, obj->link_name))
         fprintf(fp, "Link %s\n", obj->link_name);
+    if (obj->material && (!obj->pIndexData->material || strcmp(obj->material, obj->pIndexData->material)))
+        fprintf(fp, "Material %s~\n", obj->material);
     if (obj->short_descr != obj->pIndexData->short_descr)
         fprintf(fp, "ShD  %s~\n", obj->short_descr);
     if (obj->description != obj->pIndexData->description)
@@ -2417,6 +2419,10 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
                     }
                 }
             }
+            break;
+
+        case 'M':
+            KEY("Material", obj->material, fread_string(fp));
             break;
 
         case 'N':

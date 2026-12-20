@@ -1,3 +1,5 @@
+#include "../src/affect.h"
+#include "../src/magic.h"
 #include <gc.h>
 #include <stdio.h>
 #include "../src/const.h"
@@ -12,6 +14,8 @@
 #include "../src/handler.h"
 #include "../src/recycle.h"
 
+void fread_obj(CHAR_DATA *ch, FILE *fp);
+void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int nest);
 void fread_pet(CHAR_DATA *ch, FILE *fp);
 void fwrite_pet(CHAR_DATA *pet, FILE *fp);
 void obj_update(void);
@@ -257,7 +261,10 @@ static int vault_round_trip_case(int check) {
     CHAR_DATA *original = new_char(), *loaded = new_char();
     original->pcdata = new_pcdata();
     loaded->pcdata = new_pcdata();
+    original->name = str_dup("Vaulttest");
+    loaded->name = str_dup("Vaulttest");
     original->level = 1;
+    loaded->level = 51;
     original->vault_gold = 1234;
     original->vault_silver = 5678;
     OBJ_DATA *box = create_object(&container_index, -1, false);
@@ -265,6 +272,19 @@ static int vault_round_trip_case(int check) {
     ring->condition = 42;
     ring->cost = 876;
     obj_to_obj(ring, box);
+    if (check == 5 || check == 7) {
+        box->link_name = str_dup("Vaulttest");
+        ring->link_name = str_dup("Vaulttest");
+    } else if (check == 8) {
+        ring->material = str_dup("silver");
+    } else if (check == 6) {
+        ring->timer = 5;
+        ring->stolen_timer = 7;
+        AFFECT_DATA *affect = new_affect();
+        affect->type = skill_lookup("armor");
+        affect->duration = 3;
+        ring->affected = affect;
+    }
     box->vault_owner = original;
     original->vault = box;
     FILE *fp = tmpfile();
@@ -300,6 +320,37 @@ static int vault_round_trip_case(int check) {
             }
             fclose(fp);
             return result ? 0 : 1;
+        } else if (check == 8) {
+            result = saved_ring && saved_ring->material && strcmp(saved_ring->material, "silver") == 0;
+        } else if (check == 6) {
+            result = saved_ring && saved_ring->timer == 5 && saved_ring->stolen_timer == 7 && saved_ring->affected &&
+                     saved_ring->affected->duration == 3;
+        } else if (check == 7) {
+            FILE *inventory = tmpfile();
+            if (inventory && saved_box) {
+                loaded->vault = NULL;
+                saved_box->vault_owner = NULL;
+                obj_to_char(saved_box, loaded);
+                fwrite_obj(loaded, loaded->carrying, inventory, 0);
+                rewind(inventory);
+                CHAR_DATA *again = new_char();
+                again->pcdata = new_pcdata();
+                again->name = str_dup("Vaulttest");
+                while (fread_letter(inventory) == '#') {
+                    char *section = fread_word(inventory);
+                    if (!str_cmp(section, "O")) {
+                        break;
+                    }
+                    fread_obj(again, inventory);
+                }
+                result = again->carrying && again->carrying->contains && again->carrying->contains->link_name &&
+                         str_cmp(again->carrying->contains->link_name, "Vaulttest");
+                fclose(inventory);
+            }
+        } else if (check == 5) {
+            result = saved_box && saved_ring && saved_box->link_name && saved_ring->link_name &&
+                     str_cmp(saved_box->link_name, "Vaulttest") && str_cmp(saved_ring->link_name, "Vaulttest") &&
+                     loaded->pcdata->linked[0] && loaded->pcdata->linked[1];
         } else if (check == 3) {
             result = saved_ring && saved_ring->condition == 42 && saved_ring->cost == 876;
         } else if (check == 1) {
@@ -341,12 +392,76 @@ static int run_vault_round_trip_case(int check) {
     return WEXITSTATUS(status);
 }
 
+static bool vault_tick_case(int mode) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        OBJ_INDEX_DATA index = {0};
+        index.vnum = 12345;
+        index.new_format = true;
+        index.item_type = ITEM_CONTAINER;
+        index.name = "box";
+        index.short_descr = "a box";
+        index.description = "A box is here.";
+        index.material = "wood";
+        CHAR_DATA *ch = new_char();
+        ch->pcdata = new_pcdata();
+        OBJ_DATA *child = create_object(&index, -1, false);
+        OBJ_DATA *box = create_object(&index, -1, false);
+        obj_to_obj(child, box);
+        box->vault_owner = ch;
+        ch->vault = box;
+        object_list = box;
+        box->next = child;
+        child->next = NULL;
+        if (mode == 0) {
+            box->timer = 3;
+        } else if (mode == 1) {
+            child->stolen_timer = 3;
+        } else if (mode == 2 || mode == 5) {
+            AFFECT_DATA *affect = new_affect();
+            affect->duration = mode == 2 ? 2 : 0;
+            affect->type = 0;
+            child->affected = affect;
+        } else if (mode == 3) {
+            child->timer = 1;
+        } else if (mode == 4 || mode == 6) {
+            box->timer = 1;
+            if (mode == 6) {
+                box->item_type = ITEM_CORPSE_PC;
+            }
+        }
+        obj_update();
+        bool success = mode == 0   ? box->timer == 2
+                       : mode == 1 ? child->stolen_timer == 2
+                       : mode == 2 ? child->affected && child->affected->duration == 1
+                       : mode == 3 ? box->contains == NULL
+                       : mode == 4 ? ch->vault == NULL && object_list == NULL
+                       : mode == 6 ? ch->vault == child && child->vault_owner == ch
+                                   : child->affected == NULL;
+        _exit(success ? 0 : 1);
+    }
+    int status;
+    return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 static void test_vault_persistence(void) {
     ok(run_vault_round_trip_case(0) == 0, "vault round trip retains nested high-level equipment and properties");
     ok(run_vault_round_trip_case(1) == 0, "vault objects load outside character inventory and carry totals");
     ok(run_vault_round_trip_case(2) == 0, "extracting a stored item removes it from the vault");
     ok(run_vault_round_trip_case(3) == 0, "vault loading preserves older object properties after a prototype update");
     ok(run_vault_round_trip_case(4) == 0, "world updates do not move a stored portal");
+    ok(run_vault_round_trip_case(5) == 0, "vault round trip retains links on stored and nested items");
+    ok(run_vault_round_trip_case(6) == 0, "vault round trip retains timers and temporary effects");
+    ok(run_vault_round_trip_case(7) == 0, "retrieved containers retain nested item links after saving");
+    ok(run_vault_round_trip_case(8) == 0, "vault round trip retains modified item materials");
+    ok(vault_tick_case(0), "stored item expiration timers advance");
+    ok(vault_tick_case(1), "nested stored item stolen timers advance");
+    ok(vault_tick_case(2), "nested stored item effect durations advance");
+    ok(vault_tick_case(3), "expired nested stored items are removed");
+    ok(vault_tick_case(4), "expired stored containers safely remove their contents");
+    ok(vault_tick_case(5), "expired stored item effects are removed");
+    ok(vault_tick_case(6), "expired stored player corpses preserve their contents");
 }
 
 static void test_vault_currency_load(void) {
