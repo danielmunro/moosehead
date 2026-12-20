@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include "types.h"
+#include "game.h"
 #include "util.h"
 #include "character.h"
 #include "affect.h"
@@ -154,7 +155,9 @@ void do_remort(CHAR_DATA *ch, char *argument) {
     */
 
         ch->pcdata->switched = ch->played;
-        ch->exp = (25 * (exp_per_level(ch, ch->pcdata->points)));
+        int xp_per_level = exp_per_level(ch, ch->pcdata->points);
+        long long excess_xp = (long long)ch->exp - (long long)LEVEL_HERO * xp_per_level;
+        ch->exp = 25 * xp_per_level + UMAX(0LL, excess_xp);
         for (sn = 0; sn < MAX_SKILL; sn++) {
             if ((skill_table[sn].name != NULL) && (ch->pcdata->learned[sn] >= 75))
                 ch->pcdata->learned[sn] = 75;
