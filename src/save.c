@@ -410,7 +410,7 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     fprintf(fp, "Room %d\n",
             (ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room != NULL)    ? ch->was_in_room->vnum
             : (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) && ch->was_in_room != NULL) ? ch->was_in_room->vnum
-            : ch->in_room == NULL                                                         ? 3001
+            : ch->in_room == NULL                                                         ? ROOM_VNUM_TEMPLE
                                                                                           : ch->in_room->vnum);
 
     fprintf(fp,

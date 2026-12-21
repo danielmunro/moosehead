@@ -257,6 +257,9 @@ bool recreate_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *original, const CHAR_D
     candidate->sex = draft->sex;
     candidate->alignment = draft->alignment;
     candidate->level = 1;
+    /* A recreated character starts at the public recall room on its next load. */
+    candidate->in_room = NULL;
+    candidate->was_in_room = NULL;
     candidate->exp = experience;
     candidate->trust = candidate->icg = 0;
     candidate->icg_bits = candidate->wiznet = 0;
@@ -418,9 +421,6 @@ RECREATE_SAVE_RESULT recreate_commit_files(CHAR_DATA *original, const CHAR_DATA 
         return RECREATE_SAVE_FAILED;
     }
     CLAN_CHAR *member = original->pcdata->clan_info;
-    if (member && original->in_room && original->in_room->vnum < 0) {
-        player.character.in_room = NULL;
-    }
     CLAN_DATA clan;
     bool have_clan = member != NULL;
     if (have_clan && (!clan_path || !clan_messages_path || member->personal || member->pers_plan ||

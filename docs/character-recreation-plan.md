@@ -35,7 +35,7 @@ Offer a repeatable way to rebuild a character and replace the one-time pfresh fl
 2. Go through character creation on an isolated draft, with a way to go back or cancel. A disconnect before confirmation discards the draft and leaves the original usable; resumable drafts can be considered later.
 3. Review race, class and origin, creation choices, attributes, XP and XP per level, qualifying level, debit-level forfeiture if applicable, clan departure, lost merit and any lost clan-hall personal room, loss of the kit without a refund, vault deposit, loss of pets and their carried items and money, deity and alignment choices and reset sacrifice/favor/trial state and bounty, and any other material losses or changes. Calculate qualifying levels using the actual `level` rules rather than an approximation.
 4. Confirm the irreversible change. Save the completed replacement and make the other required changes recoverably. If validation or saving fails, retain the original and its belongings.
-5. Enter as the recreated level-1 character and claim eligible levels individually.
+5. Enter as the recreated level-1 character at the Temple of Mojo (recall) and claim eligible levels individually. Cancelling returns the original character to their previous room.
 
 Recreation starts from the logged-in character, not account character selection, and is available to unclaimed characters. Prevent concurrent sessions from changing the original during the draft.
 

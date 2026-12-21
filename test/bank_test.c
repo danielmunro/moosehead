@@ -705,6 +705,14 @@ static int bank_persist_child(int mode) {
         room.people = ch;
         room.next = room_index_hash[room.vnum % MAX_KEY_HASH];
         room_index_hash[room.vnum % MAX_KEY_HASH] = &room;
+        ROOM_INDEX_DATA clan_room = {0};
+        if (mode == 25) {
+            clan_room.area = &area;
+            clan_room.vnum = -12345;
+            clan_room.people = ch;
+            room.people = NULL;
+            ch->in_room = &clan_room;
+        }
         ch->next = NULL;
         ch->exp = 51000;
         ch->pcdata->points = 40;
@@ -742,12 +750,13 @@ static int bank_persist_child(int mode) {
         }
         if (success) {
             nanny(&descriptor, yes);
-            success =
-                descriptor.connected == CON_PLAYING && descriptor.character && descriptor.character->level == 1 &&
-                descriptor.character->exp == 51000 && descriptor.character->vault && !descriptor.character->carrying &&
-                descriptor.character->vault_gold == 1000 && !descriptor.recreate_original &&
-                (mode != 25 || (clan_fixture.members == &clan_other && !descriptor.character->pcdata->clan_info)) &&
-                (mode != 29 || descriptor.character->alignment == 750);
+            success = descriptor.connected == CON_PLAYING && descriptor.character && descriptor.character->level == 1 &&
+                      descriptor.character->exp == 51000 && descriptor.character->vault &&
+                      !descriptor.character->carrying && descriptor.character->vault_gold == 1000 &&
+                      !descriptor.recreate_original &&
+                      (mode != 25 || (clan_fixture.members == &clan_other && !descriptor.character->pcdata->clan_info &&
+                                      descriptor.character->in_room == &room)) &&
+                      (mode != 29 || descriptor.character->alignment == 750);
         }
         recreate_commit_test_paths = false;
         if (mode == 25) {
@@ -1396,7 +1405,7 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(22), "recreation begins an isolated draft and cancellation restores the character");
     ok(bank_persist_case(23), "failed recreation baseline save restores the live character");
     ok(bank_persist_case(24), "a confirmed recreation returns the rebuilt character to the game");
-    ok(bank_persist_case(25), "a confirmed clan recreation removes membership and returns to the game");
+    ok(bank_persist_case(25), "a confirmed clan recreation removes membership and moves the player to recall");
     ok(bank_persist_case(29), "customized recreation preserves its alignment and chosen build");
     ok(bank_persist_case(26), "legacy characters retain XP and item properties while marked for recreation");
     ok(bank_persist_case(27), "legacy login offers normal recreation and cancellation preserves its requirement");
