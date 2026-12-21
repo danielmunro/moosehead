@@ -4424,7 +4424,6 @@ void do_report(CHAR_DATA *ch, char *argument) {
 
 void do_practice(CHAR_DATA *ch, char *argument) {
     bool fNew = false, fSkills = false, fSpells = false;
-    bool fOld = false, fSkip = false;
     char buf[MAX_STRING_LENGTH * 3];
     char buf2[MAX_STRING_LENGTH * 3];
     char arg[MAX_INPUT_LENGTH];
@@ -4438,11 +4437,11 @@ void do_practice(CHAR_DATA *ch, char *argument) {
     target_name = one_argument(argument, arg);
     one_argument(target_name, arg2);
 
-    if (str_cmp(arg, "-old"))
-        fOld = true;
-    else if (str_cmp(arg, "-skip"))
-        fSkip = true;
-    else if (str_cmp(arg, "-new"))
+    if (str_cmp(arg, "-old") || str_cmp(arg, "-skip")) {
+        send_to_char("Past skill proficiency can no longer be restored through practice.\n\r", ch);
+        return;
+    }
+    if (str_cmp(arg, "-new"))
         fNew = true;
     else if (str_cmp(arg, "-skills"))
         fSkills = true;
@@ -4521,96 +4520,46 @@ void do_practice(CHAR_DATA *ch, char *argument) {
             return;
         }
 
-        if (ch->pcdata->learned[sn] < ch->pcdata->old_learned[sn] && !fOld && !fSkip) {
-            sprintf(buf, "You had %s at %d prior to the Pfresh.\n\r", skill_table[sn].name,
-                    ch->pcdata->old_learned[sn]);
-            send_to_char(buf, ch);
-            send_to_char("If you would like to return to that %, use 'practice "
-                         "-old (name)'.\n\r",
-                         ch);
-            send_to_char("If you would like to disregard your old %, use "
-                         "'practice -skip (name)'.\n\r",
-                         ch);
-            return;
-        }
-
         adept = IS_NPC(ch) ? 100 : class_table[ch->class].skill_adept;
 
-        if (fOld) {
-            if (ch->pcdata->learned[sn] < ch->pcdata->old_learned[sn]) {
-                ch->practice--;
-                ch->pcdata->learned[sn] = ch->pcdata->old_learned[sn];
-
-                if (ch->pcdata->learned[sn] < 100) {
-                    act("You jump around yelling 'Pfresh my $T!'",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_CHAR,
-                        true);
-                    act("$n jumps around yelling 'Pfresh my $T!'",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_ROOM,
-                        true);
-                } else {
-                    act("You head is bursting with all the knowledge of $T!",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_CHAR,
-                        true);
-                    act("$n grabs their head and screams 'Yikes my $T!'",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_ROOM,
-                        true);
-                }
-            } else {
-                send_to_char("Your skill is already higher then your old skill.\n\r", ch);
-            }
+        if (ch->pcdata->learned[sn] >= adept) {
+            sprintf(buf, "You are already learned at %s.\n\r", skill_table[sn].name);
+            send_to_char(buf, ch);
         } else {
-            if (ch->pcdata->learned[sn] >= adept) {
-                sprintf(buf, "You are already learned at %s.\n\r", skill_table[sn].name);
-                send_to_char(buf, ch);
-            } else {
-                blah = abs(skill_table[sn].rating[ch->class]);
-                ch->practice--;
-                if (adept > 75 && ch->pcdata->learned[sn] > 75)
-                    ch->pcdata->learned[sn]++;
-                else
-                    ch->pcdata->learned[sn] += int_app[get_curr_stat(ch, STAT_INT)].learn / blah;
+            blah = abs(skill_table[sn].rating[ch->class]);
+            ch->practice--;
+            if (adept > 75 && ch->pcdata->learned[sn] > 75)
+                ch->pcdata->learned[sn]++;
+            else
+                ch->pcdata->learned[sn] += int_app[get_curr_stat(ch, STAT_INT)].learn / blah;
 
-                if (ch->pcdata->learned[sn] < adept) {
-                    act("You practice $T.",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_CHAR,
-                        false);
-                    act("$n practices $T.",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_ROOM,
-                        false);
-                } else {
-                    ch->pcdata->learned[sn] = adept;
-                    act("You are now learned at $T.",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_CHAR,
-                        false);
-                    act("$n is now learned at $T.",
-                        ch,
-                        NULL,
-                        skill_table[sn].name,
-                        TO_ROOM,
-                        false);
-                }
+            if (ch->pcdata->learned[sn] < adept) {
+                act("You practice $T.",
+                    ch,
+                    NULL,
+                    skill_table[sn].name,
+                    TO_CHAR,
+                    false);
+                act("$n practices $T.",
+                    ch,
+                    NULL,
+                    skill_table[sn].name,
+                    TO_ROOM,
+                    false);
+            } else {
+                ch->pcdata->learned[sn] = adept;
+                act("You are now learned at $T.",
+                    ch,
+                    NULL,
+                    skill_table[sn].name,
+                    TO_CHAR,
+                    false);
+                act("$n is now learned at $T.",
+                    ch,
+                    NULL,
+                    skill_table[sn].name,
+                    TO_ROOM,
+                    false);
             }
         }
     }

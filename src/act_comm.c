@@ -53,6 +53,7 @@
 #include "magic.h"
 #include "note.h"
 #include "reclass.h"
+#include "recreate.h"
 #include "recycle.h"
 #include "save.h"
 #include "skills.h"
@@ -316,6 +317,59 @@ void do_delete(CHAR_DATA *ch, char *argument) {
 void do_reclas(CHAR_DATA *ch, char *argument) {
     send_to_char("You must type the full command to reclass.\n\r", ch);
     return;
+}
+
+void do_recreate(CHAR_DATA *ch, char *argument) {
+    if (IS_NPC(ch) || !ch->pcdata) {
+        return;
+    }
+    if (argument[0] != '\0') {
+        send_to_char("Syntax: recreate\n\r", ch);
+        return;
+    }
+    RECREATE_ELIGIBILITY eligibility = recreate_eligibility(ch);
+    const char *message = NULL;
+    switch (eligibility) {
+    case RECREATE_READY:
+        break;
+    case RECREATE_BAD_SESSION:
+        message = "You cannot recreate from this connection.";
+        break;
+    case RECREATE_RESTRICTED:
+        message = "You must be in good standing with the immortals to recreate.";
+        break;
+    case RECREATE_IN_COMBAT_OR_EVENT:
+        message = "You cannot recreate during combat, Highlander, or a gladiator event.";
+        break;
+    case RECREATE_TRANSFORMED:
+        message = "Return to your normal form before recreating.";
+        break;
+    case RECREATE_PENDING_RECLASS:
+        message = "Complete your pending reclass before recreating.";
+        break;
+    case RECREATE_DEBIT_LEVELS:
+        message = "Spend your available debit levels before recreating.";
+        break;
+    case RECREATE_CLAN_LEADER:
+        message = "Transfer clan leadership before recreating.";
+        break;
+    case RECREATE_LAST_CLAN_MEMBER:
+        message = "You are the last clan member; disband your clan before recreating.";
+        break;
+    case RECREATE_INVALID_CLAN:
+        message = "Your clan membership needs an immortal's attention before you can recreate.";
+        break;
+    }
+    if (message) {
+        send_to_char(message, ch);
+        send_to_char("\n\r", ch);
+        return;
+    }
+    if (ch->position <= POS_STUNNED) {
+        send_to_char("You cannot recreate while incapacitated.\n\r", ch);
+        return;
+    }
+    recreate_begin(ch);
 }
 
 void do_reclass(CHAR_DATA *ch, char *argument) {
@@ -1845,6 +1899,10 @@ void do_reply(CHAR_DATA *ch, char *argument) {
         send_to_char("They aren't here.\n\r", ch);
         return;
     }
+    if (victim->recreation_suspended) {
+        send_to_char("They aren't available right now.\n\r", ch);
+        return;
+    }
 
     if (!IS_NPC(ch) && ch->pcdata->rlock_time)
         ch->pcdata->rlock_time = 15;
@@ -2643,7 +2701,7 @@ static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account
     /*
      * After extract_char the ch is no longer valid!
      */
-    /* decrement logins allowed from pfresh */
+    /* Preserve the remaining legacy item-save grace period. */
     if (!IS_NPC(ch)) {
         if (ch->pcdata->logout_tracker > 0)
             ch->pcdata->logout_tracker -= 1;

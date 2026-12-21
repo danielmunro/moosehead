@@ -23,6 +23,7 @@
 #include <stdlib.h>
 
 #include "combat.h"
+#include "bank.h"
 #include "paths.h"
 #include "types.h"
 #include "bits.h"
@@ -70,7 +71,8 @@ void fread_char(CHAR_DATA *ch, FILE *fp);
 void fread_pet(CHAR_DATA *ch, FILE *fp);
 void fread_obj(CHAR_DATA *ch, FILE *fp);
 void fread_vault_obj(CHAR_DATA *ch, FILE *fp);
-static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int nest, bool vault);
+typedef enum { OBJECT_INVENTORY, OBJECT_VAULT, OBJECT_PET, OBJECT_RECREATE_BASE } OBJECT_STORAGE;
+static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int nest, OBJECT_STORAGE storage);
 
 /*
  * Piddly converter by Ben
@@ -156,7 +158,7 @@ bool commit_player_save(FILE *fp, const char *temporary, const char *destination
  * Would be cool to save NPC's too for quest purposes,
  *   some of the infrastructure is provided.
  */
-bool save_char_obj(CHAR_DATA *ch) {
+static bool save_character(CHAR_DATA *ch, bool recreation_baseline) {
     char strsave[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
     FILE *fp;
 
@@ -173,7 +175,7 @@ bool save_char_obj(CHAR_DATA *ch) {
         return false;
     }
 
-    if (ch->pcdata->clan_info)
+    if (!recreation_baseline && ch->pcdata->clan_info)
         do_save_clan(ch->pcdata->clan_info->clan);
 
     sprintf(buf, "SCO Saving: %s.", ch->name);
@@ -184,7 +186,7 @@ bool save_char_obj(CHAR_DATA *ch) {
 
 #if defined(unix)
     /* create god log */
-    if (IS_IMMORTAL(ch) || ch->level >= LEVEL_IMMORTAL) {
+    if (!recreation_baseline && (IS_IMMORTAL(ch) || ch->level >= LEVEL_IMMORTAL)) {
         //  fclose(fpReserve);
         sprintf(strsave, "%s%s", GOD_DIR, capitalize(ch->name));
         if ((fp = fopen(strsave, "w")) == NULL) {
@@ -213,18 +215,44 @@ bool save_char_obj(CHAR_DATA *ch) {
     }
 
     fwrite_char(ch, fp);
-    if (ch->carrying != NULL)
-        fwrite_obj(ch, ch->carrying, fp, 0);
+    if (ch->carrying != NULL) {
+        fwrite_stored_obj(ch,
+                          ch->carrying,
+                          fp,
+                          0,
+                          recreation_baseline ? OBJECT_RECREATE_BASE : OBJECT_INVENTORY);
+    }
     if (ch->vault != NULL) {
         fwrite_vault_objects(ch, fp);
     }
     ROOM_INDEX_DATA *pet_room =
         ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room ? ch->was_in_room : ch->in_room;
-    if (ch->pet != NULL && ch->pet->in_room == pet_room)
+    if (ch->pet != NULL && (recreation_baseline || ch->pet->in_room == pet_room)) {
         fwrite_pet(ch->pet, fp);
+        if (ch->pet->carrying) {
+            fwrite_stored_obj(ch->pet,
+                              ch->pet->carrying,
+                              fp,
+                              0,
+                              OBJECT_PET);
+        }
+    }
     fprintf(fp, "#END\n");
 
     return commit_player_save(fp, TEMP_FILE, strsave);
+}
+
+bool save_char_obj(CHAR_DATA *ch) { return save_character(ch, false); }
+
+bool save_recreation_baseline(CHAR_DATA *ch) {
+    if (!ch || IS_NPC(ch) || !IS_VALID(ch) || !ch->pcdata) {
+        return false;
+    }
+    BANK_SNAPSHOT snapshot;
+    bank_snapshot_init(&snapshot, ch);
+    bool saved = save_character(&snapshot.character, true);
+    bank_snapshot_free(&snapshot);
+    return saved;
 }
 
 /*
@@ -253,7 +281,7 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "Desc %s~\n", ch->description);
     if (ch->prompt != NULL || str_cmp(ch->prompt, "%h %m %v%c> "))
         fprintf(fp, "Prom %s~\n", ch->prompt);
-    fprintf(fp, "Race %s~\n", pc_race_table[ch->race].name);
+    fprintf(fp, "Race %s~\n", race_table[ch->race].name);
     if (ch->clan)
         fprintf(fp, "Clan %s~\n", clan_table[ch->clan].name);
     if (ch->pcdata->save_clan)
@@ -355,6 +383,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "Kit %s~\n", kit_table[ch->kit].name);
     fprintf(fp, "ClaO %d\n", ch->pcdata->old_class);
     fprintf(fp, "Levl %d\n", ch->level);
+    if (ch->pcdata->recreate_required) {
+        fprintf(fp, "RecreateRequired 1\n");
+    }
     fprintf(fp, "DLevl %d\n", ch->pcdata->debit_level);
     if (ch->trust != 0)
         fprintf(fp, "Tru  %d\n", ch->trust);
@@ -379,7 +410,7 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
     fprintf(fp, "Room %d\n",
             (ch->desc && ch->desc->connected == CON_EDITOR && ch->was_in_room != NULL)    ? ch->was_in_room->vnum
             : (ch->in_room == get_room_index(ROOM_VNUM_LIMBO) && ch->was_in_room != NULL) ? ch->was_in_room->vnum
-            : ch->in_room == NULL                                                         ? 3001
+            : ch->in_room == NULL                                                         ? ROOM_VNUM_TEMPLE
                                                                                           : ch->in_room->vnum);
 
     fprintf(fp,
@@ -704,7 +735,7 @@ void fwrite_vault_objects(CHAR_DATA *ch, FILE *fp) {
                           ch->vault,
                           fp,
                           0,
-                          true);
+                          OBJECT_VAULT);
     }
 }
 
@@ -713,10 +744,11 @@ void fwrite_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest) {
                       obj,
                       fp,
                       iNest,
-                      false);
+                      OBJECT_INVENTORY);
 }
 
-static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest, bool vault) {
+static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest, OBJECT_STORAGE storage) {
+    bool filtered = storage == OBJECT_INVENTORY;
     EXTRA_DESCR_DATA *ed;
     AFFECT_DATA *paf;
     int sent;
@@ -730,12 +762,12 @@ static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest,
                           obj->next_content,
                           fp,
                           iNest,
-                          vault);
+                          storage);
 
     /*
     * Don't save under developed items
     */
-    if (!vault && obj->pIndexData->area && obj->pIndexData->area->under_develop && (ch == NULL || !IS_IMMORTAL(ch))) {
+    if (filtered && obj->pIndexData->area && obj->pIndexData->area->under_develop && (ch == NULL || !IS_IMMORTAL(ch))) {
         if (ch != NULL) {
             char buf[MAX_STRING_LENGTH];
 
@@ -747,20 +779,23 @@ static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest,
 
     /*
      * Castrate storage characters.
-     * PFresh Characters within their login limit do not apply.
+     * Legacy characters within their item-save grace period do not apply.
      */
-    if (!vault && ch != NULL && !IS_NPC(ch) && ch->pcdata->logout_tracker == 0) {
+    if (filtered && ch != NULL && !IS_NPC(ch) && ch->pcdata->logout_tracker == 0) {
         if (((ch->level < obj->level - 2 && obj->item_type != ITEM_CONTAINER) ||
              (obj->item_type == ITEM_KEY && obj->wear_loc == -1) || (obj->item_type == ITEM_MAP && !obj->value[0])))
             return;
 
-    } else if (!vault && ch == NULL) { /* Don't save keys on the ground/pits */
+    } else if (filtered && ch == NULL) { /* Don't save keys on the ground/pits */
         if ((obj->item_type == ITEM_KEY) || (obj->item_type == ITEM_MAP && !obj->value[0]))
             return;
     }
 
-    fprintf(fp, vault ? "#VAULT\n" : "#O\n");
+    fprintf(fp, storage == OBJECT_VAULT ? "#VAULT\n" : "#O\n");
     fprintf(fp, "Vnum %d\n", obj->pIndexData->vnum);
+    if (storage == OBJECT_PET) {
+        fprintf(fp, "PetOwner 1\n");
+    }
     if (!obj->pIndexData->new_format)
         fprintf(fp, "Oldstyle\n");
     if (obj->enchanted)
@@ -772,8 +807,9 @@ static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest,
 
     if (obj->name != obj->pIndexData->name)
         fprintf(fp, "Name %s~\n", obj->name);
-    if (obj->link_name && ch && str_cmp(ch->name, obj->link_name))
+    if (obj->link_name && (storage == OBJECT_PET || (ch && str_cmp(ch->name, obj->link_name)))) {
         fprintf(fp, "Link %s\n", obj->link_name);
+    }
     if (obj->material && (!obj->pIndexData->material || strcmp(obj->material, obj->pIndexData->material)))
         fprintf(fp, "Material %s~\n", obj->material);
     if (obj->short_descr != obj->pIndexData->short_descr)
@@ -877,7 +913,7 @@ static void fwrite_stored_obj(CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest,
                           obj->contains,
                           fp,
                           iNest + 1,
-                          vault);
+                          storage);
 
     return;
 }
@@ -972,10 +1008,7 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
         ch->pcdata->quest_wins[i] = 0;
     ch->pcdata->quest_count = 0; // Active quests
 
-    /* Set up for Pfrsh Old Skills, new chars just have 0's
-       whereas old chars will populate this with the pfresh
-       in comm.c and then they will be saved off and loaded
-       each time */
+    /* Clan skills retain proficiency while access is unavailable. */
     for (sn = 0; sn < MAX_SKILL; sn++) {
         ch->pcdata->old_learned[sn] = 0;
     }
@@ -1064,7 +1097,13 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
                 fread_vault_obj(ch, fp);
             else if (str_cmp(word, "PET"))
                 fread_pet(ch, fp);
-            else if (str_cmp(word, "END"))
+            else if (str_cmp(word, "PETO")) {
+                if (!ch->pet) {
+                    bug("Load_char_obj: pet object without a pet.", 0);
+                    break;
+                }
+                fread_obj(ch->pet, fp);
+            } else if (str_cmp(word, "END"))
                 break;
             else {
                 bug("Load_char_obj: bad section.", 0);
@@ -1616,8 +1655,9 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
 
             if (str_cmp(word, "Levl")) {
                 ch->level = fread_number(fp);
-                if (ch->level < 52 && ch->version < 20)
-                    SET_BIT(ch->mhs, MHS_PREFRESHED);
+                if (ch->level < 52 && ch->version < 20) {
+                    ch->pcdata->recreate_required = true;
+                }
                 fMatch = true;
             }
 
@@ -1644,8 +1684,10 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
       */
             if (str_cmp(word, "MHSF")) {
                 ch->mhs = fread_flag(fp);
-                if (ch->level < 52 && ch->version < 20)
-                    SET_BIT(ch->mhs, MHS_PREFRESHED);
+                if (IS_SET(ch->mhs, MHS_PREFRESHED) || (ch->level < 52 && ch->version < 20)) {
+                    ch->pcdata->recreate_required = true;
+                    REMOVE_BIT(ch->mhs, MHS_PREFRESHED);
+                }
                 if (ch->version < 28)
                     REMOVE_BIT(ch->mhs, MHS_POSSE_ENEMY);
                 fMatch = true;
@@ -1769,6 +1811,7 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             break;
 
         case 'R':
+            KEY("RecreateRequired", ch->pcdata->recreate_required, fread_number(fp));
             if (str_cmp(word, "Race")) {
                 char *tmp = fread_string(fp);
                 ch->race = race_lookup(tmp);
@@ -2157,17 +2200,14 @@ void fread_vault_obj(CHAR_DATA *ch, FILE *fp) { fread_stored_obj(ch, fp, true); 
 static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
     OBJ_DATA *obj;
     char *word;
-    int iNest, nEnch;
+    int iNest;
     bool fMatch;
     bool fNest;
     bool fVnum;
     bool first;
+    bool pet_owner = false;
     bool new_format; /* to prevent errors */
     bool make_new;   /* update object */
-
-    bool prefresh_char = false;
-    if (ch != NULL && !vault)
-        prefresh_char = IS_SET(ch->mhs, MHS_PREFRESHED) != 0;
 
     fVnum = false;
     obj = NULL;
@@ -2259,22 +2299,11 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
                 else
                     paf->type = sn;
 
-                /*              if(!IS_SET(ch->mhs, MHS_PREFRESHED) ||
-                  sn != skill_lookup("enchant weapon"))
-                 {
-*/
-
                 paf->where = fread_number(fp);
                 paf->level = fread_number(fp);
                 paf->duration = fread_number(fp);
 
-                if (!prefresh_char || sn != skill_lookup("enchant weapon")) {
-                    paf->modifier = fread_number(fp);
-                } else {
-                    nEnch = fread_number(fp);
-                    nEnch = UMIN(nEnch / 2, 8);
-                    paf->modifier = nEnch;
-                }
+                paf->modifier = fread_number(fp);
 
                 paf->location = fread_number(fp);
                 paf->bitvector = fread_number(fp);
@@ -2282,36 +2311,12 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
                 obj->affected = paf;
                 fMatch = true;
                 break;
-                /*
-                }
-                else
-                {
-                paf->where = fread_number (fp);
-                paf->level = fread_number (fp);
-                paf->duration = fread_number (fp);
-
-
-                nEnch         = fread_number (fp);
-
-                nEnch = UMIN(nEnch/2, 8);
-                paf->modifier = nEnch;
-
-                paf->location = fread_number (fp);
-                paf->bitvector = fread_number (fp);
-                paf->next      = paf;
-                obj->affected = paf;
-                fMatch = true;
-                break;
-                }
-*/
             }
             break;
 
         case 'C':
-            if (!prefresh_char) {
-                KEY("Cond", obj->condition, fread_number(fp));
-                KEY("Cost", obj->cost, fread_number(fp));
-            }
+            KEY("Cond", obj->condition, fread_number(fp));
+            KEY("Cost", obj->cost, fread_number(fp));
             break;
 
         case 'D':
@@ -2332,11 +2337,9 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
                 break;
             }
 
-            if (!prefresh_char) {
-                KEY("ExtraFlags", obj->extra_flags, fread_number(fp));
-                KEY("ExtF", obj->extra_flags, fread_number(fp));
-                KEY("ExtF2", obj->extra_flags2, fread_number(fp));
-            }
+            KEY("ExtraFlags", obj->extra_flags, fread_number(fp));
+            KEY("ExtF", obj->extra_flags, fread_number(fp));
+            KEY("ExtF2", obj->extra_flags2, fread_number(fp));
 
             if (str_cmp(word, "ExtraDescr") || str_cmp(word, "ExDe")) {
                 EXTRA_DESCR_DATA *ed;
@@ -2381,7 +2384,7 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
                         obj->next_content = ch->vault;
                         ch->vault = obj;
                     } else if (iNest == 0 || rgObjNest[iNest] == NULL) {
-                        obj_to_char(obj, ch);
+                        obj_to_char(obj, pet_owner && ch->pet ? ch->pet : ch);
                     } else {
                         obj_to_obj(obj, rgObjNest[iNest - 1]);
                     }
@@ -2398,14 +2401,12 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
 
         case 'L':
 
-            if (!prefresh_char) {
-                KEY("Level", obj->level, fread_number(fp));
-                KEY("Lev", obj->level, fread_number(fp));
-            }
+            KEY("Level", obj->level, fread_number(fp));
+            KEY("Lev", obj->level, fread_number(fp));
             if (str_cmp(word, "Link")) {
                 fMatch = true;
-                if (ch && ch->pcdata) {
-                    obj->link_name = str_dup(fread_word(fp));
+                obj->link_name = str_dup(fread_word(fp));
+                if (!pet_owner && ch && ch->pcdata) {
                     if (str_cmp(obj->link_name, ch->name)) {
                         int i;
                         for (i = 0; i < LINK_MAX; i++) {
@@ -2449,6 +2450,7 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
             break;
 
         case 'P':
+            KEY("PetOwner", pet_owner, fread_number(fp));
             KEY("PrevOwner", obj->prev_owner, fread_string(fp));
             break;
 
@@ -2483,26 +2485,22 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
 
         case 'V':
             if ((str_cmp(word, "Values") || str_cmp(word, "Vals"))) {
-                if (!prefresh_char) {
-                    obj->value[0] = fread_number(fp);
-                    obj->value[1] = fread_number(fp);
-                    obj->value[2] = fread_number(fp);
-                    obj->value[3] = fread_number(fp);
-                    if (obj->item_type == ITEM_WEAPON && obj->value[0] == 0)
-                        obj->value[0] = obj->pIndexData->value[0];
-                }
+                obj->value[0] = fread_number(fp);
+                obj->value[1] = fread_number(fp);
+                obj->value[2] = fread_number(fp);
+                obj->value[3] = fread_number(fp);
+                if (obj->item_type == ITEM_WEAPON && obj->value[0] == 0)
+                    obj->value[0] = obj->pIndexData->value[0];
                 fMatch = true;
                 break;
             }
 
             if (str_cmp(word, "Val")) {
-                if (!prefresh_char) {
-                    obj->value[0] = fread_number(fp);
-                    obj->value[1] = fread_number(fp);
-                    obj->value[2] = fread_number(fp);
-                    obj->value[3] = fread_number(fp);
-                    obj->value[4] = fread_number(fp);
-                }
+                obj->value[0] = fread_number(fp);
+                obj->value[1] = fread_number(fp);
+                obj->value[2] = fread_number(fp);
+                obj->value[3] = fread_number(fp);
+                obj->value[4] = fread_number(fp);
                 fMatch = true;
                 break;
             }
@@ -2521,17 +2519,15 @@ static void fread_stored_obj(CHAR_DATA *ch, FILE *fp, bool vault) {
             break;
 
         case 'W':
-            if (!prefresh_char) {
-                KEY("Wrp", obj->warps, fread_number(fp));
-                KEY("WearFlags", obj->wear_flags, fread_number(fp));
-                KEY("WeaF", obj->wear_flags, fread_number(fp));
-                KEY("WearLoc", obj->wear_loc, fread_number(fp));
-                KEY("Wear", obj->wear_loc, fread_number(fp));
-                KEY("WearTime", obj->wear_timer, fread_number(fp));
-                KEY("Weight", obj->weight, fread_number(fp));
-                KEY("Wt", obj->weight, fread_number(fp));
-                break;
-            }
+            KEY("Wrp", obj->warps, fread_number(fp));
+            KEY("WearFlags", obj->wear_flags, fread_number(fp));
+            KEY("WeaF", obj->wear_flags, fread_number(fp));
+            KEY("WearLoc", obj->wear_loc, fread_number(fp));
+            KEY("Wear", obj->wear_loc, fread_number(fp));
+            KEY("WearTime", obj->wear_timer, fread_number(fp));
+            KEY("Weight", obj->weight, fread_number(fp));
+            KEY("Wt", obj->weight, fread_number(fp));
+            break;
         }
 
         if (!fMatch) {

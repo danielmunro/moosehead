@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 bool save_char_obj(CHAR_DATA *ch);
+bool save_recreation_baseline(CHAR_DATA *ch);
 bool load_char_obj(DESCRIPTOR_DATA *d, char *name);
 void fwrite_vault_objects(CHAR_DATA *ch, FILE *fp);
 void fread_vault_obj(CHAR_DATA *ch, FILE *fp);

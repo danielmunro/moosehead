@@ -1457,6 +1457,33 @@ void do_highlander(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
     CHAR_DATA *victim;
 
+    if (!IS_NPC(ch) && IS_IMMORTAL(ch)) {
+        char *rest = one_argument(argument, arg1);
+        one_argument(rest, arg2);
+        if (str_cmp(arg2, "clear")) {
+            victim = get_char_world(ch, arg1);
+            if (!victim || IS_NPC(victim) || !victim->pcdata || !IS_SET(victim->mhs, MHS_HIGHLANDER)) {
+                send_to_char("That player is not a Highlander.\n\r", ch);
+                return;
+            }
+            if (victim != ch && get_trust(victim) >= get_trust(ch)) {
+                send_to_char("You cannot change that player's Highlander status.\n\r", ch);
+                return;
+            }
+            CHAR_DATA before = *victim;
+            PC_DATA before_pc = *victim->pcdata;
+            remove_highlander(ch, victim);
+            if (!save_char_obj(victim)) {
+                *victim = before;
+                *victim->pcdata = before_pc;
+                send_to_char("Unable to save the change; Highlander status was not cleared.\n\r", ch);
+                return;
+            }
+            send_to_char("Highlander status cleared.\n\r", ch);
+            send_to_char("Your Highlander status has been cleared.\n\r", victim);
+            return;
+        }
+    }
     send_to_char("This command temporarily disabled.\n\r", ch);
     return;
 

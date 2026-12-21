@@ -105,6 +105,9 @@ extern CLAN_DATA *clan_first;
 extern int cfunds[MAX_CLAN];
 
 void calculate_award_tribute(CLAN_DATA *clan);
+bool clan_prepare_recreation(CLAN_DATA *snapshot, const CLAN_DATA *clan, const CLAN_CHAR *departing);
+void clan_free_recreation(CLAN_DATA *snapshot);
+bool clan_apply_recreation(CLAN_DATA *clan, CLAN_CHAR *departing);
 void notify_clan(char *string, CLAN_DATA *clan);
 bool notify_clan_leaders(char *string, CLAN_DATA *clan, bool offline);
 bool notify_clan_char(char *string, CLAN_CHAR *target, bool offline);

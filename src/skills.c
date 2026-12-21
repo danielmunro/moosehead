@@ -454,7 +454,7 @@ void do_skills(CHAR_DATA *ch, char *argument) {
 /* shows skills, groups and costs (only if not bought) */
 void list_group_costs(CHAR_DATA *ch) {
     char buf[100];
-    int gn, sn, col, newLevel;
+    int gn, sn, col;
 
     if (IS_NPC(ch))
         return;
@@ -518,21 +518,6 @@ void list_group_costs(CHAR_DATA *ch) {
     send_to_char(buf, ch);
     sprintf(buf, "Experience per level: %d\n\r", exp_per_level(ch, ch->gen_data->points_chosen));
     send_to_char(buf, ch);
-    if (IS_SET(ch->mhs, MHS_PREFRESHED)) {
-        newLevel = ch->exp / exp_per_level(ch, ch->pcdata->points);
-        newLevel -= 1;
-        if ((ch->level < 11) && (newLevel > ch->level))
-            newLevel = ch->level;
-        if (IS_SET(ch->act, PLR_VAMP) || IS_SET(ch->act, PLR_WERE) || IS_SET(ch->act, PLR_MUMMY)) {
-            if (newLevel > 76)
-                newLevel = 76;
-        } else {
-            if (newLevel > 50)
-                newLevel = 50;
-        }
-        sprintf(buf, "Debit levels: %d\n\r", newLevel);
-        send_to_char(buf, ch);
-    }
     return;
 }
 

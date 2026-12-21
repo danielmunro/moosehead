@@ -19,6 +19,7 @@ bool bank_inventory_saveable(CHAR_DATA *ch);
 void bank_snapshot_init(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch);
 void bank_snapshot_free(BANK_SNAPSHOT *snapshot);
 bool bank_prepare_reclass(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch);
+bool bank_prepare_recreate(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch);
 OBJ_DATA *bank_shadow_find(BANK_SNAPSHOT *snapshot, OBJ_DATA *original);
 void bank_unlink_object(OBJ_DATA **list, OBJ_DATA *obj);
 int vault_item_count(OBJ_DATA *items);

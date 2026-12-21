@@ -2037,6 +2037,10 @@ void obj_update(void) {
         while (outer->in_obj != NULL) {
             outer = outer->in_obj;
         }
+        if ((outer->carried_by && outer->carried_by->recreation_suspended) ||
+            (outer->vault_owner && outer->vault_owner->recreation_suspended)) {
+            continue;
+        }
         if (outer->vault_owner != NULL) {
             if (obj->stolen_timer) {
                 obj->stolen_timer--;

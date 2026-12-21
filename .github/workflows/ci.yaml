@@ -25,6 +25,7 @@ on:
       - test/test_reload.py
       - bin/release_manifest.py
       - bin/release-changes.py
+      - bin/update-recreate-help.py
 
 jobs:
   format:
@@ -46,5 +47,5 @@ jobs:
         run: |
           ./bin/check-headers.sh
           ./bin/test.sh
-          python3 -m unittest discover -s test -p test_reload.py
+          python3 -m unittest discover -s test -p 'test_*.py'
           python3 -m unittest discover -s proxy

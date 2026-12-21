@@ -14,6 +14,7 @@ struct descriptor_data {
     DESCRIPTOR_DATA *snoop_by;
     CHAR_DATA *character;
     CHAR_DATA *original;
+    CHAR_DATA *recreate_original;
     bool valid;
     char *host;
     sh_int descriptor;
@@ -35,6 +36,7 @@ struct descriptor_data {
     char claim_name[13];
     bool account_creation;
     bool reclass_creation;
+    bool recreate_creation;
     uint64_t account_request;
     uint64_t password_change_request;
     char password_change_hash[256];
@@ -76,7 +78,6 @@ struct descriptor_data {
 #define CON_PICK_STATS 17
 #define CON_PICK_DEITY 18
 #define CON_GET_OLD_CLASS 19
-#define CON_PREFRESH_CHAR 20
 #define CON_TEMP_SMURF_PASSWORD 21
 #define CON_GET_SURNAME 22
 #define CON_PICK_STATS_DEFAULT 23
@@ -95,6 +96,7 @@ struct descriptor_data {
 #define CON_RECOVERY_CODE 36
 #define CON_RECOVERY_PASSWORD 37
 #define CON_RECOVERY_HASHING 38
+#define CON_RECREATE_CONFIRM 39
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128

@@ -12,6 +12,7 @@
 #include "../src/room.h"
 #include "../src/editor.h"
 #include "../src/handler.h"
+#include "../src/recreate.h"
 
 static int handoff_test_case(int mode) {
     bool fail_save = mode == 1 || mode == 2;
@@ -468,7 +469,70 @@ static bool reclass_creation_handoff_test(void) {
     return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
+static bool recreate_handoff_case(void) {
+    char directory[] = "/tmp/mhs-recreate-handoff-XXXXXX", path[512];
+    if (!mkdtemp(directory) || setenv("MHS_HANDOFF_DIR", directory, 1) != 0) {
+        return false;
+    }
+    snprintf(path, sizeof(path), "%s/request", directory);
+    FILE *file = fopen(path, "w");
+    if (!file || fclose(file) != 0) {
+        return false;
+    }
+    CHAR_DATA *original = new_char();
+    original->pcdata = new_pcdata();
+    original->name = str_dup("Handofffixture");
+    original->level = 50;
+    AREA_DATA area = {0};
+    ROOM_INDEX_DATA room = {0};
+    area.nplayer = 1;
+    room.area = &area;
+    room.people = original;
+    original->in_room = &room;
+    char_list = original;
+    object_list = NULL;
+    if (!recreate_suspend(original)) {
+        return false;
+    }
+    CHAR_DATA *draft = recreate_new_draft(original);
+    DESCRIPTOR_DATA descriptor = {0};
+    descriptor.character = draft;
+    descriptor.recreate_original = original;
+    descriptor.recreate_creation = true;
+    descriptor.connected = CON_GET_NEW_RACE;
+    original->desc = &descriptor;
+    draft->desc = &descriptor;
+    descriptor_list = &descriptor;
+    bank_save_test_active = true;
+    bank_save_test_success = true;
+    bank_save_test_real = false;
+    bank_save_test_calls = 0;
+    bool frozen = handoff_poll(directory);
+    bool success = frozen && bank_save_test_calls == 1 && descriptor.character == original &&
+                   descriptor.connected == CON_PLAYING && !descriptor.recreate_original &&
+                   !original->recreation_suspended && char_list == original && room.people == original;
+    snprintf(path, sizeof(path), "%s/sessions", directory);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/owners", directory);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/pits.save", directory);
+    unlink(path);
+    rmdir(directory);
+    return success;
+}
+
+static bool recreate_handoff_test(void) {
+    fflush(NULL);
+    pid_t child = fork();
+    if (child == 0) {
+        _exit(recreate_handoff_case() ? 0 : 1);
+    }
+    int status;
+    return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 void run_handoff_tests(void) {
+    ok(recreate_handoff_test(), "copyover cancels a draft and saves the restored original character");
     ok(reclass_creation_handoff_test(), "copyover leaves pending reclass creation for a fresh login");
     test_disconnect_save_states();
     test_disconnect_save_playing();
