@@ -1,4 +1,5 @@
 #include <limits.h>
+#include "../src/affect.h"
 #include "../src/bank.h"
 #include "../src/character.h"
 #include "../src/comm.h"
@@ -650,7 +651,7 @@ static int bank_persist_child(int mode) {
     if (mode == 1 || mode == 2 || mode == 3 || mode == 7 || mode == 8 || mode == 9 || mode == 10 || mode == 11 ||
         mode == 12 || mode == 14 || mode == 15 || mode == 18 || mode == 19 || mode == 20 || mode == 21 || mode == 22 ||
         mode == 23 || mode == 24 || mode == 25 || mode == 27 || mode == 28 || mode == 29 || mode == 33 || mode == 34 ||
-        mode == 35 || mode == 36) {
+        mode == 35 || mode == 36 || mode == 37) {
         OBJ_DATA *obj = create_object(&index, -1, false);
         if (mode == 36) {
             SET_BIT(obj->extra_flags, ITEM_MELT_DROP);
@@ -694,8 +695,14 @@ static int bank_persist_child(int mode) {
         rmdir(directory);
         return success ? 0 : 1;
     }
-    if (mode == 24 || mode == 25 || mode == 29) {
+    if (mode == 24 || mode == 25 || mode == 29 || mode == 37) {
         AREA_DATA area = {0};
+        AFFECT_DATA wall = {0};
+        if (mode == 37) {
+            wall.type = gsn_wall_fire;
+            room.affected = &wall;
+            ch->hit = 1;
+        }
         area.name = "Test area";
         area.nplayer = 1;
         room.area = &area;
@@ -1406,6 +1413,7 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(23), "failed recreation baseline save restores the live character");
     ok(bank_persist_case(24), "a confirmed recreation returns the rebuilt character to the game");
     ok(bank_persist_case(25), "a confirmed clan recreation removes membership and moves the player to recall");
+    ok(bank_persist_case(37), "recreation commits safely when the original room has a wall of fire");
     ok(bank_persist_case(29), "customized recreation preserves its alignment and chosen build");
     ok(bank_persist_case(26), "legacy characters retain XP and item properties while marked for recreation");
     ok(bank_persist_case(27), "legacy login offers normal recreation and cancellation preserves its requirement");

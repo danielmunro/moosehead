@@ -33,8 +33,9 @@ static bool recreate_journal_case(int mode) {
     snprintf(backup, sizeof(backup), "%s/.recreate-backup-0", directory);
     const char *paths[] = {player, clan, missing};
     bool success = journal_write_file(player, "old player") && journal_write_file(clan, "old clan") &&
-                   recreate_journal_begin(directory, paths, 3) && journal_write_file(player, "new player") &&
-                   journal_write_file(clan, "new clan") && journal_write_file(missing, "new hall");
+                   recreate_journal_begin(directory, paths, 3) == RECREATE_JOURNAL_STARTED &&
+                   journal_write_file(player, "new player") && journal_write_file(clan, "new clan") &&
+                   journal_write_file(missing, "new hall");
     if (mode == 0) {
         success = success && recreate_journal_recover(directory) && journal_file_is(player, "old player") &&
                   journal_file_is(clan, "old clan") && access(missing, F_OK) != 0 && access(marker, F_OK) != 0;
@@ -43,8 +44,8 @@ static bool recreate_journal_case(int mode) {
                   journal_file_is(player, "new player") && journal_file_is(clan, "new clan") &&
                   journal_file_is(missing, "new hall");
     } else if (mode == 2) {
-        success = success && !recreate_journal_begin(directory, paths, 3) && recreate_journal_recover(directory) &&
-                  journal_file_is(player, "old player");
+        success = success && recreate_journal_begin(directory, paths, 3) == RECREATE_JOURNAL_RECOVERY_REQUIRED &&
+                  recreate_journal_recover(directory) && journal_file_is(player, "old player");
     } else {
         success = success && unlink(backup) == 0 && !recreate_journal_recover(directory) && access(marker, F_OK) == 0;
     }
@@ -64,9 +65,30 @@ static bool recreate_journal_case(int mode) {
     return success;
 }
 
+static bool journal_sync_failure_case(void) {
+    char directory[] = "/tmp/mhs-recreate-sync-XXXXXX";
+    if (!mkdtemp(directory)) {
+        return false;
+    }
+    char player[512], marker[512];
+    snprintf(player, sizeof(player), "%s/player", directory);
+    snprintf(marker, sizeof(marker), "%s/.recreate-journal", directory);
+    const char *paths[] = {player};
+    bool success = journal_write_file(player, "old player");
+    fail_directory_fsync_after = 2;
+    RECREATE_JOURNAL_RESULT result = recreate_journal_begin(directory, paths, 1);
+    fail_directory_fsync_after = 0;
+    success = success && result == RECREATE_JOURNAL_RECOVERY_REQUIRED && access(marker, F_OK) == 0 &&
+              recreate_journal_recover(directory) && journal_file_is(player, "old player");
+    unlink(player);
+    rmdir(directory);
+    return success;
+}
+
 static void run_recreate_journal_tests(void) {
     ok(recreate_journal_case(0), "recreation recovery restores every original file and removes newly created files");
     ok(recreate_journal_case(1), "a completed recreation keeps the committed files across recovery");
     ok(recreate_journal_case(2), "an existing recreation journal cannot be overwritten");
     ok(recreate_journal_case(3), "failed recreation recovery retains its journal for retry");
+    ok(journal_sync_failure_case(), "journal sync failure after rename requires recovery");
 }

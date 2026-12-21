@@ -2305,6 +2305,11 @@ static bool recreate_finish_session(DESCRIPTOR_DATA *d) {
             other->lAb = NULL;
         }
     }
+    /* The old player and pet are being discarded, not moving through the room. */
+    original->recreation_cleanup = true;
+    if (original->pet) {
+        original->pet->recreation_cleanup = true;
+    }
     original->desc = NULL;
     d->recreate_original = NULL;
     d->recreate_creation = false;

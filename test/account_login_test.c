@@ -32,6 +32,18 @@
 void nanny(DESCRIPTOR_DATA *d, char *argument);
 void read_from_buffer(DESCRIPTOR_DATA *d);
 
+static int fail_directory_fsync_after;
+int __real_fsync(int fd);
+int __wrap_fsync(int fd) {
+    struct stat info;
+    if (fail_directory_fsync_after > 0 && fstat(fd, &info) == 0 && S_ISDIR(info.st_mode) &&
+        --fail_directory_fsync_after == 0) {
+        errno = EIO;
+        return -1;
+    }
+    return __real_fsync(fd);
+}
+
 static bool bank_test_paths;
 static bool bank_test_fail_rename;
 static int bank_test_fail_rename_at;

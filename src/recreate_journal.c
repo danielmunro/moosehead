@@ -110,26 +110,26 @@ static void remove_backups(const char *directory) {
     }
 }
 
-bool recreate_journal_begin(const char *directory, const char *const *paths, size_t count) {
+RECREATE_JOURNAL_RESULT recreate_journal_begin(const char *directory, const char *const *paths, size_t count) {
     char marker[RECREATE_JOURNAL_PATH], temporary[RECREATE_JOURNAL_PATH], backup[RECREATE_JOURNAL_PATH];
     bool existed[RECREATE_JOURNAL_FILES] = {0};
     if (!directory || !paths || count == 0 || count > RECREATE_JOURNAL_FILES ||
         !path_for(marker, sizeof(marker), directory, ".recreate-journal") ||
         !path_for(temporary, sizeof(temporary), directory, ".recreate-journal-tmp")) {
-        return false;
+        return RECREATE_JOURNAL_FAILED;
     }
     if (access(marker, F_OK) == 0 || errno != ENOENT) {
-        return false;
+        return RECREATE_JOURNAL_RECOVERY_REQUIRED;
     }
     for (size_t i = 0; i < count; i++) {
         if (!valid_target(directory, paths[i]) || !backup_path(backup, sizeof(backup), directory, i)) {
             remove_backups(directory);
-            return false;
+            return RECREATE_JOURNAL_FAILED;
         }
         for (size_t j = 0; j < i; j++) {
             if (strcmp(paths[i], paths[j]) == 0) {
                 remove_backups(directory);
-                return false;
+                return RECREATE_JOURNAL_FAILED;
             }
         }
         struct stat info;
@@ -137,21 +137,21 @@ bool recreate_journal_begin(const char *directory, const char *const *paths, siz
             existed[i] = true;
             if (!S_ISREG(info.st_mode) || !copy_file(paths[i], backup)) {
                 remove_backups(directory);
-                return false;
+                return RECREATE_JOURNAL_FAILED;
             }
         } else if (errno != ENOENT) {
             remove_backups(directory);
-            return false;
+            return RECREATE_JOURNAL_FAILED;
         }
     }
     if (!sync_directory(directory)) {
         remove_backups(directory);
-        return false;
+        return RECREATE_JOURNAL_FAILED;
     }
     FILE *file = fopen(temporary, "w");
     if (!file) {
         remove_backups(directory);
-        return false;
+        return RECREATE_JOURNAL_FAILED;
     }
     fprintf(file, "MHS recreation 1\n%zu\n", count);
     for (size_t i = 0; i < count; i++) {
@@ -164,9 +164,9 @@ bool recreate_journal_begin(const char *directory, const char *const *paths, siz
     if (!success || rename(temporary, marker) != 0) {
         unlink(temporary);
         remove_backups(directory);
-        return false;
+        return RECREATE_JOURNAL_FAILED;
     }
-    return sync_directory(directory);
+    return sync_directory(directory) ? RECREATE_JOURNAL_STARTED : RECREATE_JOURNAL_RECOVERY_REQUIRED;
 }
 
 bool recreate_journal_recover(const char *directory) {

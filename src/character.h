@@ -117,6 +117,7 @@ struct char_data {
     */
     bool valid;
     bool recreation_suspended;
+    bool recreation_cleanup;
     char *name;
     long id;
     sh_int version;

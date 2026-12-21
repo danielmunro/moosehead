@@ -2227,7 +2227,7 @@ void char_from_room(CHAR_DATA *ch) {
         return;
     }
 
-    if (is_room_affected(ch->in_room, gsn_wall_fire))
+    if (!ch->recreation_cleanup && is_room_affected(ch->in_room, gsn_wall_fire)) {
         damage(ch,
                ch,
                dice(10, 10),
@@ -2235,6 +2235,7 @@ void char_from_room(CHAR_DATA *ch) {
                DAM_FIRE,
                true,
                true);
+    }
 
     if (!IS_NPC(ch))
         --ch->in_room->area->nplayer;

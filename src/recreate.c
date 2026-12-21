@@ -456,7 +456,14 @@ RECREATE_SAVE_RESULT recreate_commit_files(CHAR_DATA *original, const CHAR_DATA 
     if (remove_god_file) {
         paths[count++] = god_path;
     }
-    if (!save_recreation_baseline(original) || !recreate_journal_begin(directory, paths, count)) {
+    if (!save_recreation_baseline(original)) {
+        goto done;
+    }
+    RECREATE_JOURNAL_RESULT journal = recreate_journal_begin(directory, paths, count);
+    if (journal != RECREATE_JOURNAL_STARTED) {
+        if (journal == RECREATE_JOURNAL_RECOVERY_REQUIRED) {
+            result = RECREATE_SAVE_RECOVERY_REQUIRED;
+        }
         goto done;
     }
     if (!save_char_obj(&player.character) || (have_clan && !do_save_clan(&clan)) ||

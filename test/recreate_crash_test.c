@@ -102,6 +102,70 @@ static bool recreate_crash_during_clan_save(void) {
     return success;
 }
 
+static bool recreate_commit_sync_failure(void) {
+    char directory[] = "/tmp/mhs-recreate-sync-commit-XXXXXX";
+    if (!mkdtemp(directory)) {
+        return false;
+    }
+    fflush(NULL);
+    pid_t child = fork();
+    if (child == 0) {
+        snprintf(bank_test_directory, sizeof(bank_test_directory), "%s", directory);
+        bank_test_paths = true;
+        bank_save_test_active = true;
+        bank_save_test_real = true;
+        string_space = GC_MALLOC(4500000);
+        top_string = string_space;
+        fBootDb = false;
+        DESCRIPTOR_DATA descriptor = {0};
+        descriptor.host = "127.0.0.1";
+        descriptor.connected = CON_PLAYING;
+        char name[] = "Syncfixture";
+        if (__real_load_char_obj(&descriptor, name)) {
+            _exit(1);
+        }
+        CHAR_DATA *ch = descriptor.character;
+        ch->pcdata->email = str_dup("");
+        ch->race = race_lookup("human");
+        ch->class = class_lookup("warrior");
+        ch->level = 50;
+        ch->exp = 51000;
+        ch->pcdata->points = 40;
+        ROOM_INDEX_DATA room = {0};
+        ch->in_room = &room;
+        CHAR_DATA draft = {0};
+        PC_DATA draft_pc = {0};
+        draft.pcdata = &draft_pc;
+        draft.race = race_lookup("elf");
+        draft.class = class_lookup("mage");
+        draft_pc.old_class = draft.class;
+        draft_pc.points = 40;
+        char player[1024];
+        snprintf(player,
+                 sizeof(player),
+                 "%s/%s",
+                 directory,
+                 name);
+        fail_directory_fsync_after = 2;
+        RECREATE_SAVE_RESULT result = recreate_commit_files(ch,
+                                                            &draft,
+                                                            directory,
+                                                            player,
+                                                            NULL,
+                                                            NULL);
+        _exit(result == RECREATE_SAVE_RECOVERY_REQUIRED ? 0 : 1);
+    }
+    int status;
+    bool success = child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    success = success && recreate_journal_recover(directory);
+    char player[1024];
+    snprintf(player, sizeof(player), "%s/Syncfixture", directory);
+    unlink(player);
+    rmdir(directory);
+    return success;
+}
+
 static void run_recreate_crash_tests(void) {
     ok(recreate_crash_during_clan_save(), "restart recovers player and clan after a crash between their saves");
+    ok(recreate_commit_sync_failure(), "uncertain journal creation makes the recreation commit require recovery");
 }
