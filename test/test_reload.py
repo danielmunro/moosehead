@@ -30,7 +30,7 @@ elif args[-1:] == ["status"]:
 ''')
             kubectl.chmod(0o755)
             env = dict(os.environ, PATH=f'{directory}:{os.environ["PATH"]}', CALL_LOG=str(log))
-            result = subprocess.run([str(ROOT / "bin/reload.sh"), "test-namespace"], env=env,
+            result = subprocess.run([str(ROOT / "bin/reload.sh"), "--kubernetes", "test-namespace"], env=env,
                                     text=True, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             calls = [json.loads(line) for line in log.read_text().splitlines()]
@@ -46,7 +46,7 @@ elif args[-1:] == ["status"]:
                                  for call in calls for arg in call))
 
     def test_rejects_extra_arguments(self):
-        result = subprocess.run([str(ROOT / "bin/reload.sh"), "one", "two"],
+        result = subprocess.run([str(ROOT / "bin/reload.sh"), "--kubernetes", "one", "two"],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn("Usage:", result.stderr)

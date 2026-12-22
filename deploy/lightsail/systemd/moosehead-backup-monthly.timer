@@ -1,0 +1,8 @@
+[Unit]
+Description=Monthly Moosehead backup
+[Timer]
+OnCalendar=*-*-01 03:00:00 UTC
+Persistent=true
+Unit=moosehead-backup@monthly.service
+[Install]
+WantedBy=timers.target

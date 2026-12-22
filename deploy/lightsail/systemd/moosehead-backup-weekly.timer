@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly Moosehead backup
+[Timer]
+OnCalendar=Mon *-*-* 02:00:00 UTC
+Persistent=true
+Unit=moosehead-backup@weekly.service
+[Install]
+WantedBy=timers.target

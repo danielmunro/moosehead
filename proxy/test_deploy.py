@@ -98,7 +98,7 @@ else:
                 env["ROLLBACK"] = "1"
             if sequence:
                 env["SEQUENCE"] = "1"
-            script = Path(__file__).resolve().parent.parent / "bin" / ("bootstrap-proxy.sh" if bootstrap else "deploy.sh")
+            script = Path(__file__).resolve().parent.parent / "deploy" / "kubernetes" / ("bootstrap-proxy.sh" if bootstrap else "deploy.sh")
             result = subprocess.run([str(script), version], env=env, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []

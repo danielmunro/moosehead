@@ -16,11 +16,11 @@ if [[ "$image" != */* ]]; then
 fi
 version=${image##*:}
 if [[ "$version" =~ ^[[:xdigit:]]{40}$ ]]; then version=${version:0:7}; fi
-repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
+repo_dir=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 
 printf 'Installing the proxy requires one game restart; ask connected players to save and log out first.\n'
 kubectl -n "$namespace" create configmap moosehead-proxy --from-file="proxy.py=$repo_dir/proxy/proxy.py" --dry-run=client -o yaml | kubectl -n "$namespace" apply -f -
-kubectl -n "$namespace" apply -f "$repo_dir/deploy/proxy.yaml"
+kubectl -n "$namespace" apply -f "$repo_dir/deploy/kubernetes/proxy.yaml"
 kubectl -n "$namespace" rollout restart deployment/moosehead-proxy
 kubectl -n "$namespace" rollout status deployment/moosehead-proxy --timeout=300s
 patch=$(MOOSEHEAD_IMAGE="$image" MOOSEHEAD_VERSION="$version" python3 -c '
@@ -31,4 +31,4 @@ kubectl -n "$namespace" patch deployment moosehead --type strategic --patch "$pa
 kubectl -n "$namespace" scale deployment moosehead --replicas=1
 kubectl -n "$namespace" rollout status deployment/moosehead --timeout=300s
 kubectl -n "$namespace" patch service moosehead-game --type merge --patch '{"spec":{"selector":{"app":"moosehead-proxy"}}}'
-printf 'Proxy installed. Future deployments can use bin/deploy.sh.\n'
+printf 'Proxy installed. Future deployments can use bin/deploy.sh --kubernetes.\n'
