@@ -45,6 +45,18 @@ progressing. No liveness probe is configured. Moosehead does not yet perform a
 clean save in response to Kubernetes SIGTERM; do not treat this test setup as a
 production cutover until graceful shutdown and backup/restore have been tested.
 
+## Help files
+
+The game reads `data/area/new_helps.are`; the OLC build reads
+`data/olc/olcarea/new_helps.are`. Update the appropriate files when changing
+help, including both local and production data when applicable. The old
+`help.are` files are archived as `help.are.legacy` and are not in the area
+lists; editing them will not change in-game help.
+
+The immortal `synchelps` command replaces the entire live help file with the
+OLC copy and reloads it. Compare the files before syncing so unrelated live
+updates are not overwritten. File edits otherwise take effect on game reload.
+
 ## Connection-preserving game updates
 
 The game service on node port 31748 targets a separate, single-replica proxy.
