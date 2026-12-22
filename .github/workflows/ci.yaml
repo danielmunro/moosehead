@@ -22,6 +22,7 @@ on:
       - bin/build-image.sh
       - bin/deploy.sh
       - bin/reload.sh
+      - deploy/**
       - test/test_reload.py
       - bin/release_manifest.py
       - bin/release-changes.py
@@ -49,3 +50,4 @@ jobs:
           ./bin/test.sh
           python3 -m unittest discover -s test -p 'test_*.py'
           python3 -m unittest discover -s proxy
+          python3 -m unittest discover -s deploy/lightsail -p "test_*.py"

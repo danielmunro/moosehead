@@ -14,14 +14,14 @@ The game was cut over from the home cluster on 2026-12-22 after the home game sa
 
 Application files live in `/srv/moosehead-test/app`, game data in `/srv/moosehead-test/data`, and protected mail and backup credentials in `/srv/moosehead-test/secrets`. The historical directory name is intentional; the instance has been renamed without replacing its data. `deploy/lightsail/.env` contains non-secret settings.
 
-Deploy an existing release tag, or reload the same version:
+Deploy an existing release tag, or reload the same version from a machine with the SSH key:
 
 ```sh
-cd /srv/moosehead-test/app
-deploy/lightsail/deploy.sh v4.0
-set -a; . deploy/lightsail/.env; set +a
-deploy/lightsail/reload.sh
+./bin/deploy.sh v4.0
+./bin/reload.sh
 ```
+
+These commands connect to `ubuntu@54.148.26.4` using `~/.ssh/moosehead-lightsail` and execute the scripts installed on the host. Override these with `MHS_LIGHTSAIL_HOST`, `MHS_LIGHTSAIL_SSH_KEY`, and `MHS_LIGHTSAIL_APP_DIR` if needed. The commands do not copy updated deployment scripts to the host. When operating directly on the instance, run `deploy/lightsail/deploy.sh v4.0`, or source `deploy/lightsail/.env` before running `deploy/lightsail/reload.sh`.
 
 Both scripts pause the proxy, wait for the game to save, replace the game container, and resume clients. The deployment script pulls the image before pausing and attempts to generate player change notes from public GitHub PRs. A pending note or failed note generation does not block deployment. If handoff or startup fails, the proxy may remain paused; inspect the game and retry. Restarting the proxy disconnects clients. Authenticated active-player copyover has been tested for both reload and same-version deployment.
 

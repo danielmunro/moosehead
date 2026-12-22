@@ -31,7 +31,7 @@ if [ -n "$(kubectl -n "$namespace" get pod moosehead-data-seed --ignore-not-foun
   printf 'A seed pod already exists; resolve it before continuing.\n' >&2
   exit 1
 fi
-kubectl -n "$namespace" apply -f "$script_dir/../deploy/seed-pod.yaml"
+kubectl -n "$namespace" apply -f "$script_dir/seed-pod.yaml"
 trap 'kubectl -n "$namespace" delete pod moosehead-data-seed --ignore-not-found --wait=true' EXIT
 kubectl -n "$namespace" wait --for=condition=Ready pod/moosehead-data-seed --timeout=180s
 if ! kubectl -n "$namespace" exec moosehead-data-seed -- sh -c 'test -z "$(find /data -mindepth 1 ! -name lost+found -print -quit)"'; then
