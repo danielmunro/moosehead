@@ -107,15 +107,20 @@ RECLASS
 Syntax: reclass check
         reclass <class>
 
-At level 26 or higher, you can begin again as an eligible reclass.
+Characters from level 26 through 51 can begin again as an eligible reclass.
 Elementalists must reach level 51. Type 'reclass check' to see your choices.
 
-Your level, experience, skills, groups, stats, and training start over. Your
-original class becomes your origin class, and your accumulated playtime is
-preserved. Your coins and possessions are stored in your personal bank and
-vault. If they cannot all be stored safely, reclassing will not begin.
+Reclassing returns you to level 1. Your experience, skills, groups, stats,
+and training are reset, including skill percentages saved from a prefresh.
+Your original class becomes your origin class, and your playtime is preserved.
 
-You will be disconnected after the change is saved. Reconnect to complete
+Your carried coins and possessions, including worn equipment, are stored in
+your personal bank and vault. If anything cannot be stored safely, or your
+vault lacks room, reclassing will not begin. Cursed, linked, and expiring
+items cannot be stored. If you have a pet, it must be with you and carrying
+no equipment.
+
+Once the change is saved, you will be disconnected. Reconnect to complete
 character creation. If you disconnect during creation, reconnect to start
-that process again. Your pet must be present and carrying no equipment.
+that process again.
 ```
