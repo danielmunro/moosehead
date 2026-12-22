@@ -1,0 +1,31 @@
+services:
+  game:
+    platform: linux/amd64
+    image: ghcr.io/danielmunro/moosehead:${MHS_VERSION:?Set MHS_VERSION to a release tag}
+    restart: unless-stopped
+    env_file:
+      - path: ${MHS_MAIL_ENV:-/dev/null}
+        required: false
+    environment:
+      MHS_HANDOFF_DIR: /mud/moosehead/data/handoff
+    command: ["${MHS_VERSION}", "4000", "4080"]
+    ports:
+      - "${MHS_HTTP_BIND_ADDRESS:-0.0.0.0}:${MHS_HTTP_PORT:-4080}:4080"
+    volumes:
+      - ${MHS_DATA_DIR:?Set MHS_DATA_DIR to an isolated data directory}:/mud/moosehead/data
+    networks: [game]
+  proxy:
+    image: python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "/app/proxy.py"]
+    environment:
+      MHS_GAME_HOST: game
+    ports:
+      - "${MHS_BIND_ADDRESS:-127.0.0.1}:${MHS_LISTEN_PORT:-4000}:4000"
+    volumes:
+      - ../../proxy/proxy.py:/app/proxy.py:ro
+      - ${MHS_DATA_DIR:?Set MHS_DATA_DIR to an isolated data directory}:/data
+    networks: [game]
+networks:
+  game:
+    internal: false

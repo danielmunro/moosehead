@@ -1,0 +1,12 @@
+[Unit]
+Description=Moosehead %i backup
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+EnvironmentFile=/srv/moosehead-test/app/deploy/lightsail/.env
+Environment=MHS_BACKUP_CREDENTIALS=/srv/moosehead-test/secrets/backup.env
+ExecStart=/srv/moosehead-test/app/deploy/lightsail/backup.sh %i
