@@ -1081,105 +1081,105 @@ const struct  class_type  class_table [MAX_CLASS] =
 {
     {
   "mage", "Mag",  STAT_INT, STAT_WIS,  OBJ_VNUM_SCHOOL_DAGGER,
-  { 3018, 9618 },  75,  20, 6, 87,  6,  8, 2, false,
+  { 3018, 9618 },  75,  20, 6, 6,  8, 2, false,
   { 0, 0 },
   "mage basics", "mage default"
     },
 
     {
   "cleric", "Cle",  STAT_WIS, STAT_STR,  OBJ_VNUM_SCHOOL_MACE,
-  { 3003, 9619 },  75,  20, 2, 100,  7, 10, 2, false,
+  { 3003, 9619 },  75,  20, 2, 7, 10, 2, false,
   { 0, 0 },
   "cleric basics", "cleric default"
     },
 
     {
   "thief", "Thi",  STAT_DEX, STAT_INT,  OBJ_VNUM_SCHOOL_DAGGER,
-  { 3028, 9639 },  75,  20,  -4, 112, 8, 13, 0, false,
+  { 3028, 9639 },  75,  20,  -4, 8, 13, 0, false,
   { 0, 0 },
   "thief basics", "thief default"
     },
 
     {
   "warrior", "War",  STAT_STR, STAT_CON,  OBJ_VNUM_SCHOOL_SWORD,
-  { 3022, 9633 },  75,  20,  -10, 120,  11, 15, 0, false,
+  { 3022, 9633 },  75,  20,  -10, 11, 15, 0, false,
   { 0, 0 },
   "warrior basics", "warrior default"
     },
 
     {
   "monk", "Mon",  STAT_DEX, STAT_WIS,  OBJ_VNUM_SCHOOL_MACE,
-  { 3028, 9619 },  75,  20,  -4, 105,  8, 13, 1, true,
+  { 3028, 9619 },  75,  20,  -4, 8, 13, 1, true,
   { CLASS_THIEF, CLASS_CLERIC },
   "monk basics", "thiefmonk default"
     },
 
     {
   "paladin", "Pal",  STAT_STR, STAT_WIS, OBJ_VNUM_SCHOOL_SWORD,
-  { 3022, 9619 },  75,  20,  -7, 110, 10, 15, 1, true,
+  { 3022, 9619 },  75,  20,  -7, 10, 15, 1, true,
    { CLASS_WARRIOR, CLASS_CLERIC },
   "paladin basics", "clericpaladin default"
     },
 
     {
   "berzerker", "Ber",  STAT_STR, STAT_DEX,  OBJ_VNUM_SCHOOL_SWORD,
-  { 3022, 9639 },  75,  20,  -7, 115,  10, 15, 0, true,
+  { 3022, 9639 },  75,  20,  -7, 10, 15, 0, true,
   { CLASS_WARRIOR, CLASS_THIEF },
   "berzerker basics", "thiefberzerker default"
     },
 
     {
   "druid", "Dru",  STAT_WIS, STAT_INT,  OBJ_VNUM_SCHOOL_MACE,
-  { 3003, 9618 },  75,  20,  4, 90,  7, 10, 2, true,
+  { 3003, 9618 },  75,  20,  4, 7, 10, 2, true,
   { CLASS_MAGE, CLASS_CLERIC },
   "druid basics", "magedruid default"
     },
 
     {
   "assassin", "Ass",  STAT_DEX, STAT_INT,  OBJ_VNUM_SCHOOL_DAGGER,
-  { 3018, 9639 },  75,  20,  1, 95,  8, 13, 1, true,
+  { 3018, 9639 },  75,  20,  1, 8, 13, 1, true,
   { CLASS_MAGE, CLASS_THIEF },
   "assassin basics", "thiefassassin default"
     },
 
     {
   "samurai", "Sam",  STAT_INT, STAT_STR,  OBJ_VNUM_SCHOOL_SWORD,
-  { 3018, 9639 },  75,  20,  2, 105,  9, 15, 1, true,
+  { 3018, 9639 },  75,  20,  2, 9, 15, 1, true,
   { CLASS_MAGE, CLASS_WARRIOR },
   "samurai basics", "warriorsamurai default"
     },
 
     {
   "elementalist", "Ele", STAT_INT, STAT_WIS, OBJ_VNUM_SCHOOL_DAGGER,
-  { 3768, 0 }, 75, 20, 4, 100, 6, 10, 2, false,
+  { 3768, 0 }, 75, 20, 4, 6, 10, 2, false,
   { 0, 0 },
   "elementalist basics", "elementalist default"
     },
 
    {
   "wizard", "Wiz",   STAT_INT, STAT_WIS,  OBJ_VNUM_SCHOOL_DAGGER,
-  { 3018, 9618 },  75,  20, 6, 85,  6,  8, 2, true,
+  { 3018, 9618 },  75,  20, 6, 6,  8, 2, true,
   { CLASS_MAGE, -1 },
   "mage basics", "wizard default"
   },
 
   {
  "crusader", "Cru", STAT_WIS, STAT_STR, OBJ_VNUM_SCHOOL_MACE,
- { 3003, 9619 },  75,  20, 2, 105,  8, 11, 2, true,
+ { 3003, 9619 },  75,  20, 2, 8, 11, 2, true,
  { CLASS_CLERIC, -1 },
  "cleric basics", "crusader default"
   },
 
   {
  "rogue", "Rog", STAT_DEX,  STAT_INT, OBJ_VNUM_SCHOOL_DAGGER,
- { 3028, 9639 }, 75, 20, -4, 105, 8, 13, 0, true,
+ { 3028, 9639 }, 75, 20, -4, 8, 13, 0, true,
  { CLASS_THIEF, -1 },
  "thief basics", "rogue default"
  },
 
  {
  "blademaster", "Bla", STAT_STR, STAT_CON, OBJ_VNUM_SCHOOL_SWORD,
- { 3022, 9633 }, 75, 20, -10, 115, 11, 15, 0, true,
+ { 3022, 9633 }, 75, 20, -10, 11, 15, 0, true,
  { CLASS_WARRIOR, -1 },
  "warrior basics", "blademaster default"
  }

@@ -1403,22 +1403,13 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
     if (wield != NULL && wield->damaged >= 100)
         dam -= dam / 2; //Half damage after the bonuses for a destroyed weapon
 
-    if (dam <= 0)
+    if (dam <= 0) {
         dam = 1;
+    }
 
-    /* Size Adjustment - Larger races do more damage  - removed
-        dam += (dam * (ch->size - 2)/10);
- */
-
-    if (ch->race == race_lookup("rockbiter"))
+    if (ch->race == race_lookup("rockbiter")) {
         dam += (base_dam * (ch->size - 2) / 10);
-
-    /* CLass adjustment -
-       Adjust damage bsed on class and oldclass
-
-    if( !IS_NPC(ch))
-      dam = dam * ( class_table[ch->class].dam_mod
-                  * class_table[ch->pcdata->old_class].dam_mod) /10000 ; */
+    }
 
     if (!IS_NPC(ch)) {
         switch (ch->pcdata->old_class) {
@@ -1435,6 +1426,11 @@ void one_hit(CHAR_DATA *ch, CHAR_DATA *victim, int dt) {
         case CLASS_CLERIC:
             dam = dam * 95 / 100;
             break;
+        }
+
+        // extra damage for warriors
+        if (ch->class == class_lookup("warrior")) {
+            dam = dam * 110 / 100;
         }
     }
 
