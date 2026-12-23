@@ -75,7 +75,6 @@ struct class_type {
     sh_int skill_adept;      /* Maximum skill level          */
     sh_int thac0_00;         /* Thac0 for level  0           */
     sh_int thac0_32;         /* Thac0 for level 32           */
-    sh_int dam_mod;          /* Damage modifier              */
     sh_int hp_min;           /* Min hp gained on leveling    */
     sh_int hp_max;           /* Max hp gained on leveling    */
     sh_int fMana;            /* Class gains mana on level    */
