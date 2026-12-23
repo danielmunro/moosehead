@@ -2546,13 +2546,6 @@ void creation_finalize(DESCRIPTOR_DATA *d,
         group_add(ch, pc_race_table[ch->race].skills[i], false);
     }
 
-    if (d->recreate_creation) {
-        for (i = 0; i < MAX_SKILL; i++) {
-            if (ch->pcdata->learned[i] > 0) {
-                ch->pcdata->learned[i] = 1;
-            }
-        }
-    }
     ch->level = 0;
     ch->train = 1; // Four trains initially, 3 are added later
 }

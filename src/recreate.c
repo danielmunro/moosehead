@@ -6,8 +6,10 @@
 #include <unistd.h>
 
 #include "recreate.h"
+#include "act_wiz.h"
 #include "character.h"
 #include "clan.h"
+#include "const.h"
 #include "area.h"
 #include "db.h"
 #include "handler.h"
@@ -307,6 +309,12 @@ bool recreate_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *original, const CHAR_D
     for (int i = 0; i < MAX_SKILL; i++) {
         pc->learned[i] = build->learned[i] > 0 ? 1 : 0;
     }
+    for (int i = 0; weapon_table[i].name; i++) {
+        int skill = *weapon_table[i].gsn;
+        if (build->learned[skill] == 80) {
+            pc->learned[skill] = 80;
+        }
+    }
     memcpy(pc->group_known, build->group_known, sizeof(pc->group_known));
     memset(pc->old_learned, 0, sizeof(pc->old_learned));
     memset(pc->last_learned, 0, sizeof(pc->last_learned));
@@ -420,11 +428,18 @@ RECREATE_SAVE_RESULT recreate_commit_files(CHAR_DATA *original, const CHAR_DATA 
     if (!recreate_prepare(&player, original, draft)) {
         return RECREATE_SAVE_FAILED;
     }
+    /* Outfit the candidate before saving so its equipment is part of the transaction. */
+    player.character.desc = NULL;
+    do_outfit(&player.character, "");
+    player.character.desc = original->desc;
     CLAN_CHAR *member = original->pcdata->clan_info;
     CLAN_DATA clan;
     bool have_clan = member != NULL;
     if (have_clan && (!clan_path || !clan_messages_path || member->personal || member->pers_plan ||
                       !clan_prepare_recreation(&clan, member->clan, member))) {
+        while (player.character.carrying) {
+            extract_obj(player.character.carrying);
+        }
         bank_snapshot_free(&player);
         return RECREATE_SAVE_FAILED;
     }
@@ -482,6 +497,9 @@ RECREATE_SAVE_RESULT recreate_commit_files(CHAR_DATA *original, const CHAR_DATA 
 done:
     if (have_clan) {
         clan_free_recreation(&clan);
+    }
+    while (player.character.carrying) {
+        extract_obj(player.character.carrying);
     }
     bank_snapshot_free(&player);
     return result;

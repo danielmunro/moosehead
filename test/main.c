@@ -25,12 +25,32 @@
 #include "act_obj_test.c"
 #include "http_test.c"
 
+static OBJ_INDEX_DATA outfit_indexes[4];
+
+static void install_outfit_indexes(void) {
+    const int vnums[] = {OBJ_VNUM_SCHOOL_BANNER, OBJ_VNUM_SCHOOL_VEST, OBJ_VNUM_SCHOOL_SWORD, OBJ_VNUM_SCHOOL_SHIELD};
+    for (int i = 0; i < 4; i++) {
+        OBJ_INDEX_DATA *index = &outfit_indexes[i];
+        index->vnum = vnums[i];
+        index->name = "school equipment";
+        index->short_descr = "school equipment";
+        index->description = "School equipment is here.";
+        index->material = "wood";
+        index->item_type = ITEM_CLOTHING;
+        index->new_format = true;
+        int hash = index->vnum % MAX_KEY_HASH;
+        index->next = obj_index_hash[hash];
+        obj_index_hash[hash] = index;
+    }
+}
+
 int main(int argc, char **argv) {
     plan(NO_PLAN);
 
     run_creation_tests();
     run_account_tests();
     run_account_login_tests();
+    install_outfit_indexes();
     run_bank_tests();
     run_clan_tests();
     run_remort_tests();
