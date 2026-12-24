@@ -23,7 +23,7 @@ L_FLAGS =  -lm -lcrypt -largon2 -lcurl -lpthread -ldl -lgc -ljansson -lyuarel
 
 O_FILES = account.o account_auth.o account_mail.o act_comm.o act_enter.o act_info.o act_move.o act_obj.o bank.o\
 	  act_wiz.o alias.o ban.o clan.o comm.o const.o db.o\
-	  db2.o dns.o db3.o deity.o dump_obj_csv.o editor.o effects.o\
+	  db2.o dns.o db3.o deity.o directions.o dump_obj_csv.o editor.o effects.o\
 	  fight.o flags.o gladiator.o handler.o handoff.o healer.o http.o ident.o\
 	  input.o interp.o live_edit.o log.o lookup.o macro.o mag2.o\
 	  magic.o main.o menu.o note.o olc.o recycle.o reclass.o recreate.o recreate_journal.o remort.o save.o\
