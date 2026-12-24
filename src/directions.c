@@ -11,6 +11,7 @@
 #include "character.h"
 #include "clan.h"
 #include "comm.h"
+#include "combat.h"
 #include "const.h"
 #include "db.h"
 #include "game.h"
@@ -19,6 +20,7 @@
 #include "object.h"
 #include "recycle.h"
 #include "room.h"
+#include "skills.h"
 #include "string_util.h"
 
 /* Room vnums are signed shorts. The index keeps route search linear in the room count. */
@@ -84,46 +86,77 @@ static bool direction_area_available(CHAR_DATA *ch, AREA_DATA *area) {
     return false;
 }
 
-/* Secret doors must be addressed by keyword, not by direction. */
-static bool direction_door_target(ROOM_INDEX_DATA *room, EXIT_DATA *exit, int direction, char *target, size_t size) {
-    if (!IS_SET(exit->exit_info, EX_SECRET)) {
-        snprintf(target, size, "%s", direction_names[direction]);
-        return true;
+/* Door commands check room and carried objects before checking exits. */
+static bool direction_object_conflict(CHAR_DATA *ch, ROOM_INDEX_DATA *room, char *target) {
+    for (OBJ_DATA *obj = room->contents; obj; obj = obj->next_content) {
+        if (obj->name && is_name(target, obj->name)) {
+            return true;
+        }
     }
-    if (!exit->keyword || !*exit->keyword) {
-        return false;
-    }
-    char word[MAX_INPUT_LENGTH];
-    char *rest = exit->keyword;
-    while (*rest) {
-        rest = one_argument(rest, word);
-        if (strlen(word) < 2) {
-            continue;
-        }
-        bool direction_word = false;
-        for (int i = 0; i < 6; i++) {
-            if (str_cmp(word, direction_names[i])) {
-                direction_word = true;
-                break;
-            }
-        }
-        if (direction_word) {
-            continue;
-        }
-        int first_match = -1;
-        for (int i = 0; i < 6; i++) {
-            EXIT_DATA *other = room->exit[i];
-            if (other && IS_SET(other->exit_info, EX_ISDOOR) && other->keyword && is_name(word, other->keyword)) {
-                first_match = i;
-                break;
-            }
-        }
-        if (first_match == direction) {
-            snprintf(target, size, "%s", word);
+    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+        if (obj->name && is_name(target, obj->name)) {
             return true;
         }
     }
     return false;
+}
+
+/* Secret doors must be addressed by keyword, not by direction. */
+static bool direction_door_target(CHAR_DATA *ch, ROOM_INDEX_DATA *room, EXIT_DATA *exit, int direction, char *target,
+                                  size_t size, bool *object_conflict) {
+    char fallback[MAX_INPUT_LENGTH] = "";
+    *object_conflict = false;
+    if (!IS_SET(exit->exit_info, EX_SECRET)) {
+        snprintf(fallback, sizeof(fallback), "%s", direction_names[direction]);
+        if (!direction_object_conflict(ch, room, fallback)) {
+            snprintf(target, size, "%s", fallback);
+            return true;
+        }
+    }
+    if (exit->keyword) {
+        char word[MAX_INPUT_LENGTH];
+        char *rest = exit->keyword;
+        while (*rest) {
+            rest = one_argument(rest, word);
+            if (strlen(word) < 2) {
+                continue;
+            }
+            bool direction_word = false;
+            for (int i = 0; i < 6; i++) {
+                if (str_cmp(word, direction_names[i])) {
+                    direction_word = true;
+                    break;
+                }
+            }
+            if (direction_word) {
+                continue;
+            }
+            int first_match = -1;
+            for (int i = 0; i < 6; i++) {
+                EXIT_DATA *other = room->exit[i];
+                if (other && IS_SET(other->exit_info, EX_ISDOOR) && other->keyword && is_name(word, other->keyword)) {
+                    first_match = i;
+                    break;
+                }
+            }
+            if (first_match != direction) {
+                continue;
+            }
+            if (!direction_object_conflict(ch, room, word)) {
+                snprintf(target, size, "%s", word);
+                return true;
+            }
+            if (!*fallback) {
+                snprintf(fallback, sizeof(fallback), "%s", word);
+            }
+        }
+    }
+    if (!*fallback) {
+        return false;
+    }
+    snprintf(target, size, "%s", fallback);
+    *object_conflict = true;
+    return true;
 }
 
 static bool direction_edge_allowed(CHAR_DATA *ch, ROOM_INDEX_DATA *from, EXIT_DATA *exit, int direction,
@@ -143,11 +176,17 @@ static bool direction_edge_allowed(CHAR_DATA *ch, ROOM_INDEX_DATA *from, EXIT_DA
         return true;
     }
     char target[MAX_INPUT_LENGTH];
-    if (!IS_SET(exit->exit_info, EX_ISDOOR) || !direction_door_target(from,
+    bool object_conflict;
+    if (!IS_SET(exit->exit_info, EX_ISDOOR) || !direction_door_target(ch,
+                                                                      from,
                                                                       exit,
                                                                       direction,
                                                                       target,
-                                                                      sizeof(target))) {
+                                                                      sizeof(target),
+                                                                      &object_conflict)) {
+        return false;
+    }
+    if (object_conflict && !allow_requirements) {
         return false;
     }
     if (!IS_SET(exit->exit_info, EX_LOCKED)) {
@@ -210,20 +249,30 @@ static void direction_show_route(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP 
     snprintf(line, sizeof(line), "Walking directions to %s:\n\r", area->name);
     add_buf(output, line);
     if (needs_requirements) {
-        add_buf(output, "This route needs additional equipment or a way to pass a locked door.\n\r");
+        add_buf(output, "This route may require preparation before you can follow it.\n\r");
     }
     for (int i = length - 1; i >= 0; i--) {
         DIRECTION_STEP *step = &steps[path[i]];
         ROOM_INDEX_DATA *from = steps[step->previous].room;
         EXIT_DATA *exit = from->exit[step->direction];
         char target[MAX_INPUT_LENGTH];
+        bool object_conflict;
         bool pass_door = IS_AFFECTED(ch, AFF_PASS_DOOR) && !IS_SET(exit->exit_info, EX_NOPASS);
         if (IS_SET(exit->exit_info, EX_CLOSED) && !pass_door &&
-            direction_door_target(from,
+            direction_door_target(ch,
+                                  from,
                                   exit,
                                   step->direction,
                                   target,
-                                  sizeof(target))) {
+                                  sizeof(target),
+                                  &object_conflict)) {
+            if (object_conflict) {
+                snprintf(
+                    line, sizeof(line),
+                    "  An item matching '%s' may intercept door commands; put it in a container or move it away.\n\r",
+                    target);
+                add_buf(output, line);
+            }
             if (IS_SET(exit->exit_info, EX_LOCKED)) {
                 OBJ_INDEX_DATA *key = exit->key > 0 ? get_obj_index(exit->key) : NULL;
                 if (key) {
@@ -245,13 +294,17 @@ static void direction_show_route(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP 
             snprintf(line, sizeof(line), "  Open %s.\n\r", target);
             add_buf(output, line);
         }
-        if (!IS_AFFECTED(ch, AFF_FLYING) && !IS_IMMORTAL(ch) &&
-            (from->sector_type == SECT_AIR || step->room->sector_type == SECT_AIR)) {
+        if (!IS_IMMORTAL(ch) && (from->sector_type == SECT_AIR || step->room->sector_type == SECT_AIR)) {
             add_buf(output, "  This part of the route requires flight.\n\r");
-        } else if (!IS_AFFECTED(ch, AFF_FLYING) &&
-                   (from->sector_type == SECT_WATER_NOSWIM || step->room->sector_type == SECT_WATER_NOSWIM) &&
-                   !has_boat(ch)) {
+        }
+        if (!IS_IMMORTAL(ch) &&
+            (from->sector_type == SECT_WATER_NOSWIM || step->room->sector_type == SECT_WATER_NOSWIM)) {
             add_buf(output, "  This part of the route requires a boat or flight.\n\r");
+        }
+        if ((from->sector_type == SECT_WATER_SWIM || step->room->sector_type == SECT_WATER_SWIM) && !has_boat(ch) &&
+            !IS_SET(ch->mhs, MHS_HIGHLANDER) && !is_affected(ch, gsn_water_breathing) &&
+            check_immune(ch, DAM_DROWNING) != IS_IMMUNE) {
+            add_buf(output, "  Swimming here can cause drowning damage; a boat or water breathing prevents it.\n\r");
         }
         snprintf(line, sizeof(line), "  %s\n\r", direction_names[step->direction]);
         add_buf(output, line);

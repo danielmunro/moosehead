@@ -1,3 +1,4 @@
+#include "../src/affect.h"
 #include "../src/area.h"
 #include "../src/character.h"
 #include "../src/comm.h"
@@ -6,6 +7,7 @@
 #include "../src/interp.h"
 #include "../src/object.h"
 #include "../src/room.h"
+#include "../src/skills.h"
 
 static bool directions_case(int mode) {
     AREA_DATA start = {.name = "Starting Land"};
@@ -17,6 +19,8 @@ static bool directions_case(int mode) {
     PC_DATA pc = {0};
     DESCRIPTOR_DATA descriptor = {0};
     OBJ_INDEX_DATA key = {0};
+    OBJ_DATA item = {0};
+    AFFECT_DATA water_breathing = {0};
     char output[8192] = {0};
     ROOM_INDEX_DATA *old_hash[MAX_KEY_HASH];
     AREA_DATA *old_areas = area_first;
@@ -67,6 +71,22 @@ static bool directions_case(int mode) {
         exits[3].keyword = "rock";
         exits[3].u1.to_room = &rooms[0];
         rooms[1].exit[DIR_NORTH] = &exits[3];
+    } else if (mode >= 9 && mode <= 11) {
+        rooms[0].exit[DIR_WEST] = NULL;
+        exits[1].exit_info = EX_ISDOOR | EX_CLOSED | EX_SECRET;
+        exits[1].keyword = mode == 9 ? "rock hatch" : "rock";
+        item.name = "rock pebble";
+        if (mode == 11) {
+            rooms[1].contents = &item;
+        }
+    } else if (mode >= 12 && mode <= 17) {
+        rooms[0].exit[DIR_WEST] = NULL;
+        rooms[2].sector_type = (mode == 13 || mode == 14) ? SECT_AIR : SECT_WATER_SWIM;
+    } else if (mode == 18) {
+        rooms[0].exit[DIR_WEST] = NULL;
+        exits[1].exit_info = EX_ISDOOR | EX_CLOSED;
+        exits[1].keyword = "gate";
+        item.name = "east token";
     } else if (mode == 6) {
         exits[2].exit_info = EX_ISDOOR | EX_CLOSED | EX_LOCKED;
         exits[2].key = 5;
@@ -80,6 +100,18 @@ static bool directions_case(int mode) {
     ch.in_room = &rooms[0];
     ch.class = class_lookup("warrior");
     ch.level = 40;
+    if (mode == 9 || mode == 10 || mode == 18) {
+        ch.carrying = &item;
+    } else if (mode == 14 || mode == 15) {
+        ch.affected_by = AFF_FLYING;
+    } else if (mode == 16) {
+        item.item_type = ITEM_BOAT;
+        item.name = "boat";
+        ch.carrying = &item;
+    } else if (mode == 17) {
+        water_breathing.type = gsn_water_breathing;
+        ch.affected = &water_breathing;
+    }
     descriptor.character = &ch;
     descriptor.outbuf = output;
     descriptor.outsize = sizeof(output);
@@ -118,8 +150,30 @@ static bool directions_case(int mode) {
     case 7:
         result = strstr(output, "Open hatch.") != NULL;
         break;
-    default:
+    case 8:
         result = strstr(output, "Walking directions to Cuthbert's Fief") != NULL;
+        break;
+    case 9:
+        result = strstr(output, "Open hatch.") && !strstr(output, "may intercept");
+        break;
+    case 10:
+    case 11:
+        result = strstr(output, "item matching 'rock' may intercept door commands") != NULL;
+        break;
+    case 12:
+    case 15:
+        result = strstr(output, "Swimming here can cause drowning damage") != NULL;
+        break;
+    case 13:
+    case 14:
+        result = strstr(output, "This part of the route requires flight") != NULL;
+        break;
+    case 16:
+    case 17:
+        result = strstr(output, "Swimming here can cause drowning damage") == NULL;
+        break;
+    default:
+        result = strstr(output, "Open gate.") != NULL;
         break;
     }
     area_first = old_areas;
@@ -138,4 +192,14 @@ static void run_directions_tests(void) {
     ok(directions_case(6), "directions prefers an open route over a shorter locked route");
     ok(directions_case(7), "directions chooses an unambiguous secret-door keyword");
     ok(directions_case(8), "the directions command is available through the command interpreter");
+    ok(directions_case(9), "directions chooses a secret-door keyword that avoids a carried item");
+    ok(directions_case(10), "directions warns when a carried item intercepts the only secret-door keyword");
+    ok(directions_case(11), "directions warns when a room item intercepts the only secret-door keyword");
+    ok(directions_case(12), "directions warns about drowning in swimmable water");
+    ok(directions_case(13), "directions identifies air routes that require flight");
+    ok(directions_case(14), "directions identifies flight requirements while the player is already flying");
+    ok(directions_case(15), "directions warns that flying does not prevent swimming damage");
+    ok(directions_case(16), "directions does not warn about drowning when carrying a boat");
+    ok(directions_case(17), "directions does not warn about drowning with water breathing");
+    ok(directions_case(18), "directions avoids an item that conflicts with a normal door direction");
 }
