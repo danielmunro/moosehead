@@ -8,6 +8,7 @@
 #include "../src/clan.h"
 #include "../src/comm.h"
 #include "../src/skills.h"
+#include "../src/magic.h"
 #include "../src/interp.h"
 #include "../src/object.h"
 #include "../src/area.h"
@@ -59,7 +60,8 @@ static bool recreate_candidate_case(int mode) {
     draft_pc.points = 40;
     draft_pc.old_class = draft.class;
     draft_pc.surname = "Newname";
-    draft_pc.learned[0] = 75;
+    draft_pc.learned[0] = 80;
+    draft_pc.learned[skill_lookup("recall")] = 50;
     BANK_SNAPSHOT snapshot;
     if (!recreate_prepare(&snapshot, &original, &draft)) {
         return false;
@@ -78,7 +80,7 @@ static bool recreate_candidate_case(int mode) {
                  candidate->pcdata->title == original_pc.title && candidate->pcdata->surname == draft_pc.surname;
         break;
     case 2:
-        result = candidate->pcdata->learned[0] == 1 && candidate->pcdata->old_learned[0] == 0 &&
+        result = candidate->pcdata->learned[0] == 80 && candidate->pcdata->old_learned[0] == 0 &&
                  candidate->pcdata->debit_level == 0 && candidate->practice == 5 && candidate->train == 4;
         break;
     case 3:
@@ -86,6 +88,9 @@ static bool recreate_candidate_case(int mode) {
                  candidate->pcdata->sac == 0 && candidate->pcdata->condition[COND_DRUNK] == 0 &&
                  candidate->pcdata->condition[COND_HUNGER] == 48 && !IS_SET(candidate->act, PLR_VAMP | PLR_KILLER) &&
                  IS_SET(candidate->act, PLR_AUTOLOOT);
+        break;
+    case 7:
+        result = candidate->pcdata->learned[skill_lookup("recall")] == 1;
         break;
     case 6: {
         char preview[4096];
@@ -343,11 +348,12 @@ static void run_recreate_tests(void) {
     ok(recreation_suspended_item_case(true), "vault item timers pause during recreation");
     ok(recreate_candidate_case(0), "recreation candidate uses the new build and refunds remort experience");
     ok(recreate_candidate_case(1), "recreation candidate preserves identity and history but chooses a surname");
-    ok(recreate_candidate_case(2), "recreation candidate resets advancement and skill proficiency");
+    ok(recreate_candidate_case(2), "recreation candidate preserves chosen proficiency and resets advancement");
     ok(recreate_candidate_case(3), "recreation candidate removes remort, penalties, kit, and immortal trust");
     ok(recreate_candidate_case(4), "recreation candidate deposits carried possessions");
     ok(recreate_candidate_case(5), "preparing recreation does not change the original character");
     ok(recreate_candidate_case(6), "recreation preview shows experience, forfeiture, and irreversible confirmation");
+    ok(recreate_candidate_case(7), "recreation resets other learned skills to one percent");
     CHAR_DATA ch = {0};
     PC_DATA pc = {0};
     DESCRIPTOR_DATA descriptor = {0};

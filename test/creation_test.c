@@ -107,11 +107,6 @@ static bool recreate_finalization_case(bool defaults) {
     ch->pcdata->learned[0] = 80;
     creation_finalize(d, defaults);
     bool success = ch->pcdata->created_date == 123 && ch->clan == 42;
-    for (int i = 0; i < MAX_SKILL; i++) {
-        if (ch->pcdata->learned[i] > 1) {
-            success = false;
-        }
-    }
     free_char(ch);
     free_descriptor(d);
     return success;
@@ -147,11 +142,6 @@ static bool recreate_draft_creation_flow(void) {
                   draft->class == class_lookup("warrior") && draft->pcdata->surname &&
                   strcmp(draft->pcdata->surname, "Newname") == 0 && original->level == 45 && original->exp == 90000 &&
                   original->pcdata->learned[0] == 80;
-    for (int i = 0; i < MAX_SKILL; i++) {
-        if (draft->pcdata->learned[i] > 1) {
-            result = false;
-        }
-    }
     free_char(draft);
     free_char(original);
     free_descriptor(d);
@@ -209,8 +199,8 @@ static void run_creation_tests(void) {
     ok(recreate_cancel_flow(), "cancelling a recreation draft restores the original character");
     ok(recreate_draft_creation_flow(), "recreation builds a separate default character without changing the original");
     ok(custom_creation_requires_weapon(), "custom creation reports a missing weapon without leaving the menu");
-    ok(recreate_finalization_case(true), "default recreation finalization keeps identity and resets skill proficiency");
-    ok(recreate_finalization_case(false), "custom recreation finalization keeps identity and resets skill proficiency");
+    ok(recreate_finalization_case(true), "default recreation finalization keeps identity");
+    ok(recreate_finalization_case(false), "custom recreation finalization keeps identity");
     ok(reclass_creation_flow_case(), "reclass creation retains its origin and completion checkpoint");
     struct origin_case {
         const char *name;

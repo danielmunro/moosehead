@@ -651,7 +651,7 @@ static int bank_persist_child(int mode) {
     if (mode == 1 || mode == 2 || mode == 3 || mode == 7 || mode == 8 || mode == 9 || mode == 10 || mode == 11 ||
         mode == 12 || mode == 14 || mode == 15 || mode == 18 || mode == 19 || mode == 20 || mode == 21 || mode == 22 ||
         mode == 23 || mode == 24 || mode == 25 || mode == 27 || mode == 28 || mode == 29 || mode == 33 || mode == 34 ||
-        mode == 35 || mode == 36 || mode == 37) {
+        mode == 35 || mode == 36 || mode == 37 || mode == 38 || mode == 39) {
         OBJ_DATA *obj = create_object(&index, -1, false);
         if (mode == 36) {
             SET_BIT(obj->extra_flags, ITEM_MELT_DROP);
@@ -695,7 +695,14 @@ static int bank_persist_child(int mode) {
         rmdir(directory);
         return success ? 0 : 1;
     }
-    if (mode == 24 || mode == 25 || mode == 29 || mode == 37) {
+    if (mode == 24 || mode == 25 || mode == 29 || mode == 37 || mode == 38 || mode == 39) {
+        if (mode == 38 || mode == 39) {
+            for (int sn = 0; sn < MAX_SKILL && skill_table[sn].name; sn++) {
+                if (skill_table[sn].pgsn) {
+                    *skill_table[sn].pgsn = sn;
+                }
+            }
+        }
         AREA_DATA area = {0};
         AFFECT_DATA wall = {0};
         if (mode == 37) {
@@ -740,7 +747,7 @@ static int bank_persist_child(int mode) {
             nanny(&descriptor, race);
             nanny(&descriptor, sex);
             nanny(&descriptor, class_name);
-            if (mode == 29) {
+            if (mode == 29 || mode == 38 || mode == 39) {
                 char customize[] = "y", alignment[] = "good", done[] = "done", weapon[] = "sword", deity[] = "mojo";
                 nanny(&descriptor, customize);
                 nanny(&descriptor, alignment);
@@ -759,11 +766,19 @@ static int bank_persist_child(int mode) {
             nanny(&descriptor, yes);
             success = descriptor.connected == CON_PLAYING && descriptor.character && descriptor.character->level == 1 &&
                       descriptor.character->exp == 51000 && descriptor.character->vault &&
-                      !descriptor.character->carrying && descriptor.character->vault_gold == 1000 &&
+                      descriptor.character->carrying && descriptor.character->vault_gold == 1000 &&
                       !descriptor.recreate_original &&
                       (mode != 25 || (clan_fixture.members == &clan_other && !descriptor.character->pcdata->clan_info &&
                                       descriptor.character->in_room == &room)) &&
                       (mode != 29 || descriptor.character->alignment == 750);
+            if (success && mode == 38) {
+                CHAR_DATA *created = descriptor.character;
+                success = get_eq_char(created, WEAR_LIGHT) && get_eq_char(created, WEAR_BODY) &&
+                          get_eq_char(created, WEAR_WIELD) && get_eq_char(created, WEAR_SHIELD) &&
+                          get_eq_char(created, WEAR_WIELD)->pIndexData->vnum == OBJ_VNUM_SCHOOL_SWORD;
+            } else if (success && mode == 39) {
+                success = descriptor.character->pcdata->learned[gsn_sword] == 80;
+            }
         }
         recreate_commit_test_paths = false;
         if (mode == 25) {
@@ -1056,7 +1071,7 @@ static int bank_persist_child(int mode) {
         clan_test_paths = false;
     } else if (mode == 18) {
         success = found && loaded->level == 1 && loaded->race == race_lookup("elf") && loaded->exp == 51000 &&
-                  loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && ch->carrying && ch->gold == 1000;
+                  loaded->vault && loaded->carrying && loaded->vault_gold == 1000 && ch->carrying && ch->gold == 1000;
     } else if (mode == 19) {
         success = found && loaded->level == 50 && loaded->carrying && !loaded->vault && loaded->gold == 1000 &&
                   ch->level == 50 && ch->carrying && ch->gold == 1000;
@@ -1415,6 +1430,8 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(25), "a confirmed clan recreation removes membership and moves the player to recall");
     ok(bank_persist_case(37), "recreation commits safely when the original room has a wall of fire");
     ok(bank_persist_case(29), "customized recreation preserves its alignment and chosen build");
+    ok(bank_persist_case(38), "recreated characters receive the outfit including their chosen weapon");
+    ok(bank_persist_case(39), "recreated characters retain 80 percent in their chosen weapon skill");
     ok(bank_persist_case(26), "legacy characters retain XP and item properties while marked for recreation");
     ok(bank_persist_case(27), "legacy login offers normal recreation and cancellation preserves its requirement");
     ok(bank_persist_case(28), "recreation removes a last loner record without deleting the default clan");
