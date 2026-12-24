@@ -109,7 +109,7 @@ static int vault_command_child(int mode) {
     index.material = "gold";
     index.wear_flags = ITEM_TAKE;
     OBJ_DATA *obj = create_object(&index, -1, false);
-    if (mode == 2 || mode == 4 || mode == 6) {
+    if (mode == 2 || mode == 4 || mode == 6 || mode == 17) {
         obj->vault_owner = ch;
         ch->vault = obj;
     } else {
@@ -149,8 +149,13 @@ static int vault_command_child(int mode) {
     bank_save_test_active = true;
     bank_save_test_success = mode != 1 && mode != 4;
     bank_save_test_calls = 0;
-    char store[] = "store ring", retrieve[] = "retrieve ring";
-    do_vault(ch, mode == 2 || mode == 4 || mode == 6 ? retrieve : store);
+    char store[] = "put ring", retrieve[] = "get ring";
+    char old_store[] = "store ring", old_retrieve[] = "retrieve ring";
+    if (mode == 16 || mode == 17) {
+        do_vault(ch, mode == 16 ? old_store : old_retrieve);
+    } else {
+        do_vault(ch, mode == 2 || mode == 4 || mode == 6 ? retrieve : store);
+    }
     bool success;
     if (mode == 15) {
         bool stored = ch->vault == obj && IS_OBJ_STAT(obj, ITEM_MELT_DROP);
@@ -164,7 +169,7 @@ static int vault_command_child(int mode) {
     } else if (mode == 2) {
         success = ch->carrying == obj && !ch->vault && obj->carried_by == ch && bank_save_test_calls == 1 &&
                   bank_save_test_vault_objects == 0 && bank_save_test_carried_objects == 1;
-    } else if (mode == 4 || mode == 6) {
+    } else if (mode == 4 || mode == 6 || mode == 17) {
         success =
             ch->vault == obj && !ch->carrying && obj->vault_owner == ch && bank_save_test_calls == (mode == 4 ? 1 : 0);
     } else if (mode == 8) {
@@ -927,7 +932,7 @@ static int bank_persist_child(int mode) {
         char argument[] = "500 gold";
         do_deposit(ch, argument);
     } else if (mode == 1 || mode == 3 || mode == 36) {
-        char argument[] = "store ring";
+        char argument[] = "put ring";
         do_vault(ch, argument);
     } else if (mode == 2) {
         char argument[] = "1*egg";
@@ -1373,9 +1378,11 @@ static void run_bank_tests(void) {
     ok(coin_transaction_case(5), "currency withdrawal rejects an insufficient balance");
     ok(coin_transaction_case(6), "currency deposit rejects balance overflow");
     ok(coin_transaction_case(7), "bank transaction rejects inventory that would be omitted from the save");
-    ok(vault_command_case(0), "vault store moves an item after saving");
-    ok(vault_command_case(1), "failed vault store leaves the item in inventory");
-    ok(vault_command_case(2), "vault retrieve moves an item after saving");
+    ok(vault_command_case(0), "vault put moves an item after saving");
+    ok(vault_command_case(1), "failed vault put leaves the item in inventory");
+    ok(vault_command_case(2), "vault get moves an item after saving");
+    ok(vault_command_case(16), "vault store is no longer accepted");
+    ok(vault_command_case(17), "vault retrieve is no longer accepted");
     ok(vault_command_case(3), "vault stores no-drop items");
     ok(vault_command_case(4), "failed vault retrieval leaves the item stored");
     ok(vault_command_case(5), "vault stores items with active expiration timers");

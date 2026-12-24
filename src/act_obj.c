@@ -1066,9 +1066,9 @@ void do_vault(CHAR_DATA *ch, char *argument) {
         }
         return;
     }
-    bool store = str_cmp(action, "store");
-    if ((!store && !str_cmp(action, "retrieve")) || !name[0] || argument[0]) {
-        send_to_char("Syntax: vault list | vault store <item> | vault retrieve <item>\n\r", ch);
+    bool store = str_cmp(action, "put");
+    if ((!store && !str_cmp(action, "get")) || !name[0] || argument[0]) {
+        send_to_char("Syntax: vault list | vault put <item> | vault get <item>\n\r", ch);
         return;
     }
     OBJ_DATA *obj = NULL;
