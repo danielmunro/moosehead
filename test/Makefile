@@ -23,7 +23,7 @@ L_FLAGS =  -Wl,--wrap=fsync -Wl,--wrap=fopen -Wl,--wrap=rename -Wl,--wrap=remove
 
 O_FILES = ../src/account.o ../src/account_auth.o ../src/account_mail.o ../src/act_comm.o ../src/act_enter.o ../src/act_info.o ../src/act_move.o ../src/act_obj.o ../src/bank.o\
 		  ../src/act_wiz.o ../src/alias.o ../src/ban.o ../src/comm.o ../src/const.o ../src/db.o ../src/db2.o ../src/dns.o\
-		  ../src/db3.o ../src/deity.o ../src/dump_obj_csv.o ../src/editor.o ../src/effects.o ../src/fight.o ../src/flags.o\
+		  ../src/db3.o ../src/deity.o ../src/directions.o ../src/dump_obj_csv.o ../src/editor.o ../src/effects.o ../src/fight.o ../src/flags.o\
 		  ../src/gladiator.o ../src/handler.o ../src/handoff.o ../src/healer.o ../src/http.o ../src/ident.o ../src/input.o ../src/interp.o ../src/log.o ../src/lookup.o ../src/macro.o\
 		  ../src/mag2.o ../src/magic.o ../src/menu.o ../src/note.o ../src/olc.o ../src/recycle.o ../src/reclass.o ../src/recreate.o ../src/recreate_journal.o ../src/remort.o\
 		  ../src/save.o ../src/scan.o ../src/skills.o ../src/special.o ../src/string_util.o ../src/tables.o ../src/trade.o ../src/update.o \

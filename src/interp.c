@@ -32,6 +32,7 @@
 #include "act_wiz.h"
 #include "comm.h"
 #include "db.h"
+#include "directions.h"
 #include "flags.h"
 #include "fight.h"
 #include "handler.h"
@@ -574,6 +575,7 @@ const struct  cmd_type  cmd_table [] =
     /*
      * End of list.
      */
+    { "directions", do_directions, POS_RESTING, 0, LOG_NORMAL, 1, 0 },
     { "",   0,    POS_DEAD,  0,  LOG_NEVER, 0, 0 }
 };
 // clang-format on
