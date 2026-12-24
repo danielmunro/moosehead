@@ -23,6 +23,7 @@
 #include "pager_test.c"
 #include "skills_test.c"
 #include "act_obj_test.c"
+#include "act_info_test.c"
 #include "http_test.c"
 
 int main(int argc, char **argv) {
@@ -51,6 +52,7 @@ int main(int argc, char **argv) {
     run_pager_tests();
     run_skills_tests();
     run_act_obj_tests();
+    run_act_info_tests();
     run_http_tests();
 
     done_testing();
