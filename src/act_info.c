@@ -2304,7 +2304,7 @@ void do_worth(CHAR_DATA *ch, char *argument) {
     }
 
     sprintf(buf,
-            "You have %ld gold, %ld silver, and %d experience (%d exp to "
+            "You are carrying %ld gold and %ld silver, and have %d experience (%d exp to "
             "level).\n\r",
             ch->gold,
             ch->silver,
@@ -2493,7 +2493,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
     if (!IS_NPC(ch)) {
         if (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks) {
             sprintf(buf,
-                    "You have %d gold, %d silver, %d egg%s and %d platinum brick%s in the bank.\n\r",
+                    "In the bank: %d gold, %d silver, %d egg%s and %d platinum brick%s.\n\r",
                     ch->vault_gold,
                     ch->vault_silver,
                     ch->pcdata->bank_eggs,
@@ -2565,7 +2565,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
     send_to_char(buf, ch);
 
     sprintf(buf,
-            "You have %d exp, %ld gold, %ld silver.\n\r",
+            "You have %d exp and are carrying %ld gold, %ld silver.\n\r",
             ch->exp,
             ch->gold,
             ch->silver);
