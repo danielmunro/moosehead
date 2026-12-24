@@ -61,8 +61,8 @@ Visit a money changer to store or retrieve items. Each character has a separate
 vault with space for 50 items.
 
   vault list              List your stored items and available space.
-  vault store sword       Store a sword from your inventory.
-  vault retrieve sword    Retrieve a sword from your vault.
+  vault put sword         Store a sword from your inventory.
+  vault get sword         Retrieve a sword from your vault.
 
 Remove worn items before storing them. Containers and each item inside them
 count toward the limit. Cursed items and items linked to you may be stored.
