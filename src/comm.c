@@ -4935,8 +4935,6 @@ bool check_reconnect(DESCRIPTOR_DATA *d, char *name, bool fConn) {
                 str_free(d->character->pcdata->pwd);
                 d->character->pcdata->pwd = str_dup(ch->pcdata->pwd);
             } else {
-                OBJ_DATA *obj;
-
                 if (d->character->pet) {
                     CHAR_DATA *pet = d->character->pet;
 
@@ -4968,9 +4966,6 @@ bool check_reconnect(DESCRIPTOR_DATA *d, char *name, bool fConn) {
                     NULL,
                     TO_ROOM,
                     false);
-                if ((obj = get_eq_char(ch, WEAR_LIGHT)) != NULL && obj->item_type == ITEM_LIGHT && obj->value[2] != 0)
-                    --ch->in_room->light;
-
                 sprintf(log_buf, "%s@%s reconnected.", ch->name, d->host);
                 log_info(log_buf);
                 wiznet("$N groks the fullness of $S link.",
