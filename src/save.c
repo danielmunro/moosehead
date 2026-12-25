@@ -175,6 +175,21 @@ static bool save_character(CHAR_DATA *ch, bool recreation_baseline) {
         return false;
     }
 
+    if (ch->pcdata->mercenary_data_invalid) {
+        bug("Save_char_obj: invalid mercenary data.", 0);
+        return false;
+    }
+    for (int slot = 0; slot < MAX_MERCENARIES; slot++) {
+        MERCENARY_CONTRACT *merc = &ch->pcdata->mercenaries[slot];
+        for (AFFECT_DATA *affect = merc->affects; affect; affect = affect->next) {
+            if (!merc->active || affect->type < 0 || affect->type >= MAX_SKILL || !skill_table[affect->type].name ||
+                (strchr(skill_table[affect->type].name, '\'') && strchr(skill_table[affect->type].name, '"'))) {
+                bug("Save_char_obj: invalid mercenary affect.", 0);
+                return false;
+            }
+        }
+    }
+
     if (!recreation_baseline && ch->pcdata->clan_info)
         do_save_clan(ch->pcdata->clan_info->clan);
 
@@ -431,6 +446,50 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "Silv %d\n", 0);
     if (ch->in_bank > 0)
         fprintf(fp, "Bank %d\n", ch->in_bank);
+    if (ch->pcdata->mercenary_auto_renew) {
+        fprintf(fp, "MercRenew 1\n");
+    }
+    for (int slot = 0; slot < MAX_MERCENARIES; slot++) {
+        const MERCENARY_CONTRACT *merc = &ch->pcdata->mercenaries[slot];
+        if (!merc->active) {
+            continue;
+        }
+        fprintf(fp,
+                "MercContract %d %d %d %d %d %d %d %d %d %d %d %d %ld %ld\n",
+                slot,
+                merc->role,
+                merc->vnum,
+                merc->room_vnum,
+                merc->ticks,
+                merc->hit,
+                merc->max_hit,
+                merc->mana,
+                merc->max_mana,
+                merc->move,
+                merc->max_move,
+                merc->position,
+                merc->affected_by,
+                merc->affected_by_ext);
+        for (AFFECT_DATA *affect = merc->affects; affect; affect = affect->next) {
+            if (affect->type < 0 || affect->type >= MAX_SKILL || !skill_table[affect->type].name) {
+                continue;
+            }
+            const char *name = skill_table[affect->type].name;
+            char quote = strchr(name, '\'') ? '"' : '\'';
+            fprintf(fp,
+                    "MercAffect %d %c%s%c %d %d %d %d %d %ld\n",
+                    slot,
+                    quote,
+                    name,
+                    quote,
+                    affect->where,
+                    affect->level,
+                    affect->duration,
+                    affect->modifier,
+                    affect->location,
+                    affect->bitvector);
+        }
+    }
     if (ch->vault_gold > 0) {
         fprintf(fp, "VaultGold %d\n", ch->vault_gold);
     }
@@ -1677,6 +1736,65 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
             KEY("LnD", ch->long_descr, fread_string(fp));
             break;
         case 'M':
+            KEY("MercRenew", ch->pcdata->mercenary_auto_renew, fread_number(fp) != 0);
+            if (str_cmp(word, "MercContract")) {
+                int slot = fread_number(fp);
+                MERCENARY_CONTRACT record = {0};
+                record.role = fread_number(fp);
+                record.vnum = fread_number(fp);
+                record.room_vnum = fread_number(fp);
+                record.ticks = fread_number(fp);
+                record.hit = fread_number(fp);
+                record.max_hit = fread_number(fp);
+                record.mana = fread_number(fp);
+                record.max_mana = fread_number(fp);
+                record.move = fread_number(fp);
+                record.max_move = fread_number(fp);
+                record.position = fread_number(fp);
+                record.affected_by = fread_flag(fp);
+                record.affected_by_ext = fread_flag(fp);
+                if (slot >= 0 && slot < MAX_MERCENARIES && !ch->pcdata->mercenaries[slot].active) {
+                    record.active = true;
+                    ch->pcdata->mercenaries[slot] = record;
+                } else {
+                    bug("Fread_char: invalid or duplicate mercenary slot.", 0);
+                    ch->pcdata->mercenary_data_invalid = true;
+                }
+                fMatch = true;
+                break;
+            }
+            if (str_cmp(word, "MercAffect")) {
+                int slot = fread_number(fp);
+                const char *name = fread_word(fp);
+                int skill = -1;
+                for (int sn = 0; sn < MAX_SKILL && skill_table[sn].name; sn++) {
+                    if (strcmp(name, skill_table[sn].name) == 0) {
+                        skill = sn;
+                        break;
+                    }
+                }
+                AFFECT_DATA *affect = new_affect();
+                affect->where = fread_number(fp);
+                affect->level = fread_number(fp);
+                affect->duration = fread_number(fp);
+                affect->modifier = fread_number(fp);
+                affect->location = fread_number(fp);
+                affect->bitvector = fread_flag(fp);
+                if (slot >= 0 && slot < MAX_MERCENARIES && ch->pcdata->mercenaries[slot].active && skill >= 0) {
+                    affect->type = skill;
+                    AFFECT_DATA **next = &ch->pcdata->mercenaries[slot].affects;
+                    while (*next) {
+                        next = &(*next)->next;
+                    }
+                    *next = affect;
+                } else {
+                    bug("Fread_char: invalid mercenary affect.", 0);
+                    ch->pcdata->mercenary_data_invalid = true;
+                    free_affect(affect);
+                }
+                fMatch = true;
+                break;
+            }
             KEY("Mutant", ch->pcdata->mutant_timer, fread_number(fp));
             KEY("MatookT", ch->pcdata->matookT, fread_number(fp));
             /*

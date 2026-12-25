@@ -214,6 +214,24 @@ struct char_data {
     DAMAGE_DATA *damaged;
 };
 
+/* Detached contract data; live mercenaries are not created by the player-file reader. */
+#define MAX_MERCENARIES 3
+
+typedef enum { MERCENARY_GUARDIAN = 1, MERCENARY_HEALER = 2, MERCENARY_STRIKER = 3 } MERCENARY_ROLE;
+
+typedef struct mercenary_contract {
+    bool active;
+    int role;
+    int vnum;
+    int room_vnum;
+    int ticks;
+    int hit, max_hit, mana, max_mana, move, max_move;
+    int position;
+    long affected_by;
+    long affected_by_ext;
+    AFFECT_DATA *affects;
+} MERCENARY_CONTRACT;
+
 /*
  * Data which only PC's have.
  */
@@ -227,6 +245,9 @@ struct pc_data {
     LINE_EDIT_DATA *line_edit;
     CHAR_DATA *req_trade;
     bool no_out;
+    bool mercenary_auto_renew;
+    bool mercenary_data_invalid;
+    MERCENARY_CONTRACT mercenaries[MAX_MERCENARIES];
     char *email;
     sh_int macro_count;
     sh_int node;

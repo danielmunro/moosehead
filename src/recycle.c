@@ -730,6 +730,16 @@ void free_pcdata(PC_DATA *pcdata) {
     if (!IS_VALID(pcdata))
         return;
 
+    for (int i = 0; i < MAX_MERCENARIES; i++) {
+        AFFECT_DATA *affect = pcdata->mercenaries[i].affects;
+        while (affect) {
+            AFFECT_DATA *next = affect->next;
+            free_affect(affect);
+            affect = next;
+        }
+        pcdata->mercenaries[i].affects = NULL;
+    }
+
     str_free(pcdata->pwd);
     str_free(pcdata->bamfin);
     str_free(pcdata->bamfout);
