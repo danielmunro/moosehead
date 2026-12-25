@@ -51,6 +51,7 @@
 #include "log.h"
 #include "lookup.h"
 #include "magic.h"
+#include "mercenary.h"
 #include "note.h"
 #include "reclass.h"
 #include "recreate.h"
@@ -2714,7 +2715,7 @@ static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account
                 ch->pcdata->logins_without_kill++;
         }
     }
-    if (!save_char_obj(ch) && return_to_account) {
+    if (!save_char_obj(ch) && (return_to_account || mercenary_has_contracts(ch))) {
         send_to_char("Unable to save your character. Please try again.\n\r", ch);
         return;
     }
@@ -2964,8 +2965,14 @@ void die_follower(CHAR_DATA *ch) {
     for (fch = char_list; fch != NULL; fch = fch->next) {
         if (fch->master == ch)
             stop_follower(fch);
-        if (fch->leader == ch)
-            fch->leader = fch;
+        if (fch->leader == ch) {
+            if (fch->mercenary_owner && fch->mercenary_owner != ch) {
+                remove_from_group(fch);
+                add_to_group(fch, fch->mercenary_owner);
+            } else {
+                fch->leader = fch;
+            }
+        }
     }
 
     return;
@@ -3078,6 +3085,9 @@ void remove_from_group(CHAR_DATA *ch) {
     }
     ch->next_groupmate = NULL;
     ch->leader = NULL;
+    if (!IS_NPC(ch)) {
+        mercenary_group_changed(ch);
+    }
 }
 
 void add_to_group(CHAR_DATA *victim, CHAR_DATA *leader) {
@@ -3118,6 +3128,9 @@ void add_to_group(CHAR_DATA *victim, CHAR_DATA *leader) {
             victim->next_groupmate = fol->next_groupmate;
             fol->next_groupmate = victim;
         }
+    }
+    if (!IS_NPC(victim)) {
+        mercenary_group_changed(victim);
     }
 }
 

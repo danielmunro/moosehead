@@ -529,6 +529,143 @@ static void test_vault_legacy_defaults(void) {
     free_char(ch);
 }
 
+static bool mercenary_round_trip(int scenario) {
+    DESCRIPTOR_DATA source_descriptor = {.connected = CON_GET_NEW_RACE, .host = "192.0.2.1"};
+    DESCRIPTOR_DATA target_descriptor = {.connected = CON_GET_NEW_RACE, .host = "192.0.2.1"};
+    char source_name[] = "Qzzmercsource", target_name[] = "Qzzmerctarget";
+    if (__real_load_char_obj(&source_descriptor, source_name) ||
+        __real_load_char_obj(&target_descriptor, target_name)) {
+        return false;
+    }
+    CHAR_DATA *source = source_descriptor.character;
+    CHAR_DATA *target = target_descriptor.character;
+    char *old_string_space = string_space;
+    char *old_top_string = top_string;
+    bool old_boot = fBootDb;
+    string_space = GC_MALLOC(4500000);
+    top_string = string_space;
+    fBootDb = false;
+    source->pcdata->email = str_dup("");
+    source->vault_gold = 7000;
+    source->pcdata->mercenary_auto_renew = true;
+    for (int i = 0; i < MAX_MERCENARIES; i++) {
+        MERCENARY_CONTRACT *merc = &source->pcdata->mercenaries[i];
+        merc->active = true;
+        merc->role = i + 1;
+        merc->identity = i + 3;
+        merc->stat_level = 30 + i;
+        merc->vnum = 5000 + i;
+        merc->room_vnum = 9000 + i;
+        merc->ticks = 70 - i;
+        merc->hit = 100 + i;
+        merc->max_hit = 200 + i;
+        merc->mana = 300 + i;
+        merc->max_mana = 400 + i;
+        merc->move = 500 + i;
+        merc->max_move = 600 + i;
+        merc->position = POS_STANDING;
+        merc->affected_by = AFF_HASTE;
+        merc->affected_by_ext = AFF_EXT_BLOODY;
+    }
+    int skill = skill_lookup("bless");
+    AFFECT_DATA *affect = new_affect();
+    affect->type = skill;
+    affect->where = TO_AFFECTS;
+    affect->level = 20;
+    affect->duration = 4;
+    affect->modifier = 2;
+    affect->location = APPLY_HITROLL;
+    affect->bitvector = AFF_HASTE;
+    affect->caster_id = source->id;
+    source->pcdata->mercenaries[1].affects = affect;
+    AFFECT_DATA *flash = new_affect();
+    flash->type = skill;
+    flash->where = TO_AFFECTS;
+    flash->level = 15;
+    flash->duration = 2;
+    flash->modifier = 1;
+    flash->location = APPLY_HITROLL;
+    flash->caster_id = source->id;
+    source->pcdata->mercenaries[1].flash_affects = flash;
+    CHAR_DATA *before = char_list;
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp && skill >= 0) {
+        char header[32];
+        fwrite_char(source, fp);
+        rewind(fp);
+        if (fgets(header, sizeof(header), fp)) {
+            fread_char(target, fp);
+            MERCENARY_CONTRACT *merc = &target->pcdata->mercenaries[1];
+            if (scenario == 0) {
+                success = target->vault_gold == 7000 && target->pcdata->mercenary_auto_renew &&
+                          target->pcdata->mercenaries[0].active && target->pcdata->mercenaries[2].active &&
+                          merc->active && merc->role == 2 && merc->identity == 4 && merc->stat_level == 31 &&
+                          merc->vnum == 5001 && merc->room_vnum == 9001 && merc->ticks == 69 && merc->hit == 101 &&
+                          merc->max_hit == 201 && merc->mana == 301 && merc->max_mana == 401 && merc->move == 501 &&
+                          merc->max_move == 601 && merc->position == POS_STANDING && merc->affected_by == AFF_HASTE &&
+                          merc->affected_by_ext == AFF_EXT_BLOODY;
+            } else if (scenario == 1) {
+                success = merc->affects && merc->affects->type == skill && merc->affects->duration == 4 &&
+                          merc->affects->modifier == 2 && merc->affects->location == APPLY_HITROLL &&
+                          merc->affects->bitvector == AFF_HASTE;
+            } else if (scenario == 2) {
+                success = char_list == before && target->pet == NULL;
+            } else {
+                success = merc->affects && merc->affects->caster_id == -1 && merc->flash_affects &&
+                          merc->flash_affects->type == skill && merc->flash_affects->duration == 2 &&
+                          merc->flash_affects->caster_id == -1;
+            }
+        }
+    }
+    if (fp) {
+        fclose(fp);
+    }
+    source->desc = NULL;
+    target->desc = NULL;
+    free_char(source);
+    free_char(target);
+    GC_FREE(string_space);
+    string_space = old_string_space;
+    top_string = old_top_string;
+    fBootDb = old_boot;
+    return success;
+}
+
+static bool mercenary_invalid_affect_case(bool check_save) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp) {
+        fputs("MercContract 0 1 5000 9000 72 100 200 300 400 500 600 8 0 0\n"
+              "MercAffect 0 'unknown mercenary skill' 0 1 2 3 4 0\nEnd\n",
+              fp);
+        rewind(fp);
+        fread_char(ch, fp);
+        success = check_save ? !__real_save_char_obj(ch) : ch->pcdata->mercenary_data_invalid;
+        fclose(fp);
+    }
+    free_char(ch);
+    return success;
+}
+
+static void test_mercenary_persistence(void) {
+    ok(mercenary_round_trip(0), "player saves retain three detached mercenary contracts with vault gold");
+    ok(mercenary_round_trip(1), "player saves retain mercenary affects");
+    ok(mercenary_round_trip(2), "loading mercenary contracts does not create live mobiles");
+    ok(mercenary_round_trip(3), "player saves preserve flash affects and owner caster identity");
+    ok(mercenary_invalid_affect_case(false), "unknown mercenary affects mark the loaded data invalid");
+    ok(mercenary_invalid_affect_case(true), "invalid mercenary data prevents overwriting the player file");
+    PC_DATA *legacy = new_pcdata();
+    bool empty = !legacy->mercenary_auto_renew;
+    for (int i = 0; i < MAX_MERCENARIES; i++) {
+        empty = empty && !legacy->mercenaries[i].active;
+    }
+    ok(empty, "characters without mercenary records start without contracts");
+    free_pcdata(legacy);
+}
+
 static bool pet_save_position_case(int position, bool check_live_position) {
     MOB_INDEX_DATA prototype = {0};
     CHAR_DATA pet = {.pIndexData = &prototype, .name = "test pet", .position = position};
@@ -554,6 +691,7 @@ void run_save_tests(void) {
     ok(pet_save_position_case(POS_SLEEPING, true), "saving a pet does not change its live position");
     ok(pet_save_position_case(POS_SLEEPING, false), "a sleeping pet is saved asleep");
     ok(pet_save_position_case(POS_FIGHTING, false), "a fighting pet is saved standing");
+    test_mercenary_persistence();
     test_vault_persistence();
     test_vault_currency_load();
     test_vault_currency_write();

@@ -27,6 +27,8 @@ on:
       - bin/release_manifest.py
       - bin/release-changes.py
       - bin/update-recreate-help.py
+      - bin/update-mercenary-area.py
+      - bin/update-mercenary-help.py
 
 jobs:
   format:

@@ -18,6 +18,7 @@
 #include "deployment_note_test.c"
 #include "dns_test.c"
 #include "save_test.c"
+#include "mercenary_test.c"
 #include "handoff_test.c"
 #include "fight_test.c"
 #include "handler_test.c"
@@ -69,6 +70,7 @@ int main(int argc, char **argv) {
     run_deployment_note_tests();
     run_dns_tests();
     run_save_tests();
+    run_mercenary_tests();
     run_handoff_tests();
     run_fight_tests();
     run_handler_tests();

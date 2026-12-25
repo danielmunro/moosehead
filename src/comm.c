@@ -90,6 +90,7 @@
 #include "lookup.h"
 #include "macro.h"
 #include "magic.h"
+#include "mercenary.h"
 #include "mag2.h"
 #include "note.h"
 #include "recycle.h"
@@ -4721,6 +4722,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
                          ch);
         }
 
+        mercenary_restore(ch);
         break;
     }
 
