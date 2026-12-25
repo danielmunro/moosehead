@@ -8,6 +8,7 @@
 #include "affect.h"
 #include "character.h"
 #include "comm.h"
+#include "const.h"
 #include "db.h"
 #include "handler.h"
 #include "fight.h"
@@ -20,6 +21,87 @@
 #include "recycle.h"
 #include "room.h"
 #include "util.h"
+
+typedef struct {
+    const char *race;
+    const char *name;
+    int sex;
+} MERCENARY_IDENTITY;
+
+/* Saved identity numbers refer to these entries. Append new entries; do not reorder them. */
+static const MERCENARY_IDENTITY identities[3][9] = {
+    {{"ogre", "Grom", 1},
+     {"ogre", "Urga", 2},
+     {"ogre", "Mogra", 2},
+     {"giant", "Hroth", 1},
+     {"giant", "Ylva", 2},
+     {"giant", "Thorgar", 1},
+     {"rockbiter", "Crag", 1},
+     {"rockbiter", "Flint", 1},
+     {"rockbiter", "Shale", 2}},
+    {{"elf", "Aelira", 2},
+     {"elf", "Elandor", 1},
+     {"elf", "Sylwen", 2},
+     {"human", "Elise", 2},
+     {"human", "Tomas", 1},
+     {"human", "Mira", 2},
+     {"gnome", "Tilda", 2},
+     {"gnome", "Perrin", 1},
+     {"gnome", "Nimblewick", 1}},
+    {{"dwarf", "Torik", 1},
+     {"dwarf", "Brynja", 2},
+     {"dwarf", "Dorin", 1},
+     {"lasher", "Veshra", 2},
+     {"lasher", "Kazrak", 1},
+     {"lasher", "Zareth", 1},
+     {"yinn", "Karesh", 1},
+     {"yinn", "Zahra", 2},
+     {"yinn", "Naziri", 2}},
+};
+
+static void apply_identity(CHAR_DATA *mobile, const MERCENARY_CONTRACT *contract) {
+    if (contract->role < MERCENARY_GUARDIAN || contract->role > MERCENARY_STRIKER || contract->identity < 1 ||
+        contract->identity > 9) {
+        return;
+    }
+    const MERCENARY_IDENTITY *identity = &identities[contract->role - MERCENARY_GUARDIAN][contract->identity - 1];
+    static const char *roles[] = {"guardian", "healer", "striker"};
+    const char *role = roles[contract->role - MERCENARY_GUARDIAN];
+    char text[MAX_STRING_LENGTH];
+    mobile->race = race_lookup(identity->race);
+    mobile->affected_by |= race_table[mobile->race].aff;
+    mobile->imm_flags |= race_table[mobile->race].imm;
+    mobile->res_flags |= race_table[mobile->race].res;
+    mobile->vuln_flags |= race_table[mobile->race].vuln;
+    mobile->form = race_table[mobile->race].form;
+    mobile->parts = race_table[mobile->race].parts;
+    mobile->size = pc_race_table[mobile->race].size;
+    mobile->sex = identity->sex;
+    str_free(mobile->name);
+    snprintf(text,
+             sizeof(text),
+             "%s %s %s mercenary hired",
+             identity->name,
+             identity->race,
+             role);
+    mobile->name = str_dup(text);
+    str_free(mobile->short_descr);
+    snprintf(text,
+             sizeof(text),
+             "%s the %s %s",
+             identity->name,
+             identity->race,
+             role);
+    mobile->short_descr = str_dup(text);
+    str_free(mobile->long_descr);
+    snprintf(text,
+             sizeof(text),
+             "%s the %s %s waits here.\n\r",
+             identity->name,
+             identity->race,
+             role);
+    mobile->long_descr = str_dup(text);
+}
 
 static bool player_controlled(const CHAR_DATA *ch) {
     return ch && (!IS_NPC(ch) || (ch->master && !IS_NPC(ch->master)));
@@ -186,6 +268,7 @@ void mercenary_restore(CHAR_DATA *owner) {
             continue;
         }
         CHAR_DATA *mobile = create_mobile(prototype);
+        apply_identity(mobile, contract);
         mobile->mercenary_owner = owner;
         mobile->mercenary_slot = slot;
         contract->mobile = mobile;
@@ -319,6 +402,8 @@ bool mercenary_hire(CHAR_DATA *owner, int role) {
     MERCENARY_CONTRACT *contract = &owner->pcdata->mercenaries[slot];
     contract->active = true;
     contract->role = role;
+    contract->identity = number_range(1, 9);
+    apply_identity(mobile, contract);
     contract->vnum = vnum;
     contract->ticks = MERCENARY_DURATION;
     contract->mobile = mobile;

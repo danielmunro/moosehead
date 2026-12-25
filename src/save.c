@@ -483,6 +483,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
                 merc->position,
                 merc->affected_by,
                 merc->affected_by_ext);
+        if (merc->identity) {
+            fprintf(fp, "MercIdentity %d %d\n", slot, merc->identity);
+        }
         AFFECT_DATA *lists[] = {merc->affects, merc->flash_affects};
         for (int list = 0; list < 2; list++) {
             for (AFFECT_DATA *affect = lists[list]; affect; affect = affect->next) {
@@ -1777,6 +1780,19 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
                     ch->pcdata->mercenaries[slot] = record;
                 } else {
                     bug("Fread_char: invalid or duplicate mercenary slot.", 0);
+                    ch->pcdata->mercenary_data_invalid = true;
+                }
+                fMatch = true;
+                break;
+            }
+            if (str_cmp(word, "MercIdentity")) {
+                int slot = fread_number(fp);
+                int identity = fread_number(fp);
+                if (slot >= 0 && slot < MAX_MERCENARIES && ch->pcdata->mercenaries[slot].active && identity >= 1 &&
+                    identity <= 9 && !ch->pcdata->mercenaries[slot].identity) {
+                    ch->pcdata->mercenaries[slot].identity = identity;
+                } else {
+                    bug("Fread_char: invalid mercenary identity.", 0);
                     ch->pcdata->mercenary_data_invalid = true;
                 }
                 fMatch = true;

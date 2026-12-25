@@ -224,6 +224,7 @@ typedef enum { MERCENARY_GUARDIAN = 1, MERCENARY_HEALER = 2, MERCENARY_STRIKER =
 typedef struct mercenary_contract {
     bool active;
     int role;
+    int identity; /* Stable index into the role's mercenary identities; zero is legacy. */
     int vnum;
     int room_vnum;
     int ticks;

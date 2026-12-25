@@ -380,6 +380,7 @@ static int mercenary_player_file_child(void) {
     MERCENARY_CONTRACT *contract = &owner->pcdata->mercenaries[0];
     contract->active = true;
     contract->role = MERCENARY_GUARDIAN;
+    contract->identity = 4;
     contract->vnum = prototype.vnum;
     contract->room_vnum = merc_room.vnum;
     contract->ticks = 31;
@@ -410,7 +411,9 @@ static int mercenary_player_file_child(void) {
     mercenary_restore(restored);
     MERCENARY_CONTRACT *record = &restored->pcdata->mercenaries[0];
     bool valid = restored->vault_gold == 4321 && record->ticks == 31 && record->mobile && record->mobile->hit == 123 &&
-                 record->mobile->in_room == &merc_room && prototype.count == 1;
+                 record->mobile->in_room == &merc_room && record->identity == 4 &&
+                 record->mobile->race == race_lookup("giant") &&
+                 strcmp(record->mobile->short_descr, "Hroth the giant guardian") == 0 && prototype.count == 1;
     char path[1024];
     snprintf(path,
              sizeof(path),

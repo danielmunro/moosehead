@@ -552,6 +552,7 @@ static bool mercenary_round_trip(int scenario) {
         MERCENARY_CONTRACT *merc = &source->pcdata->mercenaries[i];
         merc->active = true;
         merc->role = i + 1;
+        merc->identity = i + 3;
         merc->vnum = 5000 + i;
         merc->room_vnum = 9000 + i;
         merc->ticks = 70 - i;
@@ -598,9 +599,9 @@ static bool mercenary_round_trip(int scenario) {
             if (scenario == 0) {
                 success = target->vault_gold == 7000 && target->pcdata->mercenary_auto_renew &&
                           target->pcdata->mercenaries[0].active && target->pcdata->mercenaries[2].active &&
-                          merc->active && merc->role == 2 && merc->vnum == 5001 && merc->room_vnum == 9001 &&
-                          merc->ticks == 69 && merc->hit == 101 && merc->max_hit == 201 && merc->mana == 301 &&
-                          merc->max_mana == 401 && merc->move == 501 && merc->max_move == 601 &&
+                          merc->active && merc->role == 2 && merc->identity == 4 && merc->vnum == 5001 &&
+                          merc->room_vnum == 9001 && merc->ticks == 69 && merc->hit == 101 && merc->max_hit == 201 &&
+                          merc->mana == 301 && merc->max_mana == 401 && merc->move == 501 && merc->max_move == 601 &&
                           merc->position == POS_STANDING && merc->affected_by == AFF_HASTE &&
                           merc->affected_by_ext == AFF_EXT_BLOODY;
             } else if (scenario == 1) {
