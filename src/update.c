@@ -50,6 +50,7 @@
 #include "log.h"
 #include "lookup.h"
 #include "magic.h"
+#include "mercenary.h"
 #include "mag2.h"
 #include "recycle.h"
 #include "save.h"
@@ -1312,6 +1313,9 @@ void char_update(void) {
 
         ch_next = ch->next;
 
+        if (IS_NPC(ch) && ch->mercenary_owner && mercenary_tick(ch)) {
+            continue;
+        }
         check_mutate(ch);
         /*
 	check_savant( ch );

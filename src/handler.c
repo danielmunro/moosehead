@@ -46,6 +46,7 @@
 #include "live_edit.h"
 #include "lookup.h"
 #include "magic.h"
+#include "mercenary.h"
 #include "recycle.h"
 #include "skills.h"
 #include "special.h"
@@ -2996,6 +2997,14 @@ void extract_char(CHAR_DATA *ch, bool fPull) {
     if (ch->in_room == NULL) {
         bug("Extract_char: NULL.", 0);
         return;
+    }
+
+    if (fPull) {
+        if (IS_NPC(ch)) {
+            mercenary_mobile_extracted(ch);
+        } else {
+            mercenary_owner_extracted(ch);
+        }
     }
 
     if (IS_NPC(ch)) {

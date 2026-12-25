@@ -574,7 +574,17 @@ static bool mercenary_round_trip(int scenario) {
     affect->modifier = 2;
     affect->location = APPLY_HITROLL;
     affect->bitvector = AFF_HASTE;
+    affect->caster_id = source->id;
     source->pcdata->mercenaries[1].affects = affect;
+    AFFECT_DATA *flash = new_affect();
+    flash->type = skill;
+    flash->where = TO_AFFECTS;
+    flash->level = 15;
+    flash->duration = 2;
+    flash->modifier = 1;
+    flash->location = APPLY_HITROLL;
+    flash->caster_id = source->id;
+    source->pcdata->mercenaries[1].flash_affects = flash;
     CHAR_DATA *before = char_list;
     FILE *fp = tmpfile();
     bool success = false;
@@ -597,8 +607,12 @@ static bool mercenary_round_trip(int scenario) {
                 success = merc->affects && merc->affects->type == skill && merc->affects->duration == 4 &&
                           merc->affects->modifier == 2 && merc->affects->location == APPLY_HITROLL &&
                           merc->affects->bitvector == AFF_HASTE;
-            } else {
+            } else if (scenario == 2) {
                 success = char_list == before && target->pet == NULL;
+            } else {
+                success = merc->affects && merc->affects->caster_id == -1 && merc->flash_affects &&
+                          merc->flash_affects->type == skill && merc->flash_affects->duration == 2 &&
+                          merc->flash_affects->caster_id == -1;
             }
         }
     }
@@ -638,6 +652,7 @@ static void test_mercenary_persistence(void) {
     ok(mercenary_round_trip(0), "player saves retain three detached mercenary contracts with vault gold");
     ok(mercenary_round_trip(1), "player saves retain mercenary affects");
     ok(mercenary_round_trip(2), "loading mercenary contracts does not create live mobiles");
+    ok(mercenary_round_trip(3), "player saves preserve flash affects and owner caster identity");
     ok(mercenary_invalid_affect_case(false), "unknown mercenary affects mark the loaded data invalid");
     ok(mercenary_invalid_affect_case(true), "invalid mercenary data prevents overwriting the player file");
     PC_DATA *legacy = new_pcdata();

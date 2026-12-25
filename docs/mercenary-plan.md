@@ -85,9 +85,11 @@ Recommended first implementation: round-trip detached contract records in player
 
 ### Implementation status
 
-The first storage slice saves and loads detached records for up to three contracts, their ordinary affect fields, and the shared renewal preference in the player file. It does not instantiate live mercenaries, synchronize live NPC state, advance contracts, or implement hiring. Existing player files default to no contracts; loading a record does not create a mobile or occupy the pet slot. Invalid affect names and duplicate or out-of-range slots mark the mercenary data invalid and prevent a player save from replacing the previous file.
+The implementation provides three hireable roles, a clerk in the New Thalos guild, vault-funded hiring and renewals, dismissals, contract countdown, group XP accounting, and basic guardian, healer, and striker routines. The player file saves each hire with the owner, including current resources, room, normal and combat-duration affects, and owner-cast affect attribution. Loading a player for authentication or administration does not create mercenaries; live hires are restored on entering the game. A missing or inaccessible room retains the contract without spawning or ticking it. Link-dead owners' active contracts continue ticking.
 
-Affect caster IDs are runtime character IDs and are not currently saved by this slice; establish how to restore damage attribution and other caster-dependent effects before allowing live mercenaries. The existing character-file numeric reader can terminate on malformed numeric input; this slice follows that reader and does not harden malformed player files. The existing quit path can still discard in-memory changes after a failed save, and remains part of the lifecycle work.
+The `mercenary` help text has been approved. The repeatable `bin/update-mercenary-area.py` and `bin/update-mercenary-help.py` scripts update the New Thalos and help files respectively; run each on both game and OLC copies. The local development volume has been updated with backups. Production data has not been changed. Apply the data updates before deploying the image so the clerk and prototypes are present when the command becomes available.
+
+Effects cast by the owner retain owner attribution across restoration. Other caster runtime IDs cannot be reliably resolved across restart and fall back to the game's unattributed damage-over-time behavior. Mercenary strength and the three target encounters still require playtesting and balance tuning. The existing player-file numeric reader can terminate on malformed numeric input. The existing normal-save schedule and accepted crash rollback window continue to apply.
 
 ## Suggested slices
 

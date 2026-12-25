@@ -738,6 +738,13 @@ void free_pcdata(PC_DATA *pcdata) {
             affect = next;
         }
         pcdata->mercenaries[i].affects = NULL;
+        affect = pcdata->mercenaries[i].flash_affects;
+        while (affect) {
+            AFFECT_DATA *next = affect->next;
+            free_affect(affect);
+            affect = next;
+        }
+        pcdata->mercenaries[i].flash_affects = NULL;
     }
 
     str_free(pcdata->pwd);

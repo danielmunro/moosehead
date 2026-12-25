@@ -42,6 +42,7 @@
 #include "log.h"
 #include "lookup.h"
 #include "mag2.h"
+#include "mercenary.h"
 #include "note.h"
 #include "remort.h"
 #include "skills.h"
@@ -113,6 +114,7 @@ const struct  cmd_type  cmd_table [] =
     { "cmembers",   do_cmembers,  POS_SLEEPING,  0,  LOG_NORMAL, 1, 0 },
     { "callies",   do_callies,  POS_SLEEPING,  0,  LOG_NORMAL, 1, 0 },
     { "mount",  do_mount,       POS_STANDING, 0, LOG_NORMAL, 1, 1 },
+    { "mercenary", do_mercenary, POS_RESTING, 0, LOG_NORMAL, 1, 1 },
     { "movehall",do_movehall,   POS_STANDING, L3, LOG_NORMAL, 1, 1 },
     { "music",          do_music,     POS_SLEEPING,    1,  LOG_NORMAL, 1, 1 },
     { "order",    do_order, POS_RESTING,   0,  LOG_NORMAL, 1, 1 },

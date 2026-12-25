@@ -47,6 +47,7 @@
 #include "log.h"
 #include "lookup.h"
 #include "magic.h"
+#include "mercenary.h"
 #include "mag2.h"
 #include "recycle.h"
 #include "save.h"
@@ -222,6 +223,15 @@ void violence_update(void) {
         long character_id = ch->id;
         violence_next = ch->next;
 
+        if (IS_NPC(ch) && ch->mercenary_owner) {
+            if (mercenary_depart_if_expired(ch)) {
+                continue;
+            }
+            mercenary_combat_action(ch);
+            if (!IS_VALID(ch) || ch->id != character_id) {
+                continue;
+            }
+        }
         if (ch->fighting == NULL) {
             if (ch->alert > 0) {
                 ch->alert--;
@@ -1843,6 +1853,10 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
     int extra = 0;
     bool is_dead = false;
 
+    if (mercenary_blocks_pvp(ch, victim) ||
+        (ch != victim && IS_NPC(victim) && victim->pIndexData && victim->pIndexData->vnum == MERCENARY_CLERK_VNUM)) {
+        return false;
+    }
     ROOM_INDEX_DATA *died_in_room = ch->in_room;
     //moved the necromancer check into here
     if (dam_type == DAM_LIGHT && IS_SET(ch->in_room->room_affects, RAFF_SHADED)) {
@@ -3816,6 +3830,10 @@ bool is_safe(CHAR_DATA *ch, CHAR_DATA *victim) { return is_safe_spell(ch, victim
 bool is_safe_steal(CHAR_DATA *ch, CHAR_DATA *victim) { return is_safe_spell(ch, victim, false, 0); }
 
 bool is_safe_spell(CHAR_DATA *ch, CHAR_DATA *victim, bool area, int sn) {
+    if (mercenary_blocks_pvp(ch, victim) ||
+        (ch != victim && IS_NPC(victim) && victim->pIndexData && victim->pIndexData->vnum == MERCENARY_CLERK_VNUM)) {
+        return true;
+    }
     if (victim == ch) {
         if (area)
             return true;
@@ -4844,6 +4862,9 @@ void update_pos(CHAR_DATA *victim) {
  * Start fights.
  */
 void set_fighting(CHAR_DATA *ch, CHAR_DATA *victim) {
+    if (mercenary_blocks_pvp(ch, victim)) {
+        return;
+    }
     if (ch->fighting != NULL) {
         bug("Set_fighting: already fighting", 0);
         return;
@@ -5631,6 +5652,10 @@ void group_gain(CHAR_DATA *ch, CHAR_DATA *victim) {
                     first_charmy = -1; // Non-caster player ally was found
                 }
             } else {
+                if (gch->mercenary_owner) {
+                    group_levels += gch->level - (gch->level / 5);
+                    continue;
+                }
                 if (gch->master && gch->master->pet == gch)
                     continue; // Pets no longer steal xp
                 if (!first_charmy && gch->master && class_table[gch->master->class].fMana == 2 &&
@@ -8811,6 +8836,7 @@ void flee(CHAR_DATA *ch, char *argument, bool fWimpy) {
             }
         }
 
+        mercenary_owner_fled(ch, was_in);
         stop_fighting(ch, true);
         /* Gladiator Spectator Channel */
         if (IS_SET(ch->mhs, MHS_GLADIATOR) && number_percent() < 50) {

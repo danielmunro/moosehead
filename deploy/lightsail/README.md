@@ -48,3 +48,7 @@ The home game and proxy are scaled to zero and its backup CronJobs are suspended
 To roll back after Lightsail has accepted changes, first stop new connections, save players, stop Lightsail writes, and transfer the latest authoritative Lightsail data back to the home volume before restarting the home game and switching DNS. Starting the old home volume as-is would discard progress since cutover. Test a full restore before relying on this procedure.
 
 The startup logs report the same bad-room and bad-object warnings present on the home game before migration. A real new-version deployment with player change notes has not been tested end to end.
+
+## Mercenary content
+
+The mercenary feature requires game-data updates as well as the new image. Before deploying the feature, back up the current files and run `bin/update-mercenary-area.py` on both `data/area/newthalos.are` and `data/olc/olcarea/newthalos.are`, and `bin/update-mercenary-help.py` on both `data/area/new_helps.are` and `data/olc/olcarea/new_helps.are`. The scripts check their input and atomically replace each file. The repository scripts must first be copied to the host; deploying the image does not copy game data or these scripts. Deploy the corresponding image after applying the updates so the next game boot loads the clerk and role prototypes.

@@ -94,6 +94,8 @@ struct char_data {
     CHAR_DATA *passenger;
     CHAR_DATA *reply;
     CHAR_DATA *pet;
+    CHAR_DATA *mercenary_owner;
+    int mercenary_slot;
     CHAR_DATA *ignoring;
     CHAR_DATA *grab_by;
     CHAR_DATA *grabbing;
@@ -230,6 +232,8 @@ typedef struct mercenary_contract {
     long affected_by;
     long affected_by_ext;
     AFFECT_DATA *affects;
+    AFFECT_DATA *flash_affects;
+    CHAR_DATA *mobile; /* Runtime only; not written to the player file. */
 } MERCENARY_CONTRACT;
 
 /*
