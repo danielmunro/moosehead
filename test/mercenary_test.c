@@ -308,6 +308,29 @@ static int mercenary_lifecycle_child(int scenario) {
         mercenary_combat_action(mob);
         return enemy->fighting == mob ? 0 : 1;
     }
+    if (scenario == 30 || scenario == 31) {
+        DESCRIPTOR_DATA descriptor = {0};
+        char output[2048] = {0};
+        descriptor.character = owner;
+        descriptor.outbuf = output;
+        descriptor.outsize = sizeof(output);
+        descriptor.connected = CON_PLAYING;
+        owner->desc = &descriptor;
+        owner->position = POS_STANDING;
+        char_from_room(owner);
+        char_to_room(owner, &merc_room);
+        mob->race = race_lookup("giant");
+        if (scenario == 30) {
+            mercenary_death_line(mob);
+            return strstr(output, "My watch is ended") ? 0 : 1;
+        }
+        owner->fighting = mob;
+        for (int i = 0; i < 200; i++) {
+            contract->ticks = 72;
+            mercenary_tick(mob);
+        }
+        return !strstr(output, "says") ? 0 : 1;
+    }
     if (scenario == 29) {
         CHAR_DATA enemy = {.act = ACT_IS_NPC, .in_room = &merc_room};
         mob->fighting = &enemy;
@@ -478,5 +501,7 @@ void run_mercenary_tests(void) {
     ok(mercenary_lifecycle_case(27), "an expired mercenary waits while an enemy is attacking them");
     ok(mercenary_lifecycle_case(28), "a failed normal save prevents quitting with an active mercenary");
     ok(mercenary_lifecycle_case(29), "a fighting mercenary tries to flee when its employer escapes");
+    ok(mercenary_lifecycle_case(30), "a dying mercenary speaks in their race's voice");
+    ok(mercenary_lifecycle_case(31), "idle mercenary chatter is suppressed during combat");
     ok(mercenary_player_file_case(), "a player-file save and reload restores live mercenary state and location");
 }

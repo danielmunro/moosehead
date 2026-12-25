@@ -5472,6 +5472,7 @@ void raw_kill(CHAR_DATA *victim, CHAR_DATA *ch) {
     char buf[MAX_STRING_LENGTH];
     int i;
 
+    mercenary_death_line(victim);
     stop_fighting(victim, true);
     death_cry(victim);
 

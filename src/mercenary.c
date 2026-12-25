@@ -103,6 +103,112 @@ static void apply_identity(CHAR_DATA *mobile, const MERCENARY_CONTRACT *contract
     mobile->long_descr = str_dup(text);
 }
 
+typedef struct {
+    const char *race;
+    const char *idle[2];
+    const char *male;
+    const char *female;
+    const char *death;
+} MERCENARY_VOICE;
+
+static const MERCENARY_VOICE voices[] = {
+    {"ogre",
+     {"I'll hold the line. You watch our backs.", "A full belly and a good fight. That's enough for me."},
+     "My brothers taught me to stand my ground.",
+     "My sisters taught me to stand my ground.",
+     "Go! I'll hold them as long as I can."},
+    {"giant",
+     {"I can see a long way from up here.", "A steady step will carry you farther than a hurried one."},
+     "My father said even mountains yield to patience.",
+     "My mother said even mountains yield to patience.",
+     "Keep going. My watch is ended."},
+    {"rockbiter",
+     {"This stone has a good, solid feel to it.", "I miss the deep places, sometimes."},
+     "My brother could tell good stone with his eyes closed.",
+     "My sister could tell good stone with her eyes closed.",
+     "Back to the stone..."},
+    {"elf",
+     {"Listen. The world tells you more when you're quiet.", "Even an old road can hold surprises."},
+     "My father taught me to leave a place better than I found it.",
+     "My mother taught me to leave a place better than I found it.",
+     "Don't stop for me. Go!"},
+    {"human",
+     {"I've seen worse roads than this. Not many, mind you.", "A little rest now beats a long one later."},
+     "My mother always said her son would find trouble on the road.",
+     "My mother always said her daughter would find trouble on the road.",
+     "Take care of the others..."},
+    {"gnome",
+     {"I brought supplies. The trick is remembering which pocket.", "A clever plan saves a great many bandages."},
+     "My grandfather had a remedy for everything. Most of them even worked.",
+     "My grandmother had a remedy for everything. Most of them even worked.",
+     "I'm afraid this one is beyond my remedies..."},
+    {"dwarf",
+     {"Keep your footing and your weapon close.", "I've yet to meet a problem that liked a solid blow."},
+     "My father forged my first blade.",
+     "My mother forged my first blade.",
+     "Make the blow count..."},
+    {"lasher",
+     {"I can feel the heat of a fight before it starts.", "Let's find something worthy of our time."},
+     "My brother never could keep up with me.",
+     "My sister never could keep up with me.",
+     "My fire isn't out yet..."},
+    {"yinn",
+     {"A patient fighter sees the opening before it appears.",
+      "Strength is useful. Knowing when to use it matters more."},
+     "My teacher called me his most impatient pupil.",
+     "My teacher called me her most impatient pupil.",
+     "Finish what we started..."},
+};
+
+static const MERCENARY_VOICE *mercenary_voice(const CHAR_DATA *mobile) {
+    for (size_t i = 0; i < sizeof(voices) / sizeof(voices[0]); i++) {
+        if (mobile->race == race_lookup(voices[i].race)) {
+            return &voices[i];
+        }
+    }
+    return NULL;
+}
+
+static void mercenary_idle_chat(CHAR_DATA *mobile) {
+    CHAR_DATA *owner = mobile->mercenary_owner;
+    if (!mobile->in_room || !owner || owner->in_room != mobile->in_room || !owner->desc || !IS_AWAKE(mobile) ||
+        is_affected(mobile, gsn_cone_of_silence)) {
+        return;
+    }
+    for (CHAR_DATA *ch = mobile->in_room->people; ch; ch = ch->next_in_room) {
+        if (ch->fighting) {
+            return;
+        }
+    }
+    const MERCENARY_VOICE *voice = mercenary_voice(mobile);
+    if (!voice || number_percent() > 3) {
+        return;
+    }
+    int choice = number_range(0, 2);
+    const char *line = choice < 2 ? voice->idle[choice] : (mobile->sex == 2 ? voice->female : voice->male);
+    act("$n says '$t'",
+        mobile,
+        line,
+        NULL,
+        TO_ROOM,
+        false);
+}
+
+void mercenary_death_line(CHAR_DATA *mobile) {
+    if (!mobile || !mobile->mercenary_owner || !mobile->in_room || is_affected(mobile, gsn_cone_of_silence)) {
+        return;
+    }
+    const MERCENARY_VOICE *voice = mercenary_voice(mobile);
+    if (voice) {
+        act("$n gasps, '$t'",
+            mobile,
+            voice->death,
+            NULL,
+            TO_ROOM,
+            false);
+    }
+}
+
 static bool player_controlled(const CHAR_DATA *ch) {
     return ch && (!IS_NPC(ch) || (ch->master && !IS_NPC(ch->master)));
 }
@@ -341,7 +447,11 @@ bool mercenary_tick(CHAR_DATA *mobile) {
             }
         }
     }
-    return mercenary_depart_if_expired(mobile);
+    if (mercenary_depart_if_expired(mobile)) {
+        return true;
+    }
+    mercenary_idle_chat(mobile);
+    return false;
 }
 
 static bool mercenary_at_office(CHAR_DATA *owner) {

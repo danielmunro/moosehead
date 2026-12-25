@@ -20,6 +20,7 @@ bool mercenary_snapshot(const struct mercenary_contract *contract, struct mercen
 
 /* Restore only after the owner enters the world, never during file parsing. */
 void mercenary_combat_action(CHAR_DATA *mobile);
+void mercenary_death_line(CHAR_DATA *mobile);
 bool mercenary_blocks_pvp(const CHAR_DATA *attacker, const CHAR_DATA *victim);
 bool mercenary_tick(CHAR_DATA *mobile);
 bool mercenary_depart_if_expired(CHAR_DATA *mobile);
