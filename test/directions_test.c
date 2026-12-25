@@ -125,11 +125,11 @@ static bool directions_case(int mode) {
     bool result;
     switch (mode) {
     case 0:
-        result = strstr(output, "  west\n\r") && !strstr(output, "  north\n\r");
+        result = strstr(output, "\n\r\n\rw\n\r") != NULL;
         break;
     case 1:
-        result = strstr(output, "Unlock rock (requires a brass key); you do not have the key") &&
-                 strstr(output, "Open rock.") && strstr(output, "  east\n\r");
+        result = strstr(output, "unlock rock requires a brass key, which you do not have") &&
+                 strstr(output, "n, unlock rock, open rock, e");
         break;
     case 2:
         result = strstr(output, "No walking route") != NULL;
@@ -145,16 +145,16 @@ static bool directions_case(int mode) {
         result = strstr(output, "No available area") != NULL;
         break;
     case 6:
-        result = strstr(output, "  north\n\r") && strstr(output, "  east\n\r") && !strstr(output, "  west\n\r");
+        result = strstr(output, "\n\r\n\rn, e\n\r") != NULL;
         break;
     case 7:
-        result = strstr(output, "Open hatch.") != NULL;
+        result = strstr(output, "open hatch") != NULL;
         break;
     case 8:
         result = strstr(output, "Walking directions to Cuthbert's Fief") != NULL;
         break;
     case 9:
-        result = strstr(output, "Open hatch.") && !strstr(output, "may intercept");
+        result = strstr(output, "open hatch") && !strstr(output, "may intercept");
         break;
     case 10:
     case 11:
@@ -162,22 +162,93 @@ static bool directions_case(int mode) {
         break;
     case 12:
     case 15:
-        result = strstr(output, "Swimming here can cause drowning damage") != NULL;
+        result = strstr(output, "swimming can cause drowning damage") != NULL;
         break;
     case 13:
     case 14:
-        result = strstr(output, "This part of the route requires flight") != NULL;
+        result = strstr(output, "this route requires flight") != NULL;
         break;
     case 16:
     case 17:
-        result = strstr(output, "Swimming here can cause drowning damage") == NULL;
+        result = strstr(output, "swimming can cause drowning damage") == NULL;
         break;
     default:
-        result = strstr(output, "Open gate.") != NULL;
+        result = strstr(output, "open gate") != NULL;
         break;
     }
     area_first = old_areas;
     obj_index_hash[5] = old_key;
+    memcpy(room_index_hash, old_hash, sizeof(old_hash));
+    return result;
+}
+
+static bool compact_directions_case(int mode) {
+    AREA_DATA start = {.name = "Starting Land"};
+    AREA_DATA target = {.name = "Cuthbert's Fief"};
+    ROOM_INDEX_DATA rooms[7] = {0};
+    EXIT_DATA exits[6] = {0};
+    const int mixed_directions[] = {DIR_EAST,
+                                    DIR_EAST,
+                                    DIR_NORTH,
+                                    DIR_NORTH,
+                                    DIR_NORTH,
+                                    DIR_WEST};
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA descriptor = {0};
+    char output[8192] = {0};
+    ROOM_INDEX_DATA *old_hash[MAX_KEY_HASH];
+    AREA_DATA *old_areas = area_first;
+    memcpy(old_hash, room_index_hash, sizeof(old_hash));
+    memset(room_index_hash, 0, sizeof(old_hash));
+    start.next = &target;
+    area_first = &start;
+    for (int i = 0; i < 7; i++) {
+        rooms[i].vnum = 201 + i;
+        rooms[i].name = "Test room";
+        rooms[i].area = i == 6 ? &target : &start;
+        if (mode == 2 && i > 0) {
+            rooms[i].sector_type = SECT_WATER_NOSWIM;
+        }
+        room_index_hash[rooms[i].vnum % MAX_KEY_HASH] = &rooms[i];
+        if (i < 6) {
+            exits[i].u1.to_room = &rooms[i + 1];
+            rooms[i].exit[mode == 3 ? mixed_directions[i] : DIR_EAST] = &exits[i];
+        }
+    }
+    if (mode == 1 || mode == 4) {
+        exits[2].exit_info = EX_ISDOOR | EX_CLOSED;
+        if (mode == 4) {
+            SET_BIT(exits[2].exit_info, EX_LOCKED);
+        }
+    }
+    ch.name = "Test";
+    ch.pcdata = &pc;
+    ch.desc = &descriptor;
+    ch.in_room = &rooms[0];
+    ch.class = class_lookup("warrior");
+    ch.level = 40;
+    descriptor.character = &ch;
+    descriptor.outbuf = output;
+    descriptor.outsize = sizeof(output);
+    do_directions(&ch, "Cuth");
+    bool result;
+    if (mode == 0) {
+        result = strstr(output, "\n\r\n\r6e\n\r") != NULL;
+    } else if (mode == 1) {
+        result = strstr(output, "\n\r\n\r2e, open east, 4e\n\r") != NULL;
+    } else if (mode == 2) {
+        const char *warning = "Warning: this route requires a boat or flight.";
+        char *first_warning = strstr(output, warning);
+        result = first_warning && !strstr(first_warning + strlen(warning), warning) &&
+                 strstr(first_warning, "\n\r\n\r6e\n\r");
+    } else if (mode == 3) {
+        result = strstr(output, "\n\r\n\r2e, 3n, w\n\r") != NULL;
+    } else {
+        result = strstr(output, "east is locked and may need to be picked") &&
+                 strstr(output, "2e, pick east, open east, 4e") && !strstr(output, "you may also be able to pick");
+    }
+    area_first = old_areas;
     memcpy(room_index_hash, old_hash, sizeof(old_hash));
     return result;
 }
@@ -202,4 +273,9 @@ static void run_directions_tests(void) {
     ok(directions_case(16), "directions does not warn about drowning when carrying a boat");
     ok(directions_case(17), "directions does not warn about drowning with water breathing");
     ok(directions_case(18), "directions avoids an item that conflicts with a normal door direction");
+    ok(compact_directions_case(0), "directions compresses consecutive moves");
+    ok(compact_directions_case(1), "door commands split direction runs in the right order");
+    ok(compact_directions_case(2), "repeated terrain requirements appear once above the route");
+    ok(compact_directions_case(3), "directions compresses mixed runs in the correct order");
+    ok(compact_directions_case(4), "unknown keys produce a single pick warning and an ordered pick command");
 }

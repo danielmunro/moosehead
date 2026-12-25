@@ -233,6 +233,38 @@ static int direction_search(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP *step
     return -1;
 }
 
+static void direction_add_action(BUFFER *route, bool *first, char *action) {
+    if (!*first) {
+        add_buf(route, ", ");
+    }
+    add_buf(route, action);
+    *first = false;
+}
+
+static void direction_flush_moves(BUFFER *route, bool *first, int *direction, int *count) {
+    if (*count == 0) {
+        return;
+    }
+    char action[32];
+    if (*count == 1) {
+        snprintf(action, sizeof(action), "%c", direction_names[*direction][0]);
+    } else {
+        snprintf(action,
+                 sizeof(action),
+                 "%d%c",
+                 *count,
+                 direction_names[*direction][0]);
+    }
+    direction_add_action(route, first, action);
+    *count = 0;
+}
+
+static void direction_add_warning(BUFFER *warnings, char *warning) {
+    if (!strstr(buf_string(warnings), warning)) {
+        add_buf(warnings, warning);
+    }
+}
+
 static void direction_show_route(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP *steps, int destination,
                                  bool needs_requirements) {
     int *path = calloc(DIRECTION_VNUM_COUNT, sizeof(*path));
@@ -244,13 +276,13 @@ static void direction_show_route(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP 
     for (int n = destination; steps[n].previous >= 0; n = steps[n].previous) {
         path[length++] = n;
     }
+    BUFFER *warnings = new_buf();
+    BUFFER *route = new_buf();
     BUFFER *output = new_buf();
     char line[MAX_STRING_LENGTH];
-    snprintf(line, sizeof(line), "Walking directions to %s:\n\r", area->name);
-    add_buf(output, line);
-    if (needs_requirements) {
-        add_buf(output, "This route may require preparation before you can follow it.\n\r");
-    }
+    bool first = true;
+    int last_direction = -1;
+    int count = 0;
     for (int i = length - 1; i >= 0; i--) {
         DIRECTION_STEP *step = &steps[path[i]];
         ROOM_INDEX_DATA *from = steps[step->previous].room;
@@ -266,56 +298,83 @@ static void direction_show_route(CHAR_DATA *ch, AREA_DATA *area, DIRECTION_STEP 
                                   target,
                                   sizeof(target),
                                   &object_conflict)) {
+            direction_flush_moves(route, &first, &last_direction, &count);
             if (object_conflict) {
-                snprintf(
-                    line, sizeof(line),
-                    "  An item matching '%s' may intercept door commands; put it in a container or move it away.\n\r",
-                    target);
-                add_buf(output, line);
+                snprintf(line, sizeof(line),
+                         "Warning: an item matching '%s' may intercept door commands; put it in a container or move it "
+                         "away.\n\r",
+                         target);
+                direction_add_warning(warnings, line);
             }
             if (IS_SET(exit->exit_info, EX_LOCKED)) {
                 OBJ_INDEX_DATA *key = exit->key > 0 ? get_obj_index(exit->key) : NULL;
                 if (key) {
-                    snprintf(line,
-                             sizeof(line),
-                             "  Unlock %s (requires %s)%s.\n\r",
-                             target,
-                             key->short_descr,
-                             has_key(ch, exit->key) ? "" : "; you do not have the key");
+                    if (!has_key(ch, exit->key)) {
+                        snprintf(line,
+                                 sizeof(line),
+                                 "Warning: unlock %s requires %s, which you do not have.\n\r",
+                                 target,
+                                 key->short_descr);
+                        direction_add_warning(warnings, line);
+                    }
+                    snprintf(line, sizeof(line), "unlock %s", target);
+                    direction_add_action(route, &first, line);
                 } else {
-                    snprintf(line, sizeof(line), "  The %s is locked; it may need to be picked.\n\r", target);
+                    snprintf(line, sizeof(line), "Warning: %s is locked and may need to be picked.\n\r", target);
+                    direction_add_warning(warnings, line);
+                    snprintf(line, sizeof(line), "pick %s", target);
+                    direction_add_action(route, &first, line);
                 }
-                add_buf(output, line);
-                if (!IS_SET(exit->exit_info, EX_PICKPROOF) && exit->key >= 0 && !has_key(ch, exit->key)) {
-                    snprintf(line, sizeof(line), "  You may also be able to pick %s.\n\r", target);
-                    add_buf(output, line);
+                if (key && !IS_SET(exit->exit_info, EX_PICKPROOF) && !has_key(ch, exit->key)) {
+                    snprintf(line, sizeof(line), "Warning: you may also be able to pick %s.\n\r", target);
+                    direction_add_warning(warnings, line);
                 }
             }
-            snprintf(line, sizeof(line), "  Open %s.\n\r", target);
-            add_buf(output, line);
+            snprintf(line, sizeof(line), "open %s", target);
+            direction_add_action(route, &first, line);
         }
         if (!IS_IMMORTAL(ch) && (from->sector_type == SECT_AIR || step->room->sector_type == SECT_AIR)) {
-            add_buf(output, "  This part of the route requires flight.\n\r");
+            direction_add_warning(warnings, "Warning: this route requires flight.\n\r");
         }
         if (!IS_IMMORTAL(ch) &&
             (from->sector_type == SECT_WATER_NOSWIM || step->room->sector_type == SECT_WATER_NOSWIM)) {
-            add_buf(output, "  This part of the route requires a boat or flight.\n\r");
+            direction_add_warning(warnings, "Warning: this route requires a boat or flight.\n\r");
         }
         if ((from->sector_type == SECT_WATER_SWIM || step->room->sector_type == SECT_WATER_SWIM) && !has_boat(ch) &&
             !IS_SET(ch->mhs, MHS_HIGHLANDER) && !is_affected(ch, gsn_water_breathing) &&
             check_immune(ch, DAM_DROWNING) != IS_IMMUNE) {
-            add_buf(output, "  Swimming here can cause drowning damage; a boat or water breathing prevents it.\n\r");
+            direction_add_warning(
+                warnings, "Warning: swimming can cause drowning damage; a boat or water breathing prevents it.\n\r");
         }
-        snprintf(line, sizeof(line), "  %s\n\r", direction_names[step->direction]);
-        add_buf(output, line);
+        if (count > 0 && last_direction != step->direction) {
+            direction_flush_moves(route, &first, &last_direction, &count);
+        }
+        last_direction = step->direction;
+        count++;
     }
-    add_buf(output, "Routes may change, and dangerous creatures or other obstacles may be present.\n\r");
-    if (output->state == BUFFER_OVERFLOW) {
+    direction_flush_moves(route, &first, &last_direction, &count);
+    snprintf(line, sizeof(line), "Walking directions to %s:\n\r", area->name);
+    add_buf(output, line);
+    if (warnings->state == BUFFER_OVERFLOW || route->state == BUFFER_OVERFLOW) {
         send_to_char("The route is too long to display. Try again from closer to the area.\n\r", ch);
     } else {
-        page_to_char(buf_string(output), ch);
+        if (*buf_string(warnings)) {
+            add_buf(output, buf_string(warnings));
+        } else if (needs_requirements) {
+            add_buf(output, "Warning: this route may require preparation.\n\r");
+        }
+        add_buf(output, "\n\r");
+        add_buf(output, buf_string(route));
+        add_buf(output, "\n\r\n\rRoutes may change, and dangerous creatures or other obstacles may be present.\n\r");
+        if (output->state == BUFFER_OVERFLOW) {
+            send_to_char("The route is too long to display. Try again from closer to the area.\n\r", ch);
+        } else {
+            page_to_char(buf_string(output), ch);
+        }
     }
     free_buf(output);
+    free_buf(route);
+    free_buf(warnings);
     free(path);
 }
 
