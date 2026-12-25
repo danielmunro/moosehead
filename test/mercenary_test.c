@@ -22,13 +22,31 @@ static int mercenary_lifecycle_child(int scenario) {
     ROOM_INDEX_DATA owner_room = {.vnum = 19900, .area = &area};
     ROOM_INDEX_DATA merc_room = {.vnum = 19901, .area = &area};
     MOB_INDEX_DATA prototype = {0};
-    if ((scenario >= 10 && scenario <= 15) || scenario == 21) {
+    if ((scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
+        (scenario >= 42 && scenario <= 49)) {
         owner_room.vnum = MERCENARY_OFFICE_VNUM;
     }
-    prototype.vnum = (scenario >= 10 && scenario <= 15) || scenario == 21 ? MERCENARY_GUARDIAN_VNUM : 19902;
+    prototype.vnum = (scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
+                             (scenario >= 42 && scenario <= 49)
+                         ? MERCENARY_GUARDIAN_VNUM
+                         : 19902;
     prototype.new_format = true;
     prototype.act = ACT_IS_NPC;
     prototype.level = 10;
+    if ((scenario >= 35 && scenario <= 39) || scenario == 40 || scenario == 41) {
+        prototype.level = 51;
+        prototype.hit[0] = prototype.hit[1] = 1;
+        prototype.hit[2] = 4999;
+        prototype.mana[0] = prototype.mana[1] = 1;
+        prototype.mana[2] = 999;
+        prototype.damage[0] = 3;
+        prototype.damage[1] = 8;
+        prototype.damage[2] = 25;
+        prototype.hitroll = 20;
+        for (int i = 0; i < 4; i++) {
+            prototype.ac[i] = -25;
+        }
+    }
     prototype.race = race_lookup("human");
     prototype.player_name = "test mercenary";
     prototype.short_descr = "a test mercenary";
@@ -43,6 +61,10 @@ static int mercenary_lifecycle_child(int scenario) {
     room_index_hash[merc_room.vnum % MAX_KEY_HASH] = &merc_room;
     CHAR_DATA *owner = new_char();
     owner->pcdata = new_pcdata();
+    owner->level = 51;
+    if ((scenario >= 35 && scenario <= 39) || scenario == 40 || scenario == 41) {
+        owner->level = scenario == 38 ? 51 : (scenario == 39 ? 19 : 20);
+    }
     owner->name = str_dup("testowner");
     owner->next = char_list;
     char_list = owner;
@@ -57,6 +79,15 @@ static int mercenary_lifecycle_child(int scenario) {
     contract->max_hit = 1000;
     contract->mana = 200;
     contract->max_mana = 500;
+    if (scenario == 40) {
+        contract->max_hit = 5000;
+        contract->max_mana = 1000;
+    } else if (scenario == 41) {
+        contract->stat_level = 10;
+        contract->max_hit = 1020;
+        contract->max_mana = 196;
+        contract->mana = 150;
+    }
     contract->move = 120;
     contract->max_move = 300;
     contract->position = POS_FIGHTING;
@@ -84,6 +115,9 @@ static int mercenary_lifecycle_child(int scenario) {
         flash->caster_id = -1;
         contract->flash_affects = flash;
     }
+    if (scenario == 32) {
+        owner->level = 37;
+    }
     mercenary_restore(owner);
     CHAR_DATA *mob = contract->mobile;
     if (scenario == 23 || scenario == 24) {
@@ -91,6 +125,12 @@ static int mercenary_lifecycle_child(int scenario) {
     }
     if (!mob) {
         return 1;
+    }
+    if (scenario == 40) {
+        return mob->max_hit == 1960 && mob->hit == 321 && mob->max_mana == 392 && mob->mana == 200 ? 0 : 1;
+    }
+    if (scenario == 41) {
+        return mob->max_hit == 2000 && mob->hit == 321 && mob->max_mana == 392 && mob->mana == 150 ? 0 : 1;
     }
     if (scenario == 0) {
         return mob->in_room == &merc_room && mob->hit == 321 && mob->max_hit == 1000 && mob->position == POS_STANDING &&
@@ -138,7 +178,8 @@ static int mercenary_lifecycle_child(int scenario) {
         owner->pcdata->mercenary_auto_renew = true;
         return !mercenary_tick(mob) && contract->ticks == 72 && owner->vault_gold == 0 && owner->gold == 500 ? 0 : 1;
     }
-    if ((scenario >= 10 && scenario <= 15) || scenario == 21) {
+    if ((scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
+        (scenario >= 42 && scenario <= 49)) {
         MOB_INDEX_DATA clerk_index = {.vnum = MERCENARY_CLERK_VNUM};
         CHAR_DATA *clerk = new_char();
         clerk->act = ACT_IS_NPC;
@@ -163,10 +204,82 @@ static int mercenary_lifecycle_child(int scenario) {
         if (scenario == 21) {
             owner->vault_gold = 3000;
         }
+        if (scenario >= 42 && scenario <= 47) {
+            static const int levels[] = {19,
+                                         20,
+                                         34,
+                                         35,
+                                         50,
+                                         51};
+            int index = scenario - 42;
+            owner->level = levels[index];
+            if (index < 2) {
+                mercenary_dismiss(owner, 0);
+            } else if (index >= 4) {
+                owner->pcdata->mercenaries[1].active = true; /* Also count unavailable hires. */
+            }
+            bool hired = mercenary_hire(owner, MERCENARY_GUARDIAN);
+            bool expected = (index % 2) == 1;
+            return hired == expected ? 0 : 1;
+        }
+        if (scenario == 48) {
+            owner->level = 34;
+            mercenary_hire(owner, MERCENARY_GUARDIAN);
+            return owner->vault_gold == 2000 ? 0 : 1;
+        }
+        if (scenario == 49) {
+            owner->level = 34;
+            DESCRIPTOR_DATA descriptor = {0};
+            char output[1024] = {0};
+            descriptor.character = owner;
+            descriptor.outbuf = output;
+            descriptor.outsize = sizeof(output);
+            owner->desc = &descriptor;
+            char input[] = "hire guardian";
+            do_mercenary(owner, input);
+            return strstr(output, "level 20, two at level 35, and three at level 51") ? 0 : 1;
+        }
+        if (scenario >= 35 && scenario <= 39) {
+            mercenary_dismiss(owner, 0);
+        }
+        if (scenario == 39) {
+            return !mercenary_hire(owner, MERCENARY_GUARDIAN) ? 0 : 1;
+        }
         if (!mercenary_hire(owner, MERCENARY_GUARDIAN)) {
             return 1;
         }
-        MERCENARY_CONTRACT *hired = &owner->pcdata->mercenaries[1];
+        MERCENARY_CONTRACT *hired = &owner->pcdata->mercenaries[scenario >= 35 && scenario <= 39 ? 0 : 1];
+        if (scenario == 38) {
+            return hired->mobile->max_hit == 5000 && hired->mobile->max_mana == 1000 && hired->mobile->damage[1] == 8 &&
+                           hired->mobile->damroll == 25 && hired->mobile->hitroll == 20 &&
+                           hired->mobile->armor[0] == -25
+                       ? 0
+                       : 1;
+        }
+        if (scenario == 35) {
+            return hired->mobile->level == 20 && hired->mobile->max_hit == 1960 && hired->mobile->hit == 1960 &&
+                           hired->mobile->max_mana == 392 && hired->mobile->damage[1] == 3 &&
+                           hired->mobile->damroll == 9 && hired->mobile->hitroll == 7 && hired->mobile->armor[0] == -9
+                       ? 0
+                       : 1;
+        }
+        if (scenario == 36 || scenario == 37) {
+            hired->mobile->hit = 100;
+            hired->mobile->mana = 50;
+            if (scenario == 37) {
+                hired->mobile->max_hit += 40;
+                hired->mobile->damroll += 7;
+            }
+            owner->level = 30;
+            mercenary_update_levels(owner);
+            if (scenario == 36) {
+                return hired->mobile->max_hit == 2941 && hired->mobile->hit == 100 && hired->mobile->max_mana == 588 &&
+                               hired->mobile->mana == 50
+                           ? 0
+                           : 1;
+            }
+            return hired->mobile->max_hit == 2981 && hired->mobile->damroll == 21 ? 0 : 1;
+        }
         if (scenario == 21) {
             if (!mercenary_hire(owner, MERCENARY_GUARDIAN)) {
                 return 1;
@@ -307,6 +420,19 @@ static int mercenary_lifecycle_child(int scenario) {
         gsn_rescue = skill_lookup("rescue");
         mercenary_combat_action(mob);
         return enemy->fighting == mob ? 0 : 1;
+    }
+    if (scenario == 32) {
+        return mob->level == 37 ? 0 : 1;
+    }
+    if (scenario == 33) {
+        owner->level = 42;
+        mercenary_update_levels(owner);
+        return mob->level == 42 ? 0 : 1;
+    }
+    if (scenario == 34) {
+        owner->level = 28;
+        mercenary_tick(mob);
+        return mob->level == 28 ? 0 : 1;
     }
     if (scenario == 30 || scenario == 31) {
         DESCRIPTOR_DATA descriptor = {0};
@@ -503,5 +629,23 @@ void run_mercenary_tests(void) {
     ok(mercenary_lifecycle_case(29), "a fighting mercenary tries to flee when its employer escapes");
     ok(mercenary_lifecycle_case(30), "a dying mercenary speaks in their race's voice");
     ok(mercenary_lifecycle_case(31), "idle mercenary chatter is suppressed during combat");
+    ok(mercenary_lifecycle_case(32), "a restored mercenary matches the employer's level");
+    ok(mercenary_lifecycle_case(33), "mercenaries match their employer after leveling");
+    ok(mercenary_lifecycle_case(34), "a mercenary matches later changes to its employer's level");
+    ok(mercenary_lifecycle_case(35), "new mercenary combat stats scale to the employer's level");
+    ok(mercenary_lifecycle_case(36), "level scaling preserves a mercenary's current health and mana");
+    ok(mercenary_lifecycle_case(37), "level scaling preserves bonuses to mercenary stats");
+    ok(mercenary_lifecycle_case(38), "level 51 mercenaries retain their role prototype strength");
+    ok(mercenary_lifecycle_case(39), "players below level 20 cannot hire mercenaries");
+    ok(mercenary_lifecycle_case(40), "legacy mercenary resources scale on restoration without healing");
+    ok(mercenary_lifecycle_case(41), "restoration adjusts saved resources for an employer's changed level");
+    ok(mercenary_lifecycle_case(42), "level 19 cannot hire a first mercenary");
+    ok(mercenary_lifecycle_case(43), "level 20 can hire a first mercenary");
+    ok(mercenary_lifecycle_case(44), "level 34 cannot hire a second mercenary");
+    ok(mercenary_lifecycle_case(45), "level 35 can hire a second mercenary");
+    ok(mercenary_lifecycle_case(46), "level 50 cannot hire a third mercenary, including unavailable contracts");
+    ok(mercenary_lifecycle_case(47), "level 51 can hire a third mercenary");
+    ok(mercenary_lifecycle_case(48), "a rejected hire does not spend vault gold");
+    ok(mercenary_lifecycle_case(49), "the hire command explains the level limits");
     ok(mercenary_player_file_case(), "a player-file save and reload restores live mercenary state and location");
 }

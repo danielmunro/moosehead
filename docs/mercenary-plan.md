@@ -53,7 +53,7 @@ The player has only one existing `pet` pointer and pet save path, so three hires
 
 ## Rules to decide and test
 
-- **Groups:** Each player may bring up to three mercenaries, with no group-wide mercenary cap. Decide how hires interact with pets, summoned creatures, and changing group leaders.
+- **Groups:** Each player may hire one mercenary at level 20, two at level 35, and three at level 51, with no group-wide mercenary cap. Decide how hires interact with pets, summoned creatures, and changing group leaders.
 - **XP and rewards:** Use the normal group XP balance: count each participating mercenary like a player of the same level in the existing group-level calculation. Existing `group_gain` treats the single pet and other charmed followers differently, so mercenaries need explicit handling. Players retain boss loot; mercenaries do not pick up or own it.
 - **PvP and events:** Mercenaries cannot participate in PvP, gladiator, or Highlander initially. They cannot target player characters with hostile actions, and they cannot heal a player who is fighting another player. If the employer is attacked by a player, idle mercenaries do not join that fight. If they are already fighting a mob when a player attacks, they continue targeting the mob and leave combat after the mob fight ends; they do not switch to the player. Test enforcement for area effects, rescue, summons, and attacks on a mercenary as well as mixed PvE/PvP.
 - **Movement and access:** Test doors, movement, portals, recall, follower separation, locked or restricted rooms, clan halls, and no-transport areas. In particular, make sure a mercenary can follow the employer to the actual target encounters without bypassing area restrictions. Don't teleport stranded mercenaries through restrictions as an implicit fix.
@@ -97,3 +97,5 @@ Effects cast by the owner retain owner attribution across restoration. Other cas
 2. **Hiring and lifecycle:** Add the office, approved help, contract/payment persistence, limits, follow/group behavior, expiration, dismissal, death, and recovery tests. Use a basic combat-capable prototype; don't release a paid contract that offers no useful service.
 3. **Combat roles:** Implement and test guardian rescue and striker behavior, then healer decision-making. Test individual roles, multiple hires, player groups, and PvP boundaries.
 4. **Balance and playtest:** Exercise the target fights with varied classes and builds, tuning survivability, damage, healing, duration, and cost. Test failures, extended fights, reconnect/copyover, and combat cleanup before release.
+
+Mercenary combat stats scale with the employer's level around each role's level-51 prototype. Health, mana, accuracy, damage, armor, and base attributes change as the employer advances; existing wounds and temporary bonuses remain. Scaling is an initial balance curve and should be tested against real encounters at low, middle, and high levels.

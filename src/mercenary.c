@@ -325,6 +325,7 @@ bool mercenary_snapshot(const MERCENARY_CONTRACT *contract, MERCENARY_CONTRACT *
     if (!contract->active || !IS_VALID(mobile) || !mobile->mercenary_owner || !mobile->pIndexData || !mobile->in_room) {
         return false;
     }
+    snapshot->stat_level = mobile->level;
     snapshot->vnum = mobile->pIndexData->vnum;
     snapshot->room_vnum = mobile->in_room->vnum;
     snapshot->hit = mobile->hit;
@@ -357,6 +358,65 @@ static void restore_affects(CHAR_DATA *owner, CHAR_DATA *mobile, AFFECT_DATA *so
     }
 }
 
+/* Scale around the role prototype, preserving bonuses and existing wounds. */
+static int scaled_value(int value, int level, int reference) {
+    return (int)((long)value * UMAX(1, level) / UMAX(1, reference));
+}
+
+static int prototype_resource(const sh_int dice_values[3]) {
+    return dice_values[DICE_BONUS] + dice_values[DICE_NUMBER] * (dice_values[DICE_TYPE] + 1) / 2;
+}
+
+static void mercenary_rescale_resources(CHAR_DATA *mobile, int old_level, int new_level) {
+    MOB_INDEX_DATA *prototype = mobile->pIndexData;
+    int reference = UMAX(1, prototype->level);
+    int hp = prototype_resource(prototype->hit);
+    int mana = prototype_resource(prototype->mana);
+    int max_hit = mobile->max_hit + scaled_value(hp, new_level, reference) - scaled_value(hp, old_level, reference);
+    int max_mana =
+        mobile->max_mana + scaled_value(mana, new_level, reference) - scaled_value(mana, old_level, reference);
+    mobile->max_hit = URANGE(1, max_hit, SHRT_MAX);
+    mobile->max_mana = URANGE(0, max_mana, SHRT_MAX);
+    mobile->hit = UMIN(mobile->hit, mobile->max_hit);
+    mobile->mana = UMIN(mobile->mana, mobile->max_mana);
+}
+
+static void mercenary_rescale(CHAR_DATA *mobile, int level) {
+    MOB_INDEX_DATA *prototype = mobile->pIndexData;
+    int old_level = mobile->level;
+    int reference = UMAX(1, prototype->level);
+    if (old_level == level) {
+        return;
+    }
+    mercenary_rescale_resources(mobile, old_level, level);
+    mobile->hitroll +=
+        scaled_value(prototype->hitroll, level, reference) - scaled_value(prototype->hitroll, old_level, reference);
+    mobile->damroll += scaled_value(prototype->damage[DICE_BONUS], level, reference) -
+                       scaled_value(prototype->damage[DICE_BONUS], old_level, reference);
+    for (int i = 0; i < 4; i++) {
+        mobile->armor[i] +=
+            scaled_value(prototype->ac[i], level, reference) - scaled_value(prototype->ac[i], old_level, reference);
+    }
+    mobile->damage[DICE_TYPE] = UMAX(1, scaled_value(prototype->damage[DICE_TYPE], level, reference));
+    int stat_delta = UMIN(25, 11 + UMAX(1, level) / 4) - UMIN(25, 11 + UMAX(1, old_level) / 4);
+    for (int i = 0; i < MAX_STATS; i++) {
+        mobile->perm_stat[i] += stat_delta;
+    }
+    mobile->level = level;
+}
+
+void mercenary_update_levels(CHAR_DATA *owner) {
+    if (!owner || IS_NPC(owner) || !owner->pcdata) {
+        return;
+    }
+    for (int slot = 0; slot < MAX_MERCENARIES; slot++) {
+        CHAR_DATA *mobile = owner->pcdata->mercenaries[slot].mobile;
+        if (mobile) {
+            mercenary_rescale(mobile, owner->level);
+        }
+    }
+}
+
 void mercenary_restore(CHAR_DATA *owner) {
     if (!owner || IS_NPC(owner) || !owner->pcdata || owner->pcdata->mercenary_data_invalid) {
         return;
@@ -374,6 +434,7 @@ void mercenary_restore(CHAR_DATA *owner) {
             continue;
         }
         CHAR_DATA *mobile = create_mobile(prototype);
+        mercenary_rescale(mobile, owner->level);
         apply_identity(mobile, contract);
         mobile->mercenary_owner = owner;
         mobile->mercenary_slot = slot;
@@ -385,6 +446,10 @@ void mercenary_restore(CHAR_DATA *owner) {
         mobile->max_hit = contract->max_hit;
         mobile->mana = contract->mana;
         mobile->max_mana = contract->max_mana;
+        int saved_level = contract->stat_level > 0 ? contract->stat_level : prototype->level;
+        if (saved_level != owner->level) {
+            mercenary_rescale_resources(mobile, saved_level, owner->level);
+        }
         mobile->move = contract->move;
         mobile->max_move = contract->max_move;
         mobile->position = contract->position == POS_FIGHTING ? POS_STANDING : contract->position;
@@ -432,6 +497,7 @@ bool mercenary_tick(CHAR_DATA *mobile) {
     if (contract->mobile != mobile || !contract->active) {
         return false;
     }
+    mercenary_rescale(mobile, owner->level);
     if (contract->ticks > 0) {
         contract->ticks--;
         if (contract->ticks == 3) {
@@ -478,9 +544,30 @@ bool mercenary_has_contracts(const CHAR_DATA *owner) {
     return false;
 }
 
+static int mercenary_limit(int level) {
+    if (level >= 51) {
+        return 3;
+    }
+    if (level >= 35) {
+        return 2;
+    }
+    return level >= 20 ? 1 : 0;
+}
+
+static int mercenary_count(const CHAR_DATA *owner) {
+    int count = 0;
+    for (int slot = 0; slot < MAX_MERCENARIES; slot++) {
+        if (owner->pcdata->mercenaries[slot].active) {
+            count++;
+        }
+    }
+    return count;
+}
+
 bool mercenary_hire(CHAR_DATA *owner, int role) {
     if (!owner || IS_NPC(owner) || !owner->pcdata || owner->pcdata->mercenary_data_invalid ||
-        !mercenary_at_office(owner) || owner->fighting || IS_SET(owner->mhs, MHS_GLADIATOR | MHS_HIGHLANDER)) {
+        !mercenary_at_office(owner) || owner->fighting || IS_SET(owner->mhs, MHS_GLADIATOR | MHS_HIGHLANDER) ||
+        mercenary_count(owner) >= mercenary_limit(owner->level)) {
         return false;
     }
     int vnum;
@@ -510,6 +597,9 @@ bool mercenary_hire(CHAR_DATA *owner, int role) {
     }
     CHAR_DATA *mobile = create_mobile(prototype);
     MERCENARY_CONTRACT *contract = &owner->pcdata->mercenaries[slot];
+    mercenary_rescale(mobile, owner->level);
+    mobile->hit = mobile->max_hit;
+    mobile->mana = mobile->max_mana;
     contract->active = true;
     contract->role = role;
     contract->identity = number_range(1, 9);
@@ -679,6 +769,8 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
             send_to_char("Choose guardian, healer, or striker.\n\r", ch);
         } else if (!mercenary_at_office(ch)) {
             send_to_char("An awake guild clerk must be present at the Mercenary's Guild.\n\r", ch);
+        } else if (mercenary_count(ch) >= mercenary_limit(ch->level)) {
+            send_to_char("You can hire one mercenary at level 20, two at level 35, and three at level 51.\n\r", ch);
         } else if (ch->vault_gold < MERCENARY_PRICE) {
             send_to_char("You do not have enough gold in your vault.\n\r", ch);
         } else if (!mercenary_hire(ch, role)) {

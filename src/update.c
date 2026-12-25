@@ -356,6 +356,7 @@ void check_mutate(CHAR_DATA *ch) {
  * Advancement stuff.
  */
 void advance_level(CHAR_DATA *ch) {
+    mercenary_update_levels(ch);
     char buf[MAX_STRING_LENGTH];
     int add_hp;
     int add_mana;

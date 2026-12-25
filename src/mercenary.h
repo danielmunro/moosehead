@@ -27,5 +27,6 @@ bool mercenary_depart_if_expired(CHAR_DATA *mobile);
 void mercenary_group_changed(CHAR_DATA *owner);
 void mercenary_owner_fled(CHAR_DATA *owner, ROOM_INDEX_DATA *room);
 void mercenary_restore(CHAR_DATA *owner);
+void mercenary_update_levels(CHAR_DATA *owner);
 void mercenary_owner_extracted(CHAR_DATA *owner);
 void mercenary_mobile_extracted(CHAR_DATA *mobile);
