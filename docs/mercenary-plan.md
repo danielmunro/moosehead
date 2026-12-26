@@ -85,7 +85,7 @@ Recommended first implementation: round-trip detached contract records in player
 
 ### Implementation status
 
-The implementation provides three hireable roles, a clerk in the New Thalos guild, vault-funded hiring and renewals, dismissals, contract countdown, group XP accounting, and basic guardian, healer, and striker routines. The player file saves each hire with the owner, including current resources, room, normal and combat-duration affects, and owner-cast affect attribution. Loading a player for authentication or administration does not create mercenaries; live hires are restored on entering the game. A missing or inaccessible room retains the contract without spawning or ticking it. Link-dead owners' active contracts continue ticking.
+The implementation provides three hireable roles, a clerk in the New Thalos guild, hiring funded from vault and carried gold and vault-funded renewals, dismissals, contract countdown, group XP accounting, and basic guardian, healer, and striker routines. The player file saves each hire with the owner, including current resources, room, normal and combat-duration affects, and owner-cast affect attribution. Loading a player for authentication or administration does not create mercenaries; live hires are restored on entering the game. A missing or inaccessible room retains the contract without spawning or ticking it. Link-dead owners' active contracts continue ticking.
 
 The `mercenary` help text has been approved. The repeatable `bin/update-mercenary-area.py` and `bin/update-mercenary-help.py` scripts update the New Thalos and help files respectively; run each on both game and OLC copies. The local development volume has been updated with backups. Production data has not been changed. Apply the data updates before deploying the image so the clerk and prototypes are present when the command becomes available.
 
@@ -99,3 +99,5 @@ Effects cast by the owner retain owner attribution across restoration. Other cas
 4. **Balance and playtest:** Exercise the target fights with varied classes and builds, tuning survivability, damage, healing, duration, and cost. Test failures, extended fights, reconnect/copyover, and combat cleanup before release.
 
 Mercenary combat stats scale with the employer's level around each role's level-51 prototype. Health, mana, accuracy, damage, armor, and base attributes change as the employer advances; existing wounds and temporary bonuses remain. Scaling is an initial balance curve and should be tested against real encounters at low, middle, and high levels.
+
+Hiring uses vault gold first and then carried gold if needed. Manual and automatic renewals continue to use vault gold only.

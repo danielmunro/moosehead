@@ -14,9 +14,9 @@ MERCENARY
 Syntax: mercenary list | info <role> | hire <role> | status
         mercenary renew <number> | auto <on|off> | dismiss <number>
 
-Hire mercenaries at the Mercenary's Guild in New Thalos: one at level 20, two at level 35, and three at level 51. Each costs 1,000 gold for 72 game ticks. Mercenaries follow and fight alongside you; their contracts pause while you are offline and continue while you are link-dead.
+Hire mercenaries at the Mercenary's Guild in New Thalos: one at level 20, two at level 35, and three at level 51. Each costs 1,000 gold for 72 game ticks, paid from your vault first and then carried gold. Mercenaries follow and fight alongside you; their contracts pause while you are offline and continue while you are link-dead.
 
-Renew at the guild, or enable automatic renewal. A mercenary whose contract expires in combat remains until the fight ends. Death or dismissal ends a contract without a refund.
+Renew at the guild, or enable automatic renewal; renewals use vault gold. A mercenary whose contract expires in combat remains until the fight ends. Death or dismissal ends a contract without a refund.
 
 Mercenaries cannot participate in player combat, gladiator events, or Highlander combat.
 ~'''
