@@ -728,12 +728,28 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
                 continue;
             }
             any = true;
+            char identity[MAX_INPUT_LENGTH];
+            if (contract->mobile) {
+                snprintf(identity, sizeof(identity), "%s", contract->mobile->short_descr);
+            } else if (contract->role >= MERCENARY_GUARDIAN && contract->role <= MERCENARY_STRIKER &&
+                       contract->identity >= 1 && contract->identity <= 9) {
+                const MERCENARY_IDENTITY *entry =
+                    &identities[contract->role - MERCENARY_GUARDIAN][contract->identity - 1];
+                snprintf(identity,
+                         sizeof(identity),
+                         "%s the %s %s",
+                         entry->name,
+                         entry->race,
+                         mercenary_role_name(contract->role));
+            } else {
+                snprintf(identity, sizeof(identity), "%s", mercenary_role_name(contract->role));
+            }
             if (contract->mobile) {
                 snprintf(message,
                          sizeof(message),
                          "%d. %s: %d/%d hp, %d ticks remaining.\n\r",
                          slot + 1,
-                         mercenary_role_name(contract->role),
+                         identity,
                          contract->mobile->hit,
                          contract->mobile->max_hit,
                          contract->ticks);
@@ -742,7 +758,7 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
                          sizeof(message),
                          "%d. %s: unavailable; %d ticks remaining.\n\r",
                          slot + 1,
-                         mercenary_role_name(contract->role),
+                         identity,
                          contract->ticks);
             }
             send_to_char(message, ch);

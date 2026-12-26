@@ -190,8 +190,10 @@ static bool save_character(CHAR_DATA *ch, bool recreation_baseline) {
         AFFECT_DATA *lists[] = {merc->affects, merc->flash_affects};
         for (int list = 0; list < 2; list++) {
             for (AFFECT_DATA *affect = lists[list]; affect; affect = affect->next) {
-                if (!merc->active || affect->type < 0 || affect->type >= MAX_SKILL || !skill_table[affect->type].name ||
-                    (strchr(skill_table[affect->type].name, '\'') && strchr(skill_table[affect->type].name, '"'))) {
+                if (!merc->active || affect->type < -1 || affect->type >= MAX_SKILL ||
+                    (affect->type >= 0 &&
+                     (!skill_table[affect->type].name ||
+                      (strchr(skill_table[affect->type].name, '\'') && strchr(skill_table[affect->type].name, '"'))))) {
                     bug("Save_char_obj: invalid mercenary affect.", 0);
                     return false;
                 }
@@ -492,19 +494,26 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         AFFECT_DATA *lists[] = {merc->affects, merc->flash_affects};
         for (int list = 0; list < 2; list++) {
             for (AFFECT_DATA *affect = lists[list]; affect; affect = affect->next) {
-                if (affect->type < 0 || affect->type >= MAX_SKILL || !skill_table[affect->type].name) {
+                bool unnamed = affect->type == -1;
+                if (affect->type < -1 || affect->type >= MAX_SKILL || (!unnamed && !skill_table[affect->type].name)) {
                     continue;
                 }
-                const char *name = skill_table[affect->type].name;
-                char quote = strchr(name, '\'') ? '"' : '\'';
+                const char *name = unnamed ? NULL : skill_table[affect->type].name;
                 bool owner_cast = affect->caster_id == -1 || (ch->id > 0 && affect->caster_id == ch->id);
+                if (unnamed) {
+                    fprintf(fp, "%s %d ", list ? "MercRawFlashAffect" : "MercRawAffect", slot);
+                } else {
+                    char quote = strchr(name, '\'') ? '"' : '\'';
+                    fprintf(fp,
+                            "%s %d %c%s%c ",
+                            list ? "MercFlashAffect" : "MercAffect2",
+                            slot,
+                            quote,
+                            name,
+                            quote);
+                }
                 fprintf(fp,
-                        "%s %d %c%s%c %d %d %d %d %d %ld %d\n",
-                        list ? "MercFlashAffect" : "MercAffect2",
-                        slot,
-                        quote,
-                        name,
-                        quote,
+                        "%d %d %d %d %d %ld %d\n",
                         affect->where,
                         affect->level,
                         affect->duration,
@@ -1814,14 +1823,16 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
                 fMatch = true;
                 break;
             }
-            if (str_cmp(word, "MercAffect") || str_cmp(word, "MercAffect2") || str_cmp(word, "MercFlashAffect")) {
-                bool flash = str_cmp(word, "MercFlashAffect");
+            if (str_cmp(word, "MercAffect") || str_cmp(word, "MercAffect2") || str_cmp(word, "MercFlashAffect") ||
+                str_cmp(word, "MercRawAffect") || str_cmp(word, "MercRawFlashAffect")) {
+                bool raw = str_cmp(word, "MercRawAffect") || str_cmp(word, "MercRawFlashAffect");
+                bool flash = str_cmp(word, "MercFlashAffect") || str_cmp(word, "MercRawFlashAffect");
                 bool has_caster = !str_cmp(word, "MercAffect");
                 int slot = fread_number(fp);
-                const char *name = fread_word(fp);
+                const char *name = raw ? NULL : fread_word(fp);
                 int skill = -1;
                 for (int sn = 0; sn < MAX_SKILL && skill_table[sn].name; sn++) {
-                    if (strcmp(name, skill_table[sn].name) == 0) {
+                    if (name && strcmp(name, skill_table[sn].name) == 0) {
                         skill = sn;
                         break;
                     }
@@ -1836,7 +1847,8 @@ ch->pcdata->perm_move = pc_race_table[ch->race].starting_hmv[2];
                 if (has_caster && fread_number(fp)) {
                     affect->caster_id = -1; /* Resolve the owner's new runtime ID during restoration. */
                 }
-                if (slot >= 0 && slot < MAX_MERCENARIES && ch->pcdata->mercenaries[slot].active && skill >= 0) {
+                if (slot >= 0 && slot < MAX_MERCENARIES && ch->pcdata->mercenaries[slot].active &&
+                    (raw || skill >= 0)) {
                     affect->type = skill;
                     AFFECT_DATA **next =
                         flash ? &ch->pcdata->mercenaries[slot].flash_affects : &ch->pcdata->mercenaries[slot].affects;

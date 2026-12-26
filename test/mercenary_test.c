@@ -457,6 +457,40 @@ static int mercenary_lifecycle_child(int scenario) {
         }
         return !strstr(output, "says") ? 0 : 1;
     }
+    if (scenario == 50 || scenario == 51) {
+        DESCRIPTOR_DATA descriptor = {0};
+        char output[1024] = {0};
+        descriptor.character = owner;
+        descriptor.outbuf = output;
+        descriptor.outsize = sizeof(output);
+        owner->desc = &descriptor;
+        contract->identity = 4;
+        if (scenario == 51) {
+            contract->mobile = NULL;
+        }
+        char input[] = "status";
+        do_mercenary(owner, input);
+        return strstr(output, scenario == 50 ? "a test mercenary" : "Hroth the giant guardian") ? 0 : 1;
+    }
+    if (scenario == 52 || scenario == 53) {
+        SET_BIT(owner->mhs, MHS_HIGHLANDER);
+        die_follower(owner);
+        if (scenario == 52) {
+            return mob->master == owner && IS_AFFECTED(mob, AFF_CHARM) ? 0 : 1;
+        }
+        return is_same_group(mob, owner) ? 0 : 1;
+    }
+    if (scenario == 54) {
+        accounts_ready = true;
+        owner->pcdata->confirm_delete = true;
+        bank_save_test_active = true;
+        bank_save_test_real = false;
+        bank_save_test_success = false;
+        bank_save_test_calls = 0;
+        char argument[] = "";
+        do_delete(owner, argument);
+        return !IS_VALID(owner) && bank_save_test_calls == 0 ? 0 : 1;
+    }
     if (scenario == 29) {
         CHAR_DATA enemy = {.act = ACT_IS_NPC, .in_room = &merc_room};
         mob->fighting = &enemy;
@@ -483,7 +517,7 @@ static int mercenary_lifecycle_child(int scenario) {
     return !mercenary_tick(mob) && contract->ticks == 0 && owner->vault_gold == 1000 ? 0 : 1;
 }
 
-static int mercenary_player_file_child(void) {
+static int mercenary_player_file_child(bool unnamed) {
     char directory[] = "/tmp/mhs-merc-save-XXXXXX";
     if (!mkdtemp(directory)) {
         return 1;
@@ -543,6 +577,15 @@ static int mercenary_player_file_child(void) {
         return 1;
     }
     contract->mobile->hit = 123;
+    if (unnamed) {
+        AFFECT_DATA *affect = new_affect();
+        affect->type = -1;
+        affect->where = TO_VULN;
+        affect->duration = 1;
+        affect->bitvector = VULN_DISTRACTION;
+        affect_to_char(contract->mobile, affect);
+        free_affect(affect);
+    }
     if (!__real_save_char_obj(owner)) {
         return 1;
     }
@@ -563,6 +606,10 @@ static int mercenary_player_file_child(void) {
                  record->mobile->in_room == &merc_room && record->identity == 4 &&
                  record->mobile->race == race_lookup("giant") &&
                  strcmp(record->mobile->short_descr, "Hroth the giant guardian") == 0 && prototype.count == 1;
+    if (unnamed) {
+        valid = record->mobile && record->mobile->affected && record->mobile->affected->type == -1 &&
+                IS_SET(record->mobile->vuln_flags, VULN_DISTRACTION);
+    }
     char path[1024];
     snprintf(path,
              sizeof(path),
@@ -574,12 +621,12 @@ static int mercenary_player_file_child(void) {
     return valid ? 0 : 1;
 }
 
-static bool mercenary_player_file_case(void) {
+static bool mercenary_player_file_case(bool unnamed) {
     fflush(NULL);
     pid_t child = fork();
     if (child == 0) {
         alarm(5);
-        _exit(mercenary_player_file_child());
+        _exit(mercenary_player_file_child(unnamed));
     }
     int status;
     return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
@@ -647,5 +694,11 @@ void run_mercenary_tests(void) {
     ok(mercenary_lifecycle_case(47), "level 51 can hire a third mercenary");
     ok(mercenary_lifecycle_case(48), "a rejected hire does not spend vault gold");
     ok(mercenary_lifecycle_case(49), "the hire command explains the level limits");
-    ok(mercenary_player_file_case(), "a player-file save and reload restores live mercenary state and location");
+    ok(mercenary_lifecycle_case(50), "mercenary status identifies live hires by name");
+    ok(mercenary_lifecycle_case(51), "mercenary status identifies unavailable hires by name");
+    ok(mercenary_lifecycle_case(52), "Highlander follower cleanup preserves a mercenary's master and charm");
+    ok(mercenary_lifecycle_case(53), "Highlander follower cleanup keeps a mercenary in its owner's group");
+    ok(mercenary_lifecycle_case(54), "character deletion extracts an owner without attempting a save");
+    ok(mercenary_player_file_case(false), "a player-file save and reload restores live mercenary state and location");
+    ok(mercenary_player_file_case(true), "a player with an unnamed mercenary affect can save and restore it");
 }
