@@ -144,7 +144,7 @@ char *help_endpoint(struct yuarel url) {
 
 char *classes_endpoint(struct yuarel url) {
     json_auto_t *classes = json_array();
-    for (int i = 0; strcmp(class_table[i].name, "null") != 0; i++) {
+    for (int i = 0; i < MAX_CLASS; i++) {
         json_auto_t *class = json_object();
         json_auto_t *name = json_string(class_table[i].name);
         json_object_set(class, "name", name);
