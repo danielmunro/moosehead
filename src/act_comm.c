@@ -72,6 +72,7 @@
 /* Locals */
 void reclass(CHAR_DATA *ch, int class, bool fPenalty);
 static bool can_quit_character(CHAR_DATA *ch);
+static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account, bool deleting);
 
 // New code to transfer (Also anywhere with timestamp)
 void send_timestamp(CHAR_DATA *ch, bool send_now, bool global) {
@@ -285,7 +286,7 @@ void do_delete(CHAR_DATA *ch, char *argument) {
                 free_clan_char(ch->pcdata->clan_info);
                 ch->pcdata->clan_info = NULL;
             }
-            force_quit(ch, "");
+            quit_character(ch, "", false, true);
             if (owned) {
                 if (!account_store_recover_pending(&accounts, PLAYER_DIR)) {
                     accounts_ready = false;
@@ -2609,7 +2610,7 @@ static bool can_quit_character(CHAR_DATA *ch) {
     return true;
 }
 
-static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account) {
+static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account, bool deleting) {
     DESCRIPTOR_DATA *d, *d_next, *d_glad;
     long id;
     char buf[MAX_STRING_LENGTH];
@@ -2715,7 +2716,7 @@ static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account
                 ch->pcdata->logins_without_kill++;
         }
     }
-    if (!save_char_obj(ch) && (return_to_account || mercenary_has_contracts(ch))) {
+    if (!deleting && !save_char_obj(ch) && (return_to_account || mercenary_has_contracts(ch))) {
         send_to_char("Unable to save your character. Please try again.\n\r", ch);
         return;
     }
@@ -2746,7 +2747,7 @@ static void quit_character(CHAR_DATA *ch, char *argument, bool return_to_account
 
 void do_quit(CHAR_DATA *ch, char *argument) {
     if (can_quit_character(ch)) {
-        quit_character(ch, "", false);
+        quit_character(ch, "", false, false);
     }
 }
 
@@ -2756,11 +2757,11 @@ void do_camp(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (can_quit_character(ch)) {
-        quit_character(ch, "", true);
+        quit_character(ch, "", true, false);
     }
 }
 
-void force_quit(CHAR_DATA *ch, char *argument) { quit_character(ch, argument, false); }
+void force_quit(CHAR_DATA *ch, char *argument) { quit_character(ch, argument, false, false); }
 
 void do_save(CHAR_DATA *ch, char *argument) {
     if (IS_NPC(ch))
@@ -2963,6 +2964,9 @@ void die_follower(CHAR_DATA *ch) {
     remove_from_group(ch);
 
     for (fch = char_list; fch != NULL; fch = fch->next) {
+        if (IS_SET(ch->mhs, MHS_HIGHLANDER) && fch->mercenary_owner == ch) {
+            continue;
+        }
         if (fch->master == ch)
             stop_follower(fch);
         if (fch->leader == ch) {
