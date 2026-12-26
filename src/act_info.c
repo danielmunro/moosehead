@@ -2491,17 +2491,6 @@ void do_score(CHAR_DATA *ch, char *argument) {
             can_carry_w(ch) % 10);
     send_to_char(buf, ch);
     if (!IS_NPC(ch)) {
-        if (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks) {
-            sprintf(buf,
-                    "In the bank: %d gold, %d silver, %d egg%s and %d platinum brick%s.\n\r",
-                    ch->vault_gold,
-                    ch->vault_silver,
-                    ch->pcdata->bank_eggs,
-                    ch->pcdata->bank_eggs == 1 ? "" : "s",
-                    ch->pcdata->bank_bricks,
-                    ch->pcdata->bank_bricks == 1 ? "" : "s");
-            send_to_char(buf, ch);
-        }
         if (ch->pcdata->clan_info) {
             if (ch->pcdata->clan_info->clan->default_clan)
                 sprintf(buf, "You have %d merit and %d merit donated.\n\r", ch->pcdata->clan_info->merit,
@@ -2570,6 +2559,18 @@ void do_score(CHAR_DATA *ch, char *argument) {
             ch->gold,
             ch->silver);
     send_to_char(buf, ch);
+
+    if (!IS_NPC(ch) && (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks)) {
+        sprintf(buf,
+                "In the bank: %d gold, %d silver, %d egg%s and %d platinum brick%s.\n\r",
+                ch->vault_gold,
+                ch->vault_silver,
+                ch->pcdata->bank_eggs,
+                ch->pcdata->bank_eggs == 1 ? "" : "s",
+                ch->pcdata->bank_bricks,
+                ch->pcdata->bank_bricks == 1 ? "" : "s");
+        send_to_char(buf, ch);
+    }
 
     if (ch->class == class_lookup("paladin") && !IS_NPC(ch)) {
         sprintf(buf, "Abolish Disease Status: %s (%d ticks)\n\r",
