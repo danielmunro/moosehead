@@ -23,11 +23,11 @@ static int mercenary_lifecycle_child(int scenario) {
     ROOM_INDEX_DATA merc_room = {.vnum = 19901, .area = &area};
     MOB_INDEX_DATA prototype = {0};
     if ((scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
-        (scenario >= 42 && scenario <= 49)) {
+        (scenario >= 42 && scenario <= 49) || (scenario >= 55 && scenario <= 60)) {
         owner_room.vnum = MERCENARY_OFFICE_VNUM;
     }
     prototype.vnum = (scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
-                             (scenario >= 42 && scenario <= 49)
+                             (scenario >= 42 && scenario <= 49) || (scenario >= 55 && scenario <= 60)
                          ? MERCENARY_GUARDIAN_VNUM
                          : 19902;
     prototype.new_format = true;
@@ -179,7 +179,7 @@ static int mercenary_lifecycle_child(int scenario) {
         return !mercenary_tick(mob) && contract->ticks == 72 && owner->vault_gold == 0 && owner->gold == 500 ? 0 : 1;
     }
     if ((scenario >= 10 && scenario <= 15) || scenario == 21 || (scenario >= 35 && scenario <= 39) ||
-        (scenario >= 42 && scenario <= 49)) {
+        (scenario >= 42 && scenario <= 49) || (scenario >= 55 && scenario <= 60)) {
         MOB_INDEX_DATA clerk_index = {.vnum = MERCENARY_CLERK_VNUM};
         CHAR_DATA *clerk = new_char();
         clerk->act = ACT_IS_NPC;
@@ -188,7 +188,7 @@ static int mercenary_lifecycle_child(int scenario) {
         clerk->name = str_dup("clerk");
         char_to_room(clerk, &owner_room);
         owner->vault_gold = scenario == 11 ? 999 : 2000;
-        owner->gold = 777;
+        owner->gold = scenario == 11 ? 0 : 777;
         if (scenario == 12) {
             owner->pcdata->mercenaries[1].active = true;
             owner->pcdata->mercenaries[2].active = true;
@@ -203,6 +203,46 @@ static int mercenary_lifecycle_child(int scenario) {
         }
         if (scenario == 21) {
             owner->vault_gold = 3000;
+        }
+        if (scenario >= 55 && scenario <= 60) {
+            if (scenario == 55 || scenario == 59) {
+                owner->vault_gold = 0;
+                owner->gold = 1000;
+            } else if (scenario == 56) {
+                owner->vault_gold = 1200;
+                owner->gold = 500;
+            } else if (scenario == 57) {
+                owner->vault_gold = 300;
+                owner->gold = 900;
+            } else {
+                owner->vault_gold = 300;
+                owner->gold = 699;
+            }
+            if (scenario == 59) {
+                DESCRIPTOR_DATA descriptor = {0};
+                char output[1024] = {0};
+                descriptor.character = owner;
+                descriptor.outbuf = output;
+                descriptor.outsize = sizeof(output);
+                owner->desc = &descriptor;
+                char input[] = "hire guardian";
+                do_mercenary(owner, input);
+                return strstr(output, "You hire a mercenary") ? 0 : 1;
+            }
+            bool hired = mercenary_hire(owner, MERCENARY_GUARDIAN);
+            if (scenario == 55) {
+                return hired && owner->gold == 0 ? 0 : 1;
+            }
+            if (scenario == 56) {
+                return hired && owner->vault_gold == 200 && owner->gold == 500 ? 0 : 1;
+            }
+            if (scenario == 57) {
+                return hired && owner->vault_gold == 0 && owner->gold == 200 ? 0 : 1;
+            }
+            if (scenario == 58) {
+                return !hired ? 0 : 1;
+            }
+            return owner->vault_gold == 300 && owner->gold == 699 ? 0 : 1;
         }
         if (scenario >= 42 && scenario <= 47) {
             static const int levels[] = {19,
@@ -699,6 +739,12 @@ void run_mercenary_tests(void) {
     ok(mercenary_lifecycle_case(52), "Highlander follower cleanup preserves a mercenary's master and charm");
     ok(mercenary_lifecycle_case(53), "Highlander follower cleanup keeps a mercenary in its owner's group");
     ok(mercenary_lifecycle_case(54), "character deletion extracts an owner without attempting a save");
+    ok(mercenary_lifecycle_case(55), "a mercenary can be hired with carried gold");
+    ok(mercenary_lifecycle_case(56), "hiring uses vault gold before carried gold");
+    ok(mercenary_lifecycle_case(57), "hiring can combine vault gold and carried gold");
+    ok(mercenary_lifecycle_case(58), "hiring fails when combined gold is insufficient");
+    ok(mercenary_lifecycle_case(59), "the hire command accepts carried gold");
+    ok(mercenary_lifecycle_case(60), "an unaffordable hire leaves both gold balances unchanged");
     ok(mercenary_player_file_case(false), "a player-file save and reload restores live mercenary state and location");
     ok(mercenary_player_file_case(true), "a player with an unnamed mercenary affect can save and restore it");
 }

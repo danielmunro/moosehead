@@ -564,6 +564,11 @@ static int mercenary_count(const CHAR_DATA *owner) {
     return count;
 }
 
+static bool mercenary_hire_funds_available(const CHAR_DATA *owner) {
+    int vault = UMAX(0, owner->vault_gold);
+    return vault >= MERCENARY_PRICE || owner->gold >= MERCENARY_PRICE - vault;
+}
+
 bool mercenary_hire(CHAR_DATA *owner, int role) {
     if (!owner || IS_NPC(owner) || !owner->pcdata || owner->pcdata->mercenary_data_invalid ||
         !mercenary_at_office(owner) || owner->fighting || IS_SET(owner->mhs, MHS_GLADIATOR | MHS_HIGHLANDER) ||
@@ -592,7 +597,7 @@ bool mercenary_hire(CHAR_DATA *owner, int role) {
         }
     }
     MOB_INDEX_DATA *prototype = get_mob_index(vnum);
-    if (slot == MAX_MERCENARIES || owner->vault_gold < MERCENARY_PRICE || !prototype) {
+    if (slot == MAX_MERCENARIES || !mercenary_hire_funds_available(owner) || !prototype) {
         return false;
     }
     CHAR_DATA *mobile = create_mobile(prototype);
@@ -614,7 +619,9 @@ bool mercenary_hire(CHAR_DATA *owner, int role) {
     char_to_room(mobile, owner->in_room);
     mobile->master = owner;
     add_to_group(mobile, owner->leader ? owner->leader : owner);
-    owner->vault_gold -= MERCENARY_PRICE;
+    int vault_payment = UMIN(MERCENARY_PRICE, UMAX(0, owner->vault_gold));
+    owner->vault_gold -= vault_payment;
+    owner->gold -= MERCENARY_PRICE - vault_payment;
     return true;
 }
 
@@ -787,8 +794,8 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
             send_to_char("An awake guild clerk must be present at the Mercenary's Guild.\n\r", ch);
         } else if (mercenary_count(ch) >= mercenary_limit(ch->level)) {
             send_to_char("You can hire one mercenary at level 20, two at level 35, and three at level 51.\n\r", ch);
-        } else if (ch->vault_gold < MERCENARY_PRICE) {
-            send_to_char("You do not have enough gold in your vault.\n\r", ch);
+        } else if (!mercenary_hire_funds_available(ch)) {
+            send_to_char("You do not have enough gold in your vault and on hand.\n\r", ch);
         } else if (!mercenary_hire(ch, role)) {
             send_to_char("You cannot hire that mercenary right now; check your contracts and event status.\n\r", ch);
         } else {
