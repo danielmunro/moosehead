@@ -16,7 +16,7 @@
             "con": 14,
             "cha": 11
         },
-        "description": "Dragons are those big scaley creatures. They may become very powerful as \n\rthey grow.  They have infrared vision and fly naturally.  They receive \n\renhanced damage, and hand to hand combat skills for free, and naturally \n\rtheir breath is dangerous.  They are very costly to play in both time \n\rspent and experience needed as a trade off to their power. \n\r"
+        "description": "Dragons are those big scaly creatures. They may become very powerful as \n\rthey grow.  They have infrared vision and fly naturally.  They receive \n\renhanced damage, and hand to hand combat skills for free, and naturally \n\rtheir breath is dangerous.  They are very costly to play in both time \n\rspent and experience needed as a trade off to their power. \n\r"
     },
     {
         "name": "human",
@@ -31,7 +31,7 @@
             "con": 10,
             "cha": 10
         },
-        "description": "Humans are the most common race in the world, and make up the majority of\n\radventurers. Although they have no special talents like the other races,\n\rthey are more versitile, being skilled in all professions. Humans may\n\ralso train their primary stat higher than any other race, and are able to\n\rgain more benefit from magical devices.\n\r"
+        "description": "Humans are the most common race in the world, and make up the majority of\n\radventurers. Although they have no special talents like the other races,\n\rthey are more versatile, being skilled in all professions. Humans may\n\ralso train their primary stat higher than any other race, and are able to\n\rgain more benefit from magical devices.\n\r"
     },
     {
         "name": "elf",
@@ -49,7 +49,7 @@
             "con": 8,
             "cha": 11
         },
-        "description": "Elves are slightly taller than humans, but have a much lighter build.  They\n\rlack the strength and stamina of the other races, but are for more agile,\n\rboth in body and mind.  Elves are superb mages and thieves, but have at\n\rbest fair talent as warriors or priests.\n\r\n\rElves resist charm spells most effectively, due to their magical nature.\n\rBecause they are notoriously hard to spot, and so all elves, regardless of \n\rclass, may use sneak and hide.\n\r"
+        "description": "Elves are slightly taller than humans, but have a much lighter build.  They\n\rlack the strength and stamina of the other races, but are far more agile,\n\rboth in body and mind.  Elves are superb mages and thieves, but have at\n\rbest fair talent as warriors or priests.\n\r\n\rElves resist charm spells most effectively, due to their magical nature.\n\rBecause they are notoriously hard to spot, all elves, regardless of \n\rclass, may use sneak and hide.\n\r"
     },
     {
         "name": "dwarf",
@@ -67,7 +67,7 @@
             "con": 13,
             "cha": 9
         },
-        "description": "Dwarves are short, stocky demi-humans, known for foul temper and great\n\rstamina.  Dwarves have high strength and constitution, but poor dexterity.\n\rThey are not as smart as humans, but are usually wiser due to their long \n\rlifespans.  Dwarves make excellent fighters and priests, but are very poor\n\rmages or thieves. \n\r\n\rDwarves are very resistant to poison, disease, and certian magics.  They\n\rcannot swim, and so are very vulnerable to drowning.  All dwarves receive\n\rberserk and sharpen regardless of class and can see in the dark with\n\rinfravision.\n\r"
+        "description": "Dwarves are short, stocky demi-humans, known for foul temper and great\n\rstamina.  Dwarves have high strength and constitution, but poor dexterity.\n\rThey are not as smart as humans, but are usually wiser due to their long \n\rlifespans.  Dwarves make excellent fighters and priests, but are very poor\n\rmages or thieves. \n\r\n\rDwarves are very resistant to poison, disease, and certain magics.  They\n\rcannot swim, and so are very vulnerable to drowning.  All dwarves receive\n\rberserk and sharpen regardless of class and can see in the dark with\n\rinfravision.\n\r"
     },
     {
         "name": "giant",
@@ -86,7 +86,7 @@
             "con": 14,
             "cha": 9
         },
-        "description": "Giants are one of the biggest races, ranging from 9-12 feet in height.  They\n\rare stronger than any other race, and almost as durable as the dwarves.  \n\rThey aren't too bright, however, and their huge size makes them more clumsy\n\rthan the other races.  Giants make the best warriors of any race, but are\n\rill-suited for any other profession.\n\r\n\rGiants resist heat and cold with nary a mark, due to their huge mass.  However,\n\rtheir large size leaves them vulnerable to lightning attacks.  Giants,\n\rdue to their size and stamina, receive the fast healing and bash skills for\n\rfree. (Only giant warriors recive bash).\n\r"
+        "description": "Giants are one of the biggest races, ranging from 9-12 feet in height.  They\n\rare stronger than any other race, and almost as durable as the dwarves.  \n\rThey aren't too bright, however, and their huge size makes them more clumsy\n\rthan the other races.  Giants make the best warriors of any race, but are\n\rill-suited for any other profession.\n\r\n\rGiants resist heat and cold with nary a mark, due to their huge mass.  However,\n\rtheir large size leaves them vulnerable to lightning attacks.  Giants,\n\rdue to their size and stamina, receive the fast healing and bash skills for\n\rfree. (Only giant warriors receive bash).\n\r"
     },
     {
         "name": "ogre",
@@ -104,7 +104,7 @@
             "con": 13,
             "cha": 11
         },
-        "description": "Ogres are one of the biggest races, ranging from 9-12 feet in height.  They\n\rare stronger than any other race, and almost as durable as the dwarves.  \n\rThey aren't too bright, however, and their huge size makes them more clumsy\n\rthan the other races.  Ogres make the best warriors of any race, but are\n\rill-suited for any other profession.\n\r\n\rOgres resist heat and cold with nary a mark, due to their huge mass.  However,\n\rtheir slow minds make them extremely vulnerable to mental attacks.  Ogres,\n\rdue to their size and stamina, receive the fast healing and bash skills for\n\rfree. (Only ogre warriors recive bash).\n\r\n\rThrough the years of combat,rage of fighting and pillaging, Ogres have learned\n\rthe scent of death.\n\r"
+        "description": "Ogres are one of the biggest races, ranging from 9-12 feet in height.  They\n\rare stronger than any other race, and almost as durable as the dwarves.  \n\rThey aren't too bright, however, and their huge size makes them more clumsy\n\rthan the other races.  Ogres make the best warriors of any race, but are\n\rill-suited for any other profession.\n\r\n\rOgres resist heat and cold with nary a mark, due to their huge mass.  However,\n\rtheir slow minds make them extremely vulnerable to mental attacks.  Ogres,\n\rdue to their size and stamina, receive the fast healing and bash skills for\n\rfree. (Only ogre warriors receive bash).\n\r\n\rThrough the years of combat, rage of fighting and pillaging, Ogres have learned\n\rthe scent of death.\n\r"
     },
     {
         "name": "lasher",
@@ -122,7 +122,7 @@
             "con": 14,
             "cha": 10
         },
-        "description": "Lashers are a race of demonic beings. Born in heavens and cast down to seed\n\rfrom storms they are ill-suited to any particular class. With high strength\n\rand stamina they are quite resiliant so they get fast healing and meditation\n\rfor free and being born of the storm are resistant to the damage of lightning\n\rand fire. However, been cast down from the heavens they are quite vulnerable \n\rto the powers of light.\n\r"
+        "description": "Lashers are a race of demonic beings. Born in heavens and cast down to seed\n\rfrom storms they are ill-suited to any particular class. With high strength\n\rand stamina they are quite resilient so they get fast healing and meditation\n\rfor free and being born of the storm are resistant to the damage of lightning\n\rand fire. However, having been cast down from the heavens they are quite vulnerable \n\rto the powers of light.\n\r"
     },
     {
         "name": "kender",
@@ -139,7 +139,7 @@
             "con": 9,
             "cha": 15
         },
-        "description": "Kender are related to elves but with slightly higher strength, dexterity\n\rand constitution.  They lack a bit in wisdom and significantly in\n\rintelligence.  They are born thieves, too fidgety for other professions.\n\rBeing so so nimble they get the dodge skill for free and are resistant\n\rto being bashed.  Being so tiny they are more vulnerable to cold and\n\rpoison.\n\r"
+        "description": "Kender are related to elves but with slightly higher strength, dexterity\n\rand constitution.  They lack a bit in wisdom and significantly in\n\rintelligence.  They are born thieves, too fidgety for other professions.\n\rBeing so nimble they get the dodge skill for free and are resistant\n\rto being bashed.  Being so tiny they are more vulnerable to cold and\n\rpoison.\n\r"
     },
     {
         "name": "goblin",
@@ -154,7 +154,7 @@
             "con": 9,
             "cha": 11
         },
-        "description": "Goblins are a mutant race, decended long ago from humans.  They\n\rare slightly more nimble than humans but a bit less hearty.  Goblins\n\rhave glowing red eyes and due to their awful diets are resistant\n\rto disease and poison.  Suprisingly they make better spellcasters \n\rthan they do fighters.  \n\r\n\r"
+        "description": "Goblins are a mutant race, descended long ago from humans.  They\n\rare slightly more nimble than humans but a bit less hardy.  Goblins\n\rhave glowing red eyes and due to their awful diets are resistant\n\rto disease and poison.  Surprisingly they make better spellcasters \n\rthan they do fighters.  \n\r\n\r"
     },
     {
         "name": "half-elf",
@@ -172,7 +172,7 @@
             "con": 10,
             "cha": 11
         },
-        "description": "Half-elves are decendents of the Elven race, yet along the way, they\n\rstrayed from the pure path of Elven lineage to persue true happiness\n\routside their blood.  Half-elves are decendent, in majority, from\n\rhumans and elves.  Due to this, they are quite balanced, nearly\n\rexact, between the human, and that of the elf.  They have the ability\n\rto sneak like an elf, with their lithe bodies (if capable to do so),\n\rbut they have also learned to strengthen themselves, healing quickly\n\ras a natural ability.  They also have the ability to see in the dark\n\rlike their forefather elves.\n\r"
+        "description": "Half-elves are descendants of the Elven race, yet along the way, they\n\rstrayed from the pure path of Elven lineage to pursue true happiness\n\routside their blood.  Half-elves are descended, in majority, from\n\rhumans and elves.  Due to this, they are quite balanced, nearly\n\rexact, between the human, and that of the elf.  They have the ability\n\rto sneak like an elf, with their lithe bodies (if capable to do so),\n\rbut they have also learned to strengthen themselves, healing quickly\n\ras a natural ability.  They also have the ability to see in the dark\n\rlike their forefather elves.\n\r"
     },
     {
         "name": "yinn",
@@ -191,7 +191,7 @@
             "con": 14,
             "cha": 14
         },
-        "description": "The Yinn are a race of bipedal canines.  They hail from a frigid area\n\rof ice and storms, and so are resistant to cold and electricity.  However,\n\rlittle is known of their weakness, save that they do not like heat due\n\rto their natural climate, and area of origin.  They are a fairly intellegent\n\rrace, with an internal code of discipline and honor.  Even still, they have\n\rshort tempers, and quick swords, and do not hesitate to solve a problem\n\rthrough combat.  Yinn excel at most anything they do.  They are quite\n\rvicious.\n\r"
+        "description": "The Yinn are a race of bipedal canines.  They hail from a frigid area\n\rof ice and storms, and so are resistant to cold and electricity.  However,\n\rlittle is known of their weakness, save that they do not like heat due\n\rto their natural climate, and area of origin.  They are a fairly intelligent\n\rrace, with an internal code of discipline and honor.  Even still, they have\n\rshort tempers, and quick swords, and do not hesitate to solve a problem\n\rthrough combat.  Yinn excel at most anything they do.  They are quite\n\rvicious.\n\r"
     },
     {
         "name": "volare",
@@ -210,7 +210,7 @@
             "con": 10,
             "cha": 10
         },
-        "description": "Volare are a race of angelic creatures, decended from the heavens from\n\rthe eyes of Mojo.  As he wept, they were created.  Volare, being good\n\rof nature, resist the powers of light, while are crippled by the powers\n\rof darkness.  With their natural abilities, they were given the nature\n\rto help mortals through creation, cures, and defend themselves through\n\rcombat.\n\r"
+        "description": "Volare are a race of angelic creatures, descended from the heavens from\n\rthe eyes of Mojo.  As he wept, they were created.  Volare, being good\n\rof nature, resist the powers of light, while are crippled by the powers\n\rof darkness.  With their natural abilities, they were given the nature\n\rto help mortals through creation, cures, and defend themselves through\n\rcombat.\n\r"
     },
     {
         "name": "rockbiter",
@@ -225,7 +225,7 @@
             "con": 17,
             "cha": 8
         },
-        "description": "Rockbiters are gigantic creatures who are made of and thrive off of \n\rrocks and minerals.  They are the largest of all the races, and are \n\rthick and resiliant.  Their major weakness is that they are slow\n\rof movement.  Although their minds are relatively keen, they are\n\rprone to fall victim to mental attacks.  Although they are not very\n\rwise when young, they gain wisdom with age.\n\r"
+        "description": "Rockbiters are gigantic creatures who are made of and thrive off of \n\rrocks and minerals.  They are the largest of all the races, and are \n\rthick and resilient.  Their major weakness is that they are slow\n\rof movement.  Although their minds are relatively keen, they are\n\rprone to fall victim to mental attacks.  Although they are not very\n\rwise when young, they gain wisdom with age.\n\r"
     },
     {
         "name": "faerie",
@@ -259,7 +259,7 @@
             "con": 11,
             "cha": 11
         },
-        "description": "Gargoyles are unliving animated stone creatures.  They are born of the\n\rnight, and as such, they suffer damage during the sunlight as remorts\n\rdo.  Gargoyles cannot escape this torment, even when indoors.  During\n\rthe night, Gargoyles gain resistance to some types of damage.  But\n\rduring the day, that resistance becomes a vulnerability.  They are\n\rmedium sized and can excel at any class.  They can fly, see in the\n\rinfrared spectrum, and have an inate ability to see invisible.\n\r"
+        "description": "Gargoyles are unliving animated stone creatures.  They are born of the\n\rnight, and as such, they suffer damage during the sunlight as remorts\n\rdo.  Gargoyles cannot escape this torment, even when indoors.  During\n\rthe night, Gargoyles gain resistance to some types of damage.  But\n\rduring the day, that resistance becomes a vulnerability.  They are\n\rmedium sized and can excel at any class.  They can fly, see in the\n\rinfrared spectrum, and have an innate ability to see invisible.\n\r"
     },
     {
         "name": "gnome",
