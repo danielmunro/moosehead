@@ -2,6 +2,7 @@
 """Build the small, dependency-free Moosehead website."""
 from pathlib import Path
 import html
+import hashlib
 import json
 import re
 
@@ -63,7 +64,7 @@ def reference_cards(kind):
         description = clean_description(item.get('description', 'See the in-game help for more information.'))
         anchor = re.sub(r'[^a-z0-9-]+', '-', item['name'].lower()).strip('-')
         prefix = 'race' if kind == 'races' else 'class'
-        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span><strong>{name}</strong><small>{meta}</small></span><span class="reference-plus" aria-hidden="true">+</span></summary><div class="reference-body">{details}<p class="reference-description">{description}</p></div></details>')
+        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span><strong>{name}</strong><small>{meta}</small></span><span class="reference-plus" aria-hidden="true"></span></summary><div class="reference-body">{details}<p class="reference-description">{description}</p></div></details>')
     return ''.join(cards)
 
 
@@ -80,10 +81,11 @@ PAGES['characters'] = ('Races & classes', '/characters/', reference_page())
 
 
 def render(key, title, path, content):
+    stylesheet_version = hashlib.sha256((ROOT / 'assets' / 'site.css').read_bytes()).hexdigest()[:12]
     links = [('home', 'Home', '/'), ('play', 'How to play', '/play/'), ('world', 'The world', '/world/'), ('characters', 'Races & classes', '/characters/'), ('news', 'News', '/news/'), ('status', 'Status', '/status/')]
     nav = ''.join(f'<a href="{url}"'+(' aria-current="page"' if key == name else '')+f'>{label}</a>' for name,label,url in links)
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="Explore Moosehead, a free multiplayer text adventure."><title>{title} | Moosehead</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script defer src="/assets/site.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="Explore Moosehead, a free multiplayer text adventure."><title>{title} | Moosehead</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script defer src="/assets/site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Moosehead home"><span class="brand-mark">✦</span><span>MOOSEHEAD<small class="brand-sub">A WORLD IN WORDS</small></span></a><nav aria-label="Main navigation">{nav}</nav><a class="header-cta" href="/play/">PLAY THE GAME <span>↗</span></a></div></header><main id="main">{content}</main><footer class="site-footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="/"><span class="brand-mark">✦</span><span>MOOSEHEAD</span></a><p>An old world. A story still unfolding.</p></div><div class="footer-links"><a href="/play/">How to play</a><a href="/world/">The world</a><a href="/characters/">Races & classes</a><a href="https://docs.google.com/spreadsheets/d/1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA/edit?gid=918610314#gid=918610314">Equipment ↗</a><a href="/status/">Game status</a><a href="https://github.com/danielmunro/moosehead">Source code ↗</a></div></div><div class="wrap footer-bottom"><span>BUILT FOR THE CURIOUS</span><span>RUINSOFMIDGAARD.COM : 4000</span></div></footer></body></html>'''
 
 

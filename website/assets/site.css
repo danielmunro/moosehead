@@ -900,17 +900,33 @@ h2 em {
   font-size: 11px;
 }
 .reference-plus {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: block;
   border: 1px solid #6b7a68;
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
   color: var(--gold);
-  font-size: 18px;
 }
-.reference-card[open] .reference-plus {
-  transform: rotate(45deg);
+.reference-plus::before,
+.reference-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.reference-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.reference-card[open] .reference-plus::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.reference-card[open] .reference-plus::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 .reference-body {
   border-top: 1px solid var(--line);
