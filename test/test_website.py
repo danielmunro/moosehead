@@ -1,0 +1,98 @@
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('website_status', ROOT / 'deploy/website/status.py')
+status = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(status)
+builder_spec = importlib.util.spec_from_file_location('website_builder', ROOT / 'bin/build-website.py')
+builder = importlib.util.module_from_spec(builder_spec)
+builder_spec.loader.exec_module(builder)
+updater_spec = importlib.util.spec_from_file_location('website_updater', ROOT / 'bin/update-website-reference.py')
+updater = importlib.util.module_from_spec(updater_spec)
+updater_spec.loader.exec_module(updater)
+
+
+class FakeResponse:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self, limit):
+        return json.dumps({'build': 'v5.1'}).encode()
+
+
+class WebsiteBuildTest(unittest.TestCase):
+    def test_generated_pages_match_source(self):
+        for key, (title, url, content) in builder.PAGES.items():
+            with self.subTest(page=key):
+                target = ROOT / 'website/index.html' if url == '/' else ROOT / 'website' / url.strip('/') / 'index.html'
+                self.assertEqual(target.read_text(encoding='utf-8'), builder.render(key, title, url, content))
+
+
+class WebsiteReferenceTest(unittest.TestCase):
+    def test_reference_includes_every_game_race_and_class(self):
+        page = builder.PAGES['characters'][2]
+        total = sum(len(json.loads((ROOT / 'website/data' / (kind + '.json')).read_text()))
+                    for kind in ('races', 'classes'))
+        self.assertEqual(page.count('class="reference-card"'), total)
+
+    def test_reference_removes_game_color_codes(self):
+        self.assertEqual(builder.clean_description('{WBright{x text'), 'Bright text')
+
+    def test_reference_escapes_game_description(self):
+        self.assertEqual(builder.clean_description('<script>'), '&lt;script&gt;')
+
+    def test_reference_links_to_equipment_list(self):
+        page = builder.PAGES['characters'][2]
+        self.assertIn('1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA', page)
+
+    @patch.object(updater, 'urlopen')
+    def test_reference_refresh_rejects_incomplete_records(self, request):
+        request.return_value.__enter__.return_value.read.return_value = b'[{"name":"elf"}]'
+        with self.assertRaises(ValueError):
+            updater.fetch_reference('http://example.test', 'races')
+
+    def test_reference_has_a_search_field(self):
+        self.assertIn('id="reference-search"', builder.PAGES['characters'][2])
+
+    def test_game_name_has_no_leading_article(self):
+        for key, (title, url, content) in builder.PAGES.items():
+            with self.subTest(page=key):
+                self.assertNotIn('the Moosehead', builder.render(key, title, url, content))
+
+
+class WebsiteStatusTest(unittest.TestCase):
+    def setUp(self):
+        status.cached_at = 0
+        status.cached_status = {'online': False}
+
+    @patch.object(status, 'urlopen', return_value=FakeResponse())
+    def test_successful_game_response(self, request):
+        self.assertEqual(status.game_status(), {'online': True, 'build': 'v5.1'})
+
+    @patch.object(status, 'urlopen', side_effect=OSError('offline'))
+    def test_unreachable_game(self, request):
+        self.assertEqual(status.game_status(), {'online': False})
+
+    @patch.object(status, 'urlopen', return_value=FakeResponse())
+    def test_results_are_cached(self, request):
+        status.game_status()
+        status.game_status()
+        self.assertEqual(request.call_count, 1)
+
+    @patch.object(status, 'urlopen', return_value=FakeResponse())
+    @patch.object(status, 'monotonic', side_effect=[100, 100, 131, 131])
+    def test_cache_refreshes_after_interval(self, clock, request):
+        status.game_status()
+        status.game_status()
+        self.assertEqual(request.call_count, 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

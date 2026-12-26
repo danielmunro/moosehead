@@ -1,0 +1,107 @@
+[
+    {
+        "name": "mage",
+        "primary_attribute": "intelligence",
+        "secondary_attribute": "wisdom",
+        "starting_weapon": "dagger",
+        "description": "Mages specialize in the casting of spells, offensive ones in particular.\n\rMages have the highest-powered magic of any class.  They are also very\n\rskilled at the use of magical items, though their combat skills are the \n\rweakest of any class.\n\r\n\rAll mages begin with skill in the dagger. Any other weapon skills must be\n\rpurchased, at a very high rate.\n\r\n\rSee 'help mage default' for information on the default package.\n\r"
+    },
+    {
+        "name": "cleric",
+        "primary_attribute": "wisdom",
+        "secondary_attribute": "strength",
+        "starting_weapon": "mace",
+        "description": "Clerics are the most defensively orientated of all the classes.  \n\rMost of their spells focus on healing or defending the faithful, \n\rwith their few combat spells being far less powerful than those \n\rof mages. However, clerics are the best class by far at healing \n\rmagics, and they posess an impressive area of protective magics, \n\ras well as fair combat prowess.\n\r"
+    },
+    {
+        "name": "thief",
+        "primary_attribute": "dexterity",
+        "secondary_attribute": "intelligence",
+        "starting_weapon": "dagger",
+        "description": "Thieves are a marginal class. They do few things better than any other class,\n\rbut have the widest range of skills available.  Thieves are specialists at\n\rthievery and covert actions, being capable of entering areas undetected where\n\rmore powerful adventurers would fear to tread.  They are better fighters than\n\rclerics, but lack the wide weapon selection of warriors.\n\r"
+    },
+    {
+        "name": "warrior",
+        "primary_attribute": "strength",
+        "secondary_attribute": "constitution",
+        "starting_weapon": "sword",
+        "description": "Warriors live for combat and the thrill of battle. They are the best fighters\n\rof all the classes, but lack the subtle skills of thieves and the magical\n\rtalents of mages and priests.  Warriors are best for those who don't mind\n\rtaking the direct approach, even when another method might be called for.\n\r"
+    },
+    {
+        "name": "monk",
+        "primary_attribute": "dexterity",
+        "secondary_attribute": "wisdom",
+        "starting_weapon": "mace",
+        "description": "Monks are thief clerics.  They specialize in special combat arts as well\n\ras issues of spirit and religion.  They are better able to defend\n\rthemselves and their AC is based on the weight of their armor, not it's\n\rstrength.  They are masters of kailindo, an anceint martial art.\n\r"
+    },
+    {
+        "name": "paladin",
+        "primary_attribute": "strength",
+        "secondary_attribute": "wisdom",
+        "starting_weapon": "sword",
+        "description": "The paladin is a holy warrior, existing for the sole purpose of\n\rserving his deity. Paladins can use clerical spells as well as\n\ra special spell group known as piety. The paladin's warrior abilities\n\rinclude the ability to use holy weapons to destroy opponents of\n\ropposite alignment. In addition, due to their favored position in\n\rthe eyes of their deity, the paladin is given a greater amount of\n\rsacrifice points to use for deity gifts.\n\r\n\rPaladins also recieve the {Wabolish{x ability from their deity.\n\rThis ability will cure diseases, damage over time spells, provide\n\rsimple healing, as well as other things depending on the paladin's\n\rdeity.\n\r\n\rsee also:  help abolish\n\r"
+    },
+    {
+        "name": "berzerker",
+        "primary_attribute": "strength",
+        "secondary_attribute": "dexterity",
+        "starting_weapon": "sword",
+        "description": "A berserker is a mixture of warrior and thief. They combine the \n\rwarrior's mastery of fighting skills with the thief's knowledge of\n\rstealth and backstabbing. In addition, the berserker has the ability\n\rto use the heat of battle to launch insane attacks upon their foes, and\n\rare able to use their non-magical nature to weave resistance to the \n\raffects of magic cast upon them.\n\r"
+    },
+    {
+        "name": "druid",
+        "primary_attribute": "wisdom",
+        "secondary_attribute": "intelligence",
+        "starting_weapon": "mace",
+        "description": "Druids specialize in the control of magic in all it's forms.  They\n\rbecome more powerful with age.  They may gain all the spell groups\n\rclerics or mages may gain as well as the special ability to control\n\rdefensive orbs.\n\r"
+    },
+    {
+        "name": "assassin",
+        "primary_attribute": "dexterity",
+        "secondary_attribute": "intelligence",
+        "starting_weapon": "dagger",
+        "description": "The assassin is an expert in murder. By combining the thief's stealth\n\rwith the mage's spells, the assassin seeks to bring death to all.\n\rAssassins can use vorpal weapons, and are able to trap their foes,\n\rrendering them helpless. In addition, an assassin can attack their\n\rvictims with a garrote wire, rendering them unconscious while the\n\rassassin prepares their demise.\n\r"
+    },
+    {
+        "name": "samurai",
+        "primary_attribute": "intelligence",
+        "secondary_attribute": "strength",
+        "starting_weapon": "sword",
+        "description": "Samurai are fighter mages.  They specialize in control of their body\n\rand using it to it's full potential.  As such they get and AC bonus on\n\rarmor worn on body locations that normally do not receive bonuses.  They\n\rcan control their life energy, or 'chi', lowering their movement costs\n\rand they can master the art of throwing their opponent to the ground.\n\r"
+    },
+    {
+        "name": "elementalist",
+        "primary_attribute": "intelligence",
+        "secondary_attribute": "wisdom",
+        "starting_weapon": "dagger",
+        "description": "The elementalist is a highly specialized mage.  Sacraficing the traditional\n\rtools of the trade, the elementalist has access to a handful of clerical\n\rspells, and an entire arsenal of new spells.  Like {cdruids{x, Elementalists\n\rgrow in power as they age, their spells begin to have new effects and\n\rmore devestating results.  Their combat skills are marginal, but it is more\n\rthan made up for by a an impressive command of the world's natural forces.\n\r"
+    },
+    {
+        "name": "wizard",
+        "primary_attribute": "intelligence",
+        "secondary_attribute": "wisdom",
+        "starting_weapon": "dagger",
+        "description": "The Wizard is the mage double-reclass.  They receive hit points and mana \n\ras mages do.  The Wizard is the best enchantor in the land, as well has\n\rhaving access to a handful of choice spells.  In the illusion group, the\n\rWizard receives blur.  In the maladictions group he finds 'feeblemind' 'forget'\n\rand 'fumble'.  In transportation, 'knock', and in Necromancy, 'enervation'.\n\rSee the individual helpfiles on these spells for more information.\n\r"
+    },
+    {
+        "name": "crusader",
+        "primary_attribute": "wisdom",
+        "secondary_attribute": "strength",
+        "starting_weapon": "mace",
+        "description": "Crusaders are a double-cleric  reclass.  They have the same hit points and\n\rmana as a normal cleric, and access to all the same abilities, even the\n\rcoveted {ccommunion{x skill. They also receive some extra spells:\n\r'{chold person{x', '{cendure heat{x' '{cendure cold{x' '{cbestow holiness{x' '{caid{x' and\n\r'{csacred guardian{x'\n\r"
+    },
+    {
+        "name": "rogue",
+        "primary_attribute": "dexterity",
+        "secondary_attribute": "intelligence",
+        "starting_weapon": "dagger",
+        "description": "Rogues are the consummate theives of Boinga.  They have access to all the same\n\rskills as a thief, including {csteal{x and {cslice{x, and perform these skills with;greater ease than does a thief.  Rogues are also extremely difficult to detect\n\rand are very good at {csneaking{x and {chiding{x.  Rogues gain hp and mana the same as\n\raffect standard thief.\n\r"
+    },
+    {
+        "name": "blademaster",
+        "primary_attribute": "strength",
+        "secondary_attribute": "constitution",
+        "starting_weapon": "sword",
+        "description": "The Blademaster is a double-warrior reclass.  They have the same hit \n\rpoints and mana as a normal warrior, and can specialize in any weapon \n\rgroup.  The Blademaster is ultra-accurate with his/her weapons, and \n\ris very difficult to {cdodge{x, {cparry{x, or block, and almost \n\rimpossible to {cdisarm{x.  However, the Blademasters has the unique \n\rability to disarm a weapon and catch it.  They also have access to \n\rthe '{cdual wield{x' skill.\n\r"
+    }
+]
