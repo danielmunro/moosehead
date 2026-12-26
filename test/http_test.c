@@ -1,3 +1,4 @@
+#include <jansson.h>
 #include <pthread.h>
 #include <poll.h>
 #include <sys/socket.h>
@@ -49,6 +50,18 @@ void test_http_build_response() {
     ok(strstr(response, "test-build") != NULL, "build endpoint returns the build version");
 }
 
+void test_http_classes() {
+    char response[16384] = {0};
+    http_test_request("GET /classes HTTP/1.1\r\n\r\n", response, sizeof(response));
+    char *body = strstr(response, "\r\n\r\n");
+    json_t *classes = body ? json_loads(body + 4, 0, NULL) : NULL;
+    ok(classes && json_is_array(classes) && json_array_size(classes) == MAX_CLASS,
+       "classes endpoint returns every class without reading past the table");
+    if (classes) {
+        json_decref(classes);
+    }
+}
+
 void test_http_waits_for_fragmented_headers() {
     int pair[2];
     pthread_t thread;
@@ -93,6 +106,7 @@ void test_http_idle_connection_times_out() {
 void run_http_tests() {
     test_http_help_missing_query_value();
     test_http_build_response();
+    test_http_classes();
     test_http_waits_for_fragmented_headers();
     test_http_idle_connection_times_out();
 }
