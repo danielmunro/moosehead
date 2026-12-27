@@ -720,7 +720,7 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
             send_to_char("Guardians protect their employer and can rescue them from an attacker.\n\r", ch);
             return;
         case MERCENARY_HEALER:
-            send_to_char("Healers tend wounded group members and can cure blindness, curses, poison, and disease.\n\r", ch);
+            send_to_char("Healers mend wounds and cure blindness, curses, poison, and disease.\n\r", ch);
             return;
         case MERCENARY_STRIKER:
             send_to_char("Strikers focus on attacking enemies and use kicks when they can.\n\r", ch);
