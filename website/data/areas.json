@@ -559,8 +559,7 @@
     "levels": "30-50",
     "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 8e, 2n, 2e",
     "warnings": [
-      "this route requires a boat or flight.",
-      "swimming can cause drowning damage; a boat or water breathing prevents it."
+      "this route requires a boat or flight."
     ]
   },
   {
@@ -588,8 +587,7 @@
     "levels": "32-40",
     "route": "3s, 2e, 2s, 6w, n, w, 3s, 2e, s, e, s, 2w, n",
     "warnings": [
-      "this route requires a boat or flight.",
-      "swimming can cause drowning damage; a boat or water breathing prevents it."
+      "this route requires a boat or flight."
     ]
   },
   {

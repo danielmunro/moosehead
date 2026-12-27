@@ -60,6 +60,8 @@ def convert(records):
                 raise ValueError(f'Unexpected directions for {name}: {output!r}')
             route = paragraphs[1].strip()
             warnings = [line.removeprefix('Warning: ').strip() for line in paragraphs[0].splitlines()[1:] if line.startswith('Warning: ')]
+        warnings = [warning for warning in warnings if warning !=
+                    'swimming can cause drowning damage; a boat or water breathing prevents it.']
         warnings = [warning.replace('unlock west requires a deep green key, which you do not have.',
                                     'unlock west requires a deep green key.') for warning in warnings]
         if name == 'The Secret Tomb':
