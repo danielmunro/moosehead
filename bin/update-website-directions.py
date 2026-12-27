@@ -60,6 +60,8 @@ def convert(records):
                 raise ValueError(f'Unexpected directions for {name}: {output!r}')
             route = paragraphs[1].strip()
             warnings = [line.removeprefix('Warning: ').strip() for line in paragraphs[0].splitlines()[1:] if line.startswith('Warning: ')]
+        warnings = [warning.replace('unlock west requires a deep green key, which you do not have.',
+                                    'unlock west requires a deep green key.') for warning in warnings]
         entry = {'name': name, 'levels': level_range(item['credits']), 'route': route, 'warnings': warnings}
         if name in areas and areas[name] != entry:
             raise ValueError(f'Conflicting duplicate area: {name}')

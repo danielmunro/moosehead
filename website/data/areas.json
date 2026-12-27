@@ -318,7 +318,7 @@
     "levels": "10-20",
     "route": "2s, 6e, 3n, 2e, 3n, w, unlock west, open west, 2w, open down, d, open down, d",
     "warnings": [
-      "unlock west requires a deep green key, which you do not have."
+      "unlock west requires a deep green key."
     ]
   },
   {
