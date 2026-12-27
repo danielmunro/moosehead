@@ -42,6 +42,15 @@ class WebsiteReferenceTest(unittest.TestCase):
                     for kind in ('races', 'classes'))
         self.assertEqual(page.count('class="reference-card"'), total)
 
+    def test_each_race_has_an_available_portrait(self):
+        races = json.loads((ROOT / 'website/data/races.json').read_text())
+        page = builder.PAGES['characters'][2]
+        for race in races:
+            with self.subTest(race=race['name']):
+                path = f"assets/races/{race['name']}.jpg"
+                self.assertTrue((ROOT / 'website' / path).is_file())
+                self.assertIn('/' + path, page)
+
     def test_reference_removes_game_color_codes(self):
         self.assertEqual(builder.clean_description('{WBright{x text'), 'Bright text')
 

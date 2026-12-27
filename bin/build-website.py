@@ -60,7 +60,10 @@ def reference_cards(kind):
         description = clean_description(item.get('description', 'See the in-game help for more information.'))
         anchor = re.sub(r'[^a-z0-9-]+', '-', item['name'].lower()).strip('-')
         prefix = 'race' if kind == 'races' else 'class'
-        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span><strong>{name}</strong><small>{meta}</small></span><span class="reference-plus" aria-hidden="true"></span></summary><div class="reference-body">{details}<p class="reference-description">{description}</p></div></details>')
+        portrait = f'/assets/races/{anchor}.jpg' if kind == 'races' else None
+        thumbnail = f'<img class="race-thumbnail" src="{portrait}" alt="" loading="lazy">' if portrait else ''
+        artwork = f'<img class="race-artwork" src="{portrait}" alt="Illustration of a {name}" loading="lazy">' if portrait else ''
+        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span class="reference-heading-content">{thumbnail}<span><strong>{name}</strong><small>{meta}</small></span></span><span class="reference-plus" aria-hidden="true"></span></summary><div class="reference-body">{artwork}{details}<p class="reference-description">{description}</p></div></details>')
     return ''.join(cards)
 
 
