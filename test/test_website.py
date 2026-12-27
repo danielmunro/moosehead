@@ -34,6 +34,20 @@ class WebsiteBuildTest(unittest.TestCase):
                 target = ROOT / 'website/index.html' if url == '/' else ROOT / 'website' / url.strip('/') / 'index.html'
                 self.assertEqual(target.read_text(encoding='utf-8'), builder.render(key, title, url, content))
 
+    def test_search_metadata_includes_game_name_and_mud(self):
+        for key, (title, url, content) in builder.PAGES.items():
+            with self.subTest(page=key):
+                page = builder.render(key, title, url, content)
+                self.assertIn('Moosehead SLED', page)
+                self.assertIn('MUD', page)
+                self.assertIn(f'rel="canonical" href="https://ruinsofmidgaard.com{url}"', page)
+
+    def test_sitemap_lists_every_page(self):
+        import xml.etree.ElementTree as ET
+        root = ET.parse(ROOT / 'website/sitemap.xml').getroot()
+        urls = [node.text for node in root.findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+        self.assertEqual(set(urls), {'https://ruinsofmidgaard.com' + item[1] for item in builder.PAGES.values()})
+
 
 class WebsiteReferenceTest(unittest.TestCase):
     def test_reference_includes_every_game_race_and_class(self):

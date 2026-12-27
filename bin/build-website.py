@@ -15,7 +15,7 @@ PAGES = {
   <p class="hero-copy">Old roads. Unfinished stories. A world that waits for no one. Your next adventure begins in Moosehead.</p>
   <div class="actions"><a class="button primary" href="/play/">Start your journey <span>↗</span></a><a class="button ghost" href="/areas/">Explore areas <span>→</span></a></div>
 </div><div class="hero-bottom wrap"><span>EST. IN ADVENTURE</span><a href="#discover">SCROLL TO DISCOVER <span>↓</span></a><span>01 / 04</span></div></section>
-<section id="discover" class="intro wrap section"><div><p class="eyebrow gold">A WORLD IN WORDS</p><h2>Come for the adventure.<br><em>Stay for the stories.</em></h2></div><div><p class="lede">Moosehead is a free multiplayer dungeon told entirely through text. Explore its cities and wilds, build a character that's yours, and find out what lies beyond the next door.</p><a class="text-link" href="/play/">New to MUDs? Start here <span>↗</span></a></div></section>
+<section id="discover" class="intro wrap section"><div><p class="eyebrow gold">A WORLD IN WORDS</p><h2>Come for the adventure.<br><em>Stay for the stories.</em></h2></div><div><p class="lede">Moosehead SLED is a free multiplayer dungeon (MUD) told entirely through text. Explore its cities and wilds, build a character that's yours, and find out what lies beyond the next door.</p><a class="text-link" href="/play/">New to MUDs? Start here <span>↗</span></a></div></section>
 <section class="features wrap"><article><span class="card-number">01 / EXPLORE</span><h3>Follow the road.</h3><p>Wander familiar streets, forgotten halls, and places best approached with a little preparation.</p></article><article><span class="card-number">02 / BECOME</span><h3>Make your mark.</h3><p>Choose a race and class, learn skills, collect equipment, and shape your own way through the world.</p></article><article><span class="card-number">03 / BELONG</span><h3>Find your people.</h3><p>Adventure alongside other players, join a clan, or hire companions when the road gets dangerous.</p></article></section>
 <section class="callout wrap section"><div><p class="eyebrow gold">THE GATE IS OPEN</p><h2>Ready when you are.</h2><p>All you need is a MUD client and a little curiosity.</p></div><div class="connect"><span>CONNECT TO THE GAME</span><code>ruinsofmidgaard.com <b>: 4000</b></code><button class="copy" data-copy="ruinsofmidgaard.com 4000">COPY ADDRESS</button></div></section>'''),
     'play': ('How to play', '/play/', '''
@@ -108,14 +108,27 @@ PAGES['areas'] = ('Areas & directions', '/areas/', areas_page())
 PAGES['characters'] = ('Races & classes', '/characters/', reference_page())
 
 
+DESCRIPTIONS = {
+    'home': 'Play Moosehead SLED, a free multiplayer MUD. Explore a fantasy world, build a character, and adventure with other players.',
+    'play': 'Learn how to connect to Moosehead SLED, create an account, and begin playing the free multiplayer MUD.',
+    'areas': 'Find area levels and directions from recall in Moosehead SLED, a free multiplayer MUD.',
+    'characters': 'Explore the playable races and classes of Moosehead SLED, a free fantasy MUD.',
+    'news': 'Read the latest news and updates from Moosehead SLED, a free multiplayer MUD.',
+    'status': 'Check the current game status of Moosehead SLED, a free multiplayer MUD.',
+}
+
+
 def render(key, title, path, content):
+    page_title = 'Moosehead SLED | Free Multiplayer MUD' if key == 'home' else f'{title} | Moosehead SLED'
+    description = html.escape(DESCRIPTIONS[key], quote=True)
+    canonical = html.escape('https://ruinsofmidgaard.com' + path, quote=True)
     stylesheet_version = hashlib.sha256((ROOT / 'assets' / 'site.css').read_bytes()).hexdigest()[:12]
     script_version = hashlib.sha256((ROOT / 'assets' / 'site.js').read_bytes()).hexdigest()[:12]
     links = [('home', 'Home', '/'), ('play', 'How to play', '/play/'), ('areas', 'Areas', '/areas/'), ('characters', 'Races & classes', '/characters/'), ('news', 'News', '/news/'), ('status', 'Status', '/status/')]
     nav = ''.join(f'<a href="{url}"'+(' aria-current="page"' if key == name else '')+f'>{label}</a>' for name,label,url in links)
     nav += '<a href="https://docs.google.com/spreadsheets/d/1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA/edit?gid=918610314#gid=918610314" target="_blank" rel="noopener noreferrer">Equipment ↗</a>'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="Explore Moosehead, a free multiplayer text adventure."><title>{title} | Moosehead</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script defer src="/assets/site.js?v={script_version}"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><title>{html.escape(page_title)}</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script defer src="/assets/site.js?v={script_version}"></script></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Moosehead home"><span class="brand-mark">✦</span><span>MOOSEHEAD<small class="brand-sub">A WORLD IN WORDS</small></span></a><nav aria-label="Main navigation">{nav}</nav><a class="header-cta" href="/play/">PLAY THE GAME <span>↗</span></a></div></header><main id="main">{content}</main><footer class="site-footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="/"><span class="brand-mark">✦</span><span>MOOSEHEAD</span></a><p>An old world. A story still unfolding.</p></div><div class="footer-links"><a href="/play/">How to play</a><a href="/characters/">Races & classes</a><a href="/areas/">Areas & directions</a><a href="https://docs.google.com/spreadsheets/d/1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA/edit?gid=918610314#gid=918610314" target="_blank" rel="noopener noreferrer">Equipment ↗</a><a href="/status/">Game status</a><a href="https://github.com/danielmunro/moosehead">Source code ↗</a></div></div><div class="wrap footer-bottom"><span>BUILT FOR THE CURIOUS</span><span>RUINSOFMIDGAARD.COM : 4000</span></div></footer></body></html>'''
 
 
@@ -124,6 +137,13 @@ def main():
         target = ROOT / 'index.html' if url == '/' else ROOT / url.strip('/') / 'index.html'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(key, title, url, content), encoding='utf-8')
+    urls = ''.join(f'<url><loc>https://ruinsofmidgaard.com{html.escape(url)}</loc></url>'
+                   for _, url, _ in PAGES.values())
+    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                      + urls + '</urlset>\n', encoding='utf-8')
+    (ROOT / 'robots.txt').write_text('User-agent: *\nAllow: /\n'
+                                      'Sitemap: https://ruinsofmidgaard.com/sitemap.xml\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
