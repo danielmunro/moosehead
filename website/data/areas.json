@@ -24,6 +24,12 @@
     "warnings": []
   },
   {
+    "name": "Hall of the Apocalypse",
+    "levels": "All levels",
+    "route": "6s, 2e, 3s, 2w, 2s, w, 2s, 2w, s, w, s",
+    "warnings": []
+  },
+  {
     "name": "Lost Ways",
     "levels": "All levels",
     "route": "4s, d, n, w, n, w, n, open north, n",
@@ -39,6 +45,12 @@
     "name": "Ofcol",
     "levels": "All levels",
     "route": "2s, 4e, 3n, 2w, 3n, e, 2n, 2e, n, e, 2n",
+    "warnings": []
+  },
+  {
+    "name": "The Castle Camorra",
+    "levels": "All levels",
+    "route": "4s, d, n, w, n, w, n, u",
     "warnings": []
   },
   {
@@ -686,18 +698,6 @@
     "name": "The Altirin Forest",
     "levels": "51+",
     "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "Hall of the Apocalypse",
-    "levels": "Not specified",
-    "route": "6s, 2e, 3s, 2w, 2s, w, 2s, 2w, s, w, s",
-    "warnings": []
-  },
-  {
-    "name": "The Castle Camorra",
-    "levels": "Not specified",
-    "route": "4s, d, n, w, n, w, n, u",
     "warnings": []
   }
 ]
