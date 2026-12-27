@@ -19,9 +19,7 @@
   },
   "The Rainforest": {
     "route": "3s, 2e, 2s, 10e, n, enter oasis",
-    "warnings": [
-      "Enter the oasis portal to reach the Rainforest."
-    ]
+    "warnings": []
   },
   "The Altirin Forest": {
     "route": "cast gate jury, n, 2e, enter mirror",
