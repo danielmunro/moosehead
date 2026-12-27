@@ -190,6 +190,12 @@
     ]
   },
   {
+    "name": "The Old Hall of Clan Circle",
+    "levels": "5-15",
+    "route": "2s, 3w, 2n, 3e, s",
+    "warnings": []
+  },
+  {
     "name": "Arachnos",
     "levels": "5-20",
     "route": "2s, 13w, s, 2w, n, w, u, w, n",
@@ -429,12 +435,6 @@
     "name": "Marsh",
     "levels": "15-25",
     "route": "2s, 11w, 2s, w, s, w, s, 2w, s, w, s",
-    "warnings": []
-  },
-  {
-    "name": "The Old Hall of Clan Circle",
-    "levels": "15-25",
-    "route": "2s, 3w, 2n, 3e, s",
     "warnings": []
   },
   {
