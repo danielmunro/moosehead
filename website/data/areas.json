@@ -1,0 +1,703 @@
+[
+  {
+    "name": "Balance Clan Hall",
+    "levels": "All levels",
+    "route": "2s, 3e, 2n, w, s",
+    "warnings": []
+  },
+  {
+    "name": "Bathe House",
+    "levels": "All levels",
+    "route": "2s, 3e, 2n, 3w, n",
+    "warnings": []
+  },
+  {
+    "name": "Church of Matook",
+    "levels": "All levels",
+    "route": "2s, 3w, 4n, e, n",
+    "warnings": []
+  },
+  {
+    "name": "Enchanted Lake",
+    "levels": "All levels",
+    "route": "2s, 7e, 9n, e, n",
+    "warnings": []
+  },
+  {
+    "name": "Hall of the Apocalypse",
+    "levels": "All levels",
+    "route": "6s, 2e, 3s, 2w, 2s, w, 2s, 2w, s, w, s",
+    "warnings": []
+  },
+  {
+    "name": "Lost Ways",
+    "levels": "All levels",
+    "route": "4s, d, n, w, n, w, n, open north, n",
+    "warnings": []
+  },
+  {
+    "name": "Midgaard",
+    "levels": "All levels",
+    "route": "Recall (Temple of Mojo)",
+    "warnings": []
+  },
+  {
+    "name": "Ofcol",
+    "levels": "All levels",
+    "route": "2s, 4e, 3n, 2w, 3n, e, 2n, 2e, n, e, 2n",
+    "warnings": []
+  },
+  {
+    "name": "The Castle Camorra",
+    "levels": "All levels",
+    "route": "4s, d, n, w, n, w, n, u",
+    "warnings": []
+  },
+  {
+    "name": "Town Homes 1 - West",
+    "levels": "All levels",
+    "route": "2s, 6w, s",
+    "warnings": []
+  },
+  {
+    "name": "Townhomes 2 - East",
+    "levels": "All levels",
+    "route": "2s, 5e, s",
+    "warnings": []
+  },
+  {
+    "name": "Day Care",
+    "levels": "1-5",
+    "route": "2s, 6e, 3n, 2e, s",
+    "warnings": []
+  },
+  {
+    "name": "Machine Dreams",
+    "levels": "1-5",
+    "route": "3s, 3e, s, u",
+    "warnings": []
+  },
+  {
+    "name": "SLED Newbie School",
+    "levels": "1-5",
+    "route": "u",
+    "warnings": []
+  },
+  {
+    "name": "Bluetspur",
+    "levels": "1-10",
+    "route": "2s, 5w, 4n, 7w",
+    "warnings": []
+  },
+  {
+    "name": "Mob Factory",
+    "levels": "1-10",
+    "route": "3s, 3w, s, e",
+    "warnings": []
+  },
+  {
+    "name": "Smurfville",
+    "levels": "1-10",
+    "route": "2s, 7e, n",
+    "warnings": []
+  },
+  {
+    "name": "UnderSmurf",
+    "levels": "1-10",
+    "route": "2s, 7e, 7n, w, open down, d",
+    "warnings": []
+  },
+  {
+    "name": "Plains",
+    "levels": "1-20",
+    "route": "2s, 4e, 3n, 2w, n",
+    "warnings": []
+  },
+  {
+    "name": "Old Thalos",
+    "levels": "1-30",
+    "route": "2s, 8e, 2n, e, n, 2e, n",
+    "warnings": []
+  },
+  {
+    "name": "Faerie Glenn",
+    "levels": "5-10",
+    "route": "2s, 7w, s, e",
+    "warnings": []
+  },
+  {
+    "name": "Graveyard",
+    "levels": "5-10",
+    "route": "6s, 2e, 2s, w, open south, s",
+    "warnings": []
+  },
+  {
+    "name": "Haon Dor",
+    "levels": "5-10",
+    "route": "2s, 5w",
+    "warnings": []
+  },
+  {
+    "name": "In the Air",
+    "levels": "5-10",
+    "route": "s, 2u",
+    "warnings": [
+      "this route requires flight."
+    ]
+  },
+  {
+    "name": "Gangland",
+    "levels": "5-15",
+    "route": "6s, e, 3s, e",
+    "warnings": []
+  },
+  {
+    "name": "Gnome Village",
+    "levels": "5-15",
+    "route": "2s, 8e, s",
+    "warnings": []
+  },
+  {
+    "name": "Miden'nir",
+    "levels": "5-15",
+    "route": "2s, 5e",
+    "warnings": []
+  },
+  {
+    "name": "Moria",
+    "levels": "5-15",
+    "route": "2s, 4e, n",
+    "warnings": []
+  },
+  {
+    "name": "Swimming Hole",
+    "levels": "5-15",
+    "route": "3s, 2e, 2s, 5w, 7s",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "The Old Hall of Clan Circle",
+    "levels": "5-15",
+    "route": "2s, 3w, 2n, 3e, s",
+    "warnings": []
+  },
+  {
+    "name": "Arachnos",
+    "levels": "5-20",
+    "route": "2s, 13w, s, 2w, n, w, u, w, n",
+    "warnings": []
+  },
+  {
+    "name": "Holy Grove",
+    "levels": "5-20",
+    "route": "2s, 8e, n",
+    "warnings": []
+  },
+  {
+    "name": "Valley of the Elves",
+    "levels": "5-20",
+    "route": "2s, 4e, 3n, 2w, 5n, w, n",
+    "warnings": []
+  },
+  {
+    "name": "Dragon Tower",
+    "levels": "5-30",
+    "route": "2s, 11w, 2s, w, open tree, n, s, e, w, s",
+    "warnings": []
+  },
+  {
+    "name": "Elemental Canyon",
+    "levels": "5-30",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, s",
+    "warnings": []
+  },
+  {
+    "name": "Sewers",
+    "levels": "5-30",
+    "route": "4s, d",
+    "warnings": []
+  },
+  {
+    "name": "Sri Raji",
+    "levels": "5-30",
+    "route": "2s, 11e, n",
+    "warnings": []
+  },
+  {
+    "name": "Wyvern's Tower",
+    "levels": "5-30",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, e",
+    "warnings": []
+  },
+  {
+    "name": "Mahn-Tor",
+    "levels": "5-35",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, 3n, e, s",
+    "warnings": []
+  },
+  {
+    "name": "Mega-City One",
+    "levels": "5-35",
+    "route": "2s, 13e, 2s, e, s",
+    "warnings": []
+  },
+  {
+    "name": "Mystgar's Domain",
+    "levels": "5-35",
+    "route": "2s, 4e, 3n, 2w, 5n, 2w",
+    "warnings": []
+  },
+  {
+    "name": "New Ofcol",
+    "levels": "5-35",
+    "route": "2s, 4e, 3n, 2w, 3n, e, 2n, 2e, n, e, 3n, 2e",
+    "warnings": []
+  },
+  {
+    "name": "Shire",
+    "levels": "5-35",
+    "route": "2s, 5w, n",
+    "warnings": []
+  },
+  {
+    "name": "Whore House",
+    "levels": "5-45",
+    "route": "6s, e, 3s, w, 2s, e",
+    "warnings": []
+  },
+  {
+    "name": "Olympus",
+    "levels": "5-50",
+    "route": "2s, 4e, 3n, 2w, 6n",
+    "warnings": []
+  },
+  {
+    "name": "Avarice Clan Hall",
+    "levels": "5-51",
+    "route": "4s, d, w, d, n, 2d, w",
+    "warnings": []
+  },
+  {
+    "name": "Demise Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Honor Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Posse Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3e, 2n, 3w, s",
+    "warnings": [
+      "Accessible only to clan members"
+    ]
+  },
+  {
+    "name": "Warlock Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Zealot Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3w, 4n, 2e, 7n, u",
+    "warnings": [
+      "Accessible only to clan members"
+    ]
+  },
+  {
+    "name": "Kender Village",
+    "levels": "7-15",
+    "route": "2s, 8e, s, 2e, 6s",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Orcs' Lair",
+    "levels": "7-15",
+    "route": "2s, 8e, s, 2e, 5s, e, n, e",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "The Theatre of Boinga",
+    "levels": "7-20",
+    "route": "4s, w",
+    "warnings": []
+  },
+  {
+    "name": "Elven Printing Co",
+    "levels": "10-15",
+    "route": "2s, 5e, n",
+    "warnings": []
+  },
+  {
+    "name": "Catacombs",
+    "levels": "10-20",
+    "route": "2s, 6e, 3n, 2e, 3n, w, unlock west, open west, 2w, open down, d, open down, d",
+    "warnings": [
+      "unlock west requires a deep green key."
+    ]
+  },
+  {
+    "name": "Sands of Sorrow",
+    "levels": "10-20",
+    "route": "2s, 13e, s",
+    "warnings": []
+  },
+  {
+    "name": "Shadowvale",
+    "levels": "10-20",
+    "route": "6s, 2e, 3s, 2w, 4s, w",
+    "warnings": []
+  },
+  {
+    "name": "The Rainforest",
+    "levels": "10-20",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Dwarven Kingdom",
+    "levels": "10-25",
+    "route": "2s, 6e, 3n, e",
+    "warnings": []
+  },
+  {
+    "name": "Thalos",
+    "levels": "10-25",
+    "route": "2s, 6e, s",
+    "warnings": []
+  },
+  {
+    "name": "The Crescent Beach",
+    "levels": "10-25",
+    "route": "2s, 13w, 2n, w",
+    "warnings": []
+  },
+  {
+    "name": "The Ghoul Forest",
+    "levels": "10-25",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, 5n, 4w, 2s",
+    "warnings": []
+  },
+  {
+    "name": "Thieves Guild",
+    "levels": "10-25",
+    "route": "2s, 25e, 2s",
+    "warnings": []
+  },
+  {
+    "name": "High Tower",
+    "levels": "10-30",
+    "route": "2s, 11w, 2s, w, open tree, n",
+    "warnings": []
+  },
+  {
+    "name": "Astral/Githyanki",
+    "levels": "10-35",
+    "route": "s, 2u, n, 2u",
+    "warnings": [
+      "this route requires flight."
+    ]
+  },
+  {
+    "name": "New Thalos",
+    "levels": "10-35",
+    "route": "2s, 15e",
+    "warnings": []
+  },
+  {
+    "name": "The Great Pyramid",
+    "levels": "10-35",
+    "route": "2s, 13e, s, w, n, 2e",
+    "warnings": []
+  },
+  {
+    "name": "The Wyvern River",
+    "levels": "15-20",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, e, n",
+    "warnings": []
+  },
+  {
+    "name": "Chapel",
+    "levels": "15-25",
+    "route": "6s, 2e, 2s, w, open south, 5s, open south, s",
+    "warnings": []
+  },
+  {
+    "name": "Drow City",
+    "levels": "15-25",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, open west, w, s, d, open down, d",
+    "warnings": []
+  },
+  {
+    "name": "Dylan's Area",
+    "levels": "15-25",
+    "route": "2s, 11w, 2s, w, open tree, 3n, 3e, open north, 2n, u, 3w, 4s, 4e, 4n, u, 4w, 4s, 3e, open south, 2s, d",
+    "warnings": []
+  },
+  {
+    "name": "Elven High Court",
+    "levels": "15-25",
+    "route": "2s, 6e, 4s, w, s",
+    "warnings": []
+  },
+  {
+    "name": "Marsh",
+    "levels": "15-25",
+    "route": "2s, 11w, 2s, w, s, w, s, 2w, s, w, s",
+    "warnings": []
+  },
+  {
+    "name": "The Haunted House",
+    "levels": "15-30",
+    "route": "6s, 2e, 2s, w, n, 3e, n, e, n, 3e",
+    "warnings": []
+  },
+  {
+    "name": "The Secret Tomb",
+    "levels": "15-30",
+    "route": "7s, e, unlock down, open down, d",
+    "warnings": [
+      "unlock down requires a rusty key.",
+      "The lock can also be picked."
+    ]
+  },
+  {
+    "name": "Emerald Forest",
+    "levels": "15-35",
+    "route": "6s, 2e, 3s, 2w, 7s, 2w",
+    "warnings": []
+  },
+  {
+    "name": "The Den of Thieves",
+    "levels": "15-35",
+    "route": "2s, 7w, 2s, e, s, e, 2s, w, n, e",
+    "warnings": []
+  },
+  {
+    "name": "Village Fair",
+    "levels": "15-35",
+    "route": "6s, 2e, 3s, 2w, 2s, w, n, w",
+    "warnings": []
+  },
+  {
+    "name": "Buccaneer Bay",
+    "levels": "20-30",
+    "route": "2s, 11w, 2s, w, open tree, n, s, 2w, 2s, w",
+    "warnings": []
+  },
+  {
+    "name": "Galaxy",
+    "levels": "20-30",
+    "route": "2s, 13w, s, w, open rock, n",
+    "warnings": []
+  },
+  {
+    "name": "Redferne's",
+    "levels": "20-30",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "The \"Banshee\"",
+    "levels": "20-35",
+    "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 8e, 2n, e, n",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "City of Atlantis",
+    "levels": "20-40",
+    "route": "2s, 6e, 4s, 2e, s, 2e, d, 3n, e, 3s, e, 2s, w, 3s, d, 2s",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "The Campgrounds",
+    "levels": "20-45",
+    "route": "6s, 2e, 3s, 2w, 2s, e, 2s, d",
+    "warnings": []
+  },
+  {
+    "name": "The Forbidden City",
+    "levels": "25-40",
+    "route": "2s, 11e, 2n, 2w",
+    "warnings": []
+  },
+  {
+    "name": "Cuthbert's Fief",
+    "levels": "25-45",
+    "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 8e, s",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Wooster",
+    "levels": "25-45",
+    "route": "2s, 6e, 10n, 2e, 5n, e",
+    "warnings": []
+  },
+  {
+    "name": "Nirvana",
+    "levels": "30-35",
+    "route": "2s, 8e, 2n, 2e, u",
+    "warnings": []
+  },
+  {
+    "name": "Lycanthropia",
+    "levels": "30-40",
+    "route": "2s, 20e, n, e, 5n, open north, 4n, w",
+    "warnings": []
+  },
+  {
+    "name": "The Gypsy Camp",
+    "levels": "30-40",
+    "route": "2s, 8e, 2n, e, n, 2e, n, 2e, s, 3w, 4s, e",
+    "warnings": []
+  },
+  {
+    "name": "The Lost Catacombs",
+    "levels": "30-45",
+    "route": "2s, 32e, n",
+    "warnings": []
+  },
+  {
+    "name": "Castle Delain",
+    "levels": "30-50",
+    "route": "2s, 6e, 10n, 2e, 8n",
+    "warnings": []
+  },
+  {
+    "name": "Nova Veesa",
+    "levels": "30-50",
+    "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 8e, 2n, 2e",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Plane of Time",
+    "levels": "30-51",
+    "route": "s, 2u, n, 2u, e",
+    "warnings": [
+      "this route requires flight."
+    ]
+  },
+  {
+    "name": "The City of Thieves",
+    "levels": "30-51",
+    "route": "4s, d, n, w, n, w, n, open north, n, w, n, w, s, w, 2n, 2w, 2s, e, open east, e",
+    "warnings": []
+  },
+  {
+    "name": "Temple o' Evil",
+    "levels": "31-51",
+    "route": "2s, 20e, n, e, 5n, open north, 5n",
+    "warnings": []
+  },
+  {
+    "name": "The Lost Bog",
+    "levels": "32-40",
+    "route": "3s, 2e, 2s, 6w, n, w, 3s, 2e, s, e, s, 2w, n",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Hell",
+    "levels": "32-51",
+    "route": "2s, 11w, 2s, w, open tree, 3n, 3e, open north, 2n, u, 3w, 4s, 4e, 4n, u, 4w, 2s, open west, w, open up, u, open up, u, open east, e, 2s, 4e, 4n, u, 2w, 5s, 2u, 2s, open south, 2s, e, s",
+    "warnings": []
+  },
+  {
+    "name": "Sea of Serenity",
+    "levels": "35-50",
+    "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 13w, 4n",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Camelot",
+    "levels": "35-51",
+    "route": "6s, 2e, 3s, 2w, 2s, w, n, 5w",
+    "warnings": []
+  },
+  {
+    "name": "Stormy Mountain",
+    "levels": "35-51",
+    "route": "2s, 6e, 4s, w, n",
+    "warnings": []
+  },
+  {
+    "name": "Tenochtitlan",
+    "levels": "35-51",
+    "route": "2s, 13e, 2s, e, s, e, open north, 2n, d, 13w, 4n, w, n",
+    "warnings": [
+      "this route requires a boat or flight."
+    ]
+  },
+  {
+    "name": "Valhalla",
+    "levels": "36-40",
+    "route": "n, u",
+    "warnings": []
+  },
+  {
+    "name": "Ivory Stronghold",
+    "levels": "40-50",
+    "route": "2s, 8e, 2n, e, n, 2e, n, e, w, n, e, n",
+    "warnings": []
+  },
+  {
+    "name": "Castle Trinity",
+    "levels": "40-51",
+    "route": "2s, 13w, 2n, e, n",
+    "warnings": []
+  },
+  {
+    "name": "Nottingham",
+    "levels": "43-51",
+    "route": "2s, 13e, 2s, e, s, e, s",
+    "warnings": []
+  },
+  {
+    "name": "Elemental Plane of Water",
+    "levels": "51+",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Plane of Fire",
+    "levels": "51+",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Sherwood forest",
+    "levels": "51+",
+    "route": "2s, 13e, 2s, e, s, e, s, e, 2n, 6e, 3s, e, s",
+    "warnings": []
+  },
+  {
+    "name": "The Altirin Forest",
+    "levels": "51+",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  }
+]

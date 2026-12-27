@@ -1,0 +1,21 @@
+{
+    servers {
+        protocols h1 h2
+    }
+}
+
+ruinsofmidgaard.com {
+    encode gzip
+    redir /world /areas/ 308
+    redir /world/ /areas/ 308
+    handle /api/status {
+        reverse_proxy status:8081
+    }
+    handle /api/* {
+        respond 404
+    }
+    handle {
+        root * /srv/site
+        file_server
+    }
+}

@@ -52,3 +52,7 @@ The startup logs report the same bad-room and bad-object warnings present on the
 ## Mercenary content
 
 The mercenary feature requires game-data updates as well as the new image. Before deploying the feature, back up the current files and run `bin/update-mercenary-area.py` on both `data/area/newthalos.are` and `data/olc/olcarea/newthalos.are`, and `bin/update-mercenary-help.py` on both `data/area/new_helps.are` and `data/olc/olcarea/new_helps.are`. The scripts check their input and atomically replace each file. The repository scripts must first be copied to the host; deploying the image does not copy game data or these scripts. Deploy the corresponding image after applying the updates so the next game boot loads the clerk and role prototypes.
+
+## Website
+
+The public website runs as a separate Compose project, so it can be updated without restarting the game. See [the website deployment guide](../website/README.md).
