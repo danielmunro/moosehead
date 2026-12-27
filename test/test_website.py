@@ -81,6 +81,14 @@ class WebsiteAreasTest(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(self.updater.level_range(source), expected)
 
+    def test_areas_are_ordered_by_level_then_name(self):
+        areas = [{'name': name, 'levels': levels} for name, levels in [
+            ('Unknown', 'Not specified'), ('High', '51+'), ('Wide', '1-20'),
+            ('Zebra', '1-5'), ('Any', 'All levels'), ('Alpha', '1-5'), ('Mid', '5-10')]]
+        result = sorted(areas, key=self.updater.area_sort_key)
+        self.assertEqual([area['name'] for area in result],
+                         ['Any', 'Alpha', 'Zebra', 'Wide', 'Mid', 'High', 'Unknown'])
+
     def test_route_preserves_warnings_and_commands(self):
         result = self.updater.convert([{'name': 'Forest', 'credits': '{ 5 10} Author',
                                        'directions': 'Walking directions to Forest:\n\rWarning: this route requires flight.\n\r\n\r2s, open east, e\n\r\n\rRoutes may change.\n\r'}])

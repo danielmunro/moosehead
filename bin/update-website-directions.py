@@ -25,6 +25,18 @@ def level_range(credits):
     return 'Not specified'
 
 
+def area_sort_key(area):
+    levels = area['levels']
+    name = area['name'].casefold()
+    if levels == 'All levels':
+        return (0, 0, 0, name)
+    match = re.fullmatch(r'(\d+)(?:-(\d+)|(\+))', levels)
+    if match:
+        upper = int(match[2]) if match[2] else float('inf')
+        return (1, int(match[1]), upper, name)
+    return (2, 0, 0, name)
+
+
 def convert(records):
     if not isinstance(records, list) or not records:
         raise ValueError('Expected a nonempty area export')
@@ -50,7 +62,7 @@ def convert(records):
         if name in areas and areas[name] != entry:
             raise ValueError(f'Conflicting duplicate area: {name}')
         areas[name] = entry
-    return sorted(areas.values(), key=lambda x: x['name'].casefold())
+    return sorted(areas.values(), key=area_sort_key)
 
 
 def main():
