@@ -14,16 +14,12 @@ on:
       - src/**
       - test/**
       - proxy/**
-      - website/**
       - Dockerfile
       - Dockerfile-test
       - bin/test.sh
       - bin/check-format.sh
       - bin/check-headers.sh
       - bin/build-image.sh
-      - bin/build-website.py
-      - bin/update-website-reference.py
-      - bin/deploy-website.sh
       - bin/deploy.sh
       - bin/reload.sh
       - deploy/**
@@ -33,6 +29,9 @@ on:
       - bin/update-recreate-help.py
       - bin/update-mercenary-area.py
       - bin/update-mercenary-help.py
+      - '!test/test_website.py'
+      - '!deploy/website/**'
+      - '!.github/workflows/website.yaml'
 
 jobs:
   format:
@@ -54,6 +53,6 @@ jobs:
         run: |
           ./bin/check-headers.sh
           ./bin/test.sh
-          python3 -m unittest discover -s test -p 'test_*.py'
+          python3 -m unittest $(find test -maxdepth 1 -name 'test_*.py' ! -name 'test_website.py' | sort)
           python3 -m unittest discover -s proxy
           python3 -m unittest discover -s deploy/lightsail -p "test_*.py"
