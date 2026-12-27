@@ -66,3 +66,20 @@ if (referenceSearch) {
       : "";
   });
 }
+
+const areaSearch = document.querySelector("#area-search");
+if (areaSearch) {
+  const rows = [...document.querySelectorAll(".area-row")];
+  const count = document.querySelector("#area-count");
+  const empty = document.querySelector("#area-empty");
+  areaSearch.addEventListener("input", () => {
+    const query = areaSearch.value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      row.hidden = !row.textContent.toLowerCase().includes(query);
+      if (!row.hidden) visible++;
+    }
+    count.textContent = query ? `${visible} matching ${visible === 1 ? "area" : "areas"}` : "";
+    empty.hidden = visible !== 0;
+  });
+}

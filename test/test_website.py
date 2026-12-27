@@ -67,6 +67,37 @@ class WebsiteReferenceTest(unittest.TestCase):
                 self.assertNotIn('the Moosehead', builder.render(key, title, url, content))
 
 
+class WebsiteAreasTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('area_updater', ROOT / 'bin/update-website-directions.py')
+        cls.updater = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.updater)
+
+    def test_level_ranges_from_area_credits(self):
+        for source, expected in [('{ 1 10} Builder Area', '1-10'), ('{35-51} Builder Area', '35-51'),
+                                 ('{ 51+ } Builder Area', '51+'), ('{ All } Builder Area', 'All levels'),
+                                 ('20-45 Builder Area', '20-45'), ('{Clan} Builder Area', 'Not specified')]:
+            with self.subTest(source=source):
+                self.assertEqual(self.updater.level_range(source), expected)
+
+    def test_route_preserves_warnings_and_commands(self):
+        result = self.updater.convert([{'name': 'Forest', 'credits': '{ 5 10} Author',
+                                       'directions': 'Walking directions to Forest:\n\rWarning: this route requires flight.\n\r\n\r2s, open east, e\n\r\n\rRoutes may change.\n\r'}])
+        self.assertEqual(result[0], {'name': 'Forest', 'levels': '5-10', 'route': '2s, open east, e',
+                                     'warnings': ['this route requires flight.']})
+
+    def test_all_snapshot_areas_are_on_page(self):
+        areas = json.loads((ROOT / 'website/data/areas.json').read_text())
+        self.assertEqual(builder.PAGES['areas'][2].count('class="area-row"'), len(areas))
+
+    def test_area_page_is_searchable_and_explains_origin(self):
+        page = builder.PAGES['areas'][2]
+        self.assertIn('id="area-search"', page)
+        self.assertIn('Temple of Mojo', page)
+
+
+
 class WebsiteStatusTest(unittest.TestCase):
     def setUp(self):
         status.cached_at = 0

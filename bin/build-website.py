@@ -77,16 +77,33 @@ def reference_page():
 <section class="wrap reference-equipment"><div><p class="eyebrow gold">GEAR FOR THE ROAD</p><h2>Find the right equipment.</h2><p>Browse the community equipment list for items and their details.</p></div><a class="button primary" href="{equipment}">Open equipment list ↗</a></section>'''
 
 
+def areas_page():
+    areas = json.loads((ROOT / 'data' / 'areas.json').read_text(encoding='utf-8'))
+    rows = []
+    for area in areas:
+        name, levels, route = (html.escape(area[key]) for key in ('name', 'levels', 'route'))
+        if levels not in ('All levels', 'Not specified'):
+            levels = 'Levels ' + levels
+        warnings = ''.join(f'<li>{html.escape(warning)}</li>' for warning in area['warnings'])
+        warning_html = f'<ul class="area-warnings">{warnings}</ul>' if warnings else ''
+        rows.append(f'<article class="area-row"><div><h2>{name}</h2><span class="area-level">{levels}</span></div><div><code>{route}</code>{warning_html}</div></article>')
+    return f'''
+<section class="page-head wrap"><p class="eyebrow gold">FIND YOUR WAY</p><h1>Where will<br><em>you wander?</em></h1><p>Walking directions from recall at the Temple of Mojo, with recommended area levels.</p><div class="reference-search"><label for="area-search">SEARCH AREAS</label><input id="area-search" type="search" placeholder="Search by area name or level" autocomplete="off"><span id="area-count" aria-live="polite"></span></div></section>
+<section class="wrap section area-section"><p class="area-intro">Directions use <code>n</code>, <code>e</code>, <code>s</code>, <code>w</code>, <code>u</code>, and <code>d</code>; a number means repeat the direction. Follow door commands as shown. Routes and obstacles can change, and these recommendations are a snapshot. In game, use <code>directions &lt;area&gt;</code> for a route from your current location.</p><div class="area-list">{''.join(rows)}</div><p id="area-empty" hidden>No areas match your search.</p></section>'''
+
+
+PAGES['areas'] = ('Areas & directions', '/areas/', areas_page())
 PAGES['characters'] = ('Races & classes', '/characters/', reference_page())
 
 
 def render(key, title, path, content):
     stylesheet_version = hashlib.sha256((ROOT / 'assets' / 'site.css').read_bytes()).hexdigest()[:12]
-    links = [('home', 'Home', '/'), ('play', 'How to play', '/play/'), ('world', 'The world', '/world/'), ('characters', 'Races & classes', '/characters/'), ('news', 'News', '/news/'), ('status', 'Status', '/status/')]
+    script_version = hashlib.sha256((ROOT / 'assets' / 'site.js').read_bytes()).hexdigest()[:12]
+    links = [('home', 'Home', '/'), ('play', 'How to play', '/play/'), ('world', 'The world', '/world/'), ('areas', 'Areas', '/areas/'), ('characters', 'Races & classes', '/characters/'), ('news', 'News', '/news/'), ('status', 'Status', '/status/')]
     nav = ''.join(f'<a href="{url}"'+(' aria-current="page"' if key == name else '')+f'>{label}</a>' for name,label,url in links)
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="Explore Moosehead, a free multiplayer text adventure."><title>{title} | Moosehead</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script defer src="/assets/site.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Moosehead home"><span class="brand-mark">✦</span><span>MOOSEHEAD<small class="brand-sub">A WORLD IN WORDS</small></span></a><nav aria-label="Main navigation">{nav}</nav><a class="header-cta" href="/play/">PLAY THE GAME <span>↗</span></a></div></header><main id="main">{content}</main><footer class="site-footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="/"><span class="brand-mark">✦</span><span>MOOSEHEAD</span></a><p>An old world. A story still unfolding.</p></div><div class="footer-links"><a href="/play/">How to play</a><a href="/world/">The world</a><a href="/characters/">Races & classes</a><a href="https://docs.google.com/spreadsheets/d/1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA/edit?gid=918610314#gid=918610314">Equipment ↗</a><a href="/status/">Game status</a><a href="https://github.com/danielmunro/moosehead">Source code ↗</a></div></div><div class="wrap footer-bottom"><span>BUILT FOR THE CURIOUS</span><span>RUINSOFMIDGAARD.COM : 4000</span></div></footer></body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111b19"><meta name="description" content="Explore Moosehead, a free multiplayer text adventure."><title>{title} | Moosehead</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script defer src="/assets/site.js?v={script_version}"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Moosehead home"><span class="brand-mark">✦</span><span>MOOSEHEAD<small class="brand-sub">A WORLD IN WORDS</small></span></a><nav aria-label="Main navigation">{nav}</nav><a class="header-cta" href="/play/">PLAY THE GAME <span>↗</span></a></div></header><main id="main">{content}</main><footer class="site-footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="/"><span class="brand-mark">✦</span><span>MOOSEHEAD</span></a><p>An old world. A story still unfolding.</p></div><div class="footer-links"><a href="/play/">How to play</a><a href="/world/">The world</a><a href="/characters/">Races & classes</a><a href="/areas/">Areas & directions</a><a href="https://docs.google.com/spreadsheets/d/1ZtGP1EvX6mS6D_E57067qJYIVuVS6fQpzZF7GdRK9vA/edit?gid=918610314#gid=918610314">Equipment ↗</a><a href="/status/">Game status</a><a href="https://github.com/danielmunro/moosehead">Source code ↗</a></div></div><div class="wrap footer-bottom"><span>BUILT FOR THE CURIOUS</span><span>RUINSOFMIDGAARD.COM : 4000</span></div></footer></body></html>'''
 
 
 def main():

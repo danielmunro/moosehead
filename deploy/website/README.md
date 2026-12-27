@@ -22,3 +22,14 @@ The script copies the static files and website deployment files to a separate di
 The game and website have separate Compose projects and independent lifecycles. Website deployments do not restart the game.
 
 The race and class reference is a snapshot of the game API and in-game help, rendered into static HTML so readers can use it when the game is offline. Refresh it deliberately when game data changes; website visits do not query those game endpoints. The equipment link is maintained in `bin/build-website.py`.
+
+The area reference is generated from a copied world using the game's own `directions` command, starting at the Temple of Mojo. The exporter uses a level 51 human warrior with no equipment or special travel effects, so routes and warnings may differ from those for an individual character. Recommended levels come from area-file credits; missing or non-level labels are shown as unspecified. Some areas have no known walking route. The snapshot does not update automatically as the world or door states change.
+
+To refresh, provide a local copy of the game data directory (at least `area`, `clan`, and `newareas`) and run:
+
+```sh
+./bin/export-website-directions.sh /path/to/copied-game-data
+python3 bin/build-website.py
+```
+
+The export script creates another temporary copy, builds an isolated Docker image, and runs without a network or player/account files. Set `MHS_EXPORT_IMAGE` to an existing compatible build image to skip the image build. It does not connect to or restart the running game. Review the resulting snapshot before deploying.
