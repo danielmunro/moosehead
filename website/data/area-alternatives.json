@@ -40,9 +40,9 @@
     ]
   },
   "Redferne's": {
-    "route": "cast gate grand",
+    "route": "6s, e, 3s, w, s, 4u",
     "warnings": [
-      "Requires the gate spell and the Grand Knight to be present; the spell can fail."
+      "The restored chain exit becomes available after the next game reload."
     ]
   }
 }
