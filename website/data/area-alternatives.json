@@ -2,19 +2,19 @@
   "Demise Clan Hall": {
     "route": "2s, 3e, 2n, 2w, n",
     "warnings": [
-      "The panic room is accessible only to members of the clan."
+      "Accessible only to clan members"
     ]
   },
   "Honor Clan Hall": {
     "route": "2s, 3w, 2n, 2e, n",
     "warnings": [
-      "The panic room is accessible only to members of the clan."
+      "Accessible only to clan members"
     ]
   },
   "Warlock Clan Hall": {
     "route": "2s, 3w, 2n, 3e, n",
     "warnings": [
-      "The panic room is accessible only to members of the clan."
+      "Accessible only to clan members"
     ]
   },
   "The Rainforest": {
