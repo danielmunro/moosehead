@@ -18,12 +18,6 @@
     "warnings": []
   },
   {
-    "name": "Demise Clan Hall",
-    "levels": "All levels",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
     "name": "Enchanted Lake",
     "levels": "All levels",
     "route": "2s, 7e, 9n, e, n",
@@ -31,12 +25,6 @@
   },
   {
     "name": "Hall of Ennoble",
-    "levels": "All levels",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "Honor Clan Hall",
     "levels": "All levels",
     "route": "No walking route to that area is currently known.",
     "warnings": []
@@ -278,6 +266,46 @@
     "levels": "5-50",
     "route": "2s, 4e, 3n, 2w, 6n",
     "warnings": []
+  },
+  {
+    "name": "Avarice Clan Hall",
+    "levels": "5-51",
+    "route": "4s, d, w, d, n, 2d, w",
+    "warnings": []
+  },
+  {
+    "name": "Demise Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Honor Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Posse Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3e, 2n, 3w, s",
+    "warnings": [
+      "Accessible only to clan members"
+    ]
+  },
+  {
+    "name": "Warlock Clan Hall",
+    "levels": "5-51",
+    "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Zealot Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3w, 4n, 2e, 7n, u",
+    "warnings": [
+      "Accessible only to clan members"
+    ]
   },
   {
     "name": "Kender Village",
@@ -685,12 +713,6 @@
     "warnings": []
   },
   {
-    "name": "Avarice Clan Hall",
-    "levels": "Not specified",
-    "route": "4s, d, w, d, n, 2d, w",
-    "warnings": []
-  },
-  {
     "name": "Hall of the Apocalypse",
     "levels": "Not specified",
     "route": "6s, 2e, 3s, 2w, 2s, w, 2s, 2w, s, w, s",
@@ -722,12 +744,6 @@
   },
   {
     "name": "The New BloodBath",
-    "levels": "Not specified",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "Warlock Clan Hall",
     "levels": "Not specified",
     "route": "No walking route to that area is currently known.",
     "warnings": []

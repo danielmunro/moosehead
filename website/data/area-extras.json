@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Posse Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3e, 2n, 3w, s",
+    "warnings": ["Accessible only to clan members"]
+  },
+  {
+    "name": "Zealot Clan Hall",
+    "levels": "5-51",
+    "route": "2s, 3w, 4n, 2e, 7n, u",
+    "warnings": ["Accessible only to clan members"]
+  }
+]

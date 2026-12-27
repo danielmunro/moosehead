@@ -37,3 +37,5 @@ The export script creates another temporary copy, builds an isolated Docker imag
 Verified alternatives for areas without generated walking routes are maintained separately in `website/data/area-alternatives.json`. They are used only when the export has no walking route, so refreshing the snapshot preserves them and automatically favors a newly available walking route. Review these directions when the world changes.
 
 Additional area-specific guidance is maintained in `website/data/area-notes.json` and remains in place when area data is refreshed.
+
+Clan halls that the unassociated export character cannot see are listed in `website/data/area-extras.json`; refreshes add them when the game export omits them.

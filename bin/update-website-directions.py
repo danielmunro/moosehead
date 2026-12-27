@@ -81,6 +81,9 @@ def main():
     parser.add_argument('export', type=Path)
     args = parser.parse_args()
     areas = convert(json.loads(args.export.read_text(encoding='utf-8')))
+    extras = json.loads((ROOT / 'website/data/area-extras.json').read_text(encoding='utf-8'))
+    names = {area['name'] for area in areas}
+    areas = sorted(areas + [area for area in extras if area['name'] not in names], key=area_sort_key)
     target = ROOT / 'website/data/areas.json'
     target.write_text(json.dumps(areas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'Updated {target}: {len(areas)} areas. Run python3 bin/build-website.py.')
