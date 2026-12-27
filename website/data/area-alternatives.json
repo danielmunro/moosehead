@@ -1,30 +1,44 @@
 {
   "Demise Clan Hall": {
     "route": "2s, 3e, 2n, 2w, n",
-    "warnings": ["Leads to the clan panic room; clan access rules may apply beyond it."]
+    "warnings": [
+      "The panic room is accessible only to members of the clan."
+    ]
   },
   "Honor Clan Hall": {
     "route": "2s, 3w, 2n, 2e, n",
-    "warnings": ["Leads to the clan panic room; clan access rules may apply beyond it."]
+    "warnings": [
+      "The panic room is accessible only to members of the clan."
+    ]
   },
   "Warlock Clan Hall": {
     "route": "2s, 3w, 2n, 3e, n",
-    "warnings": ["Leads to the clan panic room; clan access rules may apply beyond it."]
+    "warnings": [
+      "The panic room is accessible only to members of the clan."
+    ]
   },
   "The Rainforest": {
     "route": "3s, 2e, 2s, 10e, n, enter oasis",
-    "warnings": ["Enter the oasis portal to reach the Rainforest."]
+    "warnings": [
+      "Enter the oasis portal to reach the Rainforest."
+    ]
   },
   "The Altirin Forest": {
     "route": "cast gate jury, n, 2e, enter mirror",
-    "warnings": ["Requires the gate spell and a jury member to be present; the spell can fail."]
+    "warnings": [
+      "Requires the gate spell and a jury member to be present; the spell can fail."
+    ]
   },
   "Plane of Fire": {
     "route": "cast gate pyro, enter fire",
-    "warnings": ["Requires the gate spell and the pyrohydra to be present; the spell can fail."]
+    "warnings": [
+      "Requires the gate spell and the pyrohydra to be present; the spell can fail."
+    ]
   },
   "Elemental Plane of Water": {
     "route": "Find the Guardian of the Blade in the Sea of Serenity, then enter liquid.",
-    "warnings": ["The liquid portal is near the guardian; this does not include a complete route from recall."]
+    "warnings": [
+      "The liquid portal is near the guardian; this does not include a complete route from recall."
+    ]
   }
 }
