@@ -90,7 +90,13 @@ def areas_page():
             levels = 'Levels ' + levels
         warnings = ''.join(f'<li>{html.escape(warning)}</li>' for warning in area['warnings'] + notes.get(area['name'], []))
         warning_html = f'<ul class="area-warnings">{warnings}</ul>' if warnings else ''
-        rows.append(f'<article class="area-row"><div><h2>{name}</h2><span class="area-level">{levels}</span></div><div><code>{route}</code>{warning_html}</div></article>')
+        alternative = area.get('alternative')
+        alternative_html = ''
+        if alternative:
+            intro = html.escape(alternative['intro'])
+            alternative_route = html.escape(alternative['route'])
+            alternative_html = f'<p class="area-alternative">{intro}<br><code>{alternative_route}</code></p>'
+        rows.append(f'<article class="area-row"><div><h2>{name}</h2><span class="area-level">{levels}</span></div><div><code>{route}</code>{warning_html}{alternative_html}</div></article>')
     return f'''
 <section class="page-head wrap"><p class="eyebrow gold">FIND YOUR WAY</p><h1>Where will<br><em>you wander?</em></h1><p>Directions from recall at the Temple of Mojo, with recommended area levels.</p><div class="reference-search"><label for="area-search">SEARCH AREAS</label><input id="area-search" type="search" placeholder="Search by area name or level" autocomplete="off"><span id="area-count" aria-live="polite"></span></div></section>
 <section class="wrap section area-section"><p class="area-intro">Directions use <code>n</code>, <code>e</code>, <code>s</code>, <code>w</code>, <code>u</code>, and <code>d</code>; a number means repeat the direction. Follow door commands as shown. Some destinations require spells, portals, or special access. Routes and obstacles can change, and these directions are a snapshot. In game, use <code>directions &lt;area&gt;</code> for a route from your current location.</p><div class="area-list">{''.join(rows)}</div><p id="area-empty" hidden>No areas match your search.</p></section>'''

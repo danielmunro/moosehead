@@ -112,6 +112,11 @@ class WebsiteAreasTest(unittest.TestCase):
         self.assertIn('3s, 2e, 2s, 10e, n, enter oasis', page)
         self.assertIn('this does not include a complete route from recall', page)
 
+    def test_altirin_has_walking_alternative(self):
+        page = builder.PAGES['areas'][2]
+        self.assertIn('stone archway at the entrance to Hell', page)
+        self.assertIn('5w, enter mirror', page)
+
     def test_area_page_is_searchable_and_explains_origin(self):
         page = builder.PAGES['areas'][2]
         self.assertIn('id="area-search"', page)
