@@ -27,7 +27,7 @@
       "Requires the gate spell and a jury member to be present; the spell can fail."
     ],
     "alternative": {
-      "intro": "First walk to the stone archway at the entrance to Hell. From there:",
+      "intro": "Alternatively, first walk to the stone archway at the entrance to Hell. From there:",
       "route": "w, d, w, open west, 5w, 2d, e, s, 2e, n, 2e, s, 2e, n, e, 2d, s, w, n, 2w, s, 4w, n, 2w, 2d, 2e, s, open east, e, n, e, open east, 2e, s, e, n, e, open east, e, 2s, open west, 2w, s, 5w, enter mirror"
     }
   },
