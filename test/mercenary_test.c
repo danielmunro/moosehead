@@ -461,6 +461,28 @@ static int mercenary_lifecycle_child(int scenario) {
         mercenary_combat_action(mob);
         return enemy->fighting == mob ? 0 : 1;
     }
+    if (scenario == 50 || scenario == 51 || scenario == 52) {
+        char_from_room(mob);
+        char_to_room(mob, &owner_room);
+        owner_room.light = 1;
+        owner->hit = owner->max_hit = 100;
+        owner->position = POS_STANDING;
+        mob->hit = mob->max_hit;
+        mob->mana = mob->max_mana = 500;
+        mob->level = 60;
+        contract->role = MERCENARY_HEALER;
+        gsn_blindness = skill_lookup("blindness");
+        gsn_curse = skill_lookup("curse");
+        int condition = scenario == 50 ? gsn_blindness : scenario == 51 ? gsn_curse : skill_lookup("eye gouge");
+        AFFECT_DATA affect = {0};
+        affect.type = condition;
+        affect.where = TO_AFFECTS;
+        affect.level = 1;
+        affect.duration = 3;
+        affect_to_char(owner, &affect);
+        mercenary_combat_action(mob);
+        return mob->mana < 500 ? 0 : 1;
+    }
     if (scenario == 32) {
         return mob->level == 37 ? 0 : 1;
     }
@@ -702,6 +724,9 @@ void run_mercenary_tests(void) {
     ok(mercenary_lifecycle_case(15), "dismissing a mercenary ends its contract without refund");
     ok(mercenary_lifecycle_case(16), "a healer tends an injured group member");
     ok(mercenary_lifecycle_case(17), "a healer does not heal an owner attacked by a player");
+    ok(mercenary_lifecycle_case(50), "a healer treats blindness on an uninjured group member");
+    ok(mercenary_lifecycle_case(51), "a healer treats a curse on an uninjured group member");
+    ok(mercenary_lifecycle_case(52), "a healer treats eye gouge on an uninjured group member");
     ok(mercenary_lifecycle_case(18), "a guardian rescues its owner from an attacking mobile");
     ok(mercenary_lifecycle_case(19), "a mercenary follows its owner between groups");
     ok(mercenary_lifecycle_case(20), "restoration preserves resources and owner-cast normal and flash affects");
