@@ -442,7 +442,7 @@
     "levels": "15-30",
     "route": "7s, e, unlock down, open down, d",
     "warnings": [
-      "unlock down requires a key, which you do not have.",
+      "unlock down requires a key.",
       "you may also be able to pick down."
     ]
   },
