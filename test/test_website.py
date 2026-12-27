@@ -99,6 +99,12 @@ class WebsiteAreasTest(unittest.TestCase):
         areas = json.loads((ROOT / 'website/data/areas.json').read_text())
         self.assertEqual(builder.PAGES['areas'][2].count('class="area-row"'), len(areas))
 
+    def test_verified_alternatives_are_visible(self):
+        page = builder.PAGES['areas'][2]
+        self.assertIn('cast gate jury, n, 2e, enter mirror', page)
+        self.assertIn('3s, 2e, 2s, 10e, n, enter oasis', page)
+        self.assertIn('this does not include a complete route from recall', page)
+
     def test_area_page_is_searchable_and_explains_origin(self):
         page = builder.PAGES['areas'][2]
         self.assertIn('id="area-search"', page)
