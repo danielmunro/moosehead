@@ -61,6 +61,11 @@ class WebsiteReferenceTest(unittest.TestCase):
     def test_reference_has_a_search_field(self):
         self.assertIn('id="reference-search"', builder.PAGES['characters'][2])
 
+    def test_pages_do_not_link_to_removed_world_page(self):
+        for key, (title, url, content) in builder.PAGES.items():
+            with self.subTest(page=key):
+                self.assertNotIn('href="/world/"', builder.render(key, title, url, content))
+
     def test_game_name_has_no_leading_article(self):
         for key, (title, url, content) in builder.PAGES.items():
             with self.subTest(page=key):
