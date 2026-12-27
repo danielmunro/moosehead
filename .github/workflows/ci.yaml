@@ -53,6 +53,6 @@ jobs:
         run: |
           ./bin/check-headers.sh
           ./bin/test.sh
-          python3 -m unittest $(find test -maxdepth 1 -name 'test_*.py' ! -name 'test_website.py' | sort)
+          (cd test && python3 -m unittest $(find . -maxdepth 1 -name 'test_*.py' ! -name 'test_website.py' | sort))
           python3 -m unittest discover -s proxy
           python3 -m unittest discover -s deploy/lightsail -p "test_*.py"
