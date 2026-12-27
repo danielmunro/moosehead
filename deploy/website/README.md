@@ -35,3 +35,5 @@ python3 bin/build-website.py
 The export script creates another temporary copy, builds an isolated Docker image, and runs without a network or player/account files. Set `MHS_EXPORT_IMAGE` to an existing compatible build image to skip the image build. It does not connect to or restart the running game. Review the resulting snapshot before deploying.
 
 Verified alternatives for areas without generated walking routes are maintained separately in `website/data/area-alternatives.json`. They are used only when the export has no walking route, so refreshing the snapshot preserves them and automatically favors a newly available walking route. Review these directions when the world changes.
+
+Additional area-specific guidance is maintained in `website/data/area-notes.json` and remains in place when area data is refreshed.

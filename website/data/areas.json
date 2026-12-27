@@ -66,12 +66,6 @@
     "warnings": []
   },
   {
-    "name": "Sherwood forest",
-    "levels": "All levels",
-    "route": "2s, 13e, 2s, e, s, e, s, e, 2n, 6e, 3s, e, s",
-    "warnings": []
-  },
-  {
     "name": "Town Homes 1 - West",
     "levels": "All levels",
     "route": "2s, 6w, s",
@@ -684,6 +678,12 @@
     "name": "Plane of Fire",
     "levels": "51+",
     "route": "No walking route to that area is currently known.",
+    "warnings": []
+  },
+  {
+    "name": "Sherwood forest",
+    "levels": "51+",
+    "route": "2s, 13e, 2s, e, s, e, s, e, 2n, 6e, 3s, e, s",
     "warnings": []
   },
   {

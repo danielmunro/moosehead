@@ -80,6 +80,7 @@ def reference_page():
 def areas_page():
     areas = json.loads((ROOT / 'data' / 'areas.json').read_text(encoding='utf-8'))
     alternatives = json.loads((ROOT / 'data' / 'area-alternatives.json').read_text(encoding='utf-8'))
+    notes = json.loads((ROOT / 'data' / 'area-notes.json').read_text(encoding='utf-8'))
     rows = []
     for area in areas:
         if area['route'] == 'No walking route to that area is currently known.':
@@ -87,7 +88,7 @@ def areas_page():
         name, levels, route = (html.escape(area[key]) for key in ('name', 'levels', 'route'))
         if levels not in ('All levels', 'Not specified'):
             levels = 'Levels ' + levels
-        warnings = ''.join(f'<li>{html.escape(warning)}</li>' for warning in area['warnings'])
+        warnings = ''.join(f'<li>{html.escape(warning)}</li>' for warning in area['warnings'] + notes.get(area['name'], []))
         warning_html = f'<ul class="area-warnings">{warnings}</ul>' if warnings else ''
         rows.append(f'<article class="area-row"><div><h2>{name}</h2><span class="area-level">{levels}</span></div><div><code>{route}</code>{warning_html}</div></article>')
     return f'''

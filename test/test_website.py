@@ -105,6 +105,9 @@ class WebsiteAreasTest(unittest.TestCase):
         self.assertIn('3s, 2e, 2s, 10e, n, enter oasis', page)
         self.assertIn('this does not include a complete route from recall', page)
 
+    def test_sherwood_warning_is_included(self):
+        self.assertIn('Most enemies are level 51 or higher', builder.PAGES['areas'][2])
+
     def test_area_page_is_searchable_and_explains_origin(self):
         page = builder.PAGES['areas'][2]
         self.assertIn('id="area-search"', page)
