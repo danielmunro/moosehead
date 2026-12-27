@@ -442,8 +442,8 @@
     "levels": "15-30",
     "route": "7s, e, unlock down, open down, d",
     "warnings": [
-      "unlock down requires a key.",
-      "you may also be able to pick down."
+      "unlock down requires a rusty key.",
+      "The lock can also be picked."
     ]
   },
   {
