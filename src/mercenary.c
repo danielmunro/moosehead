@@ -265,7 +265,9 @@ void mercenary_combat_action(CHAR_DATA *mobile) {
         for (CHAR_DATA *ch = mobile->in_room->people; ch; ch = ch->next_in_room) {
             if (!is_same_group(mobile, ch) || !can_see(mobile, ch, false) || ch->position <= POS_DEAD ||
                 ch->max_hit <= 0 ||
-                (ch->hit >= ch->max_hit && !is_affected(ch, gsn_poison) && !is_affected(ch, gsn_plague)) ||
+                (ch->hit >= ch->max_hit && !is_affected(ch, gsn_poison) && !is_affected(ch, gsn_plague) &&
+                 !is_affected(ch, gsn_blindness) && !is_affected(ch, skill_lookup("eye gouge")) &&
+                 !is_affected(ch, gsn_curse)) ||
                 (!IS_NPC(ch) && player_fighting_player(ch))) {
                 continue;
             }
@@ -275,7 +277,11 @@ void mercenary_combat_action(CHAR_DATA *mobile) {
         }
         const char *spell = "heal";
         if (target && target->hit >= target->max_hit / 2) {
-            if (is_affected(target, gsn_poison)) {
+            if (is_affected(target, gsn_blindness) || is_affected(target, skill_lookup("eye gouge"))) {
+                spell = "cure blindness";
+            } else if (is_affected(target, gsn_curse)) {
+                spell = "remove curse";
+            } else if (is_affected(target, gsn_poison)) {
                 spell = "cure poison";
             } else if (is_affected(target, gsn_plague)) {
                 spell = "cure disease";
@@ -714,7 +720,7 @@ void do_mercenary(CHAR_DATA *ch, char *argument) {
             send_to_char("Guardians protect their employer and can rescue them from an attacker.\n\r", ch);
             return;
         case MERCENARY_HEALER:
-            send_to_char("Healers tend wounded group members and can cure poison and disease.\n\r", ch);
+            send_to_char("Healers tend wounded group members and can cure blindness, curses, poison, and disease.\n\r", ch);
             return;
         case MERCENARY_STRIKER:
             send_to_char("Strikers focus on attacking enemies and use kicks when they can.\n\r", ch);

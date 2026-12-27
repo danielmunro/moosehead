@@ -20,6 +20,10 @@ class MercenaryAreaTest(unittest.TestCase):
         self.assertIn(area.MOBILES, updated)
         self.assertIn(area.RESET + area.RESET_ANCHOR, updated)
 
+    def test_striker_has_warrior_flag_for_extra_attacks(self):
+        striker = area.MOBILES.split(b'#9798\n', 1)[1].split(b'#9799\n', 1)[0]
+        self.assertIn(b'ABTU 0 0 0\n', striker)
+
     def test_preserves_hidden_guild_exit(self):
         updated = area.update(self.fixture())
         self.assertIn(b'secret door~\n16387 -1 9632', updated)
