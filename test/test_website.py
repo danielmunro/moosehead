@@ -58,6 +58,10 @@ class WebsiteReferenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             updater.fetch_reference('http://example.test', 'races')
 
+    def test_header_and_footer_equipment_links_open_in_new_tabs(self):
+        page = builder.render('home', *builder.PAGES['home'])
+        self.assertEqual(page.count('target="_blank" rel="noopener noreferrer">Equipment ↗</a>'), 2)
+
     def test_reference_has_a_search_field(self):
         self.assertIn('id="reference-search"', builder.PAGES['characters'][2])
 
