@@ -45,6 +45,8 @@ def convert(records):
         if not isinstance(item, dict) or any(not isinstance(item.get(k), str) for k in ('name', 'credits', 'directions')):
             raise ValueError('Invalid area entry')
         name = item['name'].strip()
+        if name == 'Gladiator Arena':
+            continue
         output = item['directions'].replace('\n\r', '\n').strip()
         if not name or not output:
             raise ValueError('Empty area name or directions')
