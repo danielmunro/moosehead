@@ -45,7 +45,7 @@ def convert(records):
         if not isinstance(item, dict) or any(not isinstance(item.get(k), str) for k in ('name', 'credits', 'directions')):
             raise ValueError('Invalid area entry')
         name = item['name'].strip()
-        if name in ('Gladiator Arena', 'Limbo'):
+        if name in ('Gladiator Arena', 'Limbo', 'Legion Clan Hall'):
             continue
         output = item['directions'].replace('\n\r', '\n').strip()
         if not name or not output:
@@ -69,6 +69,10 @@ def convert(records):
                                         'unlock down requires a rusty key.')
                         .replace('you may also be able to pick down.', 'The lock can also be picked.')
                         for warning in warnings]
+        if route == 'No walking route to that area is currently known.' and name in {
+                'Hall of Ennoble', 'Troll Den', 'City of Magic', 'Seven Deadly sins',
+                'The BloodBath', 'The Moonstone Inn', 'The New BloodBath'}:
+            continue
         entry = {'name': name, 'levels': level_range(item['credits']), 'route': route, 'warnings': warnings}
         if name in areas and areas[name] != entry:
             raise ValueError(f'Conflicting duplicate area: {name}')

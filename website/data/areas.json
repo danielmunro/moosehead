@@ -24,12 +24,6 @@
     "warnings": []
   },
   {
-    "name": "Hall of Ennoble",
-    "levels": "All levels",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
     "name": "Lost Ways",
     "levels": "All levels",
     "route": "4s, d, n, w, n, w, n, open north, n",
@@ -333,12 +327,6 @@
     "name": "Elven Printing Co",
     "levels": "10-15",
     "route": "2s, 5e, n",
-    "warnings": []
-  },
-  {
-    "name": "Troll Den",
-    "levels": "10-15",
-    "route": "No walking route to that area is currently known.",
     "warnings": []
   },
   {
@@ -671,18 +659,6 @@
     "warnings": []
   },
   {
-    "name": "City of Magic",
-    "levels": "40-51",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "Seven Deadly sins",
-    "levels": "40+",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
     "name": "Nottingham",
     "levels": "43-51",
     "route": "2s, 13e, 2s, e, s, e, s",
@@ -719,33 +695,9 @@
     "warnings": []
   },
   {
-    "name": "Legion Clan Hall",
-    "levels": "Not specified",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "The BloodBath",
-    "levels": "Not specified",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
     "name": "The Castle Camorra",
     "levels": "Not specified",
     "route": "4s, d, n, w, n, w, n, u",
-    "warnings": []
-  },
-  {
-    "name": "The Moonstone Inn",
-    "levels": "Not specified",
-    "route": "No walking route to that area is currently known.",
-    "warnings": []
-  },
-  {
-    "name": "The New BloodBath",
-    "levels": "Not specified",
-    "route": "No walking route to that area is currently known.",
     "warnings": []
   }
 ]

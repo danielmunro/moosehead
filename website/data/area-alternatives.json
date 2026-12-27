@@ -38,5 +38,11 @@
     "warnings": [
       "The liquid portal is near the guardian; this does not include a complete route from recall."
     ]
+  },
+  "Redferne's": {
+    "route": "cast gate grand",
+    "warnings": [
+      "Requires the gate spell and the Grand Knight to be present; the spell can fail."
+    ]
   }
 }

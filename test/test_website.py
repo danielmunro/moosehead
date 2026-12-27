@@ -89,6 +89,13 @@ class WebsiteAreasTest(unittest.TestCase):
         self.assertEqual([area['name'] for area in result],
                          ['Any', 'Alpha', 'Zebra', 'Wide', 'Mid', 'High', 'Unknown'])
 
+    def test_disconnected_areas_are_excluded_but_new_routes_are_kept(self):
+        base = {'name': 'Troll Den', 'credits': '{10 15} Builder',
+                'directions': 'No walking route to that area is currently known.'}
+        self.assertEqual(self.updater.convert([base]), [])
+        base['directions'] = 'Walking directions to Troll Den:\n\r\n\rn\n\r\n\rRoutes may change.\n\r'
+        self.assertEqual(self.updater.convert([base])[0]['route'], 'n')
+
     def test_route_preserves_warnings_and_commands(self):
         result = self.updater.convert([{'name': 'Forest', 'credits': '{ 5 10} Author',
                                        'directions': 'Walking directions to Forest:\n\rWarning: this route requires flight.\n\r\n\r2s, open east, e\n\r\n\rRoutes may change.\n\r'}])
