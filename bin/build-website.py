@@ -65,9 +65,8 @@ def reference_cards(kind):
             portrait_file = ROOT / 'assets' / 'races' / f'{anchor}.jpg'
             portrait_version = hashlib.sha256(portrait_file.read_bytes()).hexdigest()[:12]
             portrait = f'/assets/races/{anchor}.jpg?v={portrait_version}'
-        thumbnail = f'<img class="race-thumbnail" src="{portrait}" alt="" loading="lazy">' if portrait else ''
         artwork = f'<img class="race-artwork" src="{portrait}" alt="Illustration of a {name}" loading="lazy">' if portrait else ''
-        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span class="reference-heading-content">{thumbnail}<span><strong>{name}</strong><small>{meta}</small></span></span><span class="reference-plus" aria-hidden="true"></span></summary><div class="reference-body">{artwork}{details}<p class="reference-description">{description}</p></div></details>')
+        cards.append(f'<details class="reference-card" id="{prefix}-{anchor}"><summary><span><strong>{name}</strong><small>{meta}</small></span><span class="reference-plus" aria-hidden="true"></span></summary><div class="reference-body">{artwork}{details}<p class="reference-description">{description}</p></div></details>')
     return ''.join(cards)
 
 

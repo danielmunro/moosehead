@@ -1058,7 +1058,4 @@ h2 em {
 
 .area-alternative { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 16px 0 0; }
 
-.reference-heading-content { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.race-thumbnail { width: 60px; height: 72px; object-fit: cover; flex: 0 0 60px; border: 1px solid var(--line); }
 .race-artwork { display: block; max-width: 100%; width: 100%; max-height: 470px; object-fit: contain; object-position: center; margin: 0 auto 22px; }
-@media (max-width: 650px) { .reference-card summary { padding: 16px; } .race-thumbnail { width: 48px; height: 60px; flex-basis: 48px; } }
