@@ -29,7 +29,7 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+20% coins from killing mobs",
     "Good alignment: -3 AC and -1 saves at level 1 and every 15 levels; otherwise the reverse",
     "10% less fire damage; does not stack with full resistance",
-    "+1 hitroll; +1 damroll; -8 armor class",
+    "+2 hitroll; +2 damroll; -8 armor class",
     "+2 mana per level; -1 saving throw",
     "+5% to sneak and hide chances",
     "+5% to steal chances; 25% chance to retry a failed flee",
@@ -201,8 +201,11 @@ static bool nature_outdoors(const CHAR_DATA *ch) {
 static int level_steps(const CHAR_DATA *ch, int interval) { return ch->level > 0 ? 1 + ch->level / interval : 0; }
 
 int birthsign_hitroll(const CHAR_DATA *ch) {
-    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE)) {
+    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF)) {
         return 1;
+    }
+    if (has_sign(ch, BIRTHSIGN_BATTLE)) {
+        return 2;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {
         return struggling(ch) ? 3 : 0;
@@ -215,7 +218,7 @@ int birthsign_hitroll(const CHAR_DATA *ch) {
 
 int birthsign_damroll(const CHAR_DATA *ch) {
     if (has_sign(ch, BIRTHSIGN_BATTLE)) {
-        return 1;
+        return 2;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {
         return level_steps(ch, 15) + (struggling(ch) ? 3 : 0);

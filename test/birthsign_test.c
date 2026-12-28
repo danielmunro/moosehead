@@ -674,6 +674,9 @@ static void run_birthsign_tests(void) {
     ok(birthsign_terrain_cost(&ch, SECT_MAGELAB_SIMPLE, 0) == 0,
        "Nature leaves special sector movement cost unchanged");
     pc.birthsign = BIRTHSIGN_BATTLE;
+    ok(birthsign_hitroll(&ch) == 2, "Battle grants two hitroll");
+    ok(birthsign_damroll(&ch) == 2, "Battle grants two damroll");
+    ok(birthsign_armor(&ch) == -8, "Battle grants minus eight armor class");
     ok(birthsign_terrain_cost(&ch, SECT_MOUNTAIN, 6) == 6, "Other birthsigns leave natural terrain cost unchanged");
     pc.birthsign = BIRTHSIGN_NATURE;
     room.room_flags = ROOM_INDOORS;
