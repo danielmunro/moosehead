@@ -113,7 +113,7 @@ void do_birthsign(CHAR_DATA *ch, char *argument) {
     if (!argument[0]) {
         birthsign_show(ch);
         if (!ch->pcdata->birthsign) {
-            send_to_char("Choose once with birthsign <month or number>. This choice is permanent.\n\r", ch);
+            send_to_char("Choose once with birthsign <month or number>. This choice lasts until recreation.\n\r", ch);
         }
         return;
     }

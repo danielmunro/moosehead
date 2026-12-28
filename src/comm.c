@@ -166,16 +166,7 @@ bool check_mob_name(char *name, bool old_char);
 void creation_input(DESCRIPTOR_DATA *d, char *argument);
 void creation_finalize(DESCRIPTOR_DATA *d, bool def);
 void creation_message(DESCRIPTOR_DATA *d, bool forward);
-static bool creation_needs_birthsign(DESCRIPTOR_DATA *d) {
-    if (d->reclass_creation) {
-        return false;
-    }
-    if (d->recreate_creation && d->recreate_original && d->recreate_original->pcdata &&
-        d->recreate_original->pcdata->birthsign) {
-        return false;
-    }
-    return true;
-}
+static bool creation_needs_birthsign(DESCRIPTOR_DATA *d) { return !d->reclass_creation; }
 int creation_step(DESCRIPTOR_DATA *d, bool forward, bool accept);
 bool is_creation(DESCRIPTOR_DATA *d);
 void show_string(struct descriptor_data *d, char *input);
@@ -1965,9 +1956,9 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_RACE:
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
-            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_GET_NEW_CLASS;
-        case CON_GET_BIRTHSIGN:
             return CON_GET_NEW_CLASS;
+        case CON_GET_BIRTHSIGN:
+            return d->birthsign_default_creation ? CON_PICK_STATS_DEFAULT : CON_PICK_STATS;
         case CON_GET_NEW_CLASS:
             return CON_DEFAULT_CHOICE;
         case CON_DEFAULT_CHOICE:
@@ -1987,7 +1978,7 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
                 else
                     return CON_GET_ALIGNMENT;
             } else
-                return CON_PICK_STATS_DEFAULT; // Skip everything else.
+                return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_STATS_DEFAULT;
         case CON_GET_OLD_CLASS:
             return CON_GET_ALIGNMENT;
         case CON_GET_ALIGNMENT:
@@ -1995,7 +1986,7 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GEN_GROUPS:
             return CON_PICK_WEAPON;
         case CON_PICK_WEAPON:
-            return CON_PICK_STATS;
+            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_STATS;
         case CON_PICK_STATS:
             return CON_PICK_DEITY;
         case CON_PICK_DEITY:
@@ -2012,9 +2003,9 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_RACE:
             return CON_GET_SURNAME;
         case CON_GET_NEW_CLASS:
-            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_GET_NEW_SEX;
-        case CON_GET_BIRTHSIGN:
             return CON_GET_NEW_SEX;
+        case CON_GET_BIRTHSIGN:
+            return d->birthsign_default_creation ? CON_DEFAULT_CHOICE : CON_PICK_WEAPON;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_RACE;
         case CON_DEFAULT_CHOICE:
@@ -2045,11 +2036,11 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_PICK_WEAPON:
             return CON_GEN_GROUPS;
         case CON_PICK_STATS:
-            return CON_PICK_WEAPON;
+            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_WEAPON;
         case CON_PICK_DEITY:
             return CON_PICK_STATS;
         case CON_PICK_STATS_DEFAULT:
-            return CON_DEFAULT_CHOICE;
+            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_DEFAULT_CHOICE;
         default:
             return d->connected; // Don't go anywhere back if it's not a handled step - can't back all the way out
         }
@@ -2090,7 +2081,7 @@ void creation_message(DESCRIPTOR_DATA *d,
         break;
     case CON_GET_BIRTHSIGN:
         birthsign_show(ch);
-        write_to_buffer(d, "Choose your birth month by name or number (permanent): ", 0);
+        write_to_buffer(d, "Choose your birth month by name or number (fixed until recreation): ", 0);
         break;
     case CON_GET_NEW_CLASS:
         strcpy(buf, "\n\rSelect a class (Help <class> for more information)\n\r [");
@@ -2716,6 +2707,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             break;
         case 'n':
         case 'N':
+            d->birthsign_default_creation = true;
             d->connected = creation_step(d, true, false);
             creation_message(d, true);
             break;
@@ -2807,6 +2799,7 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             }
         }
         ch->pcdata->learned[*weapon_table[weapon].gsn] = 80;
+        d->birthsign_default_creation = false;
     } break;
     case CON_PICK_DEITY: {
         int deity = 0;

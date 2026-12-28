@@ -37,6 +37,7 @@ struct descriptor_data {
     bool account_creation;
     bool reclass_creation;
     bool recreate_creation;
+    bool birthsign_default_creation;
     uint64_t account_request;
     uint64_t password_change_request;
     char password_change_hash[256];

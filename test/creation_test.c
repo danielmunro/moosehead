@@ -120,6 +120,7 @@ static bool recreate_draft_creation_flow(void) {
     original->level = 45;
     original->exp = 90000;
     original->pcdata->learned[0] = 80;
+    original->pcdata->birthsign = BIRTHSIGN_WINTER;
     CHAR_DATA *draft = recreate_new_draft(original);
     DESCRIPTOR_DATA *d = new_descriptor();
     d->character = draft;
@@ -136,14 +137,15 @@ static bool recreate_draft_creation_flow(void) {
     creation_input(d, race);
     creation_input(d, sex);
     char birthsign[] = "dragon";
-    creation_input(d, birthsign);
     creation_input(d, class_name);
     creation_input(d, defaults);
+    creation_input(d, birthsign);
     nanny(d, stat);
     bool result = d->connected == CON_RECREATE_CONFIRM && draft->race == race_lookup("human") &&
                   draft->class == class_lookup("warrior") && draft->pcdata->surname &&
                   strcmp(draft->pcdata->surname, "Newname") == 0 && original->level == 45 && original->exp == 90000 &&
-                  original->pcdata->learned[0] == 80;
+                  original->pcdata->learned[0] == 80 && original->pcdata->birthsign == BIRTHSIGN_WINTER &&
+                  draft->pcdata->birthsign == BIRTHSIGN_DRAGON;
     free_char(draft);
     free_char(original);
     free_descriptor(d);
