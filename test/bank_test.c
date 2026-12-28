@@ -760,11 +760,13 @@ static int bank_persist_child(int mode) {
                 nanny(&descriptor, alignment);
                 nanny(&descriptor, done);
                 nanny(&descriptor, weapon);
+                nanny(&descriptor, yes);
                 nanny(&descriptor, birthsign);
                 nanny(&descriptor, stat);
                 nanny(&descriptor, deity);
             } else {
                 nanny(&descriptor, defaults);
+                nanny(&descriptor, yes);
                 nanny(&descriptor, birthsign);
                 strcpy(descriptor.inbuf, "yes\n");
                 nanny(&descriptor, stat);

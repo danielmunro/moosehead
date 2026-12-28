@@ -5345,7 +5345,7 @@ void do_mset(CHAR_DATA *ch, char *argument) {
         send_to_char("  set char <name> <field> <value>\n\r", ch);
         send_to_char("  Field being one of:\n\r", ch);
         send_to_char("    str int wis dex con cha\n\r", ch);
-        send_to_char("    surname sex class level sac race\n\r", ch);
+        send_to_char("    surname sex class level sac race birthsign\n\r", ch);
         send_to_char("    group gold silver hp mana move prac logins\n\r", ch);
         send_to_char("    align train thirst hunger drunk full bounty\n\r", ch);
         return;
@@ -5367,6 +5367,41 @@ void do_mset(CHAR_DATA *ch, char *argument) {
     /*
 	 * Set something.
 	 */
+
+    if (str_cmp(arg2, "birthsign")) {
+        if (IS_NPC(victim) || !victim->pcdata) {
+            send_to_char("Birthsigns can only be set on players.\n\r", ch);
+            return;
+        }
+        int sign = str_cmp(arg3, "none") ? BIRTHSIGN_NONE : birthsign_lookup(arg3);
+        if (sign == BIRTHSIGN_NONE && !str_cmp(arg3, "none")) {
+            send_to_char("Invalid birthsign. Use a month name, number, or none.\n\r", ch);
+            return;
+        }
+        int old_sign = victim->pcdata->birthsign;
+        int old_hit = victim->hit, old_mana = victim->mana, old_move = victim->move;
+        int old_max_hit = victim->max_hit, old_max_mana = victim->max_mana, old_max_move = victim->max_move;
+        int old_hp_bonus = victim->pcdata->birth_hp_bonus, old_mana_bonus = victim->pcdata->birth_mana_bonus;
+        int old_move_bonus = victim->pcdata->birth_move_bonus;
+        victim->pcdata->birthsign = sign;
+        birthsign_refresh_resources(victim);
+        if (!save_char_obj(victim)) {
+            victim->pcdata->birthsign = old_sign;
+            victim->max_hit = old_max_hit;
+            victim->max_mana = old_max_mana;
+            victim->max_move = old_max_move;
+            victim->pcdata->birth_hp_bonus = old_hp_bonus;
+            victim->pcdata->birth_mana_bonus = old_mana_bonus;
+            victim->pcdata->birth_move_bonus = old_move_bonus;
+            victim->hit = old_hit;
+            victim->mana = old_mana;
+            victim->move = old_move;
+            send_to_char("Birthsign could not be saved; the change was reverted.\n\r", ch);
+            return;
+        }
+        send_to_char(sign == BIRTHSIGN_NONE ? "Birthsign cleared.\n\r" : "Birthsign set.\n\r", ch);
+        return;
+    }
 
     if (str_cmp(arg2, "surname")) {
         if (IS_NPC(victim)) {

@@ -139,6 +139,8 @@ static bool recreate_draft_creation_flow(void) {
     char birthsign[] = "dragon";
     creation_input(d, class_name);
     creation_input(d, defaults);
+    char choose[] = "yes";
+    creation_input(d, choose);
     creation_input(d, birthsign);
     nanny(d, stat);
     bool result = d->connected == CON_RECREATE_CONFIRM && draft->race == race_lookup("human") &&

@@ -38,6 +38,7 @@ struct descriptor_data {
     bool reclass_creation;
     bool recreate_creation;
     bool birthsign_default_creation;
+    bool birthsign_choose_now;
     uint64_t account_request;
     uint64_t password_change_request;
     char password_change_hash[256];
@@ -99,6 +100,7 @@ struct descriptor_data {
 #define CON_RECOVERY_HASHING 38
 #define CON_RECREATE_CONFIRM 39
 #define CON_GET_BIRTHSIGN 40
+#define CON_ASK_BIRTHSIGN 41
 #define TIMESTAMP_MASK 63
 #define TIMESTAMP_GLOBAL 64
 #define TIMESTAMP_TELLS 128

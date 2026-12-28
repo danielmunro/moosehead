@@ -1931,6 +1931,7 @@ bool is_creation(DESCRIPTOR_DATA *d) {
     case CON_GET_SURNAME:
     case CON_GET_NEW_RACE:
     case CON_GET_NEW_SEX:
+    case CON_ASK_BIRTHSIGN:
     case CON_GET_BIRTHSIGN:
     case CON_GET_NEW_CLASS:
     case CON_DEFAULT_CHOICE:
@@ -1957,6 +1958,9 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_CLASS;
+        case CON_ASK_BIRTHSIGN:
+            return accept ? CON_GET_BIRTHSIGN
+                          : (d->birthsign_default_creation ? CON_PICK_STATS_DEFAULT : CON_PICK_STATS);
         case CON_GET_BIRTHSIGN:
             return d->birthsign_default_creation ? CON_PICK_STATS_DEFAULT : CON_PICK_STATS;
         case CON_GET_NEW_CLASS:
@@ -1978,7 +1982,7 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
                 else
                     return CON_GET_ALIGNMENT;
             } else
-                return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_STATS_DEFAULT;
+                return creation_needs_birthsign(d) ? CON_ASK_BIRTHSIGN : CON_PICK_STATS_DEFAULT;
         case CON_GET_OLD_CLASS:
             return CON_GET_ALIGNMENT;
         case CON_GET_ALIGNMENT:
@@ -1986,7 +1990,7 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GEN_GROUPS:
             return CON_PICK_WEAPON;
         case CON_PICK_WEAPON:
-            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_STATS;
+            return creation_needs_birthsign(d) ? CON_ASK_BIRTHSIGN : CON_PICK_STATS;
         case CON_PICK_STATS:
             return CON_PICK_DEITY;
         case CON_PICK_DEITY:
@@ -2005,6 +2009,8 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_CLASS:
             return CON_GET_NEW_SEX;
         case CON_GET_BIRTHSIGN:
+            return CON_ASK_BIRTHSIGN;
+        case CON_ASK_BIRTHSIGN:
             return d->birthsign_default_creation ? CON_DEFAULT_CHOICE : CON_PICK_WEAPON;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_RACE;
@@ -2036,11 +2042,13 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_PICK_WEAPON:
             return CON_GEN_GROUPS;
         case CON_PICK_STATS:
-            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_PICK_WEAPON;
+            return creation_needs_birthsign(d) ? (d->birthsign_choose_now ? CON_GET_BIRTHSIGN : CON_ASK_BIRTHSIGN)
+                                               : CON_PICK_WEAPON;
         case CON_PICK_DEITY:
             return CON_PICK_STATS;
         case CON_PICK_STATS_DEFAULT:
-            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_DEFAULT_CHOICE;
+            return creation_needs_birthsign(d) ? (d->birthsign_choose_now ? CON_GET_BIRTHSIGN : CON_ASK_BIRTHSIGN)
+                                               : CON_DEFAULT_CHOICE;
         default:
             return d->connected; // Don't go anywhere back if it's not a handled step - can't back all the way out
         }
@@ -2078,6 +2086,9 @@ void creation_message(DESCRIPTOR_DATA *d,
         break;
     case CON_GET_NEW_SEX:
         write_to_buffer(d, "\n\rWhat is your sex (M/F)? ", 0);
+        break;
+    case CON_ASK_BIRTHSIGN:
+        write_to_buffer(d, "Choose a birthsign now? You can choose later with the birthsign command (Y/N): ", 0);
         break;
     case CON_GET_BIRTHSIGN:
         birthsign_show(ch);
@@ -2647,6 +2658,20 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             return;
         }
         break;
+    case CON_ASK_BIRTHSIGN:
+        if (str_cmp(arg, "yes") || str_cmp(arg, "y")) {
+            d->birthsign_choose_now = true;
+            d->connected = creation_step(d, true, true);
+        } else if (str_cmp(arg, "no") || str_cmp(arg, "n")) {
+            d->birthsign_choose_now = false;
+            ch->pcdata->birthsign = BIRTHSIGN_NONE;
+            d->connected = creation_step(d, true, false);
+        } else {
+            write_to_buffer(d, "Please answer Y or N: ", 0);
+            return;
+        }
+        creation_message(d, true);
+        return;
     case CON_GET_BIRTHSIGN:
         i = birthsign_lookup(argument);
         if (!i) {
