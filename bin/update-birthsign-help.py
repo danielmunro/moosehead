@@ -14,7 +14,7 @@ BIRTHSIGN
 Syntax: birthsign
         birthsign <month>
 
-Your birthsign grants a minor bonus based on your chosen birth month. Type birthsign to see the months and their effects. If you do not have a birthsign yet, choose one with birthsign <month>. Choose wisely, for your choice is permanent.
+Your birthsign grants a minor bonus based on your chosen birth month. Type birthsign to see the months and their effects. If you do not have a birthsign yet, choose one with birthsign <month>. Choose wisely, for your choice is permanent unless you recreate your character.
 ~'''
 
 

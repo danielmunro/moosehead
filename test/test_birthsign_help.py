@@ -14,9 +14,9 @@ class BirthsignHelpTest(unittest.TestCase):
         self.assertIn(help_file.ENTRY + b'\n0 $~', result)
 
     def test_updates_existing_entry_with_approved_wording(self):
-        old = help_file.ENTRY.replace(b"Choose wisely, for your choice is permanent.", b"Your choice is permanent.")
+        old = help_file.ENTRY.replace(b"Choose wisely, for your choice is permanent unless you recreate your character.", b"Your choice is permanent.")
         updated = help_file.update(old + b"\n0 $~\n#$\n")
-        self.assertIn(b"Choose wisely, for your choice is permanent.", updated)
+        self.assertIn(b"Choose wisely, for your choice is permanent unless you recreate your character.", updated)
         self.assertNotIn(b"Your choice is permanent.", updated)
 
     def test_update_is_idempotent(self):

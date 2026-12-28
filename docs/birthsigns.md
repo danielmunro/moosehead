@@ -4,8 +4,8 @@ Status: implemented for all 17 birthsigns. Automated tests cover selection, pers
 
 ## Agreed direction
 
-- New characters choose a birth month during creation. Existing characters may choose once in game.
-- The choice is permanent. The selection list warns when a race already has resistance that makes an elemental sign redundant.
+- New and recreating characters may choose a birth month during creation or defer the choice. Characters without a sign may choose once in game. Immortals can set or clear an online player’s sign with `set character <name> birthsign <month|none>`.
+- The choice remains fixed until recreation, when a character may choose a new sign. Reclassing retains the existing sign. The selection list warns when a race already has resistance that makes an elemental sign redundant.
 - Bonuses and drawbacks should be relatively minor and must not change the attributes or advancement calculations used when leveling. A level-scaled HP bonus is an example of an alternative to increasing constitution.
 - Birthsigns correspond to Moosehead's 17 months. Scaled bonuses and penalties start at level 1; subsequent steps follow the intervals described below.
 

@@ -1,6 +1,7 @@
 #include "../src/birthsign.h"
 #include "../src/area.h"
 #include "../src/act_move.h"
+#include "../src/interp.h"
 #include "../src/act_obj.h"
 #include "../src/character.h"
 #include "../src/comm.h"
@@ -22,6 +23,66 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward, bool accept);
 int hit_gain(CHAR_DATA *ch);
 int mana_gain(CHAR_DATA *ch);
 int move_gain(CHAR_DATA *ch);
+
+static bool immortal_birthsign_case(int mode) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA d = {0};
+    char output[4096] = {0};
+    ch.name = "Admin";
+    ch.pcdata = &pc;
+    ch.desc = &d;
+    ch.level = 20;
+    ch.max_hit = ch.hit = 120;
+    ch.max_mana = ch.mana = 100;
+    ch.max_move = ch.move = 100;
+    pc.birthsign = BIRTHSIGN_WINTER;
+    pc.birth_hp_bonus = 20;
+    d.character = &ch;
+    d.outbuf = output;
+    d.outsize = sizeof(output);
+    bank_save_test_active = true;
+    bank_save_test_real = false;
+    bank_save_test_success = mode != 2;
+    bank_save_test_calls = 0;
+    char clear[] = "character self birthsign none";
+    char set[] = "character self birthsign the dark shades";
+    char invalid[] = "character self birthsign unknown";
+    do_set(&ch, mode == 1 ? set : mode == 3 ? invalid : clear);
+    bool result;
+    if (mode == 0) {
+        result = pc.birthsign == BIRTHSIGN_NONE && ch.max_hit == 100 && ch.hit == 100 && bank_save_test_calls == 1;
+    } else if (mode == 1) {
+        result = pc.birthsign == BIRTHSIGN_DARK_SHADES && ch.max_hit == 100 && ch.max_mana == 140 &&
+                 pc.birth_mana_bonus == 40 && bank_save_test_calls == 1;
+    } else if (mode == 2) {
+        result = pc.birthsign == BIRTHSIGN_WINTER && ch.max_hit == 120 && ch.hit == 120 && pc.birth_hp_bonus == 20 &&
+                 bank_save_test_calls == 1;
+    } else {
+        result = pc.birthsign == BIRTHSIGN_WINTER && ch.max_hit == 120 && bank_save_test_calls == 0;
+    }
+    bank_save_test_active = false;
+    return result;
+}
+
+static bool defer_birthsign_case(bool custom) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA d = {0};
+    char output[4096] = {0};
+    ch.pcdata = &pc;
+    ch.desc = &d;
+    pc.birthsign = BIRTHSIGN_WINTER;
+    d.character = &ch;
+    d.connected = CON_ASK_BIRTHSIGN;
+    d.birthsign_default_creation = !custom;
+    d.outbuf = output;
+    d.outsize = sizeof(output);
+    char answer[] = "no";
+    creation_input(&d, answer);
+    return pc.birthsign == BIRTHSIGN_NONE && !d.birthsign_choose_now &&
+           d.connected == (custom ? CON_PICK_STATS : CON_PICK_STATS_DEFAULT);
+}
 
 static bool nature_movement_case(int mode) {
     fflush(NULL);
@@ -523,6 +584,12 @@ static bool spring_regeneration_case(int resource) {
 }
 
 static void run_birthsign_tests(void) {
+    ok(immortal_birthsign_case(0), "immortal can clear a birthsign and remove its resource bonus");
+    ok(immortal_birthsign_case(1), "immortal can set a multiword birthsign and apply its resource bonus");
+    ok(immortal_birthsign_case(2), "failed immortal birthsign save restores the sign and resources");
+    ok(immortal_birthsign_case(3), "invalid immortal birthsign is rejected without saving");
+    ok(defer_birthsign_case(false), "default creation can defer birthsign selection");
+    ok(defer_birthsign_case(true), "custom creation can defer birthsign selection");
     ok(nature_movement_case(0), "ordinary movement averages mountain and forest terrain costs");
     ok(nature_movement_case(1), "Nature reduces actual mountain and forest movement cost");
     ok(nature_movement_case(2), "slow doubles Nature's adjusted movement cost");
@@ -566,16 +633,43 @@ static void run_birthsign_tests(void) {
     ch.desc = &d;
     d.character = &ch;
     d.connected = CON_GET_NEW_SEX;
-    ok(creation_step(&d, true, false) == CON_GET_BIRTHSIGN, "new creation asks for a birthsign");
+    ok(creation_step(&d, true, false) == CON_GET_NEW_CLASS, "creation selects class after sex");
+    d.connected = CON_DEFAULT_CHOICE;
+    d.birthsign_default_creation = true;
+    ok(creation_step(&d, true, false) == CON_ASK_BIRTHSIGN, "default creation asks whether to choose a birthsign");
+    d.connected = CON_ASK_BIRTHSIGN;
+    ok(creation_step(&d, true, true) == CON_GET_BIRTHSIGN, "choosing now opens the birthsign list");
+    ok(creation_step(&d, true, false) == CON_PICK_STATS_DEFAULT, "deferring opens default attributes");
+    ok(creation_step(&d, false, false) == CON_DEFAULT_CHOICE, "back from the prompt returns to the default choice");
+    d.connected = CON_GET_BIRTHSIGN;
+    ok(creation_step(&d, true, false) == CON_PICK_STATS_DEFAULT, "birthsign leads to default attributes");
+    ok(creation_step(&d, false, false) == CON_ASK_BIRTHSIGN, "back from birthsign returns to the choice prompt");
+    d.connected = CON_PICK_STATS_DEFAULT;
+    d.birthsign_choose_now = true;
+    ok(creation_step(&d, false, false) == CON_GET_BIRTHSIGN, "back from default attributes returns to the chosen sign");
+    d.birthsign_choose_now = false;
+    ok(creation_step(&d, false, false) == CON_ASK_BIRTHSIGN, "back after deferral returns to the choice prompt");
+    d.birthsign_default_creation = false;
+    d.connected = CON_PICK_WEAPON;
+    ok(creation_step(&d, true, false) == CON_ASK_BIRTHSIGN, "custom creation asks about birthsign after the weapon");
+    d.connected = CON_ASK_BIRTHSIGN;
+    ok(creation_step(&d, true, false) == CON_PICK_STATS, "deferring opens custom attributes");
+    ok(creation_step(&d, false, false) == CON_PICK_WEAPON, "back from custom prompt returns to weapon selection");
+    d.connected = CON_GET_BIRTHSIGN;
+    ok(creation_step(&d, true, false) == CON_PICK_STATS, "birthsign leads to custom attributes");
+    d.connected = CON_PICK_STATS;
+    d.birthsign_choose_now = true;
+    ok(creation_step(&d, false, false) == CON_GET_BIRTHSIGN, "back from custom attributes returns to birthsign");
     d.reclass_creation = true;
-    ok(creation_step(&d, true, false) == CON_GET_NEW_CLASS, "reclass skips birthsign selection");
+    d.connected = CON_PICK_WEAPON;
+    ok(creation_step(&d, true, false) == CON_PICK_STATS, "reclass skips birthsign selection");
     d.reclass_creation = false;
     d.recreate_creation = true;
     d.recreate_original = &ch;
     pc.birthsign = BIRTHSIGN_DRAGON;
-    ok(creation_step(&d, true, false) == CON_GET_NEW_CLASS, "recreation preserves an existing birthsign");
+    ok(creation_step(&d, true, false) == CON_ASK_BIRTHSIGN, "recreation asks about choosing a new birthsign");
     pc.birthsign = BIRTHSIGN_NONE;
-    ok(creation_step(&d, true, false) == CON_GET_BIRTHSIGN, "recreation can choose an unselected birthsign");
+    ok(creation_step(&d, true, false) == CON_ASK_BIRTHSIGN, "recreation without a sign also asks about selection");
 
     d.recreate_creation = false;
     d.recreate_original = NULL;

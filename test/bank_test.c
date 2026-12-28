@@ -753,7 +753,6 @@ static int bank_persist_child(int mode) {
             nanny(&descriptor, race);
             nanny(&descriptor, sex);
             char birthsign[] = "dragon";
-            nanny(&descriptor, birthsign);
             nanny(&descriptor, class_name);
             if (mode == 29 || mode == 38 || mode == 39) {
                 char customize[] = "y", alignment[] = "good", done[] = "done", weapon[] = "sword", deity[] = "mojo";
@@ -761,10 +760,14 @@ static int bank_persist_child(int mode) {
                 nanny(&descriptor, alignment);
                 nanny(&descriptor, done);
                 nanny(&descriptor, weapon);
+                nanny(&descriptor, yes);
+                nanny(&descriptor, birthsign);
                 nanny(&descriptor, stat);
                 nanny(&descriptor, deity);
             } else {
                 nanny(&descriptor, defaults);
+                nanny(&descriptor, yes);
+                nanny(&descriptor, birthsign);
                 strcpy(descriptor.inbuf, "yes\n");
                 nanny(&descriptor, stat);
             }
