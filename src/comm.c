@@ -2092,7 +2092,7 @@ void creation_message(DESCRIPTOR_DATA *d,
         break;
     case CON_GET_BIRTHSIGN:
         birthsign_show(ch);
-        write_to_buffer(d, "Choose your birth month by name or number (fixed until recreation): ", 0);
+        write_to_buffer(d, "Choose your birth month by name or number: ", 0);
         break;
     case CON_GET_NEW_CLASS:
         strcpy(buf, "\n\rSelect a class (Help <class> for more information)\n\r [");
