@@ -31,8 +31,8 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "10% less fire damage; does not stack with full resistance",
     "+1 hitroll; +1 damroll; -8 armor class",
     "+2 mana per level; -1 saving throw",
-    "+5 percentage points to learned sneak and hide chances",
-    "+5 percentage points to learned steal; 25% chance to retry a failed flee",
+    "+5% to sneak and hide chances",
+    "+5% to steal chances; 25% chance to retry a failed flee",
     "25% chance to resist blindness and curse",
     "Evil alignment: +1 hitroll and damroll at level 1 and every 15 levels; otherwise the reverse",
 };
