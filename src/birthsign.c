@@ -10,6 +10,7 @@
 #include "comm.h"
 #include "db.h"
 #include "game.h"
+#include "handler.h"
 #include "room.h"
 #include "save.h"
 #include "string_util.h"
@@ -21,19 +22,19 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+1 hitroll; +2 movement per level",
     "10% less cold damage; does not stack with full resistance",
     "+1 casting level",
-    "+1 damroll per 15 levels; +3 hitroll and damroll below 25% HP",
+    "+1 damroll per 15 levels (minimum +1); +3 hitroll and damroll below 25% HP",
     "+15% HP, mana, and movement regeneration outdoors (minimum +1)",
-    "-12 armor class outdoors",
-    "-1 saving throw per 12 levels",
+    "Outdoors: +1 hitroll, +1 damroll, -12 armor class",
+    "-1 saving throw per 12 levels (minimum -1)",
     "+20% NPC corpse coins when you land the killing blow",
-    "Good: -3 AC and -1 saves per 15 levels; otherwise the reverse",
+    "Good: -3 AC and -1 saves per 15 levels (minimum one step); otherwise the reverse",
     "10% less fire damage; does not stack with full resistance",
     "+1 hitroll; +1 damroll; -8 armor class",
-    "+1 mana per level; -1 saving throw",
+    "+2 mana per level; -1 saving throw",
     "+5 percentage points to learned sneak and hide chances",
-    "+5 percentage points to learned steal; 10% chance to retry a failed flee",
+    "+5 percentage points to learned steal; 25% chance to retry a failed flee",
     "25% chance to resist blindness and curse",
-    "Evil: +1 hitroll and damroll per 15 levels; otherwise the reverse",
+    "Evil: +1 hitroll and damroll per 15 levels (minimum one step); otherwise the reverse",
 };
 
 int birthsign_lookup(const char *argument) {
@@ -63,6 +64,19 @@ int birthsign_lookup(const char *argument) {
     return BIRTHSIGN_NONE;
 }
 
+static bool race_resists_element(const CHAR_DATA *ch, int damage_type) {
+    int race = IS_SET(ch->mhs, MHS_SHAPESHIFTED) ? ch->save_race : ch->race;
+    if (race <= 0 || race >= MAX_PC_RACE) {
+        return false;
+    }
+    CHAR_DATA racial = {0};
+    racial.imm_flags = race_table[race].imm;
+    racial.res_flags = race_table[race].res;
+    racial.vuln_flags = race_table[race].vuln;
+    int protection = check_immune(&racial, damage_type);
+    return protection == IS_RESISTANT || protection == IS_IMMUNE;
+}
+
 void birthsign_show(CHAR_DATA *ch) {
     char buf[256];
     if (ch->pcdata->birthsign >= BIRTHSIGN_WINTER && ch->pcdata->birthsign <= BIRTHSIGN_COUNT) {
@@ -79,6 +93,16 @@ void birthsign_show(CHAR_DATA *ch) {
                  month_name[i],
                  descriptions[i]);
         send_to_char(buf, ch);
+    }
+    bool choosing = !ch->pcdata->birthsign || (ch->desc && ch->desc->connected == CON_GET_BIRTHSIGN);
+    if (choosing && race_resists_element(ch, DAM_COLD)) {
+        send_to_char(
+            "Your race already resists cold; The Frost Giant adds no protection while that resistance remains.\n\r",
+            ch);
+    }
+    if (choosing && race_resists_element(ch, DAM_FIRE)) {
+        send_to_char("Your race already resists fire; The Heat adds no protection while that resistance remains.\n\r",
+                     ch);
     }
 }
 
@@ -133,12 +157,12 @@ int birthsign_regeneration(const CHAR_DATA *ch, int gain) {
     return gain > INT_MAX - bonus ? INT_MAX : gain + bonus;
 }
 
-int birthsign_corpse_coins(const CHAR_DATA *killer, int coins) {
-    if (!killer || IS_NPC(killer) || !killer->pcdata || killer->pcdata->birthsign != BIRTHSIGN_DRAGON || coins <= 0) {
-        return coins;
+long long birthsign_corpse_bonus_silver(const CHAR_DATA *killer, int gold, int silver) {
+    if (!killer || IS_NPC(killer) || !killer->pcdata || killer->pcdata->birthsign != BIRTHSIGN_DRAGON || gold < 0 ||
+        silver < 0) {
+        return 0;
     }
-    int bonus = coins / 5;
-    return coins > INT_MAX - bonus ? INT_MAX : coins + bonus;
+    return ((long long)gold * 100 + silver) / 5;
 }
 
 bool birthsign_helps_skill(const CHAR_DATA *ch, int sign, int skill, int roll, int threshold) {
@@ -152,28 +176,35 @@ static bool has_sign(const CHAR_DATA *ch, int sign) {
 
 static bool struggling(const CHAR_DATA *ch) { return ch->max_hit > 0 && (long long)ch->hit * 4 < ch->max_hit; }
 
+static bool nature_outdoors(const CHAR_DATA *ch) {
+    return has_sign(ch, BIRTHSIGN_NATURE) && ch->in_room && IS_OUTSIDE(ch);
+}
+
+static int level_steps(const CHAR_DATA *ch, int interval) { return ch->level > 0 ? UMAX(1, ch->level / interval) : 0; }
+
 int birthsign_hitroll(const CHAR_DATA *ch) {
-    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE)) {
+    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE) ||
+        nature_outdoors(ch)) {
         return 1;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {
         return struggling(ch) ? 3 : 0;
     }
     if (has_sign(ch, BIRTHSIGN_GREAT_EVIL)) {
-        return IS_EVIL(ch) ? ch->level / 15 : -(ch->level / 15);
+        return IS_EVIL(ch) ? level_steps(ch, 15) : -level_steps(ch, 15);
     }
     return 0;
 }
 
 int birthsign_damroll(const CHAR_DATA *ch) {
-    if (has_sign(ch, BIRTHSIGN_BATTLE)) {
+    if (has_sign(ch, BIRTHSIGN_BATTLE) || nature_outdoors(ch)) {
         return 1;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {
-        return ch->level / 15 + (struggling(ch) ? 3 : 0);
+        return level_steps(ch, 15) + (struggling(ch) ? 3 : 0);
     }
     if (has_sign(ch, BIRTHSIGN_GREAT_EVIL)) {
-        return IS_EVIL(ch) ? ch->level / 15 : -(ch->level / 15);
+        return IS_EVIL(ch) ? level_steps(ch, 15) : -level_steps(ch, 15);
     }
     return 0;
 }
@@ -182,11 +213,11 @@ int birthsign_armor(const CHAR_DATA *ch) {
     if (has_sign(ch, BIRTHSIGN_BATTLE)) {
         return -8;
     }
-    if (has_sign(ch, BIRTHSIGN_NATURE) && ch->in_room && IS_OUTSIDE(ch)) {
+    if (nature_outdoors(ch)) {
         return -12;
     }
     if (has_sign(ch, BIRTHSIGN_SUN)) {
-        return (IS_GOOD(ch) ? -3 : 3) * (ch->level / 15);
+        return (IS_GOOD(ch) ? -3 : 3) * level_steps(ch, 15);
     }
     return 0;
 }
@@ -196,10 +227,10 @@ int birthsign_saves(const CHAR_DATA *ch) {
         return -1;
     }
     if (has_sign(ch, BIRTHSIGN_FUTILITY)) {
-        return -(ch->level / 12);
+        return -level_steps(ch, 12);
     }
     if (has_sign(ch, BIRTHSIGN_SUN)) {
-        return (IS_GOOD(ch) ? -1 : 1) * (ch->level / 15);
+        return (IS_GOOD(ch) ? -1 : 1) * level_steps(ch, 15);
     }
     return 0;
 }
@@ -220,7 +251,7 @@ void birthsign_refresh_resources(CHAR_DATA *ch) {
         return;
     }
     int hp = has_sign(ch, BIRTHSIGN_WINTER) ? UMAX(0, ch->level) : 0;
-    int mana = has_sign(ch, BIRTHSIGN_DARK_SHADES) ? UMAX(0, ch->level) : 0;
+    int mana = has_sign(ch, BIRTHSIGN_DARK_SHADES) ? UMAX(0, ch->level) * 2 : 0;
     int move = has_sign(ch, BIRTHSIGN_WINTER_WOLF) ? UMAX(0, ch->level) * 2 : 0;
     int max_hp = URANGE(1, (int)ch->max_hit - pc->birth_hp_bonus + hp, SHRT_MAX);
     int max_mana = URANGE(1, (int)ch->max_mana - pc->birth_mana_bonus + mana, SHRT_MAX);

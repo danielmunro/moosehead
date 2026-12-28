@@ -38,8 +38,11 @@ static bool birthsign_flee_case(int mode) {
                     missed = false;
                 }
             }
-            if (missed && number_percent() < 10 && number_door() == 0) {
-                break;
+            if (missed) {
+                int retry_roll = number_percent();
+                if (retry_roll >= 10 && retry_roll < 25 && number_door() == 0) {
+                    break;
+                }
             }
         }
         if (seed == 100000) {
@@ -100,6 +103,47 @@ static bool birthsign_flee_case(int mode) {
         fprintf(stderr, "flee fixture terminated by signal %d\n", WTERMSIG(status));
     }
     return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
+static bool race_warning_case(const char *race, const char *warning) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA d = {0};
+    ch.pcdata = &pc;
+    ch.race = race_lookup(race);
+    ch.desc = &d;
+    d.character = &ch;
+    d.outsize = 8192;
+    d.outbuf = GC_MALLOC(d.outsize);
+    d.outbuf[0] = '\0';
+    birthsign_show(&ch);
+    bool shown = strstr(d.outbuf, warning) != NULL;
+    GC_FREE(d.outbuf);
+    return shown;
+}
+
+static bool contextual_race_warning_case(bool shifted) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA d = {0};
+    ch.pcdata = &pc;
+    ch.desc = &d;
+    ch.race = race_lookup(shifted ? "human" : "dragon");
+    if (shifted) {
+        ch.mhs = MHS_SHAPESHIFTED;
+        ch.save_race = race_lookup("dragon");
+    } else {
+        pc.birthsign = BIRTHSIGN_WINTER;
+        d.connected = CON_GET_BIRTHSIGN;
+    }
+    d.character = &ch;
+    d.outsize = 8192;
+    d.outbuf = GC_MALLOC(d.outsize);
+    d.outbuf[0] = '\0';
+    birthsign_show(&ch);
+    bool shown = strstr(d.outbuf, "Your race already resists fire") != NULL;
+    GC_FREE(d.outbuf);
+    return shown;
 }
 
 static bool long_shadows_steal_case(void) {
@@ -388,14 +432,14 @@ static bool dragon_corpse_case(int mode) {
         mob.pIndexData = &mob_index;
         mob.short_descr = "a test mob";
         mob.in_room = &room;
-        mob.gold = mode == 3 ? 0 : 10;
-        mob.silver = 5;
+        mob.gold = mode == 3 ? 0 : mode == 4 ? 4 : 10;
+        mob.silver = mode == 4 ? 0 : 5;
         room.area = &area;
         make_corpse(&mob, &killer);
         OBJ_DATA *corpse = room.contents;
         OBJ_DATA *coins = corpse ? corpse->contains : NULL;
-        int expected_silver = mode == 1 || mode == 2 ? 5 : 6;
-        int expected_gold = mode == 3 ? 0 : mode == 1 || mode == 2 ? 10 : 12;
+        int expected_silver = mode == 4 ? 80 : mode == 1 || mode == 2 ? 5 : 6;
+        int expected_gold = mode == 3 ? 0 : mode == 4 ? 4 : mode == 1 || mode == 2 ? 10 : 12;
         _exit(coins && coins->value[0] == expected_silver && coins->value[1] == expected_gold ? 0 : 1);
     }
     int status;
@@ -436,6 +480,16 @@ static bool spring_regeneration_case(int resource) {
 }
 
 static void run_birthsign_tests(void) {
+    ok(race_warning_case("dragon", "Your race already resists fire"),
+       "dragon birthsign selection warns about fire resistance");
+    ok(race_warning_case("faerie", "Your race already resists fire"),
+       "faerie magic resistance triggers the fire warning");
+    ok(race_warning_case("faerie", "Your race already resists cold"),
+       "faerie magic resistance triggers the cold warning");
+    ok(!race_warning_case("human", "Your race already resists"),
+       "human birthsign selection does not show an overlap warning");
+    ok(contextual_race_warning_case(false), "racial warnings remain visible when revisiting birthsign selection");
+    ok(contextual_race_warning_case(true), "racial warnings use the permanent race when shapeshifted");
     ok(long_shadows_steal_case(), "Long Shadows turns a failed theft into success and tells the player");
     ok(shadows_skill_case(false), "Shadows turns a failed sneak into success and tells the player");
     ok(shadows_skill_case(true), "Shadows turns a failed hide into success and tells the player");
@@ -447,11 +501,12 @@ static void run_birthsign_tests(void) {
     ok(dragon_corpse_case(1), "ordinary killing blows do not add corpse coins");
     ok(dragon_corpse_case(2), "NPC killing blows do not inherit a player's Dragon sign");
     ok(dragon_corpse_case(3), "Dragon adds to silver-only NPC corpses");
+    ok(dragon_corpse_case(4), "Dragon adds silver when a gold-only corpse contains fewer than five gold");
     ok(spring_regeneration_case(0), "Spring increases actual outdoor HP regeneration");
     ok(spring_regeneration_case(1), "Spring increases actual outdoor mana regeneration");
     ok(spring_regeneration_case(2), "Spring increases actual outdoor movement regeneration");
     ok(birthsign_flee_case(0), "ordinary fleeing fails when all six chosen exits are missing");
-    ok(birthsign_flee_case(1), "Long Shadows can retry a failed flee and escape");
+    ok(birthsign_flee_case(1), "Long Shadows can retry a failed flee on a roll between 10 and 24 and escape");
     ok(birthsign_flee_case(2), "Long Shadows cannot flee through a closed exit");
     ok(birthsign_lookup("  the dragon  ") == BIRTHSIGN_DRAGON, "birthsign lookup accepts a full month name");
     ok(birthsign_lookup("DRAGON") == BIRTHSIGN_DRAGON, "birthsign lookup accepts a name without the article");
@@ -508,9 +563,9 @@ static void run_birthsign_tests(void) {
     room.room_flags = ROOM_INDOORS;
     ok(birthsign_regeneration(&ch, 100) == 100, "Spring does not increase regeneration indoors");
     pc.birthsign = BIRTHSIGN_DRAGON;
-    ok(birthsign_corpse_coins(&ch, 100) == 120, "Dragon adds twenty percent to corpse coins");
+    ok(birthsign_corpse_bonus_silver(&ch, 4, 0) == 80, "Dragon calculates twenty percent of the total coin value");
     pc.birthsign = BIRTHSIGN_WINTER;
-    ok(birthsign_corpse_coins(&ch, 100) == 100, "other birthsigns do not add corpse coins");
+    ok(birthsign_corpse_bonus_silver(&ch, 4, 0) == 0, "other birthsigns do not add corpse coins");
     pc.birthsign = BIRTHSIGN_SHADOWS;
     ok(birthsign_helps_skill(&ch,
                              BIRTHSIGN_SHADOWS,
@@ -553,8 +608,36 @@ static void run_birthsign_tests(void) {
     pc.birthsign = BIRTHSIGN_NATURE;
     room.room_flags = 0;
     ok(birthsign_armor(&ch) == -12, "Nature improves armor outdoors");
+    ok(birthsign_hitroll(&ch) == 1, "Nature improves hitroll outdoors");
+    ok(birthsign_damroll(&ch) == 1, "Nature improves damroll outdoors");
     room.room_flags = ROOM_INDOORS;
     ok(birthsign_armor(&ch) == 0, "Nature does not improve armor indoors");
+    ok(birthsign_hitroll(&ch) == 0, "Nature does not improve hitroll indoors");
+    ok(birthsign_damroll(&ch) == 0, "Nature does not improve damroll indoors");
+    ch.level = 1;
+    ch.hit = ch.max_hit = 100;
+    pc.birthsign = BIRTHSIGN_FUTILITY;
+    ok(birthsign_saves(&ch) == -1, "Futility grants its first save bonus at level one");
+    ch.level = 12;
+    ok(birthsign_saves(&ch) == -1, "Futility remains at one save bonus at level twelve");
+    ch.level = 24;
+    ok(birthsign_saves(&ch) == -2, "Futility gains its second save bonus at level twenty-four");
+    ch.level = 1;
+    pc.birthsign = BIRTHSIGN_GRAND_STRUGGLE;
+    ok(birthsign_damroll(&ch) == 1, "Grand Struggle grants its first damroll at level one");
+    pc.birthsign = BIRTHSIGN_SUN;
+    ch.alignment = 350;
+    ok(birthsign_saves(&ch) == -1 && birthsign_armor(&ch) == -3,
+       "Sun grants its first good-alignment bonus at level one");
+    ch.alignment = 0;
+    ok(birthsign_saves(&ch) == 1 && birthsign_armor(&ch) == 3, "Sun applies its first alignment penalty at level one");
+    pc.birthsign = BIRTHSIGN_GREAT_EVIL;
+    ch.alignment = -350;
+    ok(birthsign_hitroll(&ch) == 1 && birthsign_damroll(&ch) == 1,
+       "Great Evil grants its first evil-alignment bonus at level one");
+    ch.alignment = 0;
+    ok(birthsign_hitroll(&ch) == -1 && birthsign_damroll(&ch) == -1,
+       "Great Evil applies its first alignment penalty at level one");
     pc.birthsign = BIRTHSIGN_WINTER;
     ch.level = 20;
     ch.hit = ch.max_hit = 100;
@@ -572,7 +655,7 @@ static void run_birthsign_tests(void) {
     ok(ch.max_hit == 100 && ch.max_move == 142, "resource refresh replaces the prior sign's bonus");
     pc.birthsign = BIRTHSIGN_DARK_SHADES;
     birthsign_refresh_resources(&ch);
-    ok(ch.max_move == 100 && ch.max_mana == 121, "Dark Shades grants one maximum mana per level");
+    ok(ch.max_move == 100 && ch.max_mana == 142, "Dark Shades grants two maximum mana per level");
     pc.birthsign = BIRTHSIGN_NONE;
     birthsign_refresh_resources(&ch);
     ok(!birthsign_blocks_malady(&ch, 1), "other signs do not resist blindness and curse");

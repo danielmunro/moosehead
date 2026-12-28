@@ -5,9 +5,9 @@ Status: implemented for all 17 birthsigns. Automated tests cover selection, pers
 ## Agreed direction
 
 - New characters choose a birth month during creation. Existing characters may choose once in game.
-- The choice is permanent.
+- The choice is permanent. The selection list warns when a race already has resistance that makes an elemental sign redundant.
 - Bonuses and drawbacks should be relatively minor and must not change the attributes or advancement calculations used when leveling. A level-scaled HP bonus is an example of an alternative to increasing constitution.
-- Birthsigns correspond to Moosehead's 17 months. Level intervals round down to whole intervals.
+- Birthsigns correspond to Moosehead's 17 months. Level intervals round down to whole intervals, with a minimum of one step from level 1 for scaled bonuses and penalties.
 
 ## Month concepts
 
@@ -21,15 +21,15 @@ The earlier numerical proposals are included as a starting point, not finalized 
 | The Old Forces | +1 casting level after the diminishing-returns curve | Earlier mana and saving throw bonuses moved to The Dark Shades |
 | The Grand Struggle | +1 damroll per 15 levels; additionally +3 hitroll and +3 damroll while below 25% HP | Earlier flat +1 damroll and +1 HP per 3 levels; superseded by the current direction |
 | The Spring | +15% HP, mana, and movement regeneration outdoors; at least +1 to each resource with positive regeneration | +1 HP and movement per 4 levels, originally unconditional |
-| Nature | -12 armor class while outdoors | +1 HP and mana per 4 levels, originally unconditional |
+| Nature | +1 hitroll, +1 damroll, and -12 armor class while outdoors | +1 HP and mana per 4 levels, originally unconditional |
 | Futility | -1 saving throw per 12 levels | Earlier -1 per 15 levels; superseded by the current direction |
 | The Dragon | 20% more gold and silver created in an NPC corpse when the killing blow is landed by a character with this birthsign | Earlier hitroll, damroll, and saving throw bonuses superseded |
 | The Sun | Per 15 levels: -3 AC and -1 saving throw when good; +3 AC and +1 saving throw when neutral or evil | Earlier unconditional HP and mana bonuses superseded |
 | The Heat | Minor fire resistance | +1 mana per 4 levels; +1 movement per 2 levels, originally without resistance |
 | The Battle | +1 hitroll, +1 damroll, and -8 armor class | Earlier proposal: +1 hitroll and damroll |
-| The Dark Shades | +1 mana per level; -1 saving throw | Earlier invisibility bonus superseded by the current direction |
+| The Dark Shades | +2 mana per level; -1 saving throw | Earlier invisibility bonus superseded by the current direction |
 | The Shadows | +5 percentage points to sneak and hide success chance, for skills the character knows | +1 movement per 4 levels; -5 armor class, originally unrelated to stealth |
-| The Long Shadows | +5 percentage points to steal success chance for characters who know the skill; 10% chance of a second flee attempt after the normal attempts fail; existing restrictions apply | +1 hitroll; -5 armor class, originally unrelated to stealing |
+| The Long Shadows | +5 percentage points to steal success chance for characters who know the skill; 25% chance of a second flee attempt after the normal attempts fail; existing restrictions apply | +1 hitroll; -5 armor class, originally unrelated to stealing |
 | The Ancient Darkness | 25% chance to resist blindness or curse when the effect would otherwise apply; notify the player when the sign prevents it | +1 damroll; +1 mana per 2 levels, originally unrelated to blindness or curse |
 | The Great Evil | Per 15 levels: +1 hitroll and +1 damroll when evil; -1 hitroll and -1 damroll when neutral or good | Earlier unconditional HP and saving throw bonuses superseded |
 
@@ -44,10 +44,10 @@ The effect is calculated from the birthsign after the existing immunity, resista
 - **Outdoors:** Use the existing `IS_OUTSIDE` convention for Nature and The Spring: a room is outdoors when it does not have the `ROOM_INDOORS` flag. Calculate Nature's armor bonus from the current room so it changes as the character moves. Room flags, not sector type, determine eligibility; inspect area data for misleading flags.
 - **Shadows:** Apply the bonus to the final success chance, after the existing hide calculation; it does not grant unlearned skills.
 - **Success feedback:** For The Long Shadows, The Shadows, and other applicable bonuses, notify the player when the birthsign turns an otherwise failed check into a success, where feasible. Do not send the message when the check would have succeeded without the bonus. Ancient Darkness separately notifies the player when it prevents an effect.
-- **Long Shadows flee:** After all six normal random exit attempts fail, roll a 10% chance for a second set of attempts. Preserve the usual movement and exit restrictions and the earlier restraint and aura of Cthon checks; do not bypass them or permit escape without a legal exit. Notify the player only if the retry actually succeeds. This is not a flat 10-percentage-point increase in overall escape chance.
+- **Long Shadows flee:** After all six normal random exit attempts fail, roll a 25% chance for a second set of attempts. Preserve the usual movement and exit restrictions and the earlier restraint and aura of Cthon checks; do not bypass them or permit escape without a legal exit. Notify the player only if the retry actually succeeds. This is not a flat 25-percentage-point increase in overall escape chance.
 - **Alignment signs:** Use the existing alignment thresholds (good at +350 or above; evil at -350 or below) and update effects immediately when alignment changes. Make penalties clear when choosing a sign.
 - **Ancient Darkness:** Blindness and curse application paths include non-spell sources. Notify the player when the sign prevents an effect that would otherwise apply.
-- **Dragon:** Increase NPC corpse coins when the character with this sign lands the killing blow; the resulting coins follow normal looting and splitting rules. Gold and silver bonuses each round down independently. The killer must be the character; a pet landing the killing blow does not qualify.
+- **Dragon:** Increase NPC corpse coins when the character with this sign lands the killing blow; the resulting coins follow normal looting and splitting rules. Calculate the bonus from the combined value of gold and silver, rounded down to a whole silver coin. The killer must be the character; a pet landing the killing blow does not qualify.
 
 ## Balance and remaining decisions
 
@@ -56,16 +56,16 @@ The effect is calculated from the birthsign after the existing immunity, resista
 
 ## Comparative balance review
 
-This is a formula-based review, not a combat simulation or playtest. Magnitudes vary with equipment, class, target, damage mix, terrain, and existing save and armor curves. Level examples assume whole 15- or 20-level intervals.
+This is a formula-based assessment, not a live playtest. The local data is a potentially old snapshot; prototypes are not weighted by how often players fight them, and may include unspawned or noncombat mobs. Player records are not necessarily active or representative of current equipment.
 
-- **Old Forces:** +1 casting level is potentially strong: the usual spell-save calculation changes by about five percentage points per casting level before clamps and other effects, and some spells also scale their damage or duration. Other spells cap or ignore casting level; for example, blindness caps it at the caster's level. Compare it with Dark Shades, whose +51 maximum mana and -1 save at level 51 are useful but often smaller for an endgame caster.
-- **Grand Struggle and Dragon:** Grand Struggle grants +3 damroll at level 51, plus +3 hitroll and +3 damroll below 25% HP. Dragon instead provides extra corpse coins on a qualifying killing blow; its value depends on mob wealth, who lands the blow, and whether the corpse is looted. Compare Grand Struggle against other combat signs during playtesting.
-- **Futility vs. Sun:** At level 51 Futility gives -4 saves unconditionally; Sun gives a good character -3 saves and -9 AC, but imposes the reverse on other alignments. AC is weakened by integer division and diminishing-return curves.
-- **Nature and Battle:** Nature's -12 AC works outdoors only; Battle's -8 AC is always active and includes +1 hitroll and damroll. Combat divides armor by ten before additional curves, so small armor bonuses can have no effect for a given armor value. Test actual hit chances before assigning either bonus more weight.
-- **Great Evil:** At level 51, an evil character gains +3 hitroll and +3 damroll; other alignments lose both. This is stronger offensively than most of the unconditional options, but carries an explicit alignment risk. Make that tradeoff visible in selection.
-- **Spring and Winter Wolf:** Spring improves three forms of recovery outdoors and its +1 minimum can exceed 15% for small positive gains; Winter Wolf provides +102 maximum movement and +1 hitroll at level 51. Their value depends heavily on movement costs, downtime, and outdoor access.
-- **Frost Giant and Heat:** 10% damage reduction applies only to one damage type and does not stack with full resistance or immunity. Their value depends on encounters and may be zero for races already resistant to that element.
-- **Shadows and Long Shadows:** Shadows improves two learned skills. Long Shadows improves stealing and can provide a second set of flee attempts after a normal failure. Its practical benefit depends on exits, movement restrictions, stealing restrictions, and target availability.
-- **Ancient Darkness:** A 25% additional chance to avoid a blindness or curse effect that would otherwise land can be powerful in encounters where either is common but has no benefit elsewhere. Do not compare it to a flat 25-point save bonus: the roll applies only after other checks fail.
+- **Early levels:** Futility, Sun, Great Evil, and Grand Struggle receive their first level-scaled step at level 1. Further steps follow the existing whole-interval calculation, preserving their previous level-51 values; alignment penalties also apply from level 1.
+- **Casting vs. saves:** Where a spell uses its full casting level and the target is not at a saving-throw cap, Old Forces can reduce the target's save chance by roughly 5–6 percentage points. Some spells cap or ignore casting level. Futility's -4 raw saves at level 51 are reduced by the existing save curves; in an approximate sample of 1,444 local level-51 player records, they improved the pre-clamp save calculation by an average of 2.4–2.7 points depending on class category. The estimate excludes magic-resistance effects and save caps.
+- **Nature:** The +1 hitroll, +1 damroll, and -12 AC apply only outdoors. Nature now has the same outdoor hitroll and damroll as Battle, with -4 more AC; Battle also works indoors. The combat calculation divides armor by ten and applies class-specific curves. In the same approximate player sample, it produced no change in the piercing-armor step for about 43% of casters and hybrids, and 13% of melee characters, assuming everyone was awake and outdoors. The estimate uses saved armor and dexterity capped at 25; it does not model race-specific stat caps, refreshed equipment, or actual hit-chance caps.
+- **Great Evil vs. Battle:** At level 51, a suitably aligned Great Evil character has +3 hitroll and +3 damroll; Battle gives +1 each and -8 AC without an alignment condition. An extra hitroll point can change a normal attack's hit chance by up to five percentage points, subject to weapon skill, rounding, and hit caps. Alignment is a real penalty if it changes, but a player who remains evil may rarely pay it.
+- **Long Shadows:** After the change to a 25% retry, an otherwise unrestricted room with one open exit improves from about 66.5% to 72.1% overall escape chance (+5.6 percentage points); with two exits the improvement is about 2.0 points. This assumes independent, equally likely exit selections and no daze or movement restrictions. The bonus is smaller when normal fleeing is already reliable.
+- **Dragon:** A sample of 2,606 modern mob prototypes from 128 files in the local game area list included 633 level-1–10 prototypes, of which 290 (45.8%) had zero configured wealth; among 357 level-41–51 prototypes, 148 (41.5%) had zero wealth. These include noncombat and unspawned prototypes. The corrected bonus uses the combined coin value, avoiding denomination rounding that could give nothing for four gold; drops worth less than five silver still round to zero. The benefit is shared when the coins are split and does not apply when a pet lands the killing blow.
+- **Elemental signs:** Heat and Frost Giant prevent 10% of matching damage after vulnerability, and add nothing while the character has full resistance or immunity. Their effect on total damage depends on the encounter's damage mix. The list warns when racial resistance already makes one redundant, including faerie magic resistance.
+- **Resources and recovery:** In the local level-51 snapshot, median maximum HP was 744 for 67 mages and 1,466 for 189 blademasters; median maximum mana was 1,030 for mages and 1,171.5 for 312 wizards. Winter's +51 HP is about 6.9% and 3.5% of those HP medians; Dark Shades' +102 mana is about 9.9% and 8.7% of those mana medians. The Spring's outdoor regeneration depends on recovery patterns; its +1 minimum is proportionally larger for small gains.
+- **Ancient Darkness and stealth:** A 25% chance to block a blindness or curse that would otherwise land is conditional: if an effect would land 30% of the time, it reduces that to 22.5%, or 7.5 percentage points. Shadows improves learned sneak and hide attempts by five percentage points, but only when those skills are used. Long Shadows' theft benefit likewise depends on having and using steal.
 
-No balance changes are decided by this review. Playtest representative low-, mid-, and high-level builds and encounters, including races with existing resistances.
+These estimates show a meaningful spread, but do not establish a common value for survival, damage, magic, wealth, and utility. Playtest representative characters and encounters before declaring the signs balanced.

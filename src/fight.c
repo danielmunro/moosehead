@@ -15,6 +15,7 @@
  *  airound, comes around.                                                  *
  ***************************************************************************/
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -5159,9 +5160,12 @@ void make_corpse(CHAR_DATA *ch, CHAR_DATA *killer) {
             }
 
             if (ch->gold > 0 || ch->silver > 0) {
-                obj_to_obj(
-                    create_money(birthsign_corpse_coins(killer, ch->gold), birthsign_corpse_coins(killer, ch->silver)),
-                    corpse);
+                int gold = ch->gold;
+                int silver = ch->silver;
+                long long bonus = birthsign_corpse_bonus_silver(killer, gold, silver);
+                gold = (int)UMIN(INT_MAX, (long long)gold + bonus / 100);
+                silver = (int)UMIN(INT_MAX, (long long)silver + bonus % 100);
+                obj_to_obj(create_money(gold, silver), corpse);
                 ch->gold = 0;
                 ch->silver = 0;
             }
@@ -8806,7 +8810,7 @@ void flee(CHAR_DATA *ch, char *argument, bool fWimpy) {
         int door;
 
         if (attempt == 6 &&
-            (IS_NPC(ch) || !ch->pcdata || ch->pcdata->birthsign != BIRTHSIGN_LONG_SHADOWS || number_percent() >= 10)) {
+            (IS_NPC(ch) || !ch->pcdata || ch->pcdata->birthsign != BIRTHSIGN_LONG_SHADOWS || number_percent() >= 25)) {
             break;
         }
         door = number_door();

@@ -31,7 +31,7 @@ void do_birthsign(CHAR_DATA *ch, char *argument);
 int birthsign_reduce_damage(const CHAR_DATA *ch, int damage_type, int protection, int damage);
 
 int birthsign_regeneration(const CHAR_DATA *ch, int gain);
-int birthsign_corpse_coins(const CHAR_DATA *killer, int coins);
+long long birthsign_corpse_bonus_silver(const CHAR_DATA *killer, int gold, int silver);
 bool birthsign_helps_skill(const CHAR_DATA *ch, int sign, int skill, int roll, int threshold);
 int birthsign_hitroll(const CHAR_DATA *ch);
 int birthsign_damroll(const CHAR_DATA *ch);
