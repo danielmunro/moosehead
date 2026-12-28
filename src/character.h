@@ -5,6 +5,7 @@
 #include "handler.h"
 
 #include "types.h"
+#include "birthsign.h"
 
 #include "game.h"
 #include "util.h"
@@ -325,6 +326,8 @@ struct pc_data {
     char *rreply_name; /* IMC reply-to shown to char */
     char *ice_listen;  /* ICE listening-to-channels list */
 #endif
+    sh_int birthsign;                                       /* BIRTHSIGN_NONE until selected. */
+    int birth_hp_bonus, birth_mana_bonus, birth_move_bonus; /* Transient, not saved. */
     time_t created_date;
     char *last_host;
     sh_int second_hitroll;
@@ -595,11 +598,14 @@ struct gen_data {
 #define IS_EVIL(ch) (ch->alignment <= -350)
 #define IS_NEUTRAL(ch) (!IS_GOOD(ch) && !IS_EVIL(ch))
 #define IS_AWAKE(ch) (ch->position > POS_SLEEPING)
-#define GET_AC(ch, type) ((ch)->armor[type] + (IS_AWAKE(ch) ? dex_app[get_curr_stat(ch, STAT_DEX)].defensive : 0))
-#define GET_HITROLL(ch) ((ch)->hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
-#define GET_DAMROLL(ch) ((ch)->damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
-#define GET_SECOND_HITROLL(ch) ((ch)->pcdata->second_hitroll + str_app[get_curr_stat(ch, STAT_STR)].tohit)
-#define GET_SECOND_DAMROLL(ch) ((ch)->pcdata->second_damroll + str_app[get_curr_stat(ch, STAT_STR)].todam)
+#define GET_AC(ch, type)                                                                                               \
+    ((ch)->armor[type] + birthsign_armor(ch) + (IS_AWAKE(ch) ? dex_app[get_curr_stat(ch, STAT_DEX)].defensive : 0))
+#define GET_HITROLL(ch) ((ch)->hitroll + birthsign_hitroll(ch) + str_app[get_curr_stat(ch, STAT_STR)].tohit)
+#define GET_DAMROLL(ch) ((ch)->damroll + birthsign_damroll(ch) + str_app[get_curr_stat(ch, STAT_STR)].todam)
+#define GET_SECOND_HITROLL(ch)                                                                                         \
+    ((ch)->pcdata->second_hitroll + birthsign_hitroll(ch) + str_app[get_curr_stat(ch, STAT_STR)].tohit)
+#define GET_SECOND_DAMROLL(ch)                                                                                         \
+    ((ch)->pcdata->second_damroll + birthsign_damroll(ch) + str_app[get_curr_stat(ch, STAT_STR)].todam)
 #define WAIT_STATE wait_state
 #define DAZE_STATE(ch, npulse) ((ch)->daze = UMAX((ch)->daze, (npulse)))
 #define get_carry_weight(ch) ((ch)->carry_weight + (ch)->silver / 10 + (ch)->gold * 2 / 5)

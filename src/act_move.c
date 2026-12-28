@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -3049,7 +3050,17 @@ void do_sneak(CHAR_DATA *ch, char *argument) {
     send_to_char("You attempt to move silently.\n\r", ch);
     affect_strip(ch, gsn_sneak);
 
-    if (number_percent() < get_skill(ch, gsn_sneak)) {
+    int skill = get_skill(ch, gsn_sneak);
+    int roll = number_percent();
+    bool helped = birthsign_helps_skill(ch,
+                                        BIRTHSIGN_SHADOWS,
+                                        skill,
+                                        roll,
+                                        skill);
+    if (roll < skill || helped) {
+        if (helped) {
+            send_to_char("The Shadows help you move unseen.\n\r", ch);
+        }
         check_improve(ch, gsn_sneak, true, 3);
         check_improve(ch, gsn_ninjitsu, true, 3);
         af.where = TO_AFFECTS;
@@ -3093,7 +3104,18 @@ void do_hide(CHAR_DATA *ch, char *argument) {
     if (IS_AFFECTED(ch, AFF_HIDE))
         return;
 
-    if (number_percent() < get_skill(ch, gsn_hide) / (HAS_KIT(ch, "ninja") ? 2 : 3)) {
+    int skill = get_skill(ch, gsn_hide);
+    int threshold = skill / (HAS_KIT(ch, "ninja") ? 2 : 3);
+    int roll = number_percent();
+    bool helped = birthsign_helps_skill(ch,
+                                        BIRTHSIGN_SHADOWS,
+                                        skill,
+                                        roll,
+                                        threshold);
+    if (roll < threshold || helped) {
+        if (helped) {
+            send_to_char("The Shadows help you find concealment.\n\r", ch);
+        }
         SET_BIT(ch->affected_by, AFF_HIDE);
         check_improve(ch, gsn_hide, true, 3);
         check_improve(ch, gsn_ninjitsu, true, 3);

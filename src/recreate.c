@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "birthsign.h"
 #include "recreate.h"
 #include "act_wiz.h"
 #include "character.h"
@@ -115,6 +116,7 @@ CHAR_DATA *recreate_new_draft(const CHAR_DATA *original) {
     draft->gen_data->bonus_points = 50;
     draft->name = str_dup(original->name);
     draft->id = original->id;
+    draft->pcdata->birthsign = original->pcdata->birthsign;
     draft->race = race_lookup("human");
     return draft;
 }
@@ -240,6 +242,10 @@ bool recreate_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *original, const CHAR_D
         draft->pcdata->old_class >= MAX_CLASS || draft->race <= 0 || draft->race >= MAX_PC_RACE) {
         return false;
     }
+    if (draft->pcdata->birthsign < BIRTHSIGN_NONE || draft->pcdata->birthsign > BIRTHSIGN_COUNT ||
+        (original->pcdata->birthsign && draft->pcdata->birthsign != original->pcdata->birthsign)) {
+        return false;
+    }
     int original_race = IS_SET(original->mhs, MHS_SHAPESHIFTED) ? original->save_race : original->race;
     if (original_race < 0 || original_race >= MAX_PC_RACE) {
         return false;
@@ -300,6 +306,9 @@ bool recreate_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *original, const CHAR_D
     candidate->position = POS_STANDING;
     candidate->timer = candidate->wait = candidate->daze = candidate->life_timer = 0;
     candidate->wimpy = 5;
+    pc->birthsign = build->birthsign;
+    birthsign_rebase_resources(candidate);
+    birthsign_refresh_resources(candidate);
     pc->surname = build->surname;
     pc->old_class = build->old_class;
     pc->true_sex = build->true_sex;

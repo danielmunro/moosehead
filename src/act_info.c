@@ -31,6 +31,7 @@
 #include "game.h"
 #include "live_edit.h"
 #include "util.h"
+#include "birthsign.h"
 #include "character.h"
 #include "area.h"
 #include "affect.h"
@@ -2680,18 +2681,19 @@ void do_score(CHAR_DATA *ch, char *argument) {
     if (ch->passenger != NULL)
         send_to_char("You are carrying a passenger.\n\r", ch);
 
+    int total_saves = ch->saving_throw + birthsign_saves(ch);
     strcpy(buf, "Saving Throw Adjustment: ");
-    if (ch->saving_throw < -18) {
+    if (total_saves < -18) {
         strcat(buf, "godlike");
-    } else if (ch->saving_throw < -15) {
+    } else if (total_saves < -15) {
         strcat(buf, "excellent");
-    } else if (ch->saving_throw < -12) {
+    } else if (total_saves < -12) {
         strcat(buf, "good");
-    } else if (ch->saving_throw < -9) {
+    } else if (total_saves < -9) {
         strcat(buf, "fair");
-    } else if (ch->saving_throw < -6) {
+    } else if (total_saves < -6) {
         strcat(buf, "poor");
-    } else if (ch->saving_throw < -3) {
+    } else if (total_saves < -3) {
         strcat(buf, "horrible");
     } else {
         strcat(buf, "non existent");
@@ -2699,7 +2701,7 @@ void do_score(CHAR_DATA *ch, char *argument) {
 
     if (ch->level >= 35) {
         send_to_char(buf, ch);
-        sprintf(buf, " (%d)\n\r", ch->saving_throw);
+        sprintf(buf, " (%d)\n\r", total_saves);
         send_to_char(buf, ch);
     } else {
         strcat(buf, "\n\r");

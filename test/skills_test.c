@@ -1,3 +1,4 @@
+#include "../src/birthsign.h"
 #include "../src/const.h"
 #include "../src/character.h"
 #include "../src/handler.h"
@@ -55,10 +56,26 @@ static int focused_cast_preserves_high_level_case(void) {
     return pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+static void test_old_forces_casting_level(void) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->race = race_lookup("elf");
+    ch->class = class_lookup("druid");
+    ch->pcdata->old_class = class_lookup("mage");
+    ch->level = 51;
+    ch->mana = 1600;
+    int sn = skill_lookup("armor");
+    int base = compute_casting_level(ch, sn);
+    ch->pcdata->birthsign = BIRTHSIGN_OLD_FORCES;
+    ok(compute_casting_level(ch, sn) == base + 1, "Old Forces grants one casting level after the curve");
+    free_char(ch);
+}
+
 void run_skills_tests() {
     diag("Running skills test");
 
     test_skill_level_only_reclass_has_skill();
+    test_old_forces_casting_level();
     ok(focused_cast_preserves_high_level_case() == 0, "focus preserves casting level above the cap without HP cost");
 
     diag("Finished skills test");

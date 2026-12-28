@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "birthsign.h"
 #include "reclass.h"
 #include "const.h"
 #include "skills.h"
@@ -51,6 +52,8 @@ bool reclass_prepare(BANK_SNAPSHOT *snapshot, CHAR_DATA *ch, int new_class) {
     candidate->practice = 5;
     candidate->train = 3;
     candidate->level = 1;
+    birthsign_rebase_resources(candidate);
+    birthsign_refresh_resources(candidate);
     candidate->exp = 0;
     candidate->clan = 0;
     pc->rank = pc->sac = 0;

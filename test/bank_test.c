@@ -1,6 +1,7 @@
 #include <limits.h>
 #include "../src/affect.h"
 #include "../src/bank.h"
+#include "../src/birthsign.h"
 #include "../src/character.h"
 #include "../src/comm.h"
 #include "../src/interp.h"
@@ -751,6 +752,8 @@ static int bank_persist_child(int mode) {
             nanny(&descriptor, surname);
             nanny(&descriptor, race);
             nanny(&descriptor, sex);
+            char birthsign[] = "dragon";
+            nanny(&descriptor, birthsign);
             nanny(&descriptor, class_name);
             if (mode == 29 || mode == 38 || mode == 39) {
                 char customize[] = "y", alignment[] = "good", done[] = "done", weapon[] = "sword", deity[] = "mojo";
@@ -1210,6 +1213,11 @@ static bool reclass_reset_case(int mode) {
     ch.exp = 500000;
     pc.learned[0] = 90;
     pc.old_learned[0] = 95;
+    if (mode == 5) {
+        pc.birthsign = BIRTHSIGN_WINTER;
+        pc.birth_hp_bonus = 51;
+        ch.max_hit = 251;
+    }
     BANK_SNAPSHOT snapshot;
     int new_class = class_lookup("druid");
     bool prepared = reclass_prepare(&snapshot, &ch, new_class);
@@ -1226,6 +1234,9 @@ static bool reclass_reset_case(int mode) {
         success = snapshot.character.gold == 0 && snapshot.character.vault_gold == 100;
     } else if (mode == 4) {
         success = snapshot.pcdata.old_learned[0] == 0;
+    } else if (mode == 5) {
+        success = snapshot.pcdata.birthsign == BIRTHSIGN_WINTER && snapshot.character.max_hit == 21 &&
+                  snapshot.pcdata.perm_hit == 20;
     } else {
         success = ch.class == CLASS_MAGE && ch.level == 51 && ch.exp == 500000 && ch.practice == 80 && ch.gold == 100 &&
                   pc.learned[0] == 90;
@@ -1359,6 +1370,7 @@ static void run_bank_tests(void) {
     ok(reclass_reset_case(2), "reclass candidate banks carried currency");
     ok(reclass_reset_case(3), "reclass candidate leaves live progression unchanged");
     ok(reclass_reset_case(4), "reclass clears pre-prefresh skill history");
+    ok(reclass_reset_case(5), "reclass preserves the birthsign and recalculates its level-one resource bonus");
     ok(transition_bank_case(0, false), "reclass bank candidate preserves worn and nested items and live state");
     ok(transition_bank_case(1, false), "reclass bank candidate rejects a restricted nested item");
     ok(transition_bank_case(2, false), "reclass bank candidate rejects currency overflow");

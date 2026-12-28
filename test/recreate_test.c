@@ -1,3 +1,4 @@
+#include "../src/birthsign.h"
 #include <limits.h>
 #include <gc.h>
 #include <sys/wait.h>
@@ -62,7 +63,16 @@ static bool recreate_candidate_case(int mode) {
     draft_pc.surname = "Newname";
     draft_pc.learned[0] = 80;
     draft_pc.learned[skill_lookup("recall")] = 50;
+    if (mode == 8 || mode == 9) {
+        original_pc.birthsign = BIRTHSIGN_WINTER;
+        original_pc.birth_hp_bonus = 51;
+        original.max_hit = 251;
+        draft_pc.birthsign = mode == 8 ? BIRTHSIGN_WINTER : BIRTHSIGN_BATTLE;
+    }
     BANK_SNAPSHOT snapshot;
+    if (mode == 9) {
+        return !recreate_prepare(&snapshot, &original, &draft);
+    }
     if (!recreate_prepare(&snapshot, &original, &draft)) {
         return false;
     }
@@ -91,6 +101,10 @@ static bool recreate_candidate_case(int mode) {
         break;
     case 7:
         result = candidate->pcdata->learned[skill_lookup("recall")] == 1;
+        break;
+    case 8:
+        result = candidate->pcdata->birthsign == BIRTHSIGN_WINTER && candidate->max_hit == 21 &&
+                 candidate->pcdata->perm_hit == 20;
         break;
     case 6: {
         char preview[4096];
@@ -354,6 +368,8 @@ static void run_recreate_tests(void) {
     ok(recreate_candidate_case(5), "preparing recreation does not change the original character");
     ok(recreate_candidate_case(6), "recreation preview shows experience, forfeiture, and irreversible confirmation");
     ok(recreate_candidate_case(7), "recreation resets other learned skills to one percent");
+    ok(recreate_candidate_case(8), "recreation retains the birthsign and recalculates its level-one resource bonus");
+    ok(recreate_candidate_case(9), "recreation rejects changing an existing birthsign");
     CHAR_DATA ch = {0};
     PC_DATA pc = {0};
     DESCRIPTOR_DATA descriptor = {0};
@@ -367,10 +383,12 @@ static void run_recreate_tests(void) {
     descriptor.connected = CON_PLAYING;
     ch.name = "Draftfixture";
     ch.id = 99;
+    pc.birthsign = BIRTHSIGN_DRAGON;
     CHAR_DATA *draft = recreate_new_draft(&ch);
     ok(draft && draft != &ch && draft->pcdata != &pc && draft->gen_data && draft->gen_data->bonus_points == 50 &&
            draft->id == ch.id && strcmp(draft->name, ch.name) == 0,
        "recreation starts with a separate creation draft for the same identity");
+    ok(draft && draft->pcdata->birthsign == BIRTHSIGN_DRAGON, "recreation draft retains the original birthsign");
     if (draft) {
         free_char(draft);
     }

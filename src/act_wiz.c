@@ -25,6 +25,7 @@
 #include <unistd.h>
 
 #include "account.h"
+#include "birthsign.h"
 #include "combat.h"
 #include "paths.h"
 #include "types.h"
@@ -4586,6 +4587,7 @@ void do_advance(CHAR_DATA *ch, char *argument) {
         victim->pcdata->perm_hit = victim->hit = victim->max_hit;
         victim->pcdata->perm_mana = victim->mana = victim->max_mana;
         victim->pcdata->perm_move = victim->move = victim->max_move;
+        birthsign_rebase_resources(victim);
         victim->icg = ICG_NONE;
         victim->icg_bits = 0;
         victim->wiznet = 0;

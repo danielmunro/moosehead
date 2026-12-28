@@ -29,6 +29,7 @@ on:
       - bin/update-recreate-help.py
       - bin/update-mercenary-area.py
       - bin/update-mercenary-help.py
+      - bin/update-birthsign-help.py
       - '!test/test_website.py'
       - '!deploy/website/**'
       - '!.github/workflows/website.yaml'

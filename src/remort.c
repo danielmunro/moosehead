@@ -18,6 +18,7 @@
 #include "types.h"
 #include "game.h"
 #include "util.h"
+#include "birthsign.h"
 #include "character.h"
 #include "affect.h"
 #include "room.h"
@@ -148,6 +149,7 @@ void do_remort(CHAR_DATA *ch, char *argument) {
         ch->pcdata->perm_move += 100;
 
         ch->level = 25;
+        birthsign_refresh_resources(ch);
 
         /* Hours code has no affect, no need to cut their hours
     ch->redid = ch->played;

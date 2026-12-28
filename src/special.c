@@ -20,6 +20,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -2695,7 +2696,7 @@ bool spec_drachlan_melee(CHAR_DATA *ch) {
         chance = (ch->level * 2) - (get_curr_stat(victim, STAT_DEX) * 3);
         sn = skill_lookup("eye gouge");
 
-        if (!is_affected(victim, sn) && number_percent() < chance) {
+        if (!is_affected(victim, sn) && number_percent() < chance && !birthsign_resists_malady(victim)) {
             af.where = TO_AFFECTS;
             af.level = ch->level;
             af.type = sn;

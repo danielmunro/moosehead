@@ -20,6 +20,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -493,6 +494,7 @@ void advance_level(CHAR_DATA *ch) {
         ch->pcdata->perm_hit += add_hp;
         ch->pcdata->perm_mana += add_mana;
         ch->pcdata->perm_move += add_move;
+        birthsign_refresh_resources(ch);
 
         ch->practice += add_prac;
         ch->train += 1;
@@ -762,7 +764,7 @@ int hit_gain(CHAR_DATA *ch) {
     if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
-    return UMIN(gain, ch->max_hit - ch->hit);
+    return UMIN(birthsign_regeneration(ch, gain), ch->max_hit - ch->hit);
 }
 
 int mana_gain(CHAR_DATA *ch) {
@@ -878,7 +880,7 @@ int mana_gain(CHAR_DATA *ch) {
     if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
-    return UMIN(gain, ch->max_mana - ch->mana);
+    return UMIN(birthsign_regeneration(ch, gain), ch->max_mana - ch->mana);
 }
 
 int move_gain(CHAR_DATA *ch) {
@@ -948,7 +950,7 @@ int move_gain(CHAR_DATA *ch) {
     if (is_clan(ch) && ch->level <= 20)                   /* Lower level clanners regen better */
         gain = (gain * 100) / (50 + (ch->level - 5) * 2); /* 200% - 125% */
 
-    return UMIN(gain, ch->max_move - ch->move);
+    return UMIN(birthsign_regeneration(ch, gain), ch->max_move - ch->move);
 }
 
 void gain_condition(CHAR_DATA *ch, int iCond, int value) {

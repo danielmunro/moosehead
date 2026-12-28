@@ -4,6 +4,7 @@
 #include "directions_test.c"
 #include "account_test.c"
 #include "account_login_test.c"
+#include "birthsign_test.c"
 #include "bank_test.c"
 #include "clan_test.c"
 #include "remort_test.c"
@@ -55,6 +56,7 @@ int main(int argc, char **argv) {
     run_directions_tests();
     run_account_tests();
     run_account_login_tests();
+    run_birthsign_tests();
     install_outfit_indexes();
     run_bank_tests();
     run_clan_tests();
