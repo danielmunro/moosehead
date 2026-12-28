@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "color.h"
@@ -347,7 +348,7 @@ bool saves_spell(int level, CHAR_DATA *victim, int dam_type) {
     if (IS_NPC(victim) && victim->pIndexData->pShop != NULL)
         return true;
 
-    saving_throw = victim->saving_throw;
+    saving_throw = victim->saving_throw + birthsign_saves(victim);
 
     if (dam_type == DAM_FIRE &&
         ((segment = get_eq_char(victim, WEAR_HOLD)) != NULL && segment->pIndexData->vnum == VNUM_FIRE_SEGMENT)) {
@@ -561,6 +562,10 @@ int compute_casting_level(CHAR_DATA *ch, int sn) {
 
     if (level > (ch->level + 5))
         level = (level - (ch->level + 5)) / 2 + (ch->level + 5);
+
+    if (ch->pcdata->birthsign == BIRTHSIGN_OLD_FORCES) {
+        level++;
+    }
 
     if (is_affected(ch, gsn_enervation))
         level -= number_range(2, 4);
@@ -1558,6 +1563,15 @@ void spell_bless(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     return;
 }
 
+static bool effect_can_be_refreshed(const CHAR_DATA *ch, int sn) {
+    for (AFFECT_DATA *affect = ch->affected; affect; affect = affect->next) {
+        if (affect->type == sn && affect->duration >= 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void spell_blindness(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     CHAR_DATA *victim = (CHAR_DATA *)vo;
     AFFECT_DATA af;
@@ -1567,6 +1581,11 @@ void spell_blindness(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (saves_spell(level, victim, DAM_OTHER)) {
         send_to_char("You failed.\n\r", ch);
+        return;
+    }
+
+    if ((!IS_AFFECTED(victim, AFF_BLIND) || effect_can_be_refreshed(victim, sn)) && birthsign_resists_malady(victim)) {
+        send_to_char("Your magic fails to take hold.\n\r", ch);
         return;
     }
 
@@ -3195,6 +3214,12 @@ void spell_curse(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 
     if (saves_spell(level, victim, DAM_NEGATIVE)) {
         send_to_char("You failed.\n\r", ch);
+        return;
+    }
+
+    if (((!IS_AFFECTED(victim, AFF_CURSE) && !is_affected(ch, gsn_morph)) || effect_can_be_refreshed(victim, sn)) &&
+        birthsign_resists_malady(victim)) {
+        send_to_char("Your magic fails to take hold.\n\r", ch);
         return;
     }
 

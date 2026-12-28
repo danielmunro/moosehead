@@ -22,6 +22,7 @@
 #include <stdlib.h>
 
 #include "bank.h"
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -7120,7 +7121,14 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
             percent,
             victim->name);
     log_info(log_buf);
-    if ((!IS_NPC(ch) && percent > get_skill(ch, gsn_steal) * 9 / 10) || (!IS_NPC(victim) && !is_clan(ch))) {
+    int steal_threshold = get_skill(ch, gsn_steal) * 9 / 10;
+    bool sign_helped = !IS_NPC(ch) && get_skill(ch, gsn_steal) > 1 && (IS_NPC(victim) || is_clan(ch)) &&
+                       birthsign_helps_skill(ch,
+                                             BIRTHSIGN_LONG_SHADOWS,
+                                             get_skill(ch, gsn_steal),
+                                             percent,
+                                             steal_threshold + 1);
+    if ((!IS_NPC(ch) && percent > steal_threshold && !sign_helped) || (!IS_NPC(victim) && !is_clan(ch))) {
         /*
  * Failure.
  */
@@ -7263,6 +7271,9 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
                     "available.\n\r",
                     victim->name);
         send_to_char(buf, ch);
+        if (tally && sign_helped) {
+            send_to_char("The Long Shadows guide your hand.\n\r", ch);
+        }
         if (tally) { /* Stolen merit has an hour delay before it's secured */
             mtrack = new_merit();
             mtrack->next = ch->pcdata->clan_info->delay_merit;
@@ -7284,6 +7295,9 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
             return;
         }
 
+        if (sign_helped) {
+            send_to_char("The Long Shadows guide your hand.\n\r", ch);
+        }
         ch->gold += gold;
         ch->silver += silver;
         victim->silver -= silver;
@@ -7337,6 +7351,9 @@ void steal(CHAR_DATA *ch, char *arg1, CHAR_DATA *victim) {
 
     obj_from_char(obj);
     obj_to_char(obj, ch);
+    if (sign_helped) {
+        send_to_char("The Long Shadows guide your hand.\n\r", ch);
+    }
     check_improve(ch, gsn_steal, true, 2);
     obj->stolen_timer += 10 * number_fuzzy(5);
     if (!IS_NPC(victim)) {

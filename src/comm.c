@@ -53,6 +53,7 @@
 #include <sys/resource.h>
 #include <fcntl.h>
 
+#include "birthsign.h"
 #include "account.h"
 #include "account_auth.h"
 #include "account_mail.h"
@@ -165,6 +166,16 @@ bool check_mob_name(char *name, bool old_char);
 void creation_input(DESCRIPTOR_DATA *d, char *argument);
 void creation_finalize(DESCRIPTOR_DATA *d, bool def);
 void creation_message(DESCRIPTOR_DATA *d, bool forward);
+static bool creation_needs_birthsign(DESCRIPTOR_DATA *d) {
+    if (d->reclass_creation) {
+        return false;
+    }
+    if (d->recreate_creation && d->recreate_original && d->recreate_original->pcdata &&
+        d->recreate_original->pcdata->birthsign) {
+        return false;
+    }
+    return true;
+}
 int creation_step(DESCRIPTOR_DATA *d, bool forward, bool accept);
 bool is_creation(DESCRIPTOR_DATA *d);
 void show_string(struct descriptor_data *d, char *input);
@@ -1929,6 +1940,7 @@ bool is_creation(DESCRIPTOR_DATA *d) {
     case CON_GET_SURNAME:
     case CON_GET_NEW_RACE:
     case CON_GET_NEW_SEX:
+    case CON_GET_BIRTHSIGN:
     case CON_GET_NEW_CLASS:
     case CON_DEFAULT_CHOICE:
     case CON_GET_OLD_CLASS:
@@ -1953,6 +1965,8 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_RACE:
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
+            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_GET_NEW_CLASS;
+        case CON_GET_BIRTHSIGN:
             return CON_GET_NEW_CLASS;
         case CON_GET_NEW_CLASS:
             return CON_DEFAULT_CHOICE;
@@ -1998,6 +2012,8 @@ int creation_step(DESCRIPTOR_DATA *d, bool forward,
         case CON_GET_NEW_RACE:
             return CON_GET_SURNAME;
         case CON_GET_NEW_CLASS:
+            return creation_needs_birthsign(d) ? CON_GET_BIRTHSIGN : CON_GET_NEW_SEX;
+        case CON_GET_BIRTHSIGN:
             return CON_GET_NEW_SEX;
         case CON_GET_NEW_SEX:
             return CON_GET_NEW_RACE;
@@ -2071,6 +2087,10 @@ void creation_message(DESCRIPTOR_DATA *d,
         break;
     case CON_GET_NEW_SEX:
         write_to_buffer(d, "\n\rWhat is your sex (M/F)? ", 0);
+        break;
+    case CON_GET_BIRTHSIGN:
+        birthsign_show(ch);
+        write_to_buffer(d, "Choose your birth month by name or number (permanent): ", 0);
         break;
     case CON_GET_NEW_CLASS:
         strcpy(buf, "\n\rSelect a class (Help <class> for more information)\n\r [");
@@ -2635,6 +2655,14 @@ void creation_input(DESCRIPTOR_DATA *d, char *argument) {
             write_to_buffer(d, "That's not a sex.\n\rWhat IS your sex (M/F)? ", 0);
             return;
         }
+        break;
+    case CON_GET_BIRTHSIGN:
+        i = birthsign_lookup(argument);
+        if (!i) {
+            write_to_buffer(d, "That is not a valid birth month. Choose a name or number: ", 0);
+            return;
+        }
+        ch->pcdata->birthsign = i;
         break;
     case CON_GET_NEW_CLASS:
         one_argument(argument, arg);
@@ -4595,6 +4623,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument) {
         if (ch->level == 0) {
 
             ch->level = 1;
+            birthsign_refresh_resources(ch);
             ch->train += 3;
             ch->practice = 5;
 

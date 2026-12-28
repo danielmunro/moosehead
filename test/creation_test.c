@@ -135,6 +135,8 @@ static bool recreate_draft_creation_flow(void) {
     creation_input(d, surname);
     creation_input(d, race);
     creation_input(d, sex);
+    char birthsign[] = "dragon";
+    creation_input(d, birthsign);
     creation_input(d, class_name);
     creation_input(d, defaults);
     nanny(d, stat);

@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include "types.h"
+#include "birthsign.h"
 #include "combat.h"
 #include "util.h"
 #include "const.h"
@@ -508,7 +509,8 @@ void trap_effect(CHAR_DATA *ch, AFFECT_DATA *paf) {
 void holy_effect(CHAR_DATA *victim, int level, int align, CHAR_DATA *ch) {
     AFFECT_DATA af;
 
-    if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 5, victim, DAM_OTHER)) {
+    if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 5, victim, DAM_OTHER) &&
+        !birthsign_resists_malady(victim)) {
         if (align >= 350) {
             act("$n is blinded by the light.",
                 victim,
@@ -579,7 +581,8 @@ void fire_effect(void *vo, int level, int dam, int target) {
 
         if (!is_affected(victim, skill_lookup("flame shield"))) {
             /* chance of blindness */
-            if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 4 + dam / 20, victim, DAM_FIRE)) {
+            if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(level / 4 + dam / 20, victim, DAM_FIRE) &&
+                !birthsign_resists_malady(victim)) {
                 AFFECT_DATA af;
                 act("$n is blinded by smoke!",
                     victim,

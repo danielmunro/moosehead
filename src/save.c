@@ -22,6 +22,7 @@
 #include <time.h>
 #include <stdlib.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "bank.h"
 #include "paths.h"
@@ -457,6 +458,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "Silv %d\n", 0);
     if (ch->in_bank > 0)
         fprintf(fp, "Bank %d\n", ch->in_bank);
+    if (ch->pcdata->birthsign >= BIRTHSIGN_WINTER && ch->pcdata->birthsign <= BIRTHSIGN_COUNT) {
+        fprintf(fp, "Birth %d\n", ch->pcdata->birthsign);
+    }
     if (ch->pcdata->mercenary_auto_renew) {
         fprintf(fp, "MercRenew 1\n");
     }
@@ -1474,6 +1478,12 @@ void fread_char(CHAR_DATA *ch, FILE *fp) {
             break;
 
         case 'B':
+            if (str_cmp(word, "Birth")) {
+                int sign = fread_number(fp);
+                ch->pcdata->birthsign = sign >= BIRTHSIGN_WINTER && sign <= BIRTHSIGN_COUNT ? sign : BIRTHSIGN_NONE;
+                fMatch = true;
+                break;
+            }
             KEY("Bnty", ch->pcdata->bounty, fread_number(fp));
             KEY("Bamfin", ch->pcdata->bamfin, fread_string(fp));
             KEY("Bamfout", ch->pcdata->bamfout, fread_string(fp));

@@ -24,6 +24,7 @@
 #include "game.h"
 #include "util.h"
 #include "quest.h"
+#include "birthsign.h"
 #include "character.h"
 #include "area.h"
 #include "affect.h"
@@ -971,6 +972,10 @@ void reset_char(CHAR_DATA *ch) {
     if (IS_NPC(ch))
         return;
 
+    ch->max_hit -= ch->pcdata->birth_hp_bonus;
+    ch->max_mana -= ch->pcdata->birth_mana_bonus;
+    ch->max_move -= ch->pcdata->birth_move_bonus;
+    birthsign_rebase_resources(ch);
     if (ch->pcdata->perm_hit == 0 || ch->pcdata->perm_mana == 0 || ch->pcdata->perm_move == 0)
     //    ||  ch->pcdata->last_level == 0)
     {
@@ -1339,6 +1344,8 @@ void reset_char(CHAR_DATA *ch) {
             break;
         }
     }
+
+    birthsign_refresh_resources(ch);
 
     /* make sure sex is RIGHT!!!! */
     if (ch->sex < 0 || ch->sex > 2)

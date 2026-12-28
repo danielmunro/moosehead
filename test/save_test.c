@@ -1,3 +1,4 @@
+#include "../src/birthsign.h"
 #include "../src/affect.h"
 #include "../src/magic.h"
 #include <gc.h>
@@ -464,6 +465,72 @@ static void test_vault_persistence(void) {
     ok(vault_tick_case(6), "expired stored player corpses preserve their contents");
 }
 
+static void test_birthsign_persistence(void) {
+    DESCRIPTOR_DATA d = {.connected = CON_GET_NEW_RACE, .host = "192.0.2.1"};
+    char name[] = "Qzzbirthcheck";
+    if (__real_load_char_obj(&d, name)) {
+        free_char(d.character);
+        fail("birthsign survives character save and load");
+        return;
+    }
+    CHAR_DATA *source = d.character;
+    source->pcdata->email = str_dup("");
+    source->pcdata->birthsign = BIRTHSIGN_GREAT_EVIL;
+    DESCRIPTOR_DATA target_descriptor = {.connected = CON_GET_NEW_RACE, .host = "192.0.2.1"};
+    char target_name[] = "Qzzbirthtarget";
+    if (__real_load_char_obj(&target_descriptor, target_name)) {
+        source->desc = NULL;
+        free_char(source);
+        free_char(target_descriptor.character);
+        fail("birthsign survives character save and load");
+        return;
+    }
+    CHAR_DATA *target = target_descriptor.character;
+    char *old_string_space = string_space;
+    char *old_top_string = top_string;
+    bool old_boot = fBootDb;
+    string_space = GC_MALLOC(4500000);
+    top_string = string_space;
+    fBootDb = false;
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp) {
+        char header[32];
+        fwrite_char(source, fp);
+        rewind(fp);
+        if (fgets(header, sizeof(header), fp)) {
+            fread_char(target, fp);
+            success = target->pcdata->birthsign == BIRTHSIGN_GREAT_EVIL;
+        }
+        fclose(fp);
+    }
+    ok(success, "birthsign survives character save and load");
+    source->desc = NULL;
+    target->desc = NULL;
+    free_char(source);
+    free_char(target);
+    GC_FREE(string_space);
+    string_space = old_string_space;
+    top_string = old_top_string;
+    fBootDb = old_boot;
+}
+
+static void test_birthsign_legacy_default(void) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    FILE *fp = tmpfile();
+    bool success = false;
+    if (fp) {
+        fputs("End\n", fp);
+        rewind(fp);
+        fread_char(ch, fp);
+        success = ch->pcdata->birthsign == BIRTHSIGN_NONE;
+        fclose(fp);
+    }
+    ok(success, "older character files load without a birthsign");
+    free_char(ch);
+}
+
 static void test_vault_currency_load(void) {
     CHAR_DATA *ch = new_char();
     ch->pcdata = new_pcdata();
@@ -705,6 +772,8 @@ static bool pet_save_position_case(int position, bool check_live_position) {
 }
 
 void run_save_tests(void) {
+    test_birthsign_persistence();
+    test_birthsign_legacy_default();
     ok(pet_save_position_case(POS_SLEEPING, true), "saving a pet does not change its live position");
     ok(pet_save_position_case(POS_SLEEPING, false), "a sleeping pet is saved asleep");
     ok(pet_save_position_case(POS_FIGHTING, false), "a fighting pet is saved standing");

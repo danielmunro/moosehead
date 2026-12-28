@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "birthsign.h"
 #include "types.h"
 #include "game.h"
 #include "util.h"
@@ -141,6 +142,7 @@ const struct  cmd_type  cmd_table [] =
     { "attributes", do_attributes, POS_SLEEPING,0,LOG_NORMAL,1,1 },
     { "attack", do_attack, POS_FIGHTING, 0, LOG_NORMAL, 1, 1 },
     { "bug",    do_bug, POS_DEAD,       0,      LOG_NORMAL, 1, 0 },
+    { "birthsign", do_birthsign, POS_SLEEPING, 0, LOG_NORMAL, 1, 0 },
     { "changes",  do_changes, POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
     { "color",  do_color, POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
     { "commands", do_commands,  POS_DEAD,  0,  LOG_NORMAL, 1, 0 },

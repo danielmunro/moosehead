@@ -20,6 +20,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "paths.h"
 #include "types.h"
@@ -2292,7 +2293,16 @@ void spell_dust_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
             victim,
             TO_CHAR,
             false);
-    else {
+    else if (birthsign_resists_malady(victim)) {
+        damage(ch,
+               victim,
+               dice(2, 4),
+               sn,
+               DAM_OTHER,
+               false,
+               true);
+        apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
+    } else {
         act("$N is blinded!",
             ch,
             NULL,
@@ -2336,7 +2346,15 @@ void spell_dust_storm(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
                 vch,
                 TO_CHAR,
                 false);
-        else {
+        else if (birthsign_resists_malady(vch)) {
+            damage(ch,
+                   vch,
+                   dice(2, 4),
+                   sn,
+                   DAM_OTHER,
+                   false,
+                   true);
+        } else {
             act("$N is blinded!",
                 ch,
                 NULL,
@@ -3168,8 +3186,13 @@ void spell_smoke_screen(int sn, int level, CHAR_DATA *ch, void *vo, int targ) {
     stop_fighting(victim, false);
     stop_fighting(ch, false);
 
-    if (IS_AFFECTED(victim, AFF_BLIND))
+    if (IS_AFFECTED(victim, AFF_BLIND)) {
         return;
+    }
+    if (birthsign_resists_malady(victim)) {
+        apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
+        return;
+    }
 
     act("$n is blinded by the smoke in $s eyes!",
         victim,
@@ -3756,7 +3779,9 @@ void spell_flame_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
             return;
         }
 
-        ch->hit = UMAX(1, ch->hit - dice(5, 10));
+        int self_damage = dice(5, 10);
+        self_damage = birthsign_reduce_damage(ch, DAM_FIRE, check_immune(ch, DAM_FIRE), self_damage);
+        ch->hit = UMAX(1, ch->hit - self_damage);
     }
 
     af.where = 0;
@@ -3821,7 +3846,9 @@ void spell_frost_shield(int sn, int level, CHAR_DATA *ch, void *vo, int target) 
             return;
         }
 
-        ch->hit = UMAX(1, ch->hit - dice(5, 10));
+        int self_damage = dice(5, 10);
+        self_damage = birthsign_reduce_damage(ch, DAM_COLD, check_immune(ch, DAM_COLD), self_damage);
+        ch->hit = UMAX(1, ch->hit - self_damage);
     }
 
     af.where = 0;
@@ -4482,7 +4509,7 @@ void spell_swarm(int sn, int level, CHAR_DATA *ch, void *vo, int target) { /*Sta
             TO_CHAR,
             false);
 
-        if (is_affected(victim, sn) || saves_spell(level, victim, DAM_OTHER)) {
+        if (is_affected(victim, sn) || saves_spell(level, victim, DAM_OTHER) || birthsign_resists_malady(victim)) {
             damage_attack = 1;
             act("$n dodges the locusts.\r\n",
                 victim,
@@ -5719,7 +5746,8 @@ void spell_sunburst(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
            true);
 
     /* make sure damage didn't kill 'em.  if not, give a save */
-    if (ch->fighting != victim || is_affected(victim, sn) || saves_spell(level, victim, DAM_LIGHT))
+    if (ch->fighting != victim || is_affected(victim, sn) || saves_spell(level, victim, DAM_LIGHT) ||
+        birthsign_resists_malady(victim))
         return;
 
     af.where = TO_AFFECTS;

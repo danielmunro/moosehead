@@ -15,9 +15,11 @@
  *  airound, comes around.                                                  *
  ***************************************************************************/
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "birthsign.h"
 #include "combat.h"
 #include "types.h"
 #include "game.h"
@@ -2631,7 +2633,8 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
         dam -= dam / 4;
 
     if (!IS_SET(victim->mhs, MHS_GLADIATOR) || gladiator_info.exper == false) {
-        switch (check_immune(victim, dam_type)) {
+        int protection = check_immune(victim, dam_type);
+        switch (protection) {
         case (IS_IMMUNE):
             immune = true;
             dam = 0;
@@ -2643,6 +2646,7 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, int dam_type, boo
             dam += dam / 3;
             break;
         }
+        dam = birthsign_reduce_damage(victim, dam_type, protection, dam);
     }
 
 #ifdef CODETEST
@@ -4263,6 +4267,7 @@ bool check_parry(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         wield = get_eq_char(ch, WEAR_WIELD);
         hit = ch->hitroll;
     }
+    hit += birthsign_hitroll(ch);
 
     if (!IS_AWAKE(victim))
         return false;
@@ -4653,6 +4658,7 @@ bool check_dodge(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
     else
         hit = ch->hitroll;
 
+    hit += birthsign_hitroll(ch);
     if (!IS_AWAKE(victim))
         return false;
 
@@ -5153,8 +5159,13 @@ void make_corpse(CHAR_DATA *ch, CHAR_DATA *killer) {
                 corpse->timer = number_range(3, 6); /* original */
             }
 
-            if (ch->gold > 0) {
-                obj_to_obj(create_money(ch->gold, ch->silver), corpse);
+            if (ch->gold > 0 || ch->silver > 0) {
+                int gold = ch->gold;
+                int silver = ch->silver;
+                long long bonus = birthsign_corpse_bonus_silver(killer, gold, silver);
+                gold = (int)UMIN(INT_MAX, (long long)gold + bonus / 100);
+                silver = (int)UMIN(INT_MAX, (long long)silver + bonus % 100);
+                obj_to_obj(create_money(gold, silver), corpse);
                 ch->gold = 0;
                 ch->silver = 0;
             }
@@ -7045,7 +7056,9 @@ void do_grenade_affect(CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *grenade, int 
             else
                 af.duration++;
             if (!IS_AFFECTED(victim, AFF_BLIND) && !saves_spell(ch->level, victim, DAM_LIGHT)) {
-                affect_to_char(victim, &af);
+                if (!birthsign_resists_malady(victim)) {
+                    affect_to_char(victim, &af);
+                }
                 apply_mala_damage(ch, victim, MALA_NORMAL_DAMAGE);
             }
         } else {
@@ -7062,6 +7075,10 @@ void do_grenade_affect(CHAR_DATA *ch, CHAR_DATA *victim, OBJ_DATA *grenade, int 
                        false,
                        false);
                 if (!IS_AFFECTED(vch, AFF_BLIND) && !saves_spell(ch->level / 2, vch, DAM_LIGHT)) { // Boom
+                    if (birthsign_resists_malady(vch)) {
+                        apply_mala_damage(ch, vch, MALA_NORMAL_DAMAGE);
+                        continue;
+                    }
                     affect_to_char(vch, &af);
                     act("You are blinded by the burst of light!",
                         vch,
@@ -8149,18 +8166,21 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
     /* now the attack */
     if (number_percent() < chance) {
         AFFECT_DATA af;
-        act("$n is blinded by the dirt in $s eyes!",
-            victim,
-            NULL,
-            NULL,
-            TO_ROOM,
-            false);
-        act("$n kickes dirt in your eyes!",
-            ch,
-            NULL,
-            victim,
-            TO_VICT,
-            false);
+        bool resisted = birthsign_resists_malady(victim);
+        if (!resisted) {
+            act("$n is blinded by the dirt in $s eyes!",
+                victim,
+                NULL,
+                NULL,
+                TO_ROOM,
+                false);
+            act("$n kickes dirt in your eyes!",
+                ch,
+                NULL,
+                victim,
+                TO_VICT,
+                false);
+        }
         damage(ch,
                victim,
                number_range(2, 5),
@@ -8168,7 +8188,9 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
                DAM_NONE,
                false,
                false);
-        send_to_char("You can't see a thing!\n\r", victim);
+        if (!resisted) {
+            send_to_char("You can't see a thing!\n\r", victim);
+        }
         check_improve(ch, gsn_dirt, true, 2);
         WAIT_STATE(ch, skill_table[gsn_dirt].beats);
         /* Gladiator Spectator Channel */
@@ -8188,7 +8210,9 @@ void do_dirt(CHAR_DATA *ch, char *argument) {
         af.modifier = -4;
         af.bitvector = AFF_BLIND;
 
-        affect_to_char(victim, &af);
+        if (!resisted) {
+            affect_to_char(victim, &af);
+        }
     } else {
         damage(ch,
                victim,
@@ -8781,10 +8805,14 @@ void flee(CHAR_DATA *ch, char *argument, bool fWimpy) {
 
     was_in = ch->in_room;
 
-    for (attempt = 0; attempt < 6; attempt++) {
+    for (attempt = 0; attempt < 12; attempt++) {
         EXIT_DATA *pexit;
         int door;
 
+        if (attempt == 6 &&
+            (IS_NPC(ch) || !ch->pcdata || ch->pcdata->birthsign != BIRTHSIGN_LONG_SHADOWS || number_percent() >= 25)) {
+            break;
+        }
         door = number_door();
         if ((pexit = was_in->exit[door]) == 0 || pexit->u1.to_room == NULL || pexit->u1.to_room->clan ||
             IS_SET(pexit->exit_info, EX_CLOSED) || number_range(0, ch->daze) != 0 ||
@@ -8805,6 +8833,9 @@ void flee(CHAR_DATA *ch, char *argument, bool fWimpy) {
         ch->in_room = now_in;
 
         ch->move -= apply_chi(ch, 10);
+        if (attempt >= 6) {
+            send_to_char("The Long Shadows help you find a way to escape.\n\r", ch);
+        }
 
         if (number_percent() < get_skill(ch, gsn_tumbling) || HAS_KIT(ch, "ninja")) {
             check_improve(ch, gsn_tumbling, true, 3);
@@ -9510,6 +9541,10 @@ void do_hex(CHAR_DATA *ch, char *argument) {
                 false);
             return;
         } else {
+            if (birthsign_resists_malady(victim)) {
+                send_to_char("Your hex fails.\n\r", ch);
+                return;
+            }
             af.where = TO_AFFECTS;
             af.type = gsn_curse;
             af.level = ch->level;
@@ -10438,6 +10473,7 @@ bool check_nether(CHAR_DATA *ch, CHAR_DATA *victim, bool fSecondary) {
         weapon = get_eq_char(ch, WEAR_WIELD);
         hit = ch->hitroll;
     }
+    hit += birthsign_hitroll(ch);
 
     /* no avoiding nether weapons by slipping into the nether plane, they
      just follow you there and smack you */
