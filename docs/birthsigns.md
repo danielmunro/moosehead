@@ -9,29 +9,27 @@ Status: implemented for all 17 birthsigns. Automated tests cover selection, pers
 - Bonuses and drawbacks should be relatively minor and must not change the attributes or advancement calculations used when leveling. A level-scaled HP bonus is an example of an alternative to increasing constitution.
 - Birthsigns correspond to Moosehead's 17 months. Scaled bonuses and penalties start at level 1; subsequent steps follow the intervals described below.
 
-## Month concepts
+## Birthsigns by month
 
-The earlier numerical proposals are included as a starting point, not finalized effects. Your newer directions take precedence where they differ.
-
-| Birth month | Current direction | Earlier proposal to consider |
-| --- | --- | --- |
-| Winter | +1 hitroll; +1 HP per level | Updated from +1 HP per 3 levels |
-| The Winter Wolf | +1 hitroll; +2 movement per level | Updated from +1 movement per 2 levels |
-| The Frost Giant | Minor cold resistance | +1 HP per 2 levels, in addition to resistance |
-| The Old Forces | +1 casting level after the diminishing-returns curve | Earlier mana and saving throw bonuses moved to The Dark Shades |
-| The Grand Struggle | +1 damroll at level 1 and another at levels 15, 30, and 45; additionally +3 hitroll and +3 damroll while below 25% HP | Earlier flat +1 damroll and +1 HP per 3 levels; superseded by the current direction |
-| The Spring | +15% HP, mana, and movement regeneration outdoors; at least +1 to each resource with positive regeneration | +1 HP and movement per 4 levels, originally unconditional |
-| Nature | +1 hitroll, +1 damroll, and -12 armor class while outdoors | +1 HP and mana per 4 levels, originally unconditional |
-| Futility | -1 saving throw at level 1, with another -1 at levels 15, 30, and 45 | Earlier -1 per 12 levels; superseded by the current direction |
-| The Dragon | 20% more gold and silver created in an NPC corpse when the killing blow is landed by a character with this birthsign | Earlier hitroll, damroll, and saving throw bonuses superseded |
-| The Sun | At level 1 and every 15 levels: -3 AC and -1 saving throw when good; +3 AC and +1 saving throw when neutral or evil | Earlier unconditional HP and mana bonuses superseded |
-| The Heat | Minor fire resistance | +1 mana per 4 levels; +1 movement per 2 levels, originally without resistance |
-| The Battle | +1 hitroll, +1 damroll, and -8 armor class | Earlier proposal: +1 hitroll and damroll |
-| The Dark Shades | +2 mana per level; -1 saving throw | Earlier invisibility bonus superseded by the current direction |
-| The Shadows | +5 percentage points to sneak and hide success chance, for skills the character knows | +1 movement per 4 levels; -5 armor class, originally unrelated to stealth |
-| The Long Shadows | +5 percentage points to steal success chance for characters who know the skill; 25% chance of a second flee attempt after the normal attempts fail; existing restrictions apply | +1 hitroll; -5 armor class, originally unrelated to stealing |
-| The Ancient Darkness | 25% chance to resist blindness or curse when the effect would otherwise apply; notify the player when the sign prevents it | +1 damroll; +1 mana per 2 levels, originally unrelated to blindness or curse |
-| The Great Evil | At level 1 and every 15 levels: +1 hitroll and +1 damroll when evil; -1 hitroll and -1 damroll when neutral or good | Earlier unconditional HP and saving throw bonuses superseded |
+| Birth month | Effect |
+| --- | --- |
+| Winter | +1 hitroll; +1 HP per level |
+| The Winter Wolf | +1 hitroll; +2 movement per level |
+| The Frost Giant | Minor cold resistance |
+| The Old Forces | +1 casting level after the diminishing-returns curve |
+| The Grand Struggle | +1 damroll at level 1 and another at levels 15, 30, and 45; additionally +3 hitroll and +3 damroll while below 25% HP |
+| The Spring | +15% HP, mana, and movement regeneration outdoors; at least +1 to each resource with positive regeneration |
+| Nature | +1 hitroll, +1 damroll, and -12 armor class while outdoors |
+| Futility | -1 saving throw at level 1, with another -1 at levels 15, 30, and 45 |
+| The Dragon | 20% more gold and silver created in an NPC corpse when the killing blow is landed by a character with this birthsign |
+| The Sun | At level 1 and every 15 levels: -3 AC and -1 saving throw when good; +3 AC and +1 saving throw when neutral or evil |
+| The Heat | Minor fire resistance |
+| The Battle | +1 hitroll, +1 damroll, and -8 armor class |
+| The Dark Shades | +2 mana per level; -1 saving throw |
+| The Shadows | +5 percentage points to sneak and hide success chance, for skills the character knows |
+| The Long Shadows | +5 percentage points to steal success chance for characters who know the skill; 25% chance of a second flee attempt after the normal attempts fail; existing restrictions apply |
+| The Ancient Darkness | 25% chance to resist blindness or curse when the effect would otherwise apply; notify the player when the sign prevents it |
+| The Great Evil | At level 1 and every 15 levels: +1 hitroll and +1 damroll when evil; -1 hitroll and -1 damroll when neutral or good |
 
 ## Minor resistance
 
