@@ -49,6 +49,8 @@ The effect is calculated from the birthsign after the existing immunity, resista
 
 ## Balance and remaining decisions
 
+- **Nature proposal:** Change movement cost to 1 for fields, forests, hills, mountains, swimmable water, air, and desert. Decide how the effect applies when moving between different terrain types, how it interacts with flight, haste, slow, earthbind, and ranger, and whether it replaces Nature’s current combat bonuses. This is not implemented.
+- **Separate movement review:** Newer special sector types have no explicit entries in `movement_loss` and therefore default to zero; review their intended costs separately from birthsigns.
 - Assess the signs across races, classes, levels, and play styles. In particular, existing fire or cold resistance makes a matching minor resistance redundant, while stealth and casting bonuses benefit only builds that use those abilities.
 - The Spring grants at least one extra point to each resource whose normal regeneration is positive; it does not create regeneration where there is none.
 
