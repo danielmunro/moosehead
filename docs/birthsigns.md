@@ -7,7 +7,7 @@ Status: implemented for all 17 birthsigns. Automated tests cover selection, pers
 - New characters choose a birth month during creation. Existing characters may choose once in game.
 - The choice is permanent. The selection list warns when a race already has resistance that makes an elemental sign redundant.
 - Bonuses and drawbacks should be relatively minor and must not change the attributes or advancement calculations used when leveling. A level-scaled HP bonus is an example of an alternative to increasing constitution.
-- Birthsigns correspond to Moosehead's 17 months. Level intervals round down to whole intervals, with a minimum of one step from level 1 for scaled bonuses and penalties.
+- Birthsigns correspond to Moosehead's 17 months. Scaled bonuses and penalties start at level 1; subsequent steps follow the intervals described below.
 
 ## Month concepts
 
@@ -22,7 +22,7 @@ The earlier numerical proposals are included as a starting point, not finalized 
 | The Grand Struggle | +1 damroll per 15 levels; additionally +3 hitroll and +3 damroll while below 25% HP | Earlier flat +1 damroll and +1 HP per 3 levels; superseded by the current direction |
 | The Spring | +15% HP, mana, and movement regeneration outdoors; at least +1 to each resource with positive regeneration | +1 HP and movement per 4 levels, originally unconditional |
 | Nature | +1 hitroll, +1 damroll, and -12 armor class while outdoors | +1 HP and mana per 4 levels, originally unconditional |
-| Futility | -1 saving throw per 12 levels | Earlier -1 per 15 levels; superseded by the current direction |
+| Futility | -1 saving throw at level 1, with another -1 at levels 15, 30, and 45 | Earlier -1 per 12 levels; superseded by the current direction |
 | The Dragon | 20% more gold and silver created in an NPC corpse when the killing blow is landed by a character with this birthsign | Earlier hitroll, damroll, and saving throw bonuses superseded |
 | The Sun | Per 15 levels: -3 AC and -1 saving throw when good; +3 AC and +1 saving throw when neutral or evil | Earlier unconditional HP and mana bonuses superseded |
 | The Heat | Minor fire resistance | +1 mana per 4 levels; +1 movement per 2 levels, originally without resistance |
@@ -58,7 +58,7 @@ The effect is calculated from the birthsign after the existing immunity, resista
 
 This is a formula-based assessment, not a live playtest. The local data is a potentially old snapshot; prototypes are not weighted by how often players fight them, and may include unspawned or noncombat mobs. Player records are not necessarily active or representative of current equipment.
 
-- **Early levels:** Futility, Sun, Great Evil, and Grand Struggle receive their first level-scaled step at level 1. Further steps follow the existing whole-interval calculation, preserving their previous level-51 values; alignment penalties also apply from level 1.
+- **Early levels:** Futility, Sun, Great Evil, and Grand Struggle receive their first level-scaled step at level 1. Futility gains additional steps at levels 15, 30, and 45; the other signs gain theirs at levels 30 and 45. Alignment penalties also apply from level 1.
 - **Casting vs. saves:** Where a spell uses its full casting level and the target is not at a saving-throw cap, Old Forces can reduce the target's save chance by roughly 5–6 percentage points. Some spells cap or ignore casting level. Futility's -4 raw saves at level 51 are reduced by the existing save curves; in an approximate sample of 1,444 local level-51 player records, they improved the pre-clamp save calculation by an average of 2.4–2.7 points depending on class category. The estimate excludes magic-resistance effects and save caps.
 - **Nature:** The +1 hitroll, +1 damroll, and -12 AC apply only outdoors. Nature now has the same outdoor hitroll and damroll as Battle, with -4 more AC; Battle also works indoors. The combat calculation divides armor by ten and applies class-specific curves. In the same approximate player sample, it produced no change in the piercing-armor step for about 43% of casters and hybrids, and 13% of melee characters, assuming everyone was awake and outdoors. The estimate uses saved armor and dexterity capped at 25; it does not model race-specific stat caps, refreshed equipment, or actual hit-chance caps.
 - **Great Evil vs. Battle:** At level 51, a suitably aligned Great Evil character has +3 hitroll and +3 damroll; Battle gives +1 each and -8 AC without an alignment condition. An extra hitroll point can change a normal attack's hit chance by up to five percentage points, subject to weapon skill, rounding, and hit caps. Alignment is a real penalty if it changes, but a player who remains evil may rarely pay it.

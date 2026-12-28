@@ -25,7 +25,7 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+1 damroll per 15 levels (minimum +1); +3 hitroll and damroll below 25% HP",
     "+15% HP, mana, and movement regeneration outdoors (minimum +1)",
     "Outdoors: +1 hitroll, +1 damroll, -12 armor class",
-    "-1 saving throw per 12 levels (minimum -1)",
+    "-1 saving throw at level 1, and another -1 every 15 levels",
     "+20% NPC corpse coins when you land the killing blow",
     "Good: -3 AC and -1 saves per 15 levels (minimum one step); otherwise the reverse",
     "10% less fire damage; does not stack with full resistance",
@@ -227,7 +227,7 @@ int birthsign_saves(const CHAR_DATA *ch) {
         return -1;
     }
     if (has_sign(ch, BIRTHSIGN_FUTILITY)) {
-        return -level_steps(ch, 12);
+        return ch->level > 0 ? -(1 + ch->level / 15) : 0;
     }
     if (has_sign(ch, BIRTHSIGN_SUN)) {
         return (IS_GOOD(ch) ? -1 : 1) * level_steps(ch, 15);

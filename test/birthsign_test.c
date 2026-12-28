@@ -594,7 +594,7 @@ static void run_birthsign_tests(void) {
     ok(birthsign_damroll(&ch) == 6 && birthsign_hitroll(&ch) == 3,
        "Grand Struggle adds combat bonuses below the health threshold");
     pc.birthsign = BIRTHSIGN_FUTILITY;
-    ok(birthsign_saves(&ch) == -4, "Futility grants one save per twelve levels");
+    ok(birthsign_saves(&ch) == -4, "Futility grants four save bonuses at level fifty-one");
     pc.birthsign = BIRTHSIGN_GREAT_EVIL;
     ch.alignment = -350;
     ok(birthsign_hitroll(&ch) == 3 && birthsign_damroll(&ch) == 3, "Great Evil rewards evil alignment");
@@ -618,10 +618,14 @@ static void run_birthsign_tests(void) {
     ch.hit = ch.max_hit = 100;
     pc.birthsign = BIRTHSIGN_FUTILITY;
     ok(birthsign_saves(&ch) == -1, "Futility grants its first save bonus at level one");
-    ch.level = 12;
-    ok(birthsign_saves(&ch) == -1, "Futility remains at one save bonus at level twelve");
-    ch.level = 24;
-    ok(birthsign_saves(&ch) == -2, "Futility gains its second save bonus at level twenty-four");
+    ch.level = 14;
+    ok(birthsign_saves(&ch) == -1, "Futility remains at one save bonus at level fourteen");
+    ch.level = 15;
+    ok(birthsign_saves(&ch) == -2, "Futility gains its second save bonus at level fifteen");
+    ch.level = 30;
+    ok(birthsign_saves(&ch) == -3, "Futility gains its third save bonus at level thirty");
+    ch.level = 45;
+    ok(birthsign_saves(&ch) == -4, "Futility gains its fourth save bonus at level forty-five");
     ch.level = 1;
     pc.birthsign = BIRTHSIGN_GRAND_STRUGGLE;
     ok(birthsign_damroll(&ch) == 1, "Grand Struggle grants its first damroll at level one");
