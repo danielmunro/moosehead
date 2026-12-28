@@ -26,7 +26,7 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+15% HP, mana, and movement regeneration outdoors (minimum +1)",
     "Outdoors: +1 hitroll, +1 damroll, -12 armor class",
     "-1 saving throw at level 1, and another -1 every 15 levels",
-    "+20% NPC corpse coins when you land the killing blow",
+    "+20% coins from killing mobs",
     "Good: -3 AC and -1 saves at level 1 and every 15 levels; otherwise the reverse",
     "10% less fire damage; does not stack with full resistance",
     "+1 hitroll; +1 damroll; -8 armor class",
