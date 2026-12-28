@@ -589,22 +589,22 @@ static void run_birthsign_tests(void) {
     ch.hit = 25;
     ch.max_hit = 100;
     pc.birthsign = BIRTHSIGN_GRAND_STRUGGLE;
-    ok(birthsign_damroll(&ch) == 3, "Grand Struggle grants level-scaled damroll at the threshold");
+    ok(birthsign_damroll(&ch) == 4, "Grand Struggle grants level-scaled damroll at the threshold");
     ch.hit = 24;
-    ok(birthsign_damroll(&ch) == 6 && birthsign_hitroll(&ch) == 3,
+    ok(birthsign_damroll(&ch) == 7 && birthsign_hitroll(&ch) == 3,
        "Grand Struggle adds combat bonuses below the health threshold");
     pc.birthsign = BIRTHSIGN_FUTILITY;
     ok(birthsign_saves(&ch) == -4, "Futility grants four save bonuses at level fifty-one");
     pc.birthsign = BIRTHSIGN_GREAT_EVIL;
     ch.alignment = -350;
-    ok(birthsign_hitroll(&ch) == 3 && birthsign_damroll(&ch) == 3, "Great Evil rewards evil alignment");
+    ok(birthsign_hitroll(&ch) == 4 && birthsign_damroll(&ch) == 4, "Great Evil rewards evil alignment");
     ch.alignment = 0;
-    ok(birthsign_hitroll(&ch) == -3 && birthsign_damroll(&ch) == -3, "Great Evil penalizes neutral alignment");
+    ok(birthsign_hitroll(&ch) == -4 && birthsign_damroll(&ch) == -4, "Great Evil penalizes neutral alignment");
     pc.birthsign = BIRTHSIGN_SUN;
     ch.alignment = 350;
-    ok(birthsign_armor(&ch) == -9 && birthsign_saves(&ch) == -3, "Sun rewards good alignment");
+    ok(birthsign_armor(&ch) == -12 && birthsign_saves(&ch) == -4, "Sun rewards good alignment");
     ch.alignment = 0;
-    ok(birthsign_armor(&ch) == 9 && birthsign_saves(&ch) == 3, "Sun penalizes neutral alignment");
+    ok(birthsign_armor(&ch) == 12 && birthsign_saves(&ch) == 4, "Sun penalizes neutral alignment");
     pc.birthsign = BIRTHSIGN_NATURE;
     room.room_flags = 0;
     ok(birthsign_armor(&ch) == -12, "Nature improves armor outdoors");
@@ -642,6 +642,23 @@ static void run_birthsign_tests(void) {
     ch.alignment = 0;
     ok(birthsign_hitroll(&ch) == -1 && birthsign_damroll(&ch) == -1,
        "Great Evil applies its first alignment penalty at level one");
+    ch.level = 14;
+    pc.birthsign = BIRTHSIGN_GRAND_STRUGGLE;
+    ok(birthsign_damroll(&ch) == 1, "Grand Struggle remains at one damroll at level fourteen");
+    ch.level = 15;
+    ok(birthsign_damroll(&ch) == 2, "Grand Struggle gains its second damroll at level fifteen");
+    pc.birthsign = BIRTHSIGN_SUN;
+    ch.alignment = 350;
+    ok(birthsign_saves(&ch) == -2 && birthsign_armor(&ch) == -6, "Sun gains its second bonus at level fifteen");
+    ch.alignment = 0;
+    ok(birthsign_saves(&ch) == 2 && birthsign_armor(&ch) == 6, "Sun increases its penalty at level fifteen");
+    pc.birthsign = BIRTHSIGN_GREAT_EVIL;
+    ch.alignment = -350;
+    ok(birthsign_hitroll(&ch) == 2 && birthsign_damroll(&ch) == 2,
+       "Great Evil gains its second bonus at level fifteen");
+    ch.alignment = 0;
+    ok(birthsign_hitroll(&ch) == -2 && birthsign_damroll(&ch) == -2,
+       "Great Evil increases its penalty at level fifteen");
     pc.birthsign = BIRTHSIGN_WINTER;
     ch.level = 20;
     ch.hit = ch.max_hit = 100;

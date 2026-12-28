@@ -22,19 +22,19 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+1 hitroll; +2 movement per level",
     "10% less cold damage; does not stack with full resistance",
     "+1 casting level",
-    "+1 damroll per 15 levels (minimum +1); +3 hitroll and damroll below 25% HP",
+    "+1 damroll at level 1 and every 15 levels; +3 hitroll and damroll below 25% HP",
     "+15% HP, mana, and movement regeneration outdoors (minimum +1)",
     "Outdoors: +1 hitroll, +1 damroll, -12 armor class",
     "-1 saving throw at level 1, and another -1 every 15 levels",
     "+20% NPC corpse coins when you land the killing blow",
-    "Good: -3 AC and -1 saves per 15 levels (minimum one step); otherwise the reverse",
+    "Good: -3 AC and -1 saves at level 1 and every 15 levels; otherwise the reverse",
     "10% less fire damage; does not stack with full resistance",
     "+1 hitroll; +1 damroll; -8 armor class",
     "+2 mana per level; -1 saving throw",
     "+5 percentage points to learned sneak and hide chances",
     "+5 percentage points to learned steal; 25% chance to retry a failed flee",
     "25% chance to resist blindness and curse",
-    "Evil: +1 hitroll and damroll per 15 levels (minimum one step); otherwise the reverse",
+    "Evil: +1 hitroll and damroll at level 1 and every 15 levels; otherwise the reverse",
 };
 
 int birthsign_lookup(const char *argument) {
@@ -180,7 +180,7 @@ static bool nature_outdoors(const CHAR_DATA *ch) {
     return has_sign(ch, BIRTHSIGN_NATURE) && ch->in_room && IS_OUTSIDE(ch);
 }
 
-static int level_steps(const CHAR_DATA *ch, int interval) { return ch->level > 0 ? UMAX(1, ch->level / interval) : 0; }
+static int level_steps(const CHAR_DATA *ch, int interval) { return ch->level > 0 ? 1 + ch->level / interval : 0; }
 
 int birthsign_hitroll(const CHAR_DATA *ch) {
     if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE) ||
