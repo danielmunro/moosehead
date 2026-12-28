@@ -2400,6 +2400,24 @@ void do_cscore(CHAR_DATA *ch, char *argument) {
     return;
 }
 
+char *const month_name[] = {"Winter",
+                            "the Winter Wolf",
+                            "the Frost Giant",
+                            "the Old Forces",
+                            "the Grand Struggle",
+                            "the Spring",
+                            "Nature",
+                            "Futility",
+                            "the Dragon",
+                            "the Sun",
+                            "the Heat",
+                            "the Battle",
+                            "the Dark Shades",
+                            "the Shadows",
+                            "the Long Shadows",
+                            "the Ancient Darkness",
+                            "the Great Evil"};
+
 void do_score(CHAR_DATA *ch, char *argument) {
     char buf[MAX_STRING_LENGTH];
     ROOM_INDEX_DATA *location;
@@ -2448,6 +2466,13 @@ void do_score(CHAR_DATA *ch, char *argument) {
             IS_NPC(ch) ? "mobile" : class_table[ch->class].name,
             !ch->kit ? "none" : kit_table[ch->kit].name);
     send_to_char(buf, ch);
+
+    if (!IS_NPC(ch)) {
+        int sign = ch->pcdata->birthsign;
+        const char *name = sign >= BIRTHSIGN_WINTER && sign <= BIRTHSIGN_COUNT ? month_name[sign - 1] : "none";
+        snprintf(buf, sizeof(buf), "Birthsign: %s\n\r", name);
+        send_to_char(buf, ch);
+    }
 
     if (!IS_NPC(ch)) {
         if (ch->pcdata->retrain)
@@ -2934,24 +2959,6 @@ char *const day_name[] = {"the Moon",
                           "Freedom",
                           "the Great Gods",
                           "the Sun"};
-
-char *const month_name[] = {"Winter",
-                            "the Winter Wolf",
-                            "the Frost Giant",
-                            "the Old Forces",
-                            "the Grand Struggle",
-                            "the Spring",
-                            "Nature",
-                            "Futility",
-                            "the Dragon",
-                            "the Sun",
-                            "the Heat",
-                            "the Battle",
-                            "the Dark Shades",
-                            "the Shadows",
-                            "the Long Shadows",
-                            "the Ancient Darkness",
-                            "the Great Evil"};
 
 void do_time(CHAR_DATA *ch, char *argument) {
     extern char str_boot_time[];

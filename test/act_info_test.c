@@ -32,7 +32,30 @@ static bool currency_display_case(int mode) {
                           "In the bank: 0 gold, 0 silver, 1 egg") != NULL;
 }
 
+static bool score_birthsign_case(int sign, const char *expected) {
+    CHAR_DATA ch = {0};
+    PC_DATA pc = {0};
+    DESCRIPTOR_DATA descriptor = {0};
+    char output[8192] = {0};
+    ch.name = "Test";
+    ch.pcdata = &pc;
+    ch.desc = &descriptor;
+    ch.race = race_lookup("human");
+    ch.class = class_lookup("warrior");
+    ch.level = 40;
+    pc.surname = "";
+    pc.birthsign = sign;
+    descriptor.character = &ch;
+    descriptor.outbuf = output;
+    descriptor.outsize = sizeof(output);
+    do_score(&ch, "");
+    return strstr(output, expected) != NULL;
+}
+
 static void run_act_info_tests(void) {
+    ok(score_birthsign_case(BIRTHSIGN_DRAGON, "Birthsign: the Dragon\n\r"), "score shows the chosen birthsign");
+    ok(score_birthsign_case(BIRTHSIGN_NONE, "Birthsign: none\n\r"), "score shows when no birthsign is chosen");
+    ok(score_birthsign_case(BIRTHSIGN_COUNT + 1, "Birthsign: none\n\r"), "score handles an invalid birthsign safely");
     ok(currency_display_case(0), "score labels carried gold and silver");
     ok(currency_display_case(1), "score shows the bank balance after carried currency");
     ok(currency_display_case(2), "worth labels carried gold and silver");
