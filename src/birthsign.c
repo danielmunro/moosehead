@@ -24,7 +24,7 @@ static const char *const descriptions[BIRTHSIGN_COUNT] = {
     "+1 casting level",
     "+1 damroll at level 1 and every 15 levels; +3 hitroll and damroll below 25% HP",
     "+15% HP, mana, and movement regeneration outdoors (minimum +1)",
-    "Outdoors: +1 hitroll, +1 damroll, -12 armor class",
+    "Outdoors: -12 armor class; reduced movement cost in natural terrain",
     "-1 saving throw at level 1, and another -1 every 15 levels",
     "+20% coins from killing mobs",
     "Good alignment: -3 AC and -1 saves at level 1 and every 15 levels; otherwise the reverse",
@@ -176,6 +176,24 @@ static bool has_sign(const CHAR_DATA *ch, int sign) {
 
 static bool struggling(const CHAR_DATA *ch) { return ch->max_hit > 0 && (long long)ch->hit * 4 < ch->max_hit; }
 
+int birthsign_terrain_cost(const CHAR_DATA *ch, int sector, int cost) {
+    if (!has_sign(ch, BIRTHSIGN_NATURE)) {
+        return cost;
+    }
+    switch (sector) {
+    case SECT_FIELD:
+    case SECT_FOREST:
+    case SECT_HILLS:
+    case SECT_MOUNTAIN:
+    case SECT_WATER_SWIM:
+    case SECT_AIR:
+    case SECT_DESERT:
+        return 1;
+    default:
+        return cost;
+    }
+}
+
 static bool nature_outdoors(const CHAR_DATA *ch) {
     return has_sign(ch, BIRTHSIGN_NATURE) && ch->in_room && IS_OUTSIDE(ch);
 }
@@ -183,8 +201,7 @@ static bool nature_outdoors(const CHAR_DATA *ch) {
 static int level_steps(const CHAR_DATA *ch, int interval) { return ch->level > 0 ? 1 + ch->level / interval : 0; }
 
 int birthsign_hitroll(const CHAR_DATA *ch) {
-    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE) ||
-        nature_outdoors(ch)) {
+    if (has_sign(ch, BIRTHSIGN_WINTER) || has_sign(ch, BIRTHSIGN_WINTER_WOLF) || has_sign(ch, BIRTHSIGN_BATTLE)) {
         return 1;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {
@@ -197,7 +214,7 @@ int birthsign_hitroll(const CHAR_DATA *ch) {
 }
 
 int birthsign_damroll(const CHAR_DATA *ch) {
-    if (has_sign(ch, BIRTHSIGN_BATTLE) || nature_outdoors(ch)) {
+    if (has_sign(ch, BIRTHSIGN_BATTLE)) {
         return 1;
     }
     if (has_sign(ch, BIRTHSIGN_GRAND_STRUGGLE)) {

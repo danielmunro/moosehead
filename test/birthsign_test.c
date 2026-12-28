@@ -23,6 +23,49 @@ int hit_gain(CHAR_DATA *ch);
 int mana_gain(CHAR_DATA *ch);
 int move_gain(CHAR_DATA *ch);
 
+static bool nature_movement_case(int mode) {
+    fflush(NULL);
+    pid_t child = fork();
+    if (child == 0) {
+        alarm(5);
+        AREA_DATA area = {0};
+        ROOM_INDEX_DATA start = {0}, destination = {0};
+        EXIT_DATA exit = {0};
+        CHAR_DATA *ch = new_char();
+        ch->pcdata = new_pcdata();
+        ch->pcdata->birthsign = mode == 0 ? BIRTHSIGN_NONE : BIRTHSIGN_NATURE;
+        ch->race = race_lookup("human");
+        ch->class = class_lookup("warrior");
+        ch->pcdata->old_class = ch->class;
+        ch->name = "Walker";
+        ch->level = 25;
+        ch->move = 100;
+        ch->position = POS_STANDING;
+        if (mode == 2) {
+            SET_BIT(ch->affected_by, AFF_SLOW);
+        }
+        start.name = "Start";
+        start.area = &area;
+        start.vnum = 32700;
+        start.sector_type = SECT_MOUNTAIN;
+        start.room_flags = ROOM_INDOORS;
+        start.people = ch;
+        ch->in_room = &start;
+        destination.name = "Destination";
+        destination.area = &area;
+        destination.vnum = 32701;
+        destination.sector_type = SECT_FOREST;
+        destination.room_flags = ROOM_INDOORS;
+        exit.u1.to_room = &destination;
+        start.exit[DIR_NORTH] = &exit;
+        move_char(ch, DIR_NORTH, false);
+        int expected = mode == 0 ? 96 : mode == 1 ? 99 : 98;
+        _exit(ch->in_room == &destination && ch->move == expected ? 0 : 1);
+    }
+    int status;
+    return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 static bool birthsign_flee_case(int mode) {
     fflush(NULL);
     pid_t child = fork();
@@ -480,6 +523,9 @@ static bool spring_regeneration_case(int resource) {
 }
 
 static void run_birthsign_tests(void) {
+    ok(nature_movement_case(0), "ordinary movement averages mountain and forest terrain costs");
+    ok(nature_movement_case(1), "Nature reduces actual mountain and forest movement cost");
+    ok(nature_movement_case(2), "slow doubles Nature's adjusted movement cost");
     ok(race_warning_case("dragon", "Your race already resists fire"),
        "dragon birthsign selection warns about fire resistance");
     ok(race_warning_case("faerie", "Your race already resists fire"),
@@ -608,8 +654,28 @@ static void run_birthsign_tests(void) {
     pc.birthsign = BIRTHSIGN_NATURE;
     room.room_flags = 0;
     ok(birthsign_armor(&ch) == -12, "Nature improves armor outdoors");
-    ok(birthsign_hitroll(&ch) == 1, "Nature improves hitroll outdoors");
-    ok(birthsign_damroll(&ch) == 1, "Nature improves damroll outdoors");
+    ok(birthsign_hitroll(&ch) == 0, "Nature does not improve hitroll outdoors");
+    ok(birthsign_damroll(&ch) == 0, "Nature does not improve damroll outdoors");
+    int nature_sectors[] = {SECT_FIELD,
+                            SECT_FOREST,
+                            SECT_HILLS,
+                            SECT_MOUNTAIN,
+                            SECT_WATER_SWIM,
+                            SECT_AIR,
+                            SECT_DESERT};
+    bool all_reduced = true;
+    for (size_t i = 0; i < sizeof(nature_sectors) / sizeof(nature_sectors[0]); i++) {
+        if (birthsign_terrain_cost(&ch, nature_sectors[i], 6) != 1) {
+            all_reduced = false;
+        }
+    }
+    ok(all_reduced, "Nature reduces each eligible terrain cost to one");
+    ok(birthsign_terrain_cost(&ch, SECT_CITY, 2) == 2, "Nature leaves city movement cost unchanged");
+    ok(birthsign_terrain_cost(&ch, SECT_MAGELAB_SIMPLE, 0) == 0,
+       "Nature leaves special sector movement cost unchanged");
+    pc.birthsign = BIRTHSIGN_BATTLE;
+    ok(birthsign_terrain_cost(&ch, SECT_MOUNTAIN, 6) == 6, "Other birthsigns leave natural terrain cost unchanged");
+    pc.birthsign = BIRTHSIGN_NATURE;
     room.room_flags = ROOM_INDOORS;
     ok(birthsign_armor(&ch) == 0, "Nature does not improve armor indoors");
     ok(birthsign_hitroll(&ch) == 0, "Nature does not improve hitroll indoors");

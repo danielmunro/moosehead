@@ -33,6 +33,7 @@ int birthsign_reduce_damage(const CHAR_DATA *ch, int damage_type, int protection
 int birthsign_regeneration(const CHAR_DATA *ch, int gain);
 long long birthsign_corpse_bonus_silver(const CHAR_DATA *killer, int gold, int silver);
 bool birthsign_helps_skill(const CHAR_DATA *ch, int sign, int skill, int roll, int threshold);
+int birthsign_terrain_cost(const CHAR_DATA *ch, int sector, int cost);
 int birthsign_hitroll(const CHAR_DATA *ch);
 int birthsign_damroll(const CHAR_DATA *ch);
 int birthsign_armor(const CHAR_DATA *ch);
