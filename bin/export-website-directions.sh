@@ -22,7 +22,7 @@ done
 mkdir -p "$tmp/data/accounts" "$tmp/data/player" "$tmp/data/gods" "$tmp/data/collated" "$tmp/data/clanbak" "$tmp/data/handoff"
 image=${MHS_EXPORT_IMAGE:-moosehead-website-export:local}
 if [[ -z ${MHS_EXPORT_IMAGE:-} ]]; then
-  docker build -t "$image" "$root"
+  docker build --target build -t "$image" "$root"
 fi
 docker run --rm --network none \
   -v "$tmp/src:/mud/moosehead/src" -v "$tmp/data:/mud/moosehead/data" -v "$tmp/out:/out" \
