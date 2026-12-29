@@ -17,11 +17,13 @@ The project builds upon the DikuMUD/Merc codebase while adding significant enhan
 
 ## How to Play
 
-A production version of the game is available at `ruinsofmidgaard.com:4000`.  To play via telnet:
+A production version of the game is available at `mooseheadsled.net:4000`.  To play via telnet:
 
 ```
-telnet ruinsofmidgaard.com 4000
+telnet mooseheadsled.net 4000
 ```
+
+The existing address `ruinsofmidgaard.com:4000` continues to work.
 
 ## Development and deployment
 

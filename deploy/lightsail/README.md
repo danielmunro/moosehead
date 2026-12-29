@@ -2,7 +2,7 @@
 
 `moosehead-prod` is the production instance in `us-west-2a`, using the $7/month `micro_3_0` bundle. It retains the static IP `54.148.26.4` (the Lightsail static-IP resource is still named `moosehead-test-ip`). SSH is limited to the setup address; update the Lightsail firewall if that address changes. The private key on the setup machine is `~/.ssh/moosehead-lightsail`.
 
-The game is publicly reachable at `ruinsofmidgaard.com:4000` (or `54.148.26.4:4000`); the HTTP API is on port 4080. You can also connect through an SSH tunnel:
+The game is publicly reachable at `mooseheadsled.net:4000` (or `54.148.26.4:4000`); the HTTP API is on port 4080. You can also connect through an SSH tunnel:
 
 ```sh
 ssh -i ~/.ssh/moosehead-lightsail -L 14000:127.0.0.1:4000 ubuntu@54.148.26.4
@@ -25,7 +25,7 @@ These commands connect to `ubuntu@54.148.26.4` using `~/.ssh/moosehead-lightsail
 
 Both scripts pause the proxy, wait for the game to save, replace the game container, and resume clients. The deployment script pulls the image before pausing and attempts to generate player change notes from public GitHub PRs. A pending note or failed note generation does not block deployment. If handoff or startup fails, the proxy may remain paused; inspect the game and retry. Restarting the proxy disconnects clients. Authenticated active-player copyover has been tested for both reload and same-version deployment.
 
-The game reads the Resend key and sender from the protected `mail.env` file through Compose. Signup has been checked through the email prompt; no email was sent in that check.
+The game reads the Resend key and sender (`accounts@mooseheadsled.net`) from the protected `mail.env` file through Compose. Signup has been checked through the email prompt; no email was sent in that check.
 
 ## Backups
 
