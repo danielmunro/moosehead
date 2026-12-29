@@ -40,13 +40,13 @@ class WebsiteBuildTest(unittest.TestCase):
                 page = builder.render(key, title, url, content)
                 self.assertIn('Moosehead SLED', page)
                 self.assertIn('MUD', page)
-                self.assertIn(f'rel="canonical" href="https://ruinsofmidgaard.com{url}"', page)
+                self.assertIn(f'rel="canonical" href="https://mooseheadsled.net{url}"', page)
 
     def test_sitemap_lists_every_page(self):
         import xml.etree.ElementTree as ET
         root = ET.parse(ROOT / 'website/sitemap.xml').getroot()
         urls = [node.text for node in root.findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-        self.assertEqual(set(urls), {'https://ruinsofmidgaard.com' + item[1] for item in builder.PAGES.values()})
+        self.assertEqual(set(urls), {'https://mooseheadsled.net' + item[1] for item in builder.PAGES.values()})
 
 
 class WebsiteReferenceTest(unittest.TestCase):

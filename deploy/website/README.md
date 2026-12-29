@@ -1,6 +1,6 @@
 # Moosehead website
 
-This is a separate Compose project from the game. Caddy serves the static files and terminates HTTPS; the small status service polls only the game's `/build` endpoint and caches the result for 30 seconds. Neither service restarts the game. The status response reports reachability and the build version, not individual players.
+The website serves both `mooseheadsled.net` and the existing `ruinsofmidgaard.com` address. This is a separate Compose project from the game. Caddy serves the static files and terminates HTTPS; the small status service polls only the game's `/build` endpoint and caches the result for 30 seconds. Neither service restarts the game. The status response reports reachability and the build version, not individual players.
 
 Build the pages after editing `bin/build-website.py`:
 

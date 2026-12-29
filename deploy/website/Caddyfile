@@ -4,7 +4,7 @@
     }
 }
 
-ruinsofmidgaard.com {
+ruinsofmidgaard.com, mooseheadsled.net {
     encode gzip
     redir /world /areas/ 308
     redir /world/ /areas/ 308
