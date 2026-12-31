@@ -31,6 +31,7 @@ on:
       - bin/update-mercenary-help.py
       - bin/update-birthsign-help.py
       - '!test/test_website.py'
+      - '!test/test_telnet.js'
       - '!deploy/website/**'
       - '!.github/workflows/website.yaml'
 

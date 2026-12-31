@@ -55,6 +55,41 @@ class ProxyTest(unittest.IsolatedAsyncioTestCase):
         await writer.wait_closed()
         return response
 
+    async def test_private_web_connection_preserves_client_address(self):
+        socket_path = str(Path(self.directory.name, "web.sock"))
+        web = await asyncio.start_unix_server(self.proxy.accept_web, socket_path)
+        reader, writer = await asyncio.open_unix_connection(socket_path)
+        try:
+            writer.write(b"MHS-WEB 203.0.113.42 54321\n")
+            await writer.drain()
+            self.assertEqual(await asyncio.wait_for(reader.readline(), 2), b"Welcome\n")
+            port = self.peer_ports[-1]
+            self.assertEqual(Path(self.directory.name, "peers", f"127.0.0.1_{port}").read_text(),
+                             "203.0.113.42 54321\n")
+            writer.write(b"look\n")
+            await writer.drain()
+            self.assertEqual(await asyncio.wait_for(reader.readline(), 2), b"echo: look\n")
+        finally:
+            writer.close()
+            await writer.wait_closed()
+            web.close()
+            await web.wait_closed()
+
+    async def test_private_web_connection_rejects_bad_header(self):
+        socket_path = str(Path(self.directory.name, "web.sock"))
+        web = await asyncio.start_unix_server(self.proxy.accept_web, socket_path)
+        reader, writer = await asyncio.open_unix_connection(socket_path)
+        try:
+            writer.write(b"MHS-WEB not-an-ip 54321\n")
+            await writer.drain()
+            self.assertEqual(await asyncio.wait_for(reader.read(), 2), b"")
+            self.assertEqual(len(self.peer_ports), 1)
+        finally:
+            writer.close()
+            await writer.wait_closed()
+            web.close()
+            await web.wait_closed()
+
     async def test_forwards_game_input_and_output(self):
         self.writer.write(b"look\n")
         await self.writer.drain()

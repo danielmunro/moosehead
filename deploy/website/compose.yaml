@@ -10,7 +10,7 @@ services:
       - ../../website:/srv/site:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on: [status]
+    depends_on: [status, bridge]
     mem_limit: 128m
   status:
     image: python:3.13-alpine
@@ -21,6 +21,19 @@ services:
     volumes:
       - ./status.py:/app/status.py:ro
     mem_limit: 64m
+  bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile.bridge
+    image: moosehead-web-bridge:local
+    restart: unless-stopped
+    volumes:
+      - web-proxy:/run/mhs-web
+    mem_limit: 64m
+    cap_drop: [ALL]
 volumes:
+  web-proxy:
+    external: true
+    name: moosehead-web-proxy
   caddy-data:
   caddy-config:

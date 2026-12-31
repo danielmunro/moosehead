@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import contextlib
+import ipaddress
 import os
 import socket
 import sys
@@ -10,8 +11,9 @@ from pathlib import Path
 
 
 class Session:
-    def __init__(self, proxy, reader, writer):
+    def __init__(self, proxy, reader, writer, peer=None):
         self.proxy, self.reader, self.writer = proxy, reader, writer
+        self.peer = peer or writer.get_extra_info("peername")
         self.backend = None
         self.port = None
         self.resumed = asyncio.Event()
@@ -35,7 +37,7 @@ class Session:
                 sock.bind((local_ip, 0))
                 local_port = sock.getsockname()[1]
                 peer_file = self.proxy.peers / f"{local_ip}_{local_port}"
-                peer = self.writer.get_extra_info("peername")
+                peer = self.peer
                 # Only the game and proxy can access this shared directory.
                 fd = os.open(peer_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
                 with os.fdopen(fd, "w") as fp:
@@ -181,6 +183,28 @@ class Proxy:
         self.sessions.add(session)
         await session.run()
 
+    async def accept_web(self, reader, writer):
+        # This socket is shared only with the trusted website bridge, not published.
+        try:
+            line = await asyncio.wait_for(reader.readline(), 5)
+            if len(line) > 128 or not line.endswith(b"\n"):
+                raise ValueError("invalid web peer header")
+            parts = line.decode("ascii").split()
+            if len(parts) != 3 or parts[0] != "MHS-WEB":
+                raise ValueError("invalid web peer header")
+            address = str(ipaddress.ip_address(parts[1]))
+            port = int(parts[2])
+            if not 1 <= port <= 65535:
+                raise ValueError("invalid web peer port")
+        except (OSError, ValueError, UnicodeError, asyncio.TimeoutError):
+            writer.close()
+            with contextlib.suppress(Exception):
+                await writer.wait_closed()
+            return
+        session = Session(self, reader, writer, (address, port))
+        self.sessions.add(session)
+        await session.run()
+
     async def control(self, reader, writer):
         try:
             command = (await asyncio.wait_for(reader.readline(), 5)).strip()
@@ -267,8 +291,24 @@ async def serve(args):
     admin = await asyncio.start_unix_server(proxy.control, str(control))
     os.chmod(control, 0o600)
     game = await asyncio.start_server(proxy.accept, args.listen, args.listen_port)
-    async with admin, game:
-        await asyncio.gather(admin.serve_forever(), game.serve_forever())
+    servers = [admin, game]
+    if args.web_socket:
+        web_socket = Path(args.web_socket)
+        web_socket.parent.mkdir(parents=True, exist_ok=True)
+        if web_socket.exists() and not web_socket.is_socket():
+            raise RuntimeError("web socket path exists and is not a socket")
+        web_socket.unlink(missing_ok=True)
+        web = await asyncio.start_unix_server(proxy.accept_web, str(web_socket))
+        os.chmod(web_socket, 0o600)
+        servers.append(web)
+    try:
+        await asyncio.gather(*(server.serve_forever() for server in servers))
+    finally:
+        for server in servers:
+            server.close()
+        await asyncio.gather(*(server.wait_closed() for server in servers))
+        if args.web_socket:
+            Path(args.web_socket).unlink(missing_ok=True)
 
 
 async def command(path, action):
@@ -292,6 +332,7 @@ def main():
     parser.add_argument("--listen-port", type=int, default=4000)
     parser.add_argument("--handoff-dir", default="/data/handoff")
     parser.add_argument("--control", default="/run/mhs/control.sock")
+    parser.add_argument("--web-socket", default=os.getenv("MHS_WEB_SOCKET"))
     args = parser.parse_args()
     if args.action == "serve":
         asyncio.run(serve(args))

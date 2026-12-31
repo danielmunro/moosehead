@@ -20,12 +20,17 @@ services:
     command: ["python", "/app/proxy.py"]
     environment:
       MHS_GAME_HOST: game
+      MHS_WEB_SOCKET: /run/mhs-web/proxy.sock
     ports:
       - "${MHS_BIND_ADDRESS:-127.0.0.1}:${MHS_LISTEN_PORT:-4000}:4000"
     volumes:
       - ../../proxy/proxy.py:/app/proxy.py:ro
       - ${MHS_DATA_DIR:?Set MHS_DATA_DIR to an isolated data directory}:/data
+      - web-proxy:/run/mhs-web
     networks: [game]
+volumes:
+  web-proxy:
+    name: moosehead-web-proxy
 networks:
   game:
     internal: false

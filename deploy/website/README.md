@@ -1,6 +1,6 @@
 # Moosehead website
 
-The website serves both `mooseheadsled.net` and the existing `ruinsofmidgaard.com` address. This is a separate Compose project from the game. Caddy serves the static files and terminates HTTPS; the small status service polls only the game's `/build` endpoint and caches the result for 30 seconds. Neither service restarts the game. The status response reports reachability and the build version, not individual players.
+The website serves both `mooseheadsled.net` and the existing `ruinsofmidgaard.com` address. This is a separate Compose project from the game. Caddy serves the static files and terminates HTTPS; the status service polls the game's `/build` endpoint and caches the result for 30 seconds. The browser client connects through a WebSocket bridge and the existing copyover proxy. Neither website service restarts the game. The status response reports reachability and the build version, not individual players.
 
 Build the pages after editing `bin/build-website.py`:
 
@@ -11,13 +11,21 @@ python3 bin/build-website.py
 python3 -m unittest discover -s test -p 'test_website.py'
 ```
 
+Before the first browser-client deployment, install the web-capable copyover proxy during a maintenance window:
+
+```sh
+./bin/install-web-proxy.sh
+```
+
+**Restarting the proxy disconnects all active players.** The script backs up the installed proxy and Compose file, installs their updated versions, restarts only the proxy, and verifies its private socket. It does not restart the game. Its socket is shared only with the website bridge in the `moosehead-web-proxy` volume; it is not published on a network port. Caddy supplies the client's address to the bridge, and the proxy passes it to the game for bans and login rate limits. Keep that volume private to the proxy and bridge.
+
 Deploy from a checkout with access to the instance:
 
 ```sh
 ./bin/deploy-website.sh
 ```
 
-The script copies the static files and website deployment files to a separate directory on the Lightsail host, then recreates only the website's Compose services. Override `MHS_LIGHTSAIL_HOST`, `MHS_LIGHTSAIL_SSH_KEY`, or `MHS_WEBSITE_DIR` when needed. The domain must point at the instance, and the Lightsail firewall must allow inbound TCP 80 and 443. Caddy stores certificates in Docker volumes. The status container has no public port.
+The script first checks that the web proxy socket is available, then copies the static files and website deployment files to a separate directory on the Lightsail host and recreates only the website's Compose services. Redeploying the website disconnects browser-client sessions, but does not disconnect other MUD clients. Override `MHS_LIGHTSAIL_HOST`, `MHS_LIGHTSAIL_SSH_KEY`, or `MHS_WEBSITE_DIR` when needed. The domain must point at the instance, and the Lightsail firewall must allow inbound TCP 80 and 443. Caddy stores certificates in Docker volumes. The status container has no public port.
 
 The game and website have separate Compose projects and independent lifecycles. Website deployments do not restart the game.
 
@@ -39,3 +47,16 @@ Verified alternatives for areas without generated walking routes are maintained 
 Additional area-specific guidance is maintained in `website/data/area-notes.json` and remains in place when area data is refreshed.
 
 Clan halls that the unassociated export character cannot see are listed in `website/data/area-extras.json`; refreshes add them when the game export omits them.
+
+## Browser client
+
+The client uses vendored xterm.js and its fit addon (licenses are in `website/assets/vendor/`). Caddy accepts encrypted WebSocket connections at `/ws/play` and replaces the forwarded address headers before passing them to the bridge. The bridge only connects to the private game proxy socket, validates browser origins, limits session and message sizes, and forwards raw Telnet bytes. It does not log player input. The browser honors Telnet echo controls, keeps passwords and in-game password commands out of scrollback and command history, and keeps verification-code-shaped input out of history. Copyover retains active browser sessions; restarting the website bridge or the proxy disconnects them.
+
+Run the focused checks with:
+
+```sh
+python3 -m pip install -r deploy/website/requirements.txt
+python3 -m unittest discover -s deploy/website -p 'test_*.py'
+python3 -m unittest discover -s proxy
+node test/test_telnet.js
+```
