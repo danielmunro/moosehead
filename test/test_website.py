@@ -39,6 +39,8 @@ class WebsiteBuildTest(unittest.TestCase):
 
     def test_browser_client_includes_terminal_and_local_assets(self):
         page = builder.render('client', *builder.PAGES['client'])
+        self.assertIn('class="game-client-page"', page)
+        self.assertIn('class="game-terminal-output"', page)
         self.assertIn('id="game-terminal"', page)
         self.assertIn('id="game-input"', page)
         self.assertIn('/assets/vendor/xterm/xterm.js', page)

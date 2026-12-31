@@ -19,8 +19,12 @@
   const fit = new FitAddon.FitAddon();
   terminal.loadAddon(fit);
   terminal.open(output);
-  fit.fit();
-  window.addEventListener("resize", () => fit.fit());
+  function resizeTerminal() {
+    if (output.clientWidth && output.clientHeight) fit.fit();
+  }
+  resizeTerminal();
+  window.addEventListener("resize", resizeTerminal);
+  if (window.ResizeObserver) new ResizeObserver(resizeTerminal).observe(output);
 
   let socket = null;
   let echo = true;
@@ -37,6 +41,9 @@
   function resetParser() {
     parser = new MHSTelnetParser((enabled) => {
       echo = enabled;
+      if (!enabled && input.selectionStart === 0 && input.selectionEnd === input.value.length) {
+        input.value = "";
+      }
       updateInputMode();
     });
   }
@@ -96,8 +103,10 @@
       terminal.write("\r\n");
     }
     historyIndex = history.length;
-    input.value = "";
+    input.value = sensitive ? "" : command;
     updateInputMode();
+    input.focus();
+    if (!sensitive) input.select();
     socket.send(bytes);
   });
   input.addEventListener("keydown", (event) => {

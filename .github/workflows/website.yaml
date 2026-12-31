@@ -19,6 +19,7 @@ on:
       - tools/export-website-directions.c
       - test/test_website.py
       - test/test_telnet.js
+      - test/test_client.js
 
 jobs:
   website-tests:
@@ -35,3 +36,4 @@ jobs:
           python3 -m unittest discover -s test -p 'test_website.py'
           python3 -m unittest discover -s deploy/website -p 'test_*.py'
           node test/test_telnet.js
+          node test/test_client.js

@@ -32,6 +32,7 @@ on:
       - bin/update-birthsign-help.py
       - '!test/test_website.py'
       - '!test/test_telnet.js'
+      - '!test/test_client.js'
       - '!deploy/website/**'
       - '!.github/workflows/website.yaml'
 
