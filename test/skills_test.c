@@ -1,4 +1,6 @@
 #include "../src/birthsign.h"
+#include "../src/affect.h"
+#include "../src/clan.h"
 #include "../src/const.h"
 #include "../src/character.h"
 #include "../src/handler.h"
@@ -71,9 +73,61 @@ static void test_old_forces_casting_level(void) {
     free_char(ch);
 }
 
+static bool feast_case(int outcome) {
+    CHAR_DATA caster = {0}, recipient = {0};
+    PC_DATA caster_pc = {0}, recipient_pc = {0};
+    CLAN_DATA caster_clan = {0}, recipient_clan = {0};
+    CLAN_CHAR caster_member = {0}, recipient_member = {0};
+    ROOM_INDEX_DATA room = {0};
+    AFFECT_DATA anointment = {0};
+    caster.name = "Caster";
+    recipient.name = "Recipient";
+    caster.pcdata = &caster_pc;
+    recipient.pcdata = &recipient_pc;
+    caster_pc.clan_info = &caster_member;
+    recipient_pc.clan_info = &recipient_member;
+    caster_member.clan = &caster_clan;
+    recipient_member.clan = &recipient_clan;
+    caster.level = recipient.level = 20;
+    caster.race = recipient.race = race_lookup("human");
+    caster.in_room = recipient.in_room = &room;
+    caster.position = recipient.position = POS_STANDING;
+    recipient_pc.condition[COND_HUNGER] = 10;
+    recipient_pc.condition[COND_FULL] = 10;
+    recipient_pc.condition[COND_THIRST] = 10;
+    recipient.affected_by_ext = AFF_EXT_ANNOINTMENT;
+    recipient.affected = &anointment;
+    anointment.where = TO_AFFECTS_EXT;
+    anointment.bitvector = AFF_EXT_ANNOINTMENT;
+    anointment.modifier = 5;
+    int feast = skill_lookup("feast");
+    spell_feast(feast,
+                20,
+                &caster,
+                &recipient,
+                TARGET_CHAR);
+    switch (outcome) {
+    case 0:
+        return caster_pc.quit_time == 0 && recipient_pc.quit_time == 0;
+    case 1:
+        return !IS_SET(caster.wiznet, PLR_RUFFIAN);
+    case 2:
+        return IS_SET(recipient.affected_by_ext, AFF_EXT_ANNOINTMENT) && anointment.modifier == 5;
+    case 3:
+        return recipient_pc.condition[COND_HUNGER] == 20 && recipient_pc.condition[COND_FULL] == 20 &&
+               recipient_pc.condition[COND_THIRST] == 20;
+    default:
+        return false;
+    }
+}
+
 void run_skills_tests() {
     diag("Running skills test");
 
+    ok(feast_case(0), "feast does not impose player combat timers");
+    ok(feast_case(1), "feast does not flag its caster as a ruffian");
+    ok(feast_case(2), "feast does not consume anointment protection");
+    ok(feast_case(3), "feast nourishes an unrelated player");
     test_skill_level_only_reclass_has_skill();
     test_old_forces_casting_level();
     ok(focused_cast_preserves_high_level_case() == 0, "focus preserves casting level above the cap without HP cost");
