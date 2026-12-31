@@ -36,7 +36,7 @@ if [ ! -d "$handoff" ] || ! mkdir "$handoff/deploy.lock" 2>/dev/null; then
   exit 1
 fi
 trap 'rmdir "$handoff/deploy.lock" 2>/dev/null || true' EXIT
-if [ "$(docker compose exec -T proxy python /app/proxy.py status)" != running ]; then
+if [ "$(docker compose exec -T proxy python /app/proxy.py status </dev/null)" != running ]; then
   printf 'The game proxy is not running normally; no files were changed.\n' >&2
   exit 1
 fi
@@ -47,7 +47,7 @@ cp -p "$app/deploy/lightsail/compose.yaml" "$backup/compose.yaml"
 restore_proxy() {
   cp -p "$backup/proxy.py" "$app/proxy/proxy.py"
   cp -p "$backup/compose.yaml" "$app/deploy/lightsail/compose.yaml"
-  if docker compose up -d --no-deps --force-recreate proxy; then
+  if docker compose up -d --no-deps --force-recreate proxy </dev/null; then
     printf 'Restored the previous proxy configuration from %s.\n' "$backup" >&2
   else
     printf 'Could not restart the previous proxy. Backups are in %s.\n' "$backup" >&2
@@ -60,14 +60,14 @@ if ! cp "$stage/proxy/proxy.py" "$app/proxy/proxy.py" ||
   exit 1
 fi
 printf 'Restarting the copyover proxy; active game connections will disconnect.\n'
-if ! docker compose up -d --no-deps --force-recreate proxy; then
+if ! docker compose up -d --no-deps --force-recreate proxy </dev/null; then
   printf 'Proxy restart failed; restoring the previous configuration.\n' >&2
   restore_proxy
   exit 1
 fi
 ready=false
 for attempt in {1..30}; do
-  if docker compose exec -T proxy python -c 'import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect("/run/mhs-web/proxy.sock"); s.close()' >/dev/null 2>&1; then
+  if docker compose exec -T proxy python -c 'import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect("/run/mhs-web/proxy.sock"); s.close()' </dev/null >/dev/null 2>&1; then
     ready=true
     break
   fi

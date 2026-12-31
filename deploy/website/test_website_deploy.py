@@ -64,6 +64,7 @@ exec bash -c "$1"
             docker = root / 'docker'
             docker.write_text('''#!/bin/bash
 printf '%s\\n' "$*" >> "$DOCKER_LOG"
+cat >/dev/null
 if [[ "$*" == *"up -d --no-deps --force-recreate proxy"* && "$FAIL_RESTART" == yes && ! -e "$FAILED_ONCE" ]]; then
   touch "$FAILED_ONCE"
   exit 1
