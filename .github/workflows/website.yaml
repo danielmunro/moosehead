@@ -15,8 +15,11 @@ on:
       - bin/update-website-directions.py
       - bin/export-website-directions.sh
       - bin/deploy-website.sh
+      - bin/install-web-proxy.sh
       - tools/export-website-directions.c
       - test/test_website.py
+      - test/test_telnet.js
+      - test/test_client.js
 
 jobs:
   website-tests:
@@ -26,5 +29,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Check website
-        run: python3 -m unittest discover -s test -p 'test_website.py'
+      - name: Install WebSocket dependency
+        run: python3 -m pip install -r deploy/website/requirements.txt
+      - name: Check website and browser client
+        run: |
+          python3 -m unittest discover -s test -p 'test_website.py'
+          python3 -m unittest discover -s deploy/website -p 'test_*.py'
+          node test/test_telnet.js
+          node test/test_client.js

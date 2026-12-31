@@ -34,6 +34,19 @@ class WebsiteBuildTest(unittest.TestCase):
                 target = ROOT / 'website/index.html' if url == '/' else ROOT / 'website' / url.strip('/') / 'index.html'
                 self.assertEqual(target.read_text(encoding='utf-8'), builder.render(key, title, url, content))
 
+    def test_play_guide_links_to_browser_client(self):
+        self.assertIn('href="/client/"', builder.PAGES['play'][2])
+
+    def test_browser_client_includes_terminal_and_local_assets(self):
+        page = builder.render('client', *builder.PAGES['client'])
+        self.assertIn('class="game-client-page"', page)
+        self.assertIn('class="game-terminal-output"', page)
+        self.assertIn('id="game-terminal"', page)
+        self.assertIn('id="game-input"', page)
+        self.assertIn('/assets/vendor/xterm/xterm.js', page)
+        self.assertIn('/assets/telnet.js?', page)
+        self.assertIn('/assets/client.js?', page)
+
     def test_search_metadata_includes_game_name_and_mud(self):
         for key, (title, url, content) in builder.PAGES.items():
             with self.subTest(page=key):

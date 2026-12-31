@@ -8,6 +8,12 @@ ruinsofmidgaard.com, mooseheadsled.net {
     encode gzip
     redir /world /areas/ 308
     redir /world/ /areas/ 308
+    handle /ws/play {
+        reverse_proxy bridge:8082 {
+            header_up X-MHS-Client-IP {http.request.remote.host}
+            header_up X-MHS-Client-Port {http.request.remote.port}
+        }
+    }
     handle /api/status {
         reverse_proxy status:8081
     }
