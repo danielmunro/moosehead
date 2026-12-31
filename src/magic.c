@@ -5119,30 +5119,8 @@ void spell_famine(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
 void spell_feast(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     CHAR_DATA *victim = (CHAR_DATA *)vo;
 
-    /*
-    if ( (victim != ch) && IS_SET(victim->act,PLR_NOCANCEL) &&
-	 saves_spell(level,victim,DAM_OTHER) )
-    {
-	send_to_char("You failed.\n\r",ch);
-	return;
-    }
-    */
-
     if (IS_SET(ch->mhs, MHS_GLADIATOR) && gladiator_info.bet_counter <= 0 && gladiator_info.exper != true) {
         send_to_char(" Gladiators can not feast.\n\r", ch);
-        return;
-    }
-
-    /* Adding in so people just dont feast others without worry */
-    if (is_safe(ch, victim) && !is_same_group(ch, victim) && !is_same_clan(ch, victim) && !IS_NPC(ch) &&
-        (!is_clan(ch) && IS_SET(victim->act, PLR_NOCANCEL))) {
-        send_to_char("You are not permitted to cast on them.\n\r", ch);
-        return;
-    } else if (is_clan(ch) && is_clan(victim) && !is_same_group(ch, victim) && !is_same_clan(ch, victim))
-        check_killer(ch, victim);
-
-    if (!is_same_group(ch, victim) && ch != victim && saves_spell(level, victim, DAM_OTHER)) {
-        send_to_char("You failed.\n\r", ch);
         return;
     }
 
@@ -5162,14 +5140,6 @@ void spell_feast(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
             victim,
             TO_CHAR,
             false);
-
-    if (check_annointment(victim, ch)) {
-        spell_feast(sn,
-                    level + 2,
-                    victim,
-                    ch,
-                    target);
-    }
 
     return;
 }
