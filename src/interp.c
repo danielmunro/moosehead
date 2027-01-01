@@ -662,7 +662,7 @@ void interpret(CHAR_DATA *ch, char *argument) {
     }
 
     if (ch->desc && (!found || cmd_table[cmd].do_fun != do_refit)) {
-        ch->desc->refit_item = NULL;
+        ch->desc->refit_quote.item = NULL;
     }
 
     /*

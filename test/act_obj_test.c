@@ -175,15 +175,22 @@ static bool refit_case(int mode) {
     do_refit(ch, mode == 8 ? osfa : first);
     bool result = false;
     if (mode == 7) {
-        result = descriptor.refit_item == obj && strstr(descriptor.outbuf, "500 silver");
+        result = descriptor.refit_quote.item == obj && strstr(descriptor.outbuf, "500 silver");
     } else if (mode == 0) {
-        result = descriptor.refit_item == NULL && ch->gold == 100 && obj->value[4] == 3;
+        result = descriptor.refit_quote.item == NULL && ch->gold == 100 && obj->value[4] == 3;
     } else if (mode == 1) {
-        result = descriptor.refit_item == obj && ch->gold == 100 && obj->value[4] == 3 &&
+        result = descriptor.refit_quote.item == obj && ch->gold == 100 && obj->value[4] == 3 &&
                  strstr(descriptor.outbuf, "1000 silver") && strstr(descriptor.outbuf, "destroy");
+    } else if (mode == 9) {
+        char unrelated[] = "thisisnotacommand";
+        interpret(ch, unrelated);
+        result = descriptor.refit_quote.item == NULL;
     } else {
         if (mode == 4) {
             ch->gold = 0;
+        }
+        if (mode == 10) {
+            obj->cost = 4000;
         }
         if (mode == 6) {
             unsigned int seed = 1;
@@ -197,20 +204,22 @@ static bool refit_case(int mode) {
         char confirm_osfa[] = "plate osfa";
         do_refit(ch, mode == 3 ? different : mode == 8 ? confirm_osfa : second);
         if (mode == 2) {
-            result =
-                ch->gold == 90 && obj->value[4] == 4 && IS_OBJ_STAT(obj, ITEM_WARPED) && descriptor.refit_item == NULL;
+            result = ch->gold == 90 && obj->value[4] == 4 && IS_OBJ_STAT(obj, ITEM_WARPED) &&
+                     descriptor.refit_quote.item == NULL;
         } else if (mode == 3) {
-            result =
-                ch->gold == 100 && obj->value[4] == 3 && descriptor.refit_item == obj && descriptor.refit_size == 2;
+            result = ch->gold == 100 && obj->value[4] == 3 && descriptor.refit_quote.item == obj &&
+                     descriptor.refit_quote.size == 2;
         } else if (mode == 4) {
-            result = ch->gold == 0 && obj->value[4] == 3 && descriptor.refit_item == NULL;
+            result = ch->gold == 0 && obj->value[4] == 3 && descriptor.refit_quote.item == NULL;
+        } else if (mode == 10) {
+            result = ch->gold == 100 && descriptor.refit_quote.item == obj && descriptor.refit_quote.cost == 2000;
         } else if (mode == 8) {
             ch->size = 0;
             bool tiny = can_wear_obj(ch, obj);
             ch->size = 5;
             result = obj->value[4] == 0 && tiny && can_wear_obj(ch, obj);
         } else if (mode == 6) {
-            result = ch->gold == 90 && ch->carrying == NULL && descriptor.refit_item == NULL;
+            result = ch->gold == 90 && ch->carrying == NULL && descriptor.refit_quote.item == NULL;
         } else if (mode == 5) {
             char again[] = "plate small";
             char confirm[] = "plate small";
@@ -242,6 +251,8 @@ void run_act_obj_tests() {
     ok(refit_case(6), "a failed refit destroys armor and charges the fee");
     ok(refit_case(7), "refitting charges a minimum of five gold");
     ok(refit_case(8), "osfa refitting creates armor wearable at different sizes");
+    ok(refit_case(9), "another command cancels the refit quote");
+    ok(refit_case(10), "a changed price requires a new refit quote");
 
     diag("Finished act_obj tests");
 }

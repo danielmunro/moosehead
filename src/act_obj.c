@@ -240,7 +240,7 @@ void do_refit(CHAR_DATA *ch, char *argument) {
         return;
     }
     if (!item_name[0] || size < 0 || argument[0]) {
-        ch->desc->refit_item = NULL;
+        ch->desc->refit_quote.item = NULL;
         send_to_char("Syntax: refit <armor> <osfa|tiny|small|medium|large|huge|giant>\n\r", ch);
         return;
     }
@@ -253,26 +253,22 @@ void do_refit(CHAR_DATA *ch, char *argument) {
     }
     OBJ_DATA *obj = get_obj_carry(ch, item_name);
     if (!provider || !obj || obj->item_type != ITEM_ARMOR || obj->wear_loc != WEAR_NONE) {
-        ch->desc->refit_item = NULL;
+        ch->desc->refit_quote.item = NULL;
         send_to_char("You need a refitter and a piece of armor in your inventory.\n\r", ch);
         return;
     }
     if (obj->link_name && !IS_SET(ch->pcdata->new_opt_flags, OPT_NOSAFELINK)) {
-        ch->desc->refit_item = NULL;
+        ch->desc->refit_quote.item = NULL;
         send_to_char("Turn off safelink if you want to risk destroying your linked armor.\n\r", ch);
         return;
     }
     int cost = UMAX(500, obj->cost / 2);
-    bool confirmed = ch->desc->refit_item == obj && ch->desc->refit_provider == provider &&
-                     ch->desc->refit_size == size && ch->desc->refit_cost == cost &&
-                     ch->desc->refit_warps == obj->warps && ch->desc->refit_original_size == obj->value[4];
+    bool confirmed =
+        ch->desc->refit_quote.item == obj && ch->desc->refit_quote.size == size && ch->desc->refit_quote.cost == cost;
     if (!confirmed) {
-        ch->desc->refit_item = obj;
-        ch->desc->refit_provider = provider;
-        ch->desc->refit_size = size;
-        ch->desc->refit_cost = cost;
-        ch->desc->refit_warps = obj->warps;
-        ch->desc->refit_original_size = obj->value[4];
+        ch->desc->refit_quote.item = obj;
+        ch->desc->refit_quote.size = size;
+        ch->desc->refit_quote.cost = cost;
         snprintf(buf,
                  sizeof(buf),
                  "Refitting %s costs %d silver and may destroy it. "
@@ -282,7 +278,7 @@ void do_refit(CHAR_DATA *ch, char *argument) {
         send_to_char(buf, ch);
         return;
     }
-    ch->desc->refit_item = NULL;
+    ch->desc->refit_quote.item = NULL;
     if (ch->gold < 0 || ch->silver < 0 || ch->gold < (cost > ch->silver ? (cost - ch->silver + 99) / 100 : 0)) {
         send_to_char("You cannot afford the refitting fee.\n\r", ch);
         return;
