@@ -215,6 +215,86 @@ int check_repair_obj(OBJ_DATA *obj, CHAR_DATA *ch, CHAR_DATA *weapon, CHAR_DATA 
     return cost;
 }
 
+/* Refitting uses a consistent expert skill rather than the mob's combat level. */
+#define REFITTER_SKILL_LEVEL 51
+
+void do_refit(CHAR_DATA *ch, char *argument) {
+    static const char *const sizes[] = {"original",
+                                        "tiny",
+                                        "small",
+                                        "medium",
+                                        "large",
+                                        "huge",
+                                        "giant"};
+    char item_name[MAX_INPUT_LENGTH], size_name[MAX_INPUT_LENGTH], buf[MAX_STRING_LENGTH];
+    argument = one_argument(argument, item_name);
+    argument = one_argument(argument, size_name);
+    int size = -1;
+    for (int i = 0; i < 7; i++) {
+        if (str_cmp(size_name, sizes[i])) {
+            size = i;
+            break;
+        }
+    }
+    if (!ch->desc || IS_NPC(ch) || !ch->pcdata || ch->desc->original) {
+        return;
+    }
+    if (!item_name[0] || size < 0 || argument[0]) {
+        ch->desc->refit_item = NULL;
+        send_to_char("Syntax: refit <armor> <original|tiny|small|medium|large|huge|giant>\n\r", ch);
+        return;
+    }
+    CHAR_DATA *provider = NULL;
+    for (CHAR_DATA *mob = ch->in_room->people; mob; mob = mob->next_in_room) {
+        if (IS_NPC(mob) && IS_SET(mob->act, ACT_IS_REFITTER) && can_see(ch, mob, false)) {
+            provider = mob;
+            break;
+        }
+    }
+    OBJ_DATA *obj = get_obj_carry(ch, item_name);
+    if (!provider || !obj || obj->item_type != ITEM_ARMOR || obj->wear_loc != WEAR_NONE) {
+        ch->desc->refit_item = NULL;
+        send_to_char("You need a refitter and a piece of armor in your inventory.\n\r", ch);
+        return;
+    }
+    if (obj->link_name && !IS_SET(ch->pcdata->new_opt_flags, OPT_NOSAFELINK)) {
+        ch->desc->refit_item = NULL;
+        send_to_char("Turn off safelink if you want to risk destroying your linked armor.\n\r", ch);
+        return;
+    }
+    int cost = UMAX(500, obj->cost / 2);
+    bool confirmed = ch->desc->refit_item == obj && ch->desc->refit_provider == provider &&
+                     ch->desc->refit_size == size && ch->desc->refit_cost == cost &&
+                     ch->desc->refit_warps == obj->warps && ch->desc->refit_original_size == obj->value[4];
+    if (!confirmed) {
+        ch->desc->refit_item = obj;
+        ch->desc->refit_provider = provider;
+        ch->desc->refit_size = size;
+        ch->desc->refit_cost = cost;
+        ch->desc->refit_warps = obj->warps;
+        ch->desc->refit_original_size = obj->value[4];
+        snprintf(buf,
+                 sizeof(buf),
+                 "Refitting %s costs %d silver and may destroy it. "
+                 "The fee is charged for the attempt. Repeat the command to confirm.\n\r",
+                 obj->short_descr,
+                 cost);
+        send_to_char(buf, ch);
+        return;
+    }
+    ch->desc->refit_item = NULL;
+    if (ch->gold < 0 || ch->silver < 0 || ch->gold < (cost > ch->silver ? (cost - ch->silver + 99) / 100 : 0)) {
+        send_to_char("You cannot afford the refitting fee.\n\r", ch);
+        return;
+    }
+    deduct_cost(ch, cost);
+    warp_armor(ch,
+               obj,
+               REFITTER_SKILL_LEVEL,
+               sizes[size],
+               true);
+}
+
 void do_repair(CHAR_DATA *ch, char *argument) {
     char arg[256];
     OBJ_DATA *obj;

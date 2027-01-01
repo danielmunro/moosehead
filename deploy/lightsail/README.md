@@ -58,3 +58,7 @@ The mercenary feature requires game-data updates as well as the new image. Befor
 The public website runs as a separate Compose project, so it can be updated without restarting the game. See [the website deployment guide](../website/README.md).
 
 Before deploying the birthsign feature, back up both the game and OLC help files and run `bin/update-birthsign-help.py` on `data/area/new_helps.are` and `data/olc/olcarea/new_helps.are`. Copy the script to the host first; deploying the image does not update game data. Restart or reload the game to load the new help entry.
+
+### Armor refitting
+
+Before deploying refitting, back up the game and OLC Midgaard area and help files. Run `bin/update-refit-area.py` on both `data/area/midgaard.are` and `data/olc/olcarea/midgaard.are`, and `bin/update-refit-help.py` on both corresponding `new_helps.are` files. Copy the scripts to the host first; deploying the image does not update game data. Deploy the image and reload the game to load the updated area and help.

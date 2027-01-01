@@ -204,6 +204,7 @@ const struct flag_type act_flags[] =
     {   "pet",                  I,      true    },
     {   "train",                J,      true    },
     {   "practice",             K,      true    },
+    {   "refitter",             M,      true    },
     {   "undead",               O,      true    },
     {   "weaponsmith",          P,      true    },
     {   "cleric",               Q,      true    },

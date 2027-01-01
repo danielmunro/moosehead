@@ -200,6 +200,7 @@ DECLARE_SPELL_FUN(spell_wall_of_ice);
 DECLARE_SPELL_FUN(spell_wall_of_fire);
 DECLARE_SPELL_FUN(spell_wall_of_wind);
 DECLARE_SPELL_FUN(spell_warp);
+void warp_armor(CHAR_DATA *ch, OBJ_DATA *obj, int level, const char *size, bool refit);
 DECLARE_SPELL_FUN(spell_water_breathing);
 DECLARE_SPELL_FUN(spell_weaken);
 DECLARE_SPELL_FUN(spell_word_of_recall);

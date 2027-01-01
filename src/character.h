@@ -691,9 +691,10 @@ struct gen_data {
 #define ACT_AGGRESSIVE (F) /* Attacks PC's         */
 #define ACT_STAY_AREA (G)  /* Won't leave area     */
 #define ACT_WIMPY (H)
-#define ACT_PET (I)      /* Auto set for pets    */
-#define ACT_TRAIN (J)    /* Can train PC's       */
-#define ACT_PRACTICE (K) /* Can practice PC's    */
+#define ACT_PET (I)         /* Auto set for pets    */
+#define ACT_TRAIN (J)       /* Can train PC's       */
+#define ACT_PRACTICE (K)    /* Can practice PC's    */
+#define ACT_IS_REFITTER (M) /* Can refit armor */
 #define ACT_UNDEAD (O)
 #define ACT_IS_WEAPONSMITH (P)
 #define ACT_CLERIC (Q)
