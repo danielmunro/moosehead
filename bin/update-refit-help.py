@@ -15,7 +15,7 @@ Syntax: refit <armor> <size>
 
 A refitter can resize armor for half its value, with a minimum fee of 5 gold. The first request shows the fee and asks you to repeat the command to confirm. Armor may be destroyed; the fee is charged for the attempt whether it succeeds or fails. Repeated alterations increase the risk.
 
-Sizes: original, tiny, small, medium, large, huge, giant.
+Sizes: osfa (one size fits all), tiny, small, medium, large, huge, giant.
 ~'''
 
 

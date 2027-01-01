@@ -171,7 +171,8 @@ static bool refit_case(int mode) {
     obj->value[4] = 3;
     obj_to_char(obj, ch);
     char first[] = "plate large";
-    do_refit(ch, first);
+    char osfa[] = "plate osfa";
+    do_refit(ch, mode == 8 ? osfa : first);
     bool result = false;
     if (mode == 7) {
         result = descriptor.refit_item == obj && strstr(descriptor.outbuf, "500 silver");
@@ -193,7 +194,8 @@ static bool refit_case(int mode) {
         }
         char second[] = "plate large";
         char different[] = "plate small";
-        do_refit(ch, mode == 3 ? different : second);
+        char confirm_osfa[] = "plate osfa";
+        do_refit(ch, mode == 3 ? different : mode == 8 ? confirm_osfa : second);
         if (mode == 2) {
             result =
                 ch->gold == 90 && obj->value[4] == 4 && IS_OBJ_STAT(obj, ITEM_WARPED) && descriptor.refit_item == NULL;
@@ -202,6 +204,11 @@ static bool refit_case(int mode) {
                 ch->gold == 100 && obj->value[4] == 3 && descriptor.refit_item == obj && descriptor.refit_size == 2;
         } else if (mode == 4) {
             result = ch->gold == 0 && obj->value[4] == 3 && descriptor.refit_item == NULL;
+        } else if (mode == 8) {
+            ch->size = 0;
+            bool tiny = can_wear_obj(ch, obj);
+            ch->size = 5;
+            result = obj->value[4] == 0 && tiny && can_wear_obj(ch, obj);
         } else if (mode == 6) {
             result = ch->gold == 90 && ch->carrying == NULL && descriptor.refit_item == NULL;
         } else if (mode == 5) {
@@ -234,6 +241,7 @@ void run_act_obj_tests() {
     ok(refit_case(5), "armor can be refitted repeatedly using warp history");
     ok(refit_case(6), "a failed refit destroys armor and charges the fee");
     ok(refit_case(7), "refitting charges a minimum of five gold");
+    ok(refit_case(8), "osfa refitting creates armor wearable at different sizes");
 
     diag("Finished act_obj tests");
 }

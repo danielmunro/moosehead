@@ -15,6 +15,7 @@ class RefitHelpTest(unittest.TestCase):
         self.assertIn(b'Other help.', result)
         self.assertIn(b'0 REFIT~', result)
         self.assertIn(b'fee is charged for the attempt', result)
+        self.assertIn(b'osfa (one size fits all)', result)
         self.assertEqual(help_update.update(result), result)
 
     def test_rejects_missing_end_marker(self):

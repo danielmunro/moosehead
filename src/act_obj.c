@@ -219,7 +219,7 @@ int check_repair_obj(OBJ_DATA *obj, CHAR_DATA *ch, CHAR_DATA *weapon, CHAR_DATA 
 #define REFITTER_SKILL_LEVEL 51
 
 void do_refit(CHAR_DATA *ch, char *argument) {
-    static const char *const sizes[] = {"original",
+    static const char *const sizes[] = {"osfa",
                                         "tiny",
                                         "small",
                                         "medium",
@@ -241,7 +241,7 @@ void do_refit(CHAR_DATA *ch, char *argument) {
     }
     if (!item_name[0] || size < 0 || argument[0]) {
         ch->desc->refit_item = NULL;
-        send_to_char("Syntax: refit <armor> <original|tiny|small|medium|large|huge|giant>\n\r", ch);
+        send_to_char("Syntax: refit <armor> <osfa|tiny|small|medium|large|huge|giant>\n\r", ch);
         return;
     }
     CHAR_DATA *provider = NULL;
