@@ -12,12 +12,11 @@
 #include "handler.h"
 #include "input.h"
 #include "room.h"
-#include "save.h"
 #include "skills.h"
 #include "string_util.h"
 #include "tables.h"
 
-/* Handle coin transactions without changing the live balance before saving. */
+/* Transfer coins between a character and the bank. */
 bool bank_coins(CHAR_DATA *ch, const char *argument, bool deposit) {
     char first[MAX_INPUT_LENGTH], second[MAX_INPUT_LENGTH], input[MAX_INPUT_LENGTH];
     char *amount_text, *currency, *separator, *end;
@@ -67,32 +66,17 @@ bool bank_coins(CHAR_DATA *ch, const char *argument, bool deposit) {
             return true;
         }
     }
-    CHAR_DATA candidate = *ch;
-    PC_DATA candidate_pc = *ch->pcdata;
-    candidate.pcdata = &candidate_pc;
-    if (gold) {
-        candidate.gold += deposit ? -amount : amount;
-        candidate.vault_gold += deposit ? amount : -amount;
-    } else {
-        candidate.silver += deposit ? -amount : amount;
-        candidate.vault_silver += deposit ? amount : -amount;
-    }
-    if (candidate.desc && candidate.desc->original) {
+    if (ch->desc && ch->desc->original) {
         send_to_char("You cannot use the bank while switched.\n\r", ch);
         return true;
     }
-    if (!bank_inventory_saveable(&candidate)) {
-        send_to_char("You are carrying something that cannot be saved; the transaction was cancelled.\n\r", ch);
-        return true;
+    if (gold) {
+        ch->gold += deposit ? -amount : amount;
+        ch->vault_gold += deposit ? amount : -amount;
+    } else {
+        ch->silver += deposit ? -amount : amount;
+        ch->vault_silver += deposit ? amount : -amount;
     }
-    if (!save_char_obj(&candidate)) {
-        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
-        return true;
-    }
-    ch->gold = candidate.gold;
-    ch->silver = candidate.silver;
-    ch->vault_gold = candidate.vault_gold;
-    ch->vault_silver = candidate.vault_silver;
     char message[MAX_STRING_LENGTH];
     snprintf(message,
              sizeof(message),
@@ -110,7 +94,6 @@ bool bank_coins(CHAR_DATA *ch, const char *argument, bool deposit) {
 
 struct bank_shadow_object {
     OBJ_DATA object;
-    OBJ_DATA *original;
     struct bank_shadow_object *next;
 };
 
@@ -121,7 +104,6 @@ static OBJ_DATA *bank_shadow_list(BANK_SNAPSHOT *snapshot, OBJ_DATA *objects) {
         BANK_SHADOW_OBJECT *shadow = GC_MALLOC(sizeof(*shadow));
         shadow->object = *obj;
         shadow->object.next_content = NULL;
-        shadow->original = obj;
         shadow->next = snapshot->objects;
         snapshot->objects = shadow;
         *tail = &shadow->object;
@@ -146,15 +128,6 @@ void bank_snapshot_free(BANK_SNAPSHOT *snapshot) {
         GC_FREE(shadow);
         shadow = next;
     }
-}
-
-OBJ_DATA *bank_shadow_find(BANK_SNAPSHOT *snapshot, OBJ_DATA *original) {
-    for (BANK_SHADOW_OBJECT *shadow = snapshot->objects; shadow; shadow = shadow->next) {
-        if (shadow->original == original) {
-            return &shadow->object;
-        }
-    }
-    return NULL;
 }
 
 void bank_unlink_object(OBJ_DATA **list, OBJ_DATA *obj) {
@@ -193,15 +166,6 @@ bool vault_item_saveable_in_inventory(CHAR_DATA *ch, OBJ_DATA *obj, int depth) {
     }
     for (OBJ_DATA *inside = obj->contains; inside; inside = inside->next_content) {
         if (!vault_item_saveable_in_inventory(ch, inside, depth + 1)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool bank_inventory_saveable(CHAR_DATA *ch) {
-    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
-        if (!vault_item_saveable_in_inventory(ch, obj, 0)) {
             return false;
         }
     }

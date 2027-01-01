@@ -70,16 +70,17 @@ static int coin_transaction_case(int mode) {
         do_deposit(ch, argument);
     }
     bool success;
-    if (mode == 0) {
-        success = ch->gold == 4000 && ch->vault_gold == 1020 && bank_save_test_calls == 1 &&
-                  bank_save_test_candidate.gold == 4000 && bank_save_test_candidate.vault_gold == 1020;
+    if (mode == 0 || mode == 3) {
+        success = ch->gold == 4000 && ch->vault_gold == 1020;
     } else if (mode == 1) {
-        success = ch->silver == 1500 && ch->vault_silver == 200 && bank_save_test_calls == 1 &&
-                  bank_save_test_candidate.silver == 1500 && bank_save_test_candidate.vault_silver == 200;
+        success = ch->silver == 1500 && ch->vault_silver == 200;
+    } else if (mode == 7) {
+        success = ch->gold == 4999 && ch->vault_gold == 21;
     } else {
         success = ch->gold == 5000 && ch->silver == 1000 && ch->vault_gold == (mode == 6 ? INT_MAX : 20) &&
-                  ch->vault_silver == 700 && bank_save_test_calls == (mode == 3 ? 1 : 0);
+                  ch->vault_silver == 700;
     }
+    success = success && bank_save_test_calls == 0;
     bank_save_test_active = false;
     if (mode == 7) {
         ch->carrying = NULL;
@@ -162,22 +163,18 @@ static int vault_command_child(int mode) {
         bool stored = ch->vault == obj && IS_OBJ_STAT(obj, ITEM_MELT_DROP);
         do_vault(ch, retrieve);
         success = stored && ch->carrying == obj && !ch->vault && IS_OBJ_STAT(obj, ITEM_MELT_DROP);
-    } else if (mode == 0 || mode == 3 || mode == 5 || mode == 7 || mode == 9 || mode == 11) {
-        success = ch->vault == obj && !ch->carrying && obj->vault_owner == ch && bank_save_test_calls == 1 &&
-                  bank_save_test_vault_objects == 1 && bank_save_test_carried_objects == 0;
-    } else if (mode == 1) {
-        success = ch->carrying == obj && !ch->vault && obj->carried_by == ch && bank_save_test_calls == 1;
-    } else if (mode == 2) {
-        success = ch->carrying == obj && !ch->vault && obj->carried_by == ch && bank_save_test_calls == 1 &&
-                  bank_save_test_vault_objects == 0 && bank_save_test_carried_objects == 1;
-    } else if (mode == 4 || mode == 6 || mode == 17) {
-        success =
-            ch->vault == obj && !ch->carrying && obj->vault_owner == ch && bank_save_test_calls == (mode == 4 ? 1 : 0);
+    } else if (mode == 0 || mode == 1 || mode == 3 || mode == 5 || mode == 7 || mode == 9 || mode == 11) {
+        success = ch->vault == obj && !ch->carrying && obj->vault_owner == ch;
+    } else if (mode == 2 || mode == 4) {
+        success = ch->carrying == obj && !ch->vault && obj->carried_by == ch;
+    } else if (mode == 6 || mode == 17) {
+        success = ch->vault == obj && !ch->carrying && obj->vault_owner == ch;
     } else if (mode == 8) {
-        success = ch->carrying == obj && ch->vault && bank_save_test_calls == 0;
+        success = ch->carrying == obj && ch->vault;
     } else {
-        success = ch->carrying == obj && !ch->vault && bank_save_test_calls == 0;
+        success = ch->carrying == obj && !ch->vault;
     }
+    success = success && bank_save_test_calls == 0;
     bank_save_test_active = false;
     ch->in_room = NULL;
     free_char(ch);
@@ -240,19 +237,14 @@ static int commodity_command_child(int mode) {
         do_withdraw(ch, withdrawal);
     }
     bool success;
-    if (mode == 0 || mode == 2) {
-        success = ch->pcdata->bank_eggs == 1 && !ch->carrying && bank_save_test_calls == 1 &&
-                  bank_save_test_eggs == 1 && bank_save_test_carried_objects == 0;
-    } else if (mode == 1) {
-        success = ch->pcdata->bank_eggs == 0 && ch->carrying == egg && bank_save_test_calls == 1;
-    } else if (mode == 3) {
-        success = ch->pcdata->bank_eggs == 0 && ch->carrying && ch->carrying->next_content &&
-                  bank_save_test_calls == 1 && bank_save_test_eggs == 0 && bank_save_test_carried_objects == 2;
-    } else if (mode == 4) {
-        success = ch->pcdata->bank_eggs == 2 && !ch->carrying && bank_save_test_calls == 1;
+    if (mode <= 2) {
+        success = ch->pcdata->bank_eggs == 1 && !ch->carrying;
+    } else if (mode == 3 || mode == 4) {
+        success = ch->pcdata->bank_eggs == 0 && ch->carrying && ch->carrying->next_content;
     } else {
-        success = ch->pcdata->bank_eggs == 0 && ch->carrying == egg && bank_save_test_calls == 0;
+        success = ch->pcdata->bank_eggs == 0 && ch->carrying == egg;
     }
+    success = success && bank_save_test_calls == 0;
     bank_save_test_active = false;
     ch->in_room = NULL;
     free_char(ch);
@@ -315,14 +307,13 @@ static int brick_command_child(int mode) {
     }
     bool success;
     if (mode == 0) {
-        success =
-            ch->pcdata->bank_bricks == 1 && !ch->carrying && bank_save_test_calls == 1 && bank_save_test_bricks == 1;
-    } else if (mode == 1) {
-        success = ch->pcdata->bank_bricks == 0 && ch->carrying && ch->carrying->next_content &&
-                  bank_save_test_calls == 1 && bank_save_test_bricks == 0;
+        success = ch->pcdata->bank_bricks == 1 && !ch->carrying;
+    } else if (mode == 1 || mode == 2) {
+        success = ch->pcdata->bank_bricks == 0 && ch->carrying && ch->carrying->next_content;
     } else {
-        success = ch->pcdata->bank_bricks == 2 && !ch->carrying && bank_save_test_calls == (mode == 2 ? 1 : 0);
+        success = ch->pcdata->bank_bricks == 2 && !ch->carrying;
     }
+    success = success && bank_save_test_calls == 0;
     return success ? 0 : 1;
 }
 
@@ -977,6 +968,9 @@ static int bank_persist_child(int mode) {
         }
     }
     bank_test_fail_rename = false;
+    if ((mode == 0 || mode == 1 || mode == 2 || mode == 5 || mode == 36) && !__real_save_char_obj(ch)) {
+        return 1;
+    }
     DESCRIPTOR_DATA restored = {0};
     restored.host = "127.0.0.1";
     bool found = __real_load_char_obj(&restored, name);
@@ -1043,15 +1037,15 @@ static int bank_persist_child(int mode) {
     } else if (mode == 2) {
         success = found && loaded->pcdata->bank_eggs == 1 && !loaded->carrying;
     } else if (mode == 3) {
-        success = found && loaded->carrying && !loaded->vault && ch->carrying && !ch->vault;
+        success = found && loaded->carrying && !loaded->vault && !ch->carrying && ch->vault;
     } else if (mode == 4) {
-        success = found && loaded->gold == 1000 && loaded->vault_gold == 0 && ch->gold == 1000 && ch->vault_gold == 0;
+        success = found && loaded->gold == 1000 && loaded->vault_gold == 0 && ch->gold == 500 && ch->vault_gold == 500;
     } else if (mode == 5) {
         success = found && loaded->pcdata->bank_eggs == 0 && loaded->carrying && loaded->carrying->next_content &&
                   !loaded->carrying->next_content->next_content;
     } else if (mode == 6) {
         success =
-            found && loaded->pcdata->bank_eggs == 2 && !loaded->carrying && ch->pcdata->bank_eggs == 2 && !ch->carrying;
+            found && loaded->pcdata->bank_eggs == 2 && !loaded->carrying && ch->pcdata->bank_eggs == 0 && ch->carrying;
     } else if (mode == 28) {
         char clan_path[1024], contents[4096] = {0};
         snprintf(clan_path, sizeof(clan_path), "%s/Fixture.clan", directory);
@@ -1385,21 +1379,21 @@ static void run_bank_tests(void) {
     ok(transition_bank_case(2, true), "recreation bank candidate rejects currency overflow");
     ok(transition_bank_case(3, true), "recreation bank candidate rejects insufficient vault capacity");
     ok(recreate_bank_no_remove_case(), "recreation can bank worn non-removable equipment without changing the player");
-    ok(coin_transaction_case(0), "gold deposit saves the candidate balance before applying it");
-    ok(coin_transaction_case(1), "silver withdrawal accepts quantity syntax and saves the candidate balance");
+    ok(coin_transaction_case(0), "gold deposit updates balances without saving");
+    ok(coin_transaction_case(1), "silver withdrawal accepts quantity syntax without saving");
     ok(coin_transaction_case(2), "oversized currency amounts are rejected");
-    ok(coin_transaction_case(3), "failed currency save leaves the live balances unchanged");
+    ok(coin_transaction_case(3), "gold deposit does not depend on a save");
     ok(coin_transaction_case(4), "currency transactions require a banker");
     ok(coin_transaction_case(5), "currency withdrawal rejects an insufficient balance");
     ok(coin_transaction_case(6), "currency deposit rejects balance overflow");
-    ok(coin_transaction_case(7), "bank transaction rejects inventory that would be omitted from the save");
-    ok(vault_command_case(0), "vault put moves an item after saving");
-    ok(vault_command_case(1), "failed vault put leaves the item in inventory");
-    ok(vault_command_case(2), "vault get moves an item after saving");
+    ok(coin_transaction_case(7), "bank deposit works while carrying an item omitted from normal saves");
+    ok(vault_command_case(0), "vault put moves an item without saving");
+    ok(vault_command_case(1), "vault put does not depend on a save");
+    ok(vault_command_case(2), "vault get moves an item without saving");
     ok(vault_command_case(16), "vault store is no longer accepted");
     ok(vault_command_case(17), "vault retrieve is no longer accepted");
     ok(vault_command_case(3), "vault stores no-drop items");
-    ok(vault_command_case(4), "failed vault retrieval leaves the item stored");
+    ok(vault_command_case(4), "vault retrieval does not depend on a save");
     ok(vault_command_case(5), "vault stores items with active expiration timers");
     ok(vault_command_case(6), "vault preserves items that inventory saving would omit");
     ok(vault_command_case(7), "vault stores containers containing no-drop items");
@@ -1411,15 +1405,15 @@ static void run_bank_tests(void) {
     ok(vault_command_case(13), "vault refuses mob corpses");
     ok(vault_command_case(14), "vault refuses containers holding corpses");
     ok(vault_command_case(15), "melt-on-drop items can be stored and retrieved with their flag intact");
-    ok(commodity_command_case(0), "legacy egg deposit saves before consuming the item");
-    ok(commodity_command_case(1), "failed egg deposit preserves item and balance");
+    ok(commodity_command_case(0), "legacy egg deposit consumes the item without saving");
+    ok(commodity_command_case(1), "egg deposit does not depend on a save");
     ok(commodity_command_case(2), "egg deposit accepts quantity syntax");
-    ok(commodity_command_case(3), "egg withdrawal accepts all syntax and saves before transfer");
-    ok(commodity_command_case(4), "failed egg withdrawal preserves the balance");
+    ok(commodity_command_case(3), "egg withdrawal accepts all syntax without saving");
+    ok(commodity_command_case(4), "egg withdrawal does not depend on a save");
     ok(commodity_command_case(5), "egg deposit refuses modified items");
     ok(brick_command_case(0), "brick deposit accepts quantity syntax");
     ok(brick_command_case(1), "brick withdrawal accepts all syntax");
-    ok(brick_command_case(2), "failed brick withdrawal preserves its balance");
+    ok(brick_command_case(2), "brick withdrawal does not depend on a save");
     ok(brick_command_case(3), "brick withdrawal respects carry weight");
     ok(money_change_case(true), "money changers exchange silver for gold and silver remainder");
     ok(money_change_case(false), "money changers exchange gold for silver");
@@ -1427,10 +1421,10 @@ static void run_bank_tests(void) {
     ok(bank_persist_case(1), "vault deposits survive a player-file save and reload");
     ok(bank_persist_case(36), "melt-on-drop vault deposits retain their flag after save and reload");
     ok(bank_persist_case(2), "egg deposits survive a player-file save and reload");
-    ok(bank_persist_case(3), "failed vault save preserves both live and saved inventory");
-    ok(bank_persist_case(4), "failed currency save preserves both live and saved balances");
+    ok(bank_persist_case(3), "vault changes remain in memory until the next save");
+    ok(bank_persist_case(4), "coin changes remain in memory until the next save");
     ok(bank_persist_case(5), "egg withdrawals survive a player-file save and reload");
-    ok(bank_persist_case(6), "failed egg withdrawal preserves live and saved balances");
+    ok(bank_persist_case(6), "egg changes remain in memory until the next save");
     ok(bank_persist_case(7), "reclass bank candidate persists possessions without modifying the live character");
     ok(bank_persist_case(8), "failed reclass candidate save preserves live and saved possessions");
     ok(bank_persist_case(9), "pending reclass resumes through login and saves completed creation");
