@@ -324,6 +324,7 @@ DECLARE_DO_FUN(do_review);
 DECLARE_DO_FUN(do_rlock);
 DECLARE_DO_FUN(do_noreply);
 DECLARE_DO_FUN(do_repair);
+DECLARE_DO_FUN(do_refit);
 DECLARE_DO_FUN(do_report);
 DECLARE_DO_FUN(do_rest);
 DECLARE_DO_FUN(do_restore);

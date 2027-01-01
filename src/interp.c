@@ -175,6 +175,7 @@ const struct  cmd_type  cmd_table [] =
     { "read",   do_read,  POS_RESTING,   0,  LOG_NORMAL, 1, 0 },
     { "report",   do_report,  POS_RESTING,   0,  LOG_NORMAL, 1, 1 },
     { "repair",   do_repair,  POS_RESTING,   0,  LOG_NORMAL, 1, 1 },
+    { "refit", do_refit, POS_RESTING, 0, LOG_NORMAL, 1, 1 },
     { "rules",    do_rules, POS_DEAD,  0,  LOG_NORMAL, 1, 0 },
     { "rank",   do_rank,        POS_DEAD, 25,   LOG_NORMAL, 1, 0 },
     { "join",   do_join,        POS_DEAD, 5,    LOG_NORMAL, 1, 0 },
@@ -658,6 +659,10 @@ void interpret(CHAR_DATA *ch, char *argument) {
             found = true;
             break;
         }
+    }
+
+    if (ch->desc && (!found || cmd_table[cmd].do_fun != do_refit)) {
+        ch->desc->refit_quote.item = NULL;
     }
 
     /*

@@ -821,7 +821,8 @@ void mark_mob_bounties(void) {
                 continue;
             if (IS_SET(pMobIndex->act, ACT_TRAIN) || IS_SET(pMobIndex->act, ACT_PRACTICE) ||
                 IS_SET(pMobIndex->act, ACT_IS_HEALER) || IS_SET(pMobIndex->act, ACT_IS_CHANGER) ||
-                IS_SET(pMobIndex->act, ACT_IS_ARMOURER) || IS_SET(pMobIndex->act, ACT_IS_WEAPONSMITH))
+                IS_SET(pMobIndex->act, ACT_IS_ARMOURER) || IS_SET(pMobIndex->act, ACT_IS_WEAPONSMITH) ||
+                IS_SET(pMobIndex->act, ACT_IS_REFITTER))
                 continue;
             if (pMobIndex->vnum >= VNUM_SINS_START && pMobIndex->vnum <= VNUM_SINS_END)
                 continue;

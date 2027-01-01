@@ -4075,26 +4075,18 @@ void spell_earthquake(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     return;
 }
 
-void spell_warp(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
-    OBJ_DATA *obj = (OBJ_DATA *)vo;
-    char size[MAX_INPUT_LENGTH];
-    char blah[MAX_INPUT_LENGTH];
+void warp_armor(CHAR_DATA *ch, OBJ_DATA *obj, int level, const char *size, bool refit) {
     int old_size, factor;
-
     int perc;
 
     if (obj->item_type != ITEM_ARMOR) {
         send_to_char("That isn't an armor.\n\r", ch);
         return;
     }
-
     if (obj->link_name && ch->pcdata && !IS_SET(ch->pcdata->new_opt_flags, OPT_NOSAFELINK)) {
-        send_to_char("Turn off safelink if you want to risk destroying your "
-                     "linked armor.\n\r",
-                     ch);
+        send_to_char("Turn off safelink if you want to risk destroying your linked armor.\n\r", ch);
         return;
     }
-
     if (obj->wear_loc != -1) {
         send_to_char("The item must be carried to be warped.\n\r", ch);
         return;
@@ -4125,11 +4117,9 @@ void spell_warp(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         return;
     }
 
-    target_name = one_argument(target_name, blah);
-    target_name = one_argument(target_name, size);
-
-    if ((old_size = obj->value[4]) == 0)
+    if ((old_size = obj->value[4]) == 0) {
         old_size = 3;
+    }
 
     switch (UPPER(size[0])) {
     case 'O':
@@ -4177,13 +4167,13 @@ void spell_warp(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
     obj_to_char(obj, ch);
 
     SET_BIT(obj->extra_flags, ITEM_WARPED);
-    act("$n warps $p to a new size.",
+    act(refit ? "$n has $p refitted." : "$n warps $p to a new size.",
         ch,
         obj,
         NULL,
         TO_ROOM,
         false);
-    act("You warp $p to a new size.",
+    act(refit ? "Your armor is refitted to a new size." : "You warp $p to a new size.",
         ch,
         obj,
         NULL,
@@ -4191,6 +4181,18 @@ void spell_warp(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
         false);
 
     return;
+}
+
+void spell_warp(int sn, int level, CHAR_DATA *ch, void *vo, int target) {
+    char size[MAX_INPUT_LENGTH];
+    char item[MAX_INPUT_LENGTH];
+    char *argument = one_argument(target_name, item);
+    target_name = one_argument(argument, size);
+    warp_armor(ch,
+               vo,
+               level,
+               size,
+               false);
 }
 
 void spell_enchant_armor(int sn, int level, CHAR_DATA *ch, void *vo, int target) {

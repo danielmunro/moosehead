@@ -6,6 +6,12 @@
 
 #include "types.h"
 
+typedef struct refit_quote {
+    OBJ_DATA *item;
+    int size;
+    int cost;
+} REFIT_QUOTE;
+
 /*
  * Descriptor (channel) structure.
  */
@@ -39,6 +45,7 @@ struct descriptor_data {
     bool recreate_creation;
     bool birthsign_default_creation;
     bool birthsign_choose_now;
+    REFIT_QUOTE refit_quote;
     uint64_t account_request;
     uint64_t password_change_request;
     char password_change_hash[256];

@@ -4342,6 +4342,9 @@ char *act_bit_name(int act_flags) {
             strcat(buf, " changer");
         if (act_flags & ACT_IS_ARMOURER)
             strcat(buf, " armourer");
+        if (act_flags & ACT_IS_REFITTER) {
+            strcat(buf, " refitter");
+        }
         if (act_flags & ACT_IS_WEAPONSMITH)
             strcat(buf, " weaponsmith");
         if (act_flags & ACT_GAIN)

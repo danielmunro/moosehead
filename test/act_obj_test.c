@@ -135,6 +135,106 @@ void test_check_repair_obj() {
     ok(cost == 0, "Unrepairable item should have repair cost of 0");
 }
 
+static bool refit_case(int mode) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup("Refittest");
+    ch->level = 50;
+    ch->gold = 100;
+    SET_BIT(ch->act, PLR_HOLYLIGHT);
+    ROOM_INDEX_DATA room = {0};
+    CHAR_DATA provider = {0};
+    provider.act = ACT_IS_NPC | (mode == 0 ? ACT_IS_ARMOURER : ACT_IS_REFITTER);
+    provider.name = "armourer";
+    provider.short_descr = "an armourer";
+    provider.in_room = &room;
+    room.people = &provider;
+    ch->in_room = &room;
+    DESCRIPTOR_DATA descriptor = {0};
+    descriptor.character = ch;
+    descriptor.outsize = 4096;
+    descriptor.outbuf = GC_MALLOC(descriptor.outsize);
+    descriptor.outbuf[0] = '\0';
+    ch->desc = &descriptor;
+    OBJ_INDEX_DATA index = {0};
+    index.new_format = true;
+    index.name = "plate";
+    index.short_descr = "a plate";
+    index.description = "A plate is here.";
+    index.material = "iron";
+    index.item_type = ITEM_ARMOR;
+    index.wear_flags = ITEM_TAKE;
+    OBJ_DATA *obj = create_object(&index, 0, false);
+    obj->cost = mode == 7 ? 0 : 2000;
+    obj->level = mode == 6 ? 150 : 0;
+    obj->weight = 10;
+    obj->value[4] = 3;
+    obj_to_char(obj, ch);
+    char first[] = "plate large";
+    char osfa[] = "plate osfa";
+    do_refit(ch, mode == 8 ? osfa : first);
+    bool result = false;
+    if (mode == 7) {
+        result = descriptor.refit_quote.item == obj && strstr(descriptor.outbuf, "500 silver");
+    } else if (mode == 0) {
+        result = descriptor.refit_quote.item == NULL && ch->gold == 100 && obj->value[4] == 3;
+    } else if (mode == 1) {
+        result = descriptor.refit_quote.item == obj && ch->gold == 100 && obj->value[4] == 3 &&
+                 strstr(descriptor.outbuf, "1000 silver") && strstr(descriptor.outbuf, "destroy");
+    } else if (mode == 9) {
+        char unrelated[] = "thisisnotacommand";
+        interpret(ch, unrelated);
+        result = descriptor.refit_quote.item == NULL;
+    } else {
+        if (mode == 4) {
+            ch->gold = 0;
+        }
+        if (mode == 10) {
+            obj->cost = 4000;
+        }
+        if (mode == 6) {
+            unsigned int seed = 1;
+            do {
+                srandom(seed++);
+            } while (number_percent() >= 95);
+            srandom(seed - 1);
+        }
+        char second[] = "plate large";
+        char different[] = "plate small";
+        char confirm_osfa[] = "plate osfa";
+        do_refit(ch, mode == 3 ? different : mode == 8 ? confirm_osfa : second);
+        if (mode == 2) {
+            result = ch->gold == 90 && obj->value[4] == 4 && IS_OBJ_STAT(obj, ITEM_WARPED) &&
+                     descriptor.refit_quote.item == NULL;
+        } else if (mode == 3) {
+            result = ch->gold == 100 && obj->value[4] == 3 && descriptor.refit_quote.item == obj &&
+                     descriptor.refit_quote.size == 2;
+        } else if (mode == 4) {
+            result = ch->gold == 0 && obj->value[4] == 3 && descriptor.refit_quote.item == NULL;
+        } else if (mode == 10) {
+            result = ch->gold == 100 && descriptor.refit_quote.item == obj && descriptor.refit_quote.cost == 2000;
+        } else if (mode == 8) {
+            ch->size = 0;
+            bool tiny = can_wear_obj(ch, obj);
+            ch->size = 5;
+            result = obj->value[4] == 0 && tiny && can_wear_obj(ch, obj);
+        } else if (mode == 6) {
+            result = ch->gold == 90 && ch->carrying == NULL && descriptor.refit_quote.item == NULL;
+        } else if (mode == 5) {
+            char again[] = "plate small";
+            char confirm[] = "plate small";
+            do_refit(ch, again);
+            do_refit(ch, confirm);
+            result = ch->gold == 80 && obj->value[4] == 2 && obj->warps == 1;
+        }
+    }
+    ch->desc = NULL;
+    ch->in_room = NULL;
+    free_char(ch);
+    GC_FREE(descriptor.outbuf);
+    return result;
+}
+
 void run_act_obj_tests() {
     diag("Running act_obj tests");
 
@@ -142,6 +242,17 @@ void run_act_obj_tests() {
     test_bonuses();
     test_is_repairable();
     test_check_repair_obj();
+    ok(refit_case(0), "ordinary armourers do not automatically offer refitting");
+    ok(refit_case(1), "refitting quotes the price and warns before changing armor");
+    ok(refit_case(2), "confirmed refitting charges and resizes armor");
+    ok(refit_case(3), "changing the requested size requires a new quote");
+    ok(refit_case(4), "refitting rejects an unaffordable confirmed quote");
+    ok(refit_case(5), "armor can be refitted repeatedly using warp history");
+    ok(refit_case(6), "a failed refit destroys armor and charges the fee");
+    ok(refit_case(7), "refitting charges a minimum of five gold");
+    ok(refit_case(8), "osfa refitting creates armor wearable at different sizes");
+    ok(refit_case(9), "another command cancels the refit quote");
+    ok(refit_case(10), "a changed price requires a new refit quote");
 
     diag("Finished act_obj tests");
 }
