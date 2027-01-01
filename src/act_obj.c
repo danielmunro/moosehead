@@ -1105,34 +1105,6 @@ void do_vault(CHAR_DATA *ch, char *argument) {
         send_to_char("You cannot carry that item.\n\r", ch);
         return;
     }
-    BANK_SNAPSHOT snapshot;
-    bank_snapshot_init(&snapshot, ch);
-    OBJ_DATA *shadow = bank_shadow_find(&snapshot, obj);
-    if (store) {
-        bank_unlink_object(&snapshot.character.carrying, shadow);
-        shadow->carried_by = NULL;
-        shadow->vault_owner = ch;
-        if (IS_SET(shadow->extra_flags, ITEM_NODROP)) {
-            REMOVE_BIT(shadow->extra_flags2, ITEM2_TEMP_UNCURSED);
-        }
-        if (!IS_IMMORTAL(ch)) {
-            shadow->prev_owner = ch->name;
-        }
-        shadow->next_content = snapshot.character.vault;
-        snapshot.character.vault = shadow;
-    } else {
-        bank_unlink_object(&snapshot.character.vault, shadow);
-        shadow->vault_owner = NULL;
-        shadow->carried_by = ch;
-        shadow->next_content = snapshot.character.carrying;
-        snapshot.character.carrying = shadow;
-    }
-    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
-    bank_snapshot_free(&snapshot);
-    if (!saved) {
-        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
-        return;
-    }
     if (store) {
         obj_from_char(obj);
         obj->vault_owner = ch;
@@ -1238,8 +1210,6 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
         send_to_char("You cannot deposit that amount.\n\r", ch);
         return;
     }
-    BANK_SNAPSHOT snapshot;
-    bank_snapshot_init(&snapshot, ch);
     int eggs_left = save_eggs, bricks_left = save_bricks;
     for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
         if (!can_see_obj(ch, obj) || obj->wear_loc != WEAR_NONE) {
@@ -1251,26 +1221,15 @@ void do_deposit(CHAR_DATA *ch, char *argument) {
             continue;
         }
         if (!bank_commodity_is_standard(obj)) {
-            bank_snapshot_free(&snapshot);
             send_to_char("That item cannot be deposited as a standard bank balance.\n\r", ch);
             return;
         }
-        bank_unlink_object(&snapshot.character.carrying, bank_shadow_find(&snapshot, obj));
         if (egg) {
             eggs_left--;
         } else {
             bricks_left--;
         }
     }
-    snapshot.pcdata.bank_eggs += save_eggs;
-    snapshot.pcdata.bank_bricks += save_bricks;
-    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
-    bank_snapshot_free(&snapshot);
-    if (!saved) {
-        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
-        return;
-    }
-
     if (egg_deposit > 0 && brick_deposit > 0) {
         sprintf(buf,
                 "You deposit %d egg%s and %d platinum brick%s.",
@@ -1437,26 +1396,9 @@ void do_withdraw(CHAR_DATA *ch, char *argument) {
         send_to_char("You cannot withdraw those items.\n\r", ch);
         return;
     }
-    BANK_SNAPSHOT snapshot;
-    bank_snapshot_init(&snapshot, ch);
-    snapshot.pcdata.bank_eggs -= save_eggs;
-    snapshot.pcdata.bank_bricks -= save_bricks;
     OBJ_DATA **created = GC_MALLOC((size_t)total * sizeof(*created));
     for (long i = 0; i < total; i++) {
         created[i] = create_object(i < save_eggs ? egg_index : brick_index, 0, false);
-        created[i]->next_content = snapshot.character.carrying;
-        snapshot.character.carrying = created[i];
-    }
-    bool saved = bank_inventory_saveable(&snapshot.character) && save_char_obj(&snapshot.character);
-    bank_snapshot_free(&snapshot);
-    if (!saved) {
-        for (long i = 0; i < total; i++) {
-            created[i]->next_content = NULL;
-            extract_obj(created[i]);
-        }
-        GC_FREE(created);
-        send_to_char("Unable to save your transaction. Please try again.\n\r", ch);
-        return;
     }
 
     if (egg_withdraw > 0 && brick_withdraw > 0) {
