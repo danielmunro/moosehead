@@ -406,6 +406,7 @@ struct pc_data {
     int old_c_rank;
     int bank_eggs;
     int bank_bricks;
+    int bank_shards;
 
     /*start_time is to combat ppl using IMs to scout*/
     int start_time;

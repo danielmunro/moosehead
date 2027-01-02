@@ -16,7 +16,8 @@ static bool currency_display_case(int mode) {
     ch.gold = 383;
     ch.silver = 12;
     pc.surname = "";
-    pc.bank_eggs = 1;
+    pc.bank_eggs = mode == 3 ? 0 : 1;
+    pc.bank_shards = mode == 3 ? 2 : 0;
     descriptor.character = &ch;
     descriptor.outbuf = output;
     descriptor.outsize = sizeof(output);
@@ -27,6 +28,9 @@ static bool currency_display_case(int mode) {
     do_score(&ch, "");
     if (mode == 0) {
         return strstr(output, "carrying 383 gold, 12 silver") != NULL;
+    }
+    if (mode == 3) {
+        return strstr(output, "2 shards") != NULL;
     }
     return strstr(output, "You have 0 exp and are carrying 383 gold, 12 silver.\n\r"
                           "In the bank: 0 gold, 0 silver, 1 egg") != NULL;
@@ -59,4 +63,5 @@ static void run_act_info_tests(void) {
     ok(currency_display_case(0), "score labels carried gold and silver");
     ok(currency_display_case(1), "score shows the bank balance after carried currency");
     ok(currency_display_case(2), "worth labels carried gold and silver");
+    ok(currency_display_case(3), "score shows a shard-only bank balance");
 }

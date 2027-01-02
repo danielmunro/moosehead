@@ -1,5 +1,7 @@
 # Character bank and vault
 
+**Current implementation note:** Shards are stored as a separate character-owned balance alongside eggs and bricks. Deposit and withdrawal accept the existing quantity forms; `deposit all` and `withdraw all` include shards. Ordinary bank transactions follow the normal player-save cycle. Earlier persistence proposals in this document describe the original design and do not reflect the later removal of per-transaction saves.
+
 ## Goal
 
 Give each character a bank balance and equipment vault, accessible through existing money changers. Otho in Midgaard is the first access point. All participating bankers expose the same character-owned storage; it is not shared with other characters on the account. Storage survives logout, restart, and copyover.
@@ -27,7 +29,7 @@ The existing `fwrite_obj` applies level, key, map, and under-development filters
 
 ## Current rules
 
-- **Capacity:** 50 items per character, counting each container and nested item. Gold, silver, eggs, and bricks do not use vault slots. A full inventory may not fit. Reject an entire container or new-style bulk deposit if it exceeds capacity.
+- **Capacity:** 50 items per character, counting each container and nested item. Gold, silver, eggs, bricks, and shards do not use vault slots. A full inventory may not fit. Reject an entire container or new-style bulk deposit if it exceeds capacity.
 - **Eligible items:** Permit saveable carried items, including owned items and containers whose entire contents qualify. Check every descendant and the loader's nesting limit. Apply normal player-save restrictions for the current character, including level, keys, maps, and under-development areas. Because eligibility can change (for example when `logout_tracker` expires or a character reclasses to level 1), storage must never silently skip an accepted item on a later save: define stable vault serialization and reject unsafe state changes rather than copying the current conditional skip behavior. Preserve ownership, object state, and rarity accounting.
 - **No-drop and linked items:** Allow no-drop items and items linked to the vault owner; reject links to another character. Moving a temporarily uncursed no-drop item out of inventory removes its temporary uncurse, as it does for trade. Preserve same-owner links for stored and nested items on save and reload.
 - **Other flags:** Allow `ITEM_MELT_DROP`; storing an item does not drop it, and it will still melt if dropped after retrieval. Reject `ITEM_INVENTORY`. `ITEM_ROT_DEATH` alone does not prevent storage; retain its ordinary death behavior after retrieval.
@@ -38,21 +40,24 @@ The existing `fwrite_obj` applies level, key, map, and under-development filters
 
 ## Command help
 
-The banking text below is installed in the local and production volumes. The revised vault text is prepared for the vault update and must be installed when that update is deployed.
+The shard banking text below is prepared for deployment. Update game and OLC help independently to preserve unrelated changes.
 
 ```text
 BANKING
 
-Visit a money changer to deposit or withdraw gold, silver, eggs, and platinum
+Visit a money changer to deposit or withdraw gold, silver, eggs, shards, and platinum
 bricks. Each character has a separate bank balance.
 
   deposit 1000 gold       Deposit 1,000 gold.
   withdraw 500 silver     Withdraw 500 silver.
   deposit 5*egg           Deposit five eggs.
+  deposit 5*shard         Deposit five shards.
+  withdraw 5*shard        Withdraw five shards.
   withdraw all.brick      Withdraw all platinum bricks.
 
 Existing forms such as 'deposit eggs 5' still work. 'withdraw all' withdraws
-all eggs and bricks, but not coins. Your balance appears after a transaction.
+all eggs, bricks, and shards, but not coins. Your balance appears after a transaction.
+Only standard, unmodified eggs, bricks, and shards can be deposited.
 Giving coins to a money changer still exchanges them for the other denomination.
 
 VAULT

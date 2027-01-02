@@ -62,3 +62,7 @@ Before deploying the birthsign feature, back up both the game and OLC help files
 ### Armor refitting
 
 Before deploying refitting, back up the game and OLC Midgaard area and help files. Run `bin/update-refit-area.py` on both `data/area/midgaard.are` and `data/olc/olcarea/midgaard.are`, and `bin/update-refit-help.py` on both corresponding `new_helps.are` files. Copy the scripts to the host first; deploying the image does not update game data. Deploy the image and reload the game to load the updated area and help.
+
+### Shard banking
+
+Back up the game and OLC copies of `new_helps.are` and `midgaard.are`. Run `bin/update-banking-help.py` on each help file and `bin/update-shard-bank-area.py` on each area file; the scripts preserve unrelated text, including the different game and OLC bank signs. Copy the scripts to the host first; deploying the image does not update game data. Deploy the image, then reload the game for the updated sign and help. Compare the game and OLC copies before using `syncarea` or `synchelps`, which replace whole files.

@@ -327,6 +327,116 @@ static bool brick_command_case(int mode) {
     return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
+static int shard_command_child(int mode) {
+    CHAR_DATA *ch = new_char();
+    ch->pcdata = new_pcdata();
+    ch->name = str_dup("Shardtest");
+    ch->level = 50;
+    ch->race = race_lookup("human");
+    SET_BIT(ch->act, PLR_HOLYLIGHT);
+    ROOM_INDEX_DATA room = {0};
+    CHAR_DATA banker = {0};
+    banker.act = ACT_IS_NPC | ACT_IS_CHANGER;
+    room.people = &banker;
+    ch->in_room = &room;
+    OBJ_INDEX_DATA indexes[3] = {0};
+    const int vnums[] = {OBJ_VNUM_SHARD, OBJ_VNUM_EGG, OBJ_VNUM_BRICK};
+    const char *names[] = {"jewelled shard", "jewelled egg", "platinum brick"};
+    for (int i = 0; i < 3; i++) {
+        indexes[i].vnum = vnums[i];
+        indexes[i].new_format = true;
+        indexes[i].item_type = ITEM_GEM;
+        indexes[i].name = (char *)names[i];
+        indexes[i].short_descr = (char *)names[i];
+        indexes[i].description = (char *)names[i];
+        indexes[i].material = "diamond";
+        indexes[i].wear_flags = ITEM_TAKE;
+        indexes[i].weight = 5;
+        indexes[i].cost = 100000;
+        if (i == 0) {
+            indexes[i].extra_flags = ITEM_NONMETAL | ITEM_NOLOCATE | ITEM_SELL_EXTRACT | ITEM_BURN_PROOF;
+        }
+        int hash = indexes[i].vnum % MAX_KEY_HASH;
+        indexes[i].next = obj_index_hash[hash];
+        obj_index_hash[hash] = &indexes[i];
+    }
+    bool depositing = mode <= 4 || mode == 9 || mode == 10 || mode == 12 || mode == 13;
+    if (depositing) {
+        for (int i = 0; i < 3; i++) {
+            obj_to_char(create_object(&indexes[0], 0, false), ch);
+        }
+        if (mode == 3) {
+            ch->carrying->timer = 2;
+        } else if (mode == 4) {
+            ch->pcdata->bank_shards = INT_MAX;
+        } else if (mode == 9) {
+            room.people = NULL;
+        } else if (mode == 10 || mode == 12) {
+            obj_to_char(create_object(&indexes[1], 0, false), ch);
+            obj_to_char(create_object(&indexes[2], 0, false), ch);
+            if (mode == 12) {
+                ch->carrying->cost++;
+            }
+        }
+    } else {
+        ch->pcdata->bank_shards = 3;
+        if (mode == 8) {
+            ch->carry_weight = can_carry_w(ch);
+        } else if (mode == 11) {
+            ch->pcdata->bank_eggs = 1;
+            ch->pcdata->bank_bricks = 1;
+        }
+    }
+    bank_save_test_active = true;
+    bank_save_test_calls = 0;
+    char two[] = "2*shard", all_shards[] = "all.shard", old[] = "shards 2", too_many[] = "4*shard", all[] = "all";
+    if (depositing) {
+        do_deposit(ch, mode == 1 ? all_shards : mode == 2 ? old : mode == 10 || mode == 12 || mode == 13 ? all : two);
+    } else {
+        do_withdraw(ch, mode == 6 ? all_shards : mode == 7 ? too_many : mode == 11 || mode == 14 ? all : two);
+    }
+    int carried = 0;
+    for (OBJ_DATA *obj = ch->carrying; obj; obj = obj->next_content) {
+        carried++;
+    }
+    bool success = bank_save_test_calls == 0;
+    if (mode == 0 || mode == 2) {
+        success = success && ch->pcdata->bank_shards == 2 && carried == 1;
+    } else if (mode == 1 || mode == 13) {
+        success = success && ch->pcdata->bank_shards == 3 && carried == 0;
+    } else if (mode == 3 || mode == 9) {
+        success = success && ch->pcdata->bank_shards == 0 && carried == 3;
+    } else if (mode == 4) {
+        success = success && ch->pcdata->bank_shards == INT_MAX && carried == 3;
+    } else if (mode == 5) {
+        success = success && ch->pcdata->bank_shards == 1 && carried == 2;
+    } else if (mode == 6 || mode == 14) {
+        success = success && ch->pcdata->bank_shards == 0 && carried == 3;
+    } else if (mode == 7 || mode == 8) {
+        success = success && ch->pcdata->bank_shards == 3 && carried == 0;
+    } else if (mode == 10) {
+        success = success && ch->pcdata->bank_shards == 3 && ch->pcdata->bank_eggs == 1 &&
+                  ch->pcdata->bank_bricks == 1 && carried == 0;
+    } else if (mode == 11) {
+        success = success && ch->pcdata->bank_shards == 0 && ch->pcdata->bank_eggs == 0 &&
+                  ch->pcdata->bank_bricks == 0 && carried == 5;
+    } else if (mode == 12) {
+        success = success && ch->pcdata->bank_shards == 0 && ch->pcdata->bank_eggs == 0 &&
+                  ch->pcdata->bank_bricks == 0 && carried == 5;
+    }
+    return success ? 0 : 1;
+}
+
+static bool shard_command_case(int mode) {
+    fflush(NULL);
+    pid_t child = fork();
+    if (child == 0) {
+        _exit(shard_command_child(mode));
+    }
+    int status;
+    return child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 static int money_change_child(bool silver) {
     CHAR_DATA *ch = new_char();
     ch->pcdata = new_pcdata();
@@ -391,6 +501,28 @@ static int bank_persist_child(int mode) {
     ch->level = 50;
     ch->gold = 1000;
     ch->played = 123456;
+    if (mode == 7 || mode == 14) {
+        ch->pcdata->bank_shards = 5;
+    }
+    if (mode == 40 || mode == 41) {
+        ch->pcdata->bank_shards = mode == 40 ? 42 : 0;
+        if (!__real_save_char_obj(ch)) {
+            return 1;
+        }
+        DESCRIPTOR_DATA reread = {0};
+        reread.host = "127.0.0.1";
+        bool success =
+            __real_load_char_obj(&reread, name) && reread.character->pcdata->bank_shards == (mode == 40 ? 42 : 0);
+        char path[1024];
+        snprintf(path,
+                 sizeof(path),
+                 "%s/%s",
+                 directory,
+                 name);
+        unlink(path);
+        rmdir(directory);
+        return success ? 0 : 1;
+    }
     if (mode == 9 || mode == 10 || mode == 11 || mode == 12) {
         ch->pcdata->pwd = str_dup(crypt("test-password", "ab"));
     }
@@ -1082,15 +1214,17 @@ static int bank_persist_child(int mode) {
                   ch->level == 50 && ch->carrying && ch->gold == 1000;
     } else if (mode == 14) {
         success = found && loaded->level == 1 && loaded->race == race_lookup("elf") && loaded->exp == 51000 &&
-                  loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && loaded->gold == 0 &&
-                  loaded->pcdata->old_learned[0] == 0 && ch->carrying && ch->gold == 1000;
+                  loaded->pcdata->bank_shards == 5 && loaded->vault && !loaded->carrying &&
+                  loaded->vault_gold == 1000 && loaded->gold == 0 && loaded->pcdata->old_learned[0] == 0 &&
+                  ch->carrying && ch->gold == 1000;
     } else if (mode == 15) {
         success = found && loaded->level == 50 && loaded->carrying && !loaded->vault && loaded->gold == 1000 &&
                   ch->level == 50 && ch->carrying && ch->gold == 1000;
     } else if (mode == 7) {
         success = found && loaded->vault && !loaded->carrying && loaded->vault_gold == 1000 && loaded->gold == 0 &&
-                  IS_SET(loaded->act, PLR_RECLASS) && loaded->class == class_lookup("druid") &&
-                  loaded->played >= 123456 && ch->carrying && ch->gold == 1000;
+                  loaded->pcdata->bank_shards == 5 && IS_SET(loaded->act, PLR_RECLASS) &&
+                  loaded->class == class_lookup("druid") && loaded->played >= 123456 && ch->carrying &&
+                  ch->gold == 1000;
     } else {
         success = found && loaded->carrying && !loaded->vault && loaded->gold == 1000 && loaded->vault_gold == 0 &&
                   ch->carrying && ch->gold == 1000;
@@ -1415,8 +1549,25 @@ static void run_bank_tests(void) {
     ok(brick_command_case(1), "brick withdrawal accepts all syntax");
     ok(brick_command_case(2), "brick withdrawal does not depend on a save");
     ok(brick_command_case(3), "brick withdrawal respects carry weight");
+    ok(shard_command_case(0), "deposit accepts a shard quantity");
+    ok(shard_command_case(1), "deposit accepts all.shard");
+    ok(shard_command_case(2), "deposit accepts the legacy shard quantity form");
+    ok(shard_command_case(3), "deposit rejects modified shards");
+    ok(shard_command_case(4), "deposit rejects shard balance overflow");
+    ok(shard_command_case(5), "withdraw accepts a shard quantity");
+    ok(shard_command_case(6), "withdraw accepts all.shard");
+    ok(shard_command_case(7), "withdraw rejects an insufficient shard balance");
+    ok(shard_command_case(8), "shard withdrawal respects carry weight");
+    ok(shard_command_case(9), "shard deposits require a banker");
+    ok(shard_command_case(10), "deposit all includes shards, eggs and bricks");
+    ok(shard_command_case(11), "withdraw all includes shards, eggs and bricks");
+    ok(shard_command_case(12), "a modified commodity prevents an entire mixed deposit");
+    ok(shard_command_case(13), "deposit all works when shards are the only commodity");
+    ok(shard_command_case(14), "withdraw all works when shards are the only commodity");
     ok(money_change_case(true), "money changers exchange silver for gold and silver remainder");
     ok(money_change_case(false), "money changers exchange gold for silver");
+    ok(bank_persist_case(40), "shard balances survive a player-file save and reload");
+    ok(bank_persist_case(41), "player files without shards load with a zero shard balance");
     ok(bank_persist_case(0), "gold deposits survive a player-file save and reload");
     ok(bank_persist_case(1), "vault deposits survive a player-file save and reload");
     ok(bank_persist_case(36), "melt-on-drop vault deposits retain their flag after save and reload");
