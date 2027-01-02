@@ -29,6 +29,8 @@ on:
       - bin/update-recreate-help.py
       - bin/update-mercenary-area.py
       - bin/update-mercenary-help.py
+      - bin/update-banking-help.py
+      - bin/update-shard-bank-area.py
       - bin/update-birthsign-help.py
       - '!test/test_website.py'
       - '!test/test_telnet.js'

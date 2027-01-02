@@ -538,6 +538,9 @@ void fwrite_char(CHAR_DATA *ch, FILE *fp) {
         fprintf(fp, "BankEggs %d\n", ch->pcdata->bank_eggs);
     if (ch->pcdata->bank_bricks > 0)
         fprintf(fp, "BankBricks %d\n", ch->pcdata->bank_bricks);
+    if (ch->pcdata->bank_shards > 0) {
+        fprintf(fp, "BankShards %d\n", ch->pcdata->bank_shards);
+    }
     fprintf(fp, "Exp  %d\n", ch->exp);
     if (ch->act != 0)
         fprintf(fp, "Act  %s\n", print_flags(ch->act));
@@ -1089,6 +1092,7 @@ bool load_char_obj(DESCRIPTOR_DATA *d, char *name) {
     ch->pcdata->old_c_hours = 0;
     ch->pcdata->bank_eggs = 0;
     ch->pcdata->bank_bricks = 0;
+    ch->pcdata->bank_shards = 0;
 
     ch->pcdata->rev_obj = NULL;
     ch->pcdata->rev_type = 0;
@@ -1490,6 +1494,7 @@ void fread_char(CHAR_DATA *ch, FILE *fp) {
             KEY("Bank", ch->in_bank, fread_number(fp));
             KEY("BankEggs", ch->pcdata->bank_eggs, fread_number(fp));
             KEY("BankBricks", ch->pcdata->bank_bricks, fread_number(fp));
+            KEY("BankShards", ch->pcdata->bank_shards, fread_number(fp));
             KEY("Bin", ch->pcdata->bamfin, fread_string(fp));
             KEY("Bout", ch->pcdata->bamfout, fread_string(fp));
             break;

@@ -2586,15 +2586,18 @@ void do_score(CHAR_DATA *ch, char *argument) {
             ch->silver);
     send_to_char(buf, ch);
 
-    if (!IS_NPC(ch) && (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks)) {
+    if (!IS_NPC(ch) && (ch->vault_gold || ch->vault_silver || ch->pcdata->bank_eggs || ch->pcdata->bank_bricks ||
+                        ch->pcdata->bank_shards)) {
         sprintf(buf,
-                "In the bank: %d gold, %d silver, %d egg%s and %d platinum brick%s.\n\r",
+                "In the bank: %d gold, %d silver, %d egg%s, %d platinum brick%s and %d shard%s.\n\r",
                 ch->vault_gold,
                 ch->vault_silver,
                 ch->pcdata->bank_eggs,
                 ch->pcdata->bank_eggs == 1 ? "" : "s",
                 ch->pcdata->bank_bricks,
-                ch->pcdata->bank_bricks == 1 ? "" : "s");
+                ch->pcdata->bank_bricks == 1 ? "" : "s",
+                ch->pcdata->bank_shards,
+                ch->pcdata->bank_shards == 1 ? "" : "s");
         send_to_char(buf, ch);
     }
 

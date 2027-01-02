@@ -80,14 +80,15 @@ bool bank_coins(CHAR_DATA *ch, const char *argument, bool deposit) {
     char message[MAX_STRING_LENGTH];
     snprintf(message,
              sizeof(message),
-             "You %s %ld %s. Bank balance: %d gold, %d silver, %d eggs, %d platinum bricks.\n\r",
+             "You %s %ld %s. Bank balance: %d gold, %d silver, %d eggs, %d platinum bricks, %d shards.\n\r",
              deposit ? "deposit" : "withdraw",
              amount,
              gold ? "gold" : "silver",
              ch->vault_gold,
              ch->vault_silver,
              ch->pcdata->bank_eggs,
-             ch->pcdata->bank_bricks);
+             ch->pcdata->bank_bricks,
+             ch->pcdata->bank_shards);
     send_to_char(message, ch);
     return true;
 }
